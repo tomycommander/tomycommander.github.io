@@ -297,6 +297,66 @@ svg.i{width:1em;height:1em;display:block;fill:none;stroke:currentColor;stroke-wi
 .pzok{display:flex;justify-content:center;gap:30px;padding:4px 0 12px}
 .pzok button{width:58px;height:40px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:20px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff 0 6%,#9fa9e0 30%,#4f57ad);box-shadow:0 0 0 3px #e7e8fb,0 4px 0 3px #8c91c9}
 .pzok button svg{stroke-width:2.8}
+/* ═════ 페어 고르기 ═════ */
+.pairbar{display:flex;align-items:center;gap:5px;max-width:560px;overflow-x:auto;scrollbar-width:none;padding:0 4px}
+.pairbar::-webkit-scrollbar{display:none}
+.pairbar button{flex:none;height:24px;border:0;border-radius:13px;padding:0 12px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;
+  background:#fff;color:#a0527a;box-shadow:inset 0 0 0 1.5px #ebbccd;display:flex;align-items:center;gap:4px}
+.pairbar button.on{background:linear-gradient(#f7a9c6,#e27fa6);color:#fff;box-shadow:0 2px 0 #c0628a}
+.pairbar button.pa{background:#eef0fb;color:#5d64b5;box-shadow:inset 0 0 0 1.5px #c3c7ee}
+.pairbar .lbl{font-size:11px;font-weight:800;color:#b07a93;letter-spacing:1px;margin-right:2px}
+.gname{position:absolute;left:-40px;right:-40px;top:100%;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gnum{font-family:'Nunito','Pretendard';font-weight:900;font-style:normal;line-height:1}
+.orb .gl .gnum{font-size:40px}
+.gtoggle button .gnum{font-size:17px}
+.gsel button .gnum{font-size:13px}
+.pmod .box{width:330px;text-align:left}
+.pmod label{display:block;font-size:12px;font-weight:800;color:#a0527a;margin:10px 0 4px}
+.pmod input{text-align:left;font-size:14px;padding:7px 9px}
+.pmod .mem{margin-top:10px;padding:9px;border-radius:12px;background:#fbf3f7;box-shadow:inset 0 0 0 1.5px #f0d4df}
+.pmod .mem b{font-size:12.5px;color:var(--navy)}
+.pmod .opt{display:flex;gap:5px;margin-top:5px}
+.pmod .opt button{flex:1;padding:6px 4px;font-size:12px;border-radius:10px}
+.pmod .opt button.on{background:var(--navy);color:#fff}
+.pmod .r button.del{background:#fde0e0;color:#b2414d}
+/* ═════ 코드 보관함 (관리자 전용, 비밀번호로 암호화) ═════ */
+.vm{position:fixed;inset:0;z-index:78;background:rgba(30,24,60,.5)}
+.vw{position:absolute;left:50%;top:50%;width:840px;height:510px;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:#f6f4fd;box-shadow:0 0 0 4px #fff,0 0 0 7px #3b3570,0 20px 50px rgba(20,10,50,.5)}
+.vbar{display:flex;align-items:center;gap:8px;height:42px;padding:0 8px 0 16px;background:#3b3570;color:#fff}
+.vbar b{font-family:'Nunito','Pretendard';font-weight:900;font-size:16px;letter-spacing:.5px}
+.vbar small{flex:1;font-size:11.5px;opacity:.7}
+.vbar button{border:0;border-radius:16px;padding:6px 12px;font-size:12.5px;font-weight:800;cursor:pointer;background:#fff;color:#3b3570}
+.vbar button.x{width:32px;padding:6px 0;background:#5a5396;color:#fff}
+.vlockscr{flex:1;display:grid;place-items:center;align-content:center;gap:9px;text-align:center;padding:20px}
+.vlockscr .big{font-size:40px}
+.vlockscr h4{font-family:'Nunito','Pretendard';color:#3b3570;font-size:17px}
+.vlockscr p{font-size:12.5px;color:#6e6a90;line-height:1.55;max-width:420px}
+.vlockscr input{width:240px;border:1.5px solid #c9c4ea;border-radius:12px;padding:10px;font-size:15px;text-align:center;outline:none}
+.vlockscr button{width:240px;border:0;border-radius:20px;padding:10px;font-size:14px;font-weight:800;cursor:pointer;background:#3b3570;color:#fff}
+.vlockscr .err{color:#c0394b;font-size:12.5px;font-weight:700;min-height:16px}
+.vbody{flex:1;display:grid;grid-template-columns:230px 1fr;min-height:0}
+.vleft{display:flex;flex-direction:column;gap:8px;padding:12px;background:#ebe8f8;border-right:1px solid #d9d4f0;min-height:0}
+.vleft .new{border:0;border-radius:14px;padding:9px;font-size:13px;font-weight:800;cursor:pointer;background:#f6bcd1;color:#4a1f35;box-shadow:0 2px 0 #d38aa6}
+.vlist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+.vit{border-radius:12px;padding:8px 10px;cursor:pointer;background:#fff;box-shadow:inset 0 0 0 1.5px #d9d4f0}
+.vit.on{background:#3b3570;color:#fff;box-shadow:none}
+.vit .n{font-weight:800;font-size:13px;overflow-wrap:anywhere}
+.vit .m{font-size:11px;opacity:.7;margin-top:2px;overflow-wrap:anywhere}
+.vempty{font-size:12.5px;color:#8a86ad;text-align:center;padding:20px 4px;line-height:1.6}
+.vright{display:flex;flex-direction:column;gap:7px;padding:12px 14px;min-height:0;overflow:auto}
+.vright input{width:100%;border:1.5px solid #d9d4f0;border-radius:10px;padding:7px 10px;font:inherit;font-size:13.5px;outline:none;background:#fff}
+.vright input.nm{font-weight:800;font-size:15px;color:#3b3570}
+.vprev{position:relative;flex:none;height:170px;border-radius:12px;overflow:hidden;background:repeating-conic-gradient(#fff 0 25%,#f1eff9 0 50%) 0 0/16px 16px;box-shadow:inset 0 0 0 1.5px #d9d4f0}
+.vprev iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:transparent}
+.vprev .tag{position:absolute;left:8px;top:8px;z-index:2;font-size:10px;font-weight:800;letter-spacing:1px;color:#fff;background:#3b3570;border-radius:8px;padding:2px 8px}
+.vright textarea{flex:1;min-height:110px;width:100%;resize:none;border:1.5px solid #d9d4f0;border-radius:12px;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.5;color:#3d3560;background:#fbfaff;outline:none}
+.vbtns{display:flex;gap:6px;flex-wrap:wrap}
+.vbtns button{flex:1;border:0;border-radius:12px;padding:8px 6px;font-size:12.5px;font-weight:800;cursor:pointer;background:#fff;color:#3b3570;box-shadow:inset 0 0 0 1.5px #c9c4ea;white-space:nowrap}
+.vbtns button.main{background:#3b3570;color:#fff;box-shadow:none}
+.vbtns button.del{flex:0 0 64px;background:#fde0e0;color:#b2414d;box-shadow:none}
+.vfull{position:fixed;inset:0;z-index:95;background:rgba(20,16,30,.9);display:grid;place-items:center}
+.vfull iframe{width:94vw;height:90vh;border:0;border-radius:10px;background:#fff}
+.vfull button{position:fixed;right:14px;top:14px;width:42px;height:42px;border-radius:50%;border:0;font-size:18px;color:#fff;background:rgba(255,255,255,.25);cursor:pointer}
 </style>
 </head>
 <body>
@@ -305,6 +365,7 @@ svg.i{width:1em;height:1em;display:block;fill:none;stroke:currentColor;stroke-wi
   <div class="titlebar">
     <span class="ico">✿</span>
     <span class="ttl" id="siteTitle">Dress Room</span>
+    <div class="pairbar" id="pairbar"></div>
     <div class="ctl"><button id="lockBtn" class="adminBtn" title="관리자 모드"><i data-ic="lock"></i>관리자</button><span>—</span><span>☐</span><span>✕</span></div>
   </div>
 
@@ -313,6 +374,7 @@ svg.i{width:1em;height:1em;display:block;fill:none;stroke:currentColor;stroke-wi
     <button class="hot" id="addBtn">＋ 의상 추가</button>
     <span class="note">제목·스티커 글자는 눌러서 수정</span>
     <span class="sp"></span>
+    <button id="vaultBtn">🗂 코드 보관함</button>
     <button id="gateBtn">🔑 입장 비밀번호</button>
     <button class="hot" id="exportBtn">💾 사이트 파일 저장</button>
     <button id="exitAdmin">나가기</button>
@@ -355,12 +417,12 @@ svg.i{width:1em;height:1em;display:block;fill:none;stroke:currentColor;stroke-wi
         <div class="card look">
           <div class="tag">LOOK · 외형</div>
           <div class="ptext" id="lookText"></div>
-          <textarea class="ptext" id="lookEdit" placeholder="이 성별 캐릭터의 외형 프롬프트를 적어 주세요" hidden=""></textarea>
+          <textarea class="ptext" id="lookEdit" placeholder="이 캐릭터의 외형 프롬프트를 적어 주세요" hidden=""></textarea>
           <button class="copy" id="lookCopy"><i data-ic="copy"></i>외형 복사</button>
         </div>
         <div class="edit" id="editBox" hidden="">
           <div id="catWrap"><label>분류</label><div class="catpick" id="catPick"></div></div>
-          <label>성별</label><div class="gsel"><button data-g="f"><i data-ic="female"></i>여자</button><button data-g="m"><i data-ic="male"></i>남자</button></div>
+          <label>누구 옷</label><div class="gsel" id="gsel"></div>
           <label>메모</label><input id="eMemo" placeholder="짧은 메모 (안 써도 돼요)">
           <div class="row"><button id="eSwap">📷 사진 바꾸기</button></div>
           <label>사진 크기·위치 맞추기</label>
@@ -374,8 +436,9 @@ svg.i{width:1em;height:1em;display:block;fill:none;stroke:currentColor;stroke-wi
     <!-- 가운데 동그란 버튼 -->
     <div class="dial">
       <div class="orbwrap">
-        <div class="gtoggle"><button data-g="f"><i data-ic="female"></i></button><button data-g="m"><i data-ic="male"></i></button></div>
+        <div class="gtoggle" id="gtoggle"></div>
         <button class="orb" id="gOrb" title="성별 바꾸기"><span class="gl" id="gSym"></span></button>
+        <div class="pzlbl gname" id="gName"></div>
       </div>
       <div class="orbwrap">
         <button class="orb" id="flipOrb" title="돌려 보기"><span class="gl"><i data-ic="person"></i></span></button>
@@ -461,6 +524,27 @@ svg.i{width:1em;height:1em;display:block;fill:none;stroke:currentColor;stroke-wi
   <input type="file" id="pzAddFile" accept="image/*" multiple="" hidden="">
   <input type="file" id="pzSwapFile" accept="image/*" hidden="">
 </div>
+<div class="modal pmod" id="pairModal" hidden="">
+  <div class="box">
+    <h4>페어 고치기</h4>
+    <label>페어 이름</label><input id="pmName" placeholder="예: 3 × 12">
+    <div class="mem" id="pmM0"></div>
+    <div class="mem" id="pmM1"></div>
+    <div class="r"><button class="del" id="pmDel">페어 삭제</button><button class="go" id="pmOk">다 했어요</button></div>
+  </div>
+</div>
+<div class="vm" id="vModal" hidden="">
+  <div class="vw" id="vWin">
+    <div class="vbar"><b>🗂 Code Vault</b><small>관리자 전용 · 보관함 비밀번호로 잠겨 있어요</small><button id="vLockBtn" hidden="">🔒 잠그기</button><button class="x" id="vClose" title="닫기">✕</button></div>
+    <div class="vlockscr" id="vLockScr"></div>
+    <div class="vbody" id="vBody" hidden="">
+      <div class="vleft"><button class="new" id="vNew">＋ 새 코드</button><div class="vlist" id="vList"></div></div>
+      <div class="vright" id="vRight"></div>
+    </div>
+  </div>
+  <div class="vfull" id="vFull" hidden=""><iframe id="vFullF" sandbox="allow-scripts allow-popups"></iframe><button id="vFullX" title="닫기">✕</button></div>
+  <input type="file" id="vFile" accept=".html,.htm,.txt,.css,text/*" hidden="">
+</div>
 <div class="modal" id="pwModal" hidden="">
   <div class="box">
     <h4>ADMIN</h4>
@@ -527,7 +611,15 @@ function paintIcons(root=document){root.querySelectorAll('i[data-ic]').forEach(e
 const CATS_F=[["원피스","dress"],["상의","tee"],["바지","pants"],["치마","skirt"],["기타","hanger"]];
 /* 남자 옷은 스타일로 나눠요 */
 const CATS_M=[["캐주얼","tee"],["스트릿","cap"],["댄디","tie"],["빈티지","glasses"],["기타","hanger"]];
-const catsFor=g=>g==="m"?CATS_M:CATS_F;
+/* ── 페어: 페어마다 캐릭터 두 명, 캐릭터마다 옷이 따로 있어요 ── */
+const PAIR_DEFAULT=()=>[{id:1,name:"페어 1",m:[{k:"f",n:"여자",ic:"female",c:"f"},{k:"m",n:"남자",ic:"male",c:"m"}]}];
+function pairs(){if(!Array.isArray(DATA.pairs)||!DATA.pairs.length)DATA.pairs=PAIR_DEFAULT();return DATA.pairs;}
+const curPair=()=>pairs().find(p=>p.id===S.pair)||pairs()[0];
+function memberOf(k){for(const p of pairs())for(const m of p.m)if(m.k===k)return m;return null;}
+const memIdx=k=>{for(const p of pairs()){const i=p.m.findIndex(m=>m.k===k);if(i>=0)return i;}return 0;};
+const symFor=k=>{const m=memberOf(k);return m&&m.ic?svg(m.ic):`<i class="gnum">${memIdx(k)+1}</i>`;};
+const memName=k=>{const m=memberOf(k);return m?(m.n||('캐릭터 '+(memIdx(k)+1))):'';};
+const catsFor=g=>{const m=memberOf(g);return (m?m.c==="m":g==="m")?CATS_M:CATS_F;};
 const CATS=CATS_F.concat(CATS_M);
 /* 예전 분류 이름은 새 이름으로 바꿔요 */
 const CAT_RENAME={"하의":"바지","교복":"기타","아우터":"기타","정장":"기타","잠옷":"기타","신발":"기타","소품":"기타"};
@@ -560,7 +652,7 @@ function sample(){
 const COL=["#a9c7e8","#2b2b2b","#f2a7c0","#46507e","#3f7a5b","#c23a4a","#c79a52","#8b8fa8"];
 function doll(o){
   const c=COL[o.id%COL.length], skin="#f6dccf";
-  const s = o.gender==="m"
+  const s = catsFor(o.gender)===CATS_M
    ? `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 300'><ellipse cx='60' cy='36' rx='17' ry='20' fill='${skin}'/><path d='M42 34c-2-20 38-24 38 2l-4-10c-8 6-22 6-30 0z' fill='#d8b35f'/><path d='M44 58h32l14 8-4 50-8-1-2 44H44l-2-44-8 1-4-50z' fill='${c}'/><path d='M44 158h32l-2 104H63l-3-80-3 80H46z' fill='#3b3d4a'/><ellipse cx='52' cy='266' rx='9' ry='5' fill='#222'/><ellipse cx='68' cy='266' rx='9' ry='5' fill='#222'/></svg>`
    : `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 300'><ellipse cx='60' cy='38' rx='18' ry='21' fill='${skin}'/><path d='M40 36c0-22 40-22 40 0v42h-7V40c-6-8-20-8-26 0v38h-7z' fill='#1f2233'/><path d='M48 62h24l4 14 16 6-4 30-9-2 3 48H38l3-48-9 2-4-30 16-6z' fill='${c}'/><rect x='45' y='160' width='10' height='100' rx='5' fill='${skin}'/><rect x='65' y='160' width='10' height='100' rx='5' fill='${skin}'/><rect x='44' y='215' width='12' height='45' fill='#fff'/><rect x='64' y='215' width='12' height='45' fill='#fff'/><ellipse cx='50' cy='266' rx='9' ry='5' fill='#a63a3a'/><ellipse cx='70' cy='266' rx='9' ry='5' fill='#a63a3a'/></svg>`;
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
@@ -568,7 +660,7 @@ function doll(o){
 const src=o=>o.img||doll(o);
 
 let DATA = SAVED ? JSON.parse(JSON.stringify(SAVED)) : sample();
-const S={g:"f",part:"outfit",cat:"전체",page:0,sel:{},admin:false};
+const S={g:"f",pair:1,part:"outfit",cat:"전체",page:0,sel:{},admin:false};
 /* 위쪽 탭 = 파트 (기본 / 표정 / 헤어 / 포즈 / 의상) */
 const PARTS=[["base","기본","sparkle"],["face","표정","face"],["hair","헤어","hair"],["pose","포즈","mirror"],["outfit","의상","hanger"]];
 const partOf=o=>o.part||"outfit";
@@ -593,8 +685,14 @@ function render(){
   if(!DATA.look) DATA.look={f:"",m:""};
   $('siteTitle').textContent=DATA.title; document.title=DATA.title;
   $('sticker').textContent=DATA.sticker;
-  $('gSym').innerHTML=svg(S.g==="f"?"female":"male");
-  document.querySelectorAll('.gtoggle button').forEach(b=>b.classList.toggle('on',b.dataset.g===S.g));
+  /* 페어 */
+  const PR=curPair();S.pair=PR.id;if(!PR.m.some(m=>m.k===S.g)){S.g=PR.m[0].k;S.cat="전체";S.page=0;}
+  const PB=$('pairbar');PB.innerHTML='<span class="lbl">PAIR</span>';
+  pairs().forEach(p=>{const b=document.createElement('button');b.className=p.id===PR.id?'on':'';b.textContent=p.name||'페어';b.onclick=()=>setPair(p.id);PB.appendChild(b);});
+  if(S.admin){[['＋ 페어','add'],['✎ 고치기','ed']].forEach(([t,k])=>{const b=document.createElement('button');b.className='pa';b.textContent=t;b.onclick=k==='add'?addPair:openPair;PB.appendChild(b);});}
+  $('gSym').innerHTML=symFor(S.g);$('gName').textContent=memName(S.g);$('gOrb').title=memName(S.g)+' (눌러서 바꾸기)';
+  $('gtoggle').innerHTML="";
+  PR.m.forEach(m=>{const b=document.createElement('button');b.className=m.k===S.g?'on':'';b.title=memName(m.k);b.innerHTML=symFor(m.k);b.onclick=()=>setG(m.k);$('gtoggle').appendChild(b);});
 
   /* 위쪽 파트 탭 */
   $('tabs1').innerHTML="";
@@ -656,7 +754,9 @@ function render(){
     if(document.activeElement!==$('eMemo')) $('eMemo').value=o.memo;
     $('fitS').value=(o.fit&&o.fit.s)||100;
     if(document.activeElement!==$('ePrompt')) $('ePrompt').value=o.prompt;
-    document.querySelectorAll('.gsel button').forEach(b=>b.classList.toggle('on',b.dataset.g===o.gender));
+    $('gsel').innerHTML="";
+    curPair().m.forEach(m=>{const b=document.createElement('button');b.className=m.k===o.gender?'on':'';b.innerHTML=symFor(m.k)+esc(memName(m.k));
+      b.onclick=()=>{o.gender=m.k;S.g=m.k;S.sel[K()]=o.id;S.cat="전체";if(!catsFor(m.k).some(c=>c[0]===o.cat))o.cat="기타";touch();render();};$('gsel').appendChild(b);});
     $('catWrap').hidden=S.part!=='outfit';
     $('catPick').innerHTML="";
     catsFor(o.gender).forEach(([c,ic])=>{const b=document.createElement('button');b.className=(o.cat===c?'on':'');b.innerHTML=svg(ic)+c;
@@ -673,6 +773,27 @@ function comboParts(){return ["base","hair","face","outfit","pose"].map(p=>DATA.
 function copyText(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}).finally(()=>toast(msg));}
 function step(d){const L=list();if(!L.length)return;let p=L.indexOf(cur());p=(p+d+L.length)%L.length;S.sel[K()]=L[p].id;S.page=Math.floor(p/PER);render();}
 function setG(g){S.g=g;S.cat="전체";S.page=0;render();}
+function setPair(id){if(id===S.pair)return;S.pair=id;S.g=curPair().m[0].k;S.cat="전체";S.page=0;render();toast(`'${curPair().name}'(으)로 바꿨어요`);}
+function addPair(){const P=pairs();const id=Math.max(0,...P.map(p=>p.id))+1;
+  P.push({id,name:"페어 "+id,m:[{k:"p"+id+"a",n:"캐릭터 1",ic:"",c:"f"},{k:"p"+id+"b",n:"캐릭터 2",ic:"",c:"m"}]});
+  S.pair=id;S.g="p"+id+"a";S.cat="전체";S.page=0;touch();render();openPair();}
+function openPair(){
+  const PR=curPair();$('pmName').value=PR.name;$('pmName').oninput=e=>{PR.name=e.target.value;touch();render();};
+  PR.m.forEach((m,i)=>{const B=$('pmM'+i);
+    B.innerHTML=`<b>캐릭터 ${i+1}</b><input placeholder="이름 (예: 로잘리)"><label>표시 모양</label><div class="opt o1"></div><label>옷 분류 방식</label><div class="opt o2"></div>`;
+    const inp=B.querySelector('input');inp.value=m.n;inp.oninput=e=>{m.n=e.target.value;touch();render();};
+    [["female","♀"],["male","♂"],["","숫자 "+(i+1)]].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=m.ic===v?'on':'';b.onclick=()=>{m.ic=v;touch();render();openPair();};B.querySelector('.o1').appendChild(b);});
+    [["f","원피스·상의·바지·치마"],["m","캐주얼·스트릿·댄디·빈티지"]].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=m.c===v?'on':'';b.onclick=()=>{m.c=v;
+      DATA.outfits.forEach(o=>{if(o.gender===m.k&&partOf(o)==='outfit'&&!catsFor(m.k).some(c=>c[0]===o.cat))o.cat="기타";});S.cat="전체";touch();render();openPair();};B.querySelector('.o2').appendChild(b);});
+  });
+  $('pmDel').hidden=pairs().length<2;$('pairModal').hidden=false;
+}
+$('pmOk').onclick=()=>$('pairModal').hidden=true;
+$('pmDel').onclick=()=>{const PR=curPair();const ks=PR.m.map(m=>m.k);const n=DATA.outfits.filter(o=>ks.includes(o.gender)).length;
+  if(!confirm(`'${PR.name}' 페어를 지울까요?`+(n?`\n이 페어에 들어 있는 옷·사진 ${n}개도 같이 지워져요.`:'')))return;
+  DATA.outfits=DATA.outfits.filter(o=>!ks.includes(o.gender));ks.forEach(k=>{if(DATA.look)delete DATA.look[k];});
+  DATA.pairs=pairs().filter(p=>p!==PR);S.pair=DATA.pairs[0].id;S.g=DATA.pairs[0].m[0].k;S.cat="전체";S.page=0;
+  $('pairModal').hidden=true;touch();render();toast('페어를 지웠어요');};
 
 /* ── 보는 사람용 버튼 ── */
 paintIcons();
@@ -683,8 +804,7 @@ $('lookCopy').onclick=()=>{const t=DATA.look[S.g];if(!t)return toast('외형 프
 $('lookEdit').oninput=e=>{DATA.look[S.g]=e.target.value;touch();};
 $('comboBtn').onclick=()=>{const L=[(DATA.look[S.g]||''),...comboParts().map(o=>o.prompt)];if(!L.some(t=>t.trim()))return toast('아직 고른 게 없어요');copyText(L.map(t=>t.trim().replace(/,\s*$/,'')).filter(Boolean).join(', '),'조합한 프롬프트를 복사했어요!');};$('copy2').onclick=copy;$('ok').onclick=copy;
 $('no').onclick=$('home').onclick=()=>{S.cat="전체";S.page=0;const L=list();S.sel[K()]=L[0]?L[0].id:null;render();};
-$('gOrb').onclick=()=>setG(S.g==="f"?"m":"f");
-document.querySelectorAll('.gtoggle button').forEach(b=>b.onclick=()=>setG(b.dataset.g));
+$('gOrb').onclick=()=>{const M=curPair().m;setG(M[0].k===S.g?M[1].k:M[0].k);};
 const flip=()=>$('full').classList.toggle('flip');
 $('flipOrb').onclick=flip;$('rotL').onclick=flip;$('rotR').onclick=flip;
 /* 랜덤: 옷만 한 벌 랜덤으로 골라요 (다른 칸은 그대로) */
@@ -733,7 +853,7 @@ $('addFile').onchange=async e=>{
   let last;
   for(const f of files){
     const img=await shrink(f);const id=Math.max(0,...DATA.outfits.map(o=>o.id))+1;
-    last={id,gender:S.g,part:S.part,name:f.name.replace(/\.[^.]+$/,""),cat:S.part!=="outfit"?"":(S.cat==="전체"?(S.g==="m"?"캐주얼":"기타"):S.cat),memo:"",prompt:"",img};
+    last={id,gender:S.g,part:S.part,name:f.name.replace(/\.[^.]+$/,""),cat:S.part!=="outfit"?"":(S.cat==="전체"?(catsFor(S.g)===CATS_M?"캐주얼":"기타"):S.cat),memo:"",prompt:"",img};
     DATA.outfits.push(last);
   }
   e.target.value="";S.sel[K()]=last.id;
@@ -745,7 +865,7 @@ $('swapFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const o=
 $('eName').oninput=e=>{cur().name=e.target.value;touch();};
 $('eMemo').oninput=e=>{cur().memo=e.target.value;touch();};
 $('ePrompt').oninput=e=>{cur().prompt=e.target.value;touch();};
-document.querySelectorAll('.gsel button').forEach(b=>b.onclick=()=>{const o=cur();o.gender=b.dataset.g;S.g=o.gender;S.sel[K()]=o.id;S.cat="전체";touch();render();});
+
 function move(d){
   const o=cur(),L=inG(),i=L.indexOf(o),t=L[i+d];if(!t)return;
   const a=DATA.outfits.indexOf(o),b=DATA.outfits.indexOf(t);[DATA.outfits[a],DATA.outfits[b]]=[DATA.outfits[b],DATA.outfits[a]];
@@ -947,6 +1067,95 @@ $('pzSwapFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const 
 window.addEventListener('resize',()=>{if(!$('pzModal').hidden)pzFit();});
 paintIcons($('pzModal'));
 const _render2=render;render=function(){_render2();pzRender();};
+
+/* ── 코드 보관함: 관리자만, 보관함 비밀번호로 암호화해서 저장해요 ──
+   사이트 파일(index.html) 안에는 알아볼 수 없는 암호문만 들어가요. 비밀번호를 잊으면 열 수 없어요. */
+const V={key:null,list:null,sel:null,busy:null,dirty:false,t:null};
+const b64=u=>{let s='';new Uint8Array(u).forEach(c=>s+=String.fromCharCode(c));return btoa(s);};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function vKey(pw,salt){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function vEncrypt(){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},V.key,new TextEncoder().encode(JSON.stringify(V.list)));
+  DATA.vault={v:1,salt:DATA.vault.salt,iv:b64(iv),ct:b64(ct)};touch();
+}
+function vSave(){V.dirty=true;clearTimeout(V.t);V.t=setTimeout(async()=>{try{await vEncrypt();V.dirty=false;}catch(e){toast('보관함 저장에 실패했어요');}},350);}
+function vFit(){const s=Math.min(1.3,innerWidth*.97/840,innerHeight*.95/510);$('vWin').style.transform=`translate(-50%,-50%) scale(${s})`;}
+function vLockScreen(){
+  $('vBody').hidden=true;$('vLockBtn').hidden=true;$('vLockScr').hidden=false;
+  if(!window.crypto||!crypto.subtle){$('vLockScr').innerHTML='<div class="big">⚠️</div><h4>이 화면에서는 보관함을 열 수 없어요</h4><p>깃허브 사이트 주소(https://)로 들어와서 열어 주세요.</p>';return;}
+  const made=!!(DATA.vault&&DATA.vault.ct);
+  $('vLockScr').innerHTML=made
+    ?`<div class="big">🔒</div><h4>보관함 비밀번호를 넣어 주세요</h4><input type="password" id="vPw" placeholder="보관함 비밀번호"><button id="vGo">열기</button><div class="err" id="vErr"></div>`
+    :`<div class="big">🗂</div><h4>처음이에요! 보관함 비밀번호를 만들어 주세요</h4>
+      <p>관리자 비밀번호와 다른 걸로 해 주세요. 사이트 파일 안에는 이 비밀번호로 잠근 암호문만 저장돼서, 코드를 열어 봐도 내용이 안 보여요.<br><b>비밀번호를 잊으면 보관함을 열 수 없어요.</b> 숫자 4개보다 길게 만드는 게 안전해요.</p>
+      <input type="password" id="vPw" placeholder="새 비밀번호"><input type="password" id="vPw2" placeholder="한 번 더"><button id="vGo">만들기</button><div class="err" id="vErr"></div>`;
+  const go=async()=>{
+    const pw=$('vPw').value;if(!pw)return;$('vErr').textContent='여는 중…';
+    try{
+      if(!made){
+        if(pw.length<4){$('vErr').textContent='4글자 이상으로 해 주세요';return;}
+        if(pw!==$('vPw2').value){$('vErr').textContent='두 번 적은 비밀번호가 달라요';return;}
+        const salt=crypto.getRandomValues(new Uint8Array(16));
+        V.key=await vKey(pw,salt);V.list=[];DATA.vault={v:1,salt:b64(salt)};await vEncrypt();
+        toast('보관함을 만들었어요! 💾 사이트 파일 저장도 해 주세요');
+      }else{
+        V.key=await vKey(pw,unb64(DATA.vault.salt));
+        const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(DATA.vault.iv)},V.key,unb64(DATA.vault.ct));
+        V.list=JSON.parse(new TextDecoder().decode(pt));
+      }
+      V.sel=V.list[0]?V.list[0].id:null;vRender();
+    }catch(e){V.key=null;V.list=null;$('vErr').textContent='비밀번호가 달라요';}
+  };
+  $('vGo').onclick=go;$('vLockScr').querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go();});
+  setTimeout(()=>{const i=$('vPw');if(i)i.focus();},50);
+}
+function vPrev(box,code){
+  box.innerHTML='<span class="tag">PREVIEW</span>';
+  const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');
+  const W=1000,s=box.clientWidth/W||.45;f.style.width=W+'px';f.style.height=(box.clientHeight/s)+'px';f.style.transform=`scale(${s})`;
+  f.srcdoc=code||'<p style="font:14px sans-serif;color:#aaa;padding:20px">코드를 넣으면 여기에 미리 보여요</p>';box.appendChild(f);
+}
+function vRender(){
+  if(!V.list){vLockScreen();return;}
+  $('vLockScr').hidden=true;$('vBody').hidden=false;$('vLockBtn').hidden=false;
+  const L=$('vList');L.innerHTML='';
+  if(!V.list.length)L.innerHTML='<div class="vempty">아직 보관한 코드가 없어요<br>위의 <b>＋ 새 코드</b>를 눌러 주세요</div>';
+  V.list.forEach(x=>{const d=document.createElement('div');d.className='vit'+(x.id===V.sel?' on':'');
+    d.innerHTML=`<div class="n">${esc(x.name||'이름 없음')}</div>${x.memo?`<div class="m">${esc(x.memo)}</div>`:''}`;
+    d.onclick=()=>{V.sel=x.id;vRender();};L.appendChild(d);});
+  const x=V.list.find(y=>y.id===V.sel),R=$('vRight');
+  if(!x){R.innerHTML='<div class="vempty" style="margin:auto">왼쪽에서 코드를 고르거나 새로 만들어 주세요</div>';return;}
+  R.innerHTML=`<input class="nm" placeholder="코드 이름 (예: 분홍 병원 발췌)"><input class="mm" placeholder="메모 (안 써도 돼요)">
+    <div class="vprev"></div>
+    <textarea spellcheck="false" placeholder="여기에 코드를 통째로 붙여 넣으세요"></textarea>
+    <div class="vbtns"><button class="main cp">📋 코드 복사</button><button class="big">🔍 크게 보기</button><button class="file">📂 파일에서 넣기</button><button class="del">삭제</button></div>`;
+  const nm=R.querySelector('.nm'),mm=R.querySelector('.mm'),ta=R.querySelector('textarea'),pv=R.querySelector('.vprev');
+  nm.value=x.name||'';mm.value=x.memo||'';ta.value=x.code||'';
+  nm.oninput=e=>{x.name=e.target.value;vSave();const n=L.querySelector('.vit.on .n');if(n)n.textContent=x.name||'이름 없음';};
+  mm.oninput=e=>{x.memo=e.target.value;vSave();};
+  let pt;ta.oninput=e=>{x.code=e.target.value;vSave();clearTimeout(pt);pt=setTimeout(()=>vPrev(pv,x.code),500);};
+  requestAnimationFrame(()=>vPrev(pv,x.code));
+  R.querySelector('.cp').onclick=()=>{if(!(x.code||'').trim())return toast('코드가 비어 있어요');copyText(x.code,'코드를 복사했어요!');};
+  R.querySelector('.big').onclick=()=>{$('vFullF').srcdoc=x.code||'';$('vFull').hidden=false;};
+  R.querySelector('.file').onclick=()=>$('vFile').click();
+  R.querySelector('.del').onclick=()=>{if(!confirm(`'${x.name||'이름 없음'}' 코드를 지울까요?`))return;V.list=V.list.filter(y=>y!==x);V.sel=V.list[0]?V.list[0].id:null;vSave();vRender();};
+}
+function vLock(){V.key=null;V.list=null;V.sel=null;$('vFull').hidden=true;}
+$('vaultBtn').onclick=()=>{$('vModal').hidden=false;vFit();vRender();};
+$('vClose').onclick=()=>{$('vModal').hidden=true;$('vFull').hidden=true;};
+$('vLockBtn').onclick=()=>{vLock();vRender();toast('보관함을 잠갔어요');};
+$('vNew').onclick=()=>{const id=Math.max(0,...V.list.map(y=>y.id))+1;V.list.unshift({id,name:'새 코드',memo:'',code:''});V.sel=id;vSave();vRender();
+  const n=$('vRight').querySelector('.nm');if(n){n.focus();n.select();}};
+$('vFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const x=V.list&&V.list.find(y=>y.id===V.sel);if(!x)return;
+  x.code=await f.text();if(!x.name||x.name==='새 코드')x.name=f.name.replace(/\.[^.]+$/,'');e.target.value='';vSave();vRender();toast('파일 내용을 넣었어요');};
+$('vFullX').onclick=()=>{$('vFull').hidden=true;};
+window.addEventListener('resize',()=>{if(!$('vModal').hidden)vFit();});
+{const ex=$('exitAdmin').onclick;$('exitAdmin').onclick=()=>{vLock();$('vModal').hidden=true;ex();};}
+{const sv=$('exportBtn').onclick;$('exportBtn').onclick=()=>{if(V.dirty)return toast('보관함 저장 중이에요. 1초 뒤에 다시 눌러 주세요');sv();};}
 
 /* 시작 */
 render();
