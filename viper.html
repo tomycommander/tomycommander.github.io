@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>발췌 노트</title>
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Song+Myung&family=Noto+Serif+KR:wght@400;700&family=Hahmlet:wght@400;700&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;700&family=Nanum+Pen+Script&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=UnifrakturMaguntia&family=Texturina:ital,wght@0,400;0,700;1,400&family=Grenze+Gotisch:wght@400;700&family=Uncial+Antiqua&family=Pirata+One&family=MedievalSharp&family=Jua&family=Gaegu:wght@400;700&family=Hi+Melody&family=Gamja+Flower&family=Poor+Story&family=Yeon+Sung&family=Dongle:wght@400;700&family=Cute+Font&family=Single+Day&family=Gowun+Dodum&family=DotGothic16&display=swap">
+<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.6/dist/web/static/pretendard.css">
+<style>
+/* VOICE: altair 블로그 그대로 — 검정 바탕, 흰 글씨, 가는 흰 줄
+   IDEA: 왼쪽은 원고(쓰기), 오른쪽은 인쇄된 책장(보기) — 블로그에서 쓰던 규칙이 그대로 통함
+   PICTURE: 성경 책장 / 러브 병동 차트지·팔찌·일지 + 대본·기록지·소설
+   COLOUR and TYPE: #000 + 흰 선 / 책장은 크림·붉은 / 나눔명조·송명 + 중세 서체
+   LAYOUT: 머리 → 도구줄 → [쓰기 | 보기] (넓으면 나란히) → 아래 버튼줄 */
+:root{color-scheme:dark;--fg:#f2f2f2;--ln:#f2f2f2;--mu:#8a8a8a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#000;color:var(--fg);font:15px/1.7 "Pretendard","Noto Sans KR",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid #777;outline-offset:1px}
+.wrap{max-width:1240px;margin:0 auto;padding:30px 14px 110px}
+.h-title{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ln);padding-bottom:26px;font-size:23px}
+.h-title small{font:italic 13px "Cormorant Garamond",serif;color:var(--mu);letter-spacing:.12em}
+.h-info{display:flex;gap:0 20px;border-bottom:1px solid var(--ln);padding:18px 0}
+.h-info .u{font-weight:500}
+.h-menu{display:flex;flex-wrap:wrap}
+.h-menu button{min-height:32px}
+.h-menu button+button::before{content:"|";margin:0 6px}
+.warn{color:#e05a5a!important}
+
+/* 쓰기/보기 전환 (좁은 화면) */
+.seg{display:flex;border-bottom:1px solid var(--ln)}
+.seg button{flex:1;height:44px;font:italic 16px "Cormorant Garamond",serif;letter-spacing:.1em;color:var(--mu)}
+.seg button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -2px 0 #fff}
+.panes{display:block}
+.pane-w,.pane-v{display:none}
+.panes[data-m=w] .pane-w,.panes[data-m=v] .pane-v{display:block}
+@media(min-width:900px){.seg{display:none}.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}.pane-w,.pane-v{display:block!important}.pane-v{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding-bottom:80px}}
+
+/* 도구줄 */
+.top{position:sticky;top:0;z-index:20;background:#000;border-bottom:1px solid var(--ln)}
+.tools{display:flex;align-items:center;gap:2px;height:48px;overflow-x:auto;scrollbar-width:none}
+.tools::-webkit-scrollbar{display:none}
+.tb{flex:none;display:flex;align-items:center;justify-content:center;gap:3px;min-width:36px;height:36px;padding:0 6px;font-size:14px}
+.tb:hover{background:#1a1a1a}
+.tb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tb .cv{display:block;width:16px;height:2px;margin-top:2px}
+.tb.sel{padding:0 8px;font:italic 15px "Cormorant Garamond",serif;border:1px solid #444;height:30px;margin-right:4px}
+.tb.sel::after{content:"›";transform:rotate(90deg);margin-left:6px;font-style:normal}
+.tb.tx{font-size:13px;border:1px solid #444;height:30px;padding:0 9px;margin:0 2px}
+.tb.tx b{color:#d24a4a;font-weight:400;margin-right:3px}
+.sep{flex:none;width:1px;height:16px;background:#444;margin:0 4px}
+
+.pop{position:fixed;z-index:30;display:none;background:#000;border:1px solid var(--ln);padding:8px;max-width:calc(100vw - 16px);max-height:60vh;overflow:auto}
+.pop.on{display:block}
+.pop .ls button{display:block;width:100%;text-align:left;padding:7px 14px;min-height:40px;white-space:nowrap}
+.pop .ls button+button{border-top:1px solid #2a2a2a}
+.pop .gh{padding:8px 14px 4px;font-size:11.5px;color:var(--mu);letter-spacing:.1em}
+.sws{display:grid;grid-template-columns:repeat(6,32px);gap:6px}
+.sw{width:32px;height:32px;border:1px solid #555}
+.sw.none{background:linear-gradient(135deg,#000 46%,#c33 46% 54%,#000 54%)}
+.pop .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;color:var(--mu)}
+.pop input[type=color]{width:44px;height:32px;border:1px solid #555;padding:0;background:none}
+
+/* 원고(쓰기) */
+.ainfo{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid #444;font-size:14.5px}
+.ainfo span:last-child{font-style:italic;color:var(--mu)}
+.wttl{width:100%;margin:16px 0 4px;font-size:22px;font-weight:500;outline:0;border-bottom:1px solid #444;padding-bottom:10px}
+.ed{min-height:55vh;padding:14px 0 30px;font-size:16px;line-height:1.85;outline:0;overflow-wrap:anywhere}
+.ed>div{margin:0 0 .2em}
+[contenteditable]:empty::before{content:attr(data-ph);color:#5c5c5c;pointer-events:none;font-style:italic}
+.ed blockquote{margin:8px 0;padding-left:12px;border-left:2px solid #777}
+.tip{margin:8px 0 0;font-size:12.5px;color:var(--mu);line-height:1.7}
+.tip b{color:#ccc;font-weight:500}
+.tip code{color:#e3c88a;font-family:inherit}
+
+/* 보기 */
+.vwrap{padding:18px 0 10px}
+.rq-note{font-size:12px;color:var(--mu);text-align:center;margin-top:8px}
+
+/* ===== 성경 책장 (블로그 버전 39와 같은 모양) ===== */
+.out-bible{background:#000;padding:14px 18px 40px 12px}
+.bible{--pg:#f2ead8;--ink:#1e1812;--sub:#4a3c2c;--rd:#7c1414;--tr:#6a5a44;--hf:"Nanum Myeongjo","Noto Serif KR",serif;--bf:"Nanum Myeongjo","Noto Serif KR",serif;
+ position:relative;background:var(--pg);color:var(--ink);font-family:var(--bf);padding:16px 20px 22px 22px;
+ box-shadow:2px 0 0 #e6dcc4,3px 0 0 #c9a868,4px 1px 0 #e6dcc4,5px 1px 0 #c9a868,6px 2px 0 #e6dcc4,7px 2px 0 #b8914a}
+.bible[data-p=gray]{--pg:#d8d8d4;--ink:#111;--sub:#3d3d3a;--tr:#555}
+.bible[data-p=white]{--pg:#fbfaf6;--ink:#1d1a17;--sub:#5a5048;--tr:#777}
+.bible[data-p=black]{--pg:#141210;--ink:#e9e2d4;--sub:#a99d8a;--rd:#c0453f;--tr:#9a907f}
+.bible::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.3;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)' opacity='.35'/%3E%3C/svg%3E")}
+.bible[data-p=black]::after{mix-blend-mode:screen;opacity:.12}
+.bible p{margin:0 0 6px;font-size:var(--fs,15px);line-height:1.95;text-align:justify;overflow-wrap:anywhere}
+.bp-rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:10.5px var(--hf);letter-spacing:.12em;color:var(--sub);padding-bottom:4px;border-bottom:.8px solid var(--ink);box-shadow:0 2px 0 var(--pg),0 2.8px 0 var(--ink)}
+.bp-rh span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
+.bp-rh b{font-weight:400;font-size:11.5px;letter-spacing:.3em}
+.bp-bn{text-align:center;font:12px var(--hf);letter-spacing:.45em;color:var(--rd);margin:22px 0 2px}
+.bp-ti{text-align:center;font:700 22px/1.4 var(--hf);letter-spacing:.1em;word-break:keep-all}
+.bp-orn{text-align:center;color:var(--rd);font-size:11px;letter-spacing:.6em;margin:6px 0 12px;padding-left:.6em}
+.bp-n{font:700 9px "Cormorant Garamond",serif;color:var(--rd);margin-right:2px;vertical-align:5px;line-height:0}
+.bp-red{color:#8a1c1c}
+.bible[data-p=black] .bp-red{color:#d0605a}
+.bp-ini{float:left;width:54px;height:54px;margin:6px 9px 0 0}
+.bp-ini svg{display:block;width:100%;height:100%}
+.bp-q{font-family:"Cormorant Garamond",var(--bf)}
+.bp-q i{display:block;font-style:italic;font-size:var(--fs,15px);line-height:1.6}
+.bp-q em{display:block;font-style:normal;font-family:var(--bf);font-size:calc(var(--fs,15px)*.8);line-height:1.7;color:var(--sub);margin-top:2px}
+.bp-q small{display:block;font-size:10.5px;letter-spacing:.18em;color:var(--rd);margin-top:4px}
+.bp-epi{text-align:center;margin:0 8px 14px}
+.bp-mid{margin:14px 4px 16px;padding:6px 0 6px 14px;border-left:1.5px solid var(--rd)}
+.bp-end{text-align:center;margin:18px 0 0;padding-top:12px;border-top:.6px solid #9a8a72}
+.bible p.bp-tr{margin:-6px 0 8px;font-size:calc(var(--fs,15px)*.8);line-height:1.6;color:var(--tr)}
+.bible blockquote{margin:10px 0;padding-left:12px;border-left:1.5px solid var(--rd);font-style:italic}
+.bp-ft{text-align:center;font:12px "Cormorant Garamond",serif;letter-spacing:.25em;color:var(--sub);margin-top:16px}
+.bp-sig{text-align:right;font:italic 13px "Cormorant Garamond",var(--bf);color:var(--sub);margin-top:14px}
+.bp-rib{position:absolute;right:38px;bottom:-32px;width:10px;height:62px;background:#7c1414;clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);z-index:2}
+
+/* ===== 러브 병동 (보내 준 파일 그대로) ===== */
+/* ============ 일반 글 본문 테마 (태그로 고르기: 차트지 / 팔찌 / 일지 · 없으면 차트지) ============ */
+.article-content.th1 img,.article-content.th4 img,.article-content.th5 img{max-width:100%;display:block}
+.article-content figure{position:relative}
+.article-content .imagegridblock .image-container{display:flex;align-items:flex-start}
+.article-content .imagegridblock .image-container>span{display:block;position:relative}
+.article-content figcaption{text-align:center}
+.article-content.th1{position:relative;background:#fff repeating-linear-gradient(transparent 0 calc(1.9em - 1px),#f3d9df calc(1.9em - 1px) 1.9em);background-position:0 18px;border:2px solid #f0c3cd;border-radius:10px;padding:34px 16px 18px 30px!important;box-shadow:0 3px 0 #f6dbe1}
+.article-content.th1:before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:2px solid #f4a3b5}
+.article-content.th1:after{content:"MEDICAL CHART · 0413";white-space:nowrap;position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#b9b1b4;color:#fff;font:900 10px sans-serif;letter-spacing:2px;padding:6px 14px 7px;border-radius:7px 7px 12px 12px;box-shadow:inset 0 -4px 0 #9a9195}
+.article-content.th1 h3{color:#d22f3c;font-size:16px;border-bottom:2px solid #d22f3c;display:inline-block;padding-right:10px}
+.article-content.th1 h3:before{content:"✚ "}
+.article-content.th1 b,.article-content.th1 strong{box-shadow:inset 0 -.45em 0 #fde3ea}
+.article-content.th1 blockquote{position:relative;background:#fff7b8;border:0;border-radius:2px;padding:14px 16px;transform:rotate(-1deg);box-shadow:0 3px 5px rgba(0,0,0,.08);margin:18px 6px}
+.article-content.th1 blockquote:before{content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%) rotate(2deg);width:54px;height:16px;background:rgba(242,188,197,.85)}
+.article-content.th1 hr{border:0;height:18px;background:radial-gradient(circle,#d22f3c 0 2px,transparent 2.5px) 0 50%/14px 18px repeat-x;position:relative}
+.article-content.th1 hr:after{content:"✚";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#d22f3c;padding:0 8px;font-weight:900}
+.article-content.th1 figure img{background:#fff;padding:8px 8px 30px;box-shadow:0 4px 10px rgba(74,59,64,.18);border:1px solid #eee}
+.article-content.th1 .imageblock{width:86%;margin:22px auto!important;transform:rotate(-1.6deg)}
+.article-content.th1 .imageblock:before,.article-content.th1 .imagegridblock span:before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(-3deg);width:70px;height:20px;background:rgba(242,188,197,.85);z-index:2}
+.article-content.th1 .imagegridblock span:nth-child(1){transform:rotate(-2deg)}.article-content.th1 .imagegridblock span:nth-child(2){transform:rotate(2deg)}
+.article-content.th1 figcaption{position:relative;margin-top:-26px;font:900 11px sans-serif;color:#d22f3c;z-index:2;letter-spacing:1px}
+.article-content.th1 figcaption:before{content:"IMG · 0413 — "}
+.article-content.th4 .bedcard{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;border:2px solid #d22f3c;border-radius:12px;padding:12px 14px;margin:0 0 18px;background:#fff8fa;font-size:12.5px;position:relative}
+.article-content.th4 .bedcard:before{content:"BED CARD";position:absolute;top:-9px;right:12px;background:#d22f3c;color:#fff;font:900 9px sans-serif;letter-spacing:2px;padding:3px 8px;border-radius:8px}
+.article-content.th4 .bedcard dt{color:#8a6b73;font-weight:700}.article-content.th4 .bedcard dd{margin:0;font-weight:900}
+.article-content.th4 h3{display:inline-block;background:#d22f3c;color:#fff;font-size:14px;padding:4px 14px;border-radius:14px}
+.article-content.th4 b,.article-content.th4 strong{background:linear-gradient(transparent 55%,#ffd9e2 55%)}
+.article-content.th4 blockquote{background:#fff;border:2px solid #f2bcc5;border-left:8px solid #d22f3c;border-radius:4px 12px 12px 4px}
+.article-content.th4 hr{border:0;height:16px;border-radius:8px;background:linear-gradient(90deg,#fde3ea,#fff 50%,#fde3ea);box-shadow:inset 0 0 0 2px #e8768a;position:relative;width:80%;margin:24px auto}
+.article-content.th4 hr:after{content:"";position:absolute;left:12%;top:2px;width:12px;height:12px;border-radius:50%;background:#d22f3c;box-shadow:inset 0 0 0 3px #fff}
+.article-content.th4 figure{padding:10px;border:3px solid #f2bcc5;border-radius:14px;background:#fff;overflow:hidden}
+.article-content.th4 figure img{border-radius:8px}
+.article-content.th4 figure:after{content:"PT.0413 · VIPER ♡ RN MINAJIN";position:absolute;left:-36px;bottom:34px;transform:rotate(-24deg);width:230px;background:linear-gradient(#fff,#fde3ea);border:2px solid #e8768a;color:#d22f3c;font:900 10px sans-serif;letter-spacing:1px;text-align:center;padding:4px 0;box-shadow:0 2px 4px rgba(0,0,0,.15);z-index:2}
+.article-content.th4 figcaption{margin-top:6px}
+.article-content.th5{background:#fffdf8 radial-gradient(circle,#efd9df 1px,transparent 1.4px) 0 0/16px 16px;border-radius:6px 14px 14px 6px;padding:20px 16px 20px 34px!important;position:relative;box-shadow:0 3px 0 #f6dbe1;border:1px solid #f2dde2}
+.article-content.th5:before{content:"";position:absolute;left:10px;top:14px;bottom:14px;width:10px;background:radial-gradient(circle,#fff 0 3px,#d9c6cc 3.5px 5px,transparent 5.5px) 0 0/10px 22px repeat-y}
+.article-content.th5 h3{font-family:Seolnong,var(--font,sans-serif);font-weight:400;font-size:24px;color:#d22f3c}
+.article-content.th5 h3:after{content:" ♡"}
+.article-content.th5 b,.article-content.th5 strong{text-decoration:underline wavy #e8414f;text-underline-offset:4px}
+.article-content.th5 blockquote{font-family:Seolnong,var(--font,sans-serif);font-size:20px;border:0;background:transparent;color:#b3263a;padding:4px 10px;transform:rotate(-1.5deg)}
+.article-content.th5 hr{border:0;text-align:center;overflow:visible;height:20px}
+.article-content.th5 hr:after{content:"♡ — ♡ — ♡";color:#e8768a;font:16px Seolnong,sans-serif;letter-spacing:4px}
+.article-content.th5 figure img{background:#fff;padding:7px;box-shadow:0 4px 9px rgba(74,59,64,.16)}
+.article-content.th5 .imageblock{width:84%;margin:22px auto!important;transform:rotate(1.4deg)}
+.article-content.th5 .imageblock:before,.article-content.th5 .imageblock>span:before,.article-content.th5 .imagegridblock span:before{content:"";position:absolute;width:62px;height:22px;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 62 22'%3E%3Crect x='1' y='1' width='60' height='20' rx='10' fill='%23f1c8a3' stroke='%23d9a67c'/%3E%3Crect x='20' y='4' width='22' height='14' rx='3' fill='%23e6b48c'/%3E%3Cg fill='%23d9a67c'%3E%3Ccircle cx='9' cy='8' r='1'/%3E%3Ccircle cx='13' cy='14' r='1'/%3E%3Ccircle cx='49' cy='8' r='1'/%3E%3Ccircle cx='53' cy='14' r='1'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.article-content.th5 .imageblock:before{top:-6px;left:-14px;transform:rotate(-35deg)}
+.article-content.th5 .imageblock>span{display:block;position:relative}
+.article-content.th5 .imageblock>span:before{bottom:-6px;right:-14px;transform:rotate(-35deg)}
+.article-content.th5 .imagegridblock span:before{top:-8px;left:50%;margin-left:-31px;transform:rotate(-8deg)}
+.article-content.th5 figure:after{content:"";position:absolute;right:-4px;bottom:16px;width:52px;height:52px;border-radius:50%;border:2px solid rgba(210,47,60,.75);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Cpath d='M26 37c-7-5.5-11-9-11-13.5a5.5 5.5 0 0 1 11-2 5.5 5.5 0 0 1 11 2c0 4.5-4 8-11 13.5z' fill='none' stroke='%23d22f3c' stroke-width='2.4' opacity='.8'/%3E%3C/svg%3E") center/100%;transform:rotate(-14deg);z-index:3}
+.article-content.th5 figcaption{font:18px Seolnong,var(--font,sans-serif)!important;color:#b3263a!important;margin-top:6px}
+.article-content .bedcard{display:none}
+.article-content.th4 .bedcard{display:grid}
+
+
+/* ============ 로그 꾸미기 (대본 기본 · 기록지 · 소설) + 글마다 프사 ============ */
+.article-content.lg .lg-act{font-style:normal;color:#a77f88;font-size:.92em}
+.article-content.lg .lg-t{margin:6px 0}
+.article-content.lg .lg-av img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;border-radius:inherit;display:block}
+.article-content.lg .lg-av{overflow:hidden}
+.article-content.lg.lg-box.lg2{background:#fff;border:2px solid #2b1d20;border-radius:6px;padding:16px 14px!important;position:relative}
+.article-content.lg.lg-box.lg2:before{content:"SCRIPT · LOVE WARD #0413";display:block;font:900 10px sans-serif;letter-spacing:3px;color:#d22f3c;border-bottom:2px solid #2b1d20;padding-bottom:8px;margin-bottom:10px}
+.article-content.lg.lg2 .lg-n{margin:12px 0;padding:0 4px 0 18px;position:relative;color:#6b4a52;font-size:13.5px;font-style:italic}
+.article-content.lg.lg2 .lg-n:before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:3px;background:#f2bcc5;border-radius:2px}
+.article-content.lg.lg2 .lg-d{display:grid;grid-template-columns:70px 1fr;gap:10px;margin:7px 0;align-items:baseline}
+.article-content.lg.lg2 .lg-av{display:none}
+.article-content.lg.lg2 .lg-b{display:contents}
+.article-content.lg.lg2 .lg-nm{text-align:right;font-size:12px;letter-spacing:1px;color:#d22f3c;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.article-content.lg.lg2 .lg-c1 .lg-nm,.article-content.lg.lg2 .lg-c3 .lg-nm{color:#2f5fa8}
+.article-content.lg.lg2 .lg-tx{border-left:1px dashed #e7cfd5;padding-left:10px;font-size:14.5px}
+.article-content.lg.lg2 figure img{max-width:76%;margin:0 auto;border:1px solid #2b1d20;padding:5px;background:#fff}
+.article-content.lg.lg2 figcaption{font:italic 11px sans-serif!important}
+.article-content.lg.lg-box.lg3{border:2px solid #d22f3c;border-radius:10px;padding:0!important;overflow:hidden;background:#fff}
+.article-content.lg.lg-box.lg3:before{content:"✚ 진료 대화 기록지 · CONVERSATION RECORD";display:block;background:#d22f3c;color:#fff;font:900 11px sans-serif;letter-spacing:1.5px;padding:9px 12px}
+.article-content.lg.lg-box.lg3>*{margin-left:0!important;margin-right:0!important}
+.article-content.lg.lg3 .lg-n{background:#fff7f9;border-bottom:1px solid #f6d3db;padding:8px 12px;font-size:12.5px;color:#8a6b73}
+.article-content.lg.lg3 .lg-n span:before{content:"※ 관찰 · ";color:#d22f3c;font-weight:900}
+.article-content.lg.lg3 .lg-d{display:grid;grid-template-columns:34px 64px 1fr;gap:8px;align-items:center;border-bottom:1px solid #f6d3db;padding:8px 12px;margin:0}
+.article-content.lg.lg3 .lg-av{width:30px;height:30px;border-radius:6px;background:#f6d3db center 12%/cover}
+.article-content.lg.lg3 .lg-ini{display:grid;place-items:center;font-style:normal;font-weight:900;color:#d22f3c}
+.article-content.lg.lg3 .lg-b{display:contents}
+.article-content.lg.lg3 .lg-nm{font-size:11.5px;font-weight:900;color:#d22f3c;border-right:1px solid #f2bcc5;padding-right:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.article-content.lg.lg3 .lg-c1 .lg-nm,.article-content.lg.lg3 .lg-c3 .lg-nm{color:#2f5fa8}
+.article-content.lg.lg3 .lg-tx{font-size:14px}
+.article-content.lg.lg3 figure{padding:12px;border-bottom:1px solid #f6d3db;margin:0!important}
+.article-content.lg.lg3 figure img{max-width:70%;margin:0 auto;border-radius:8px}
+.article-content.lg.lg3 figcaption{font-size:11px!important}
+.article-content.lg.lg-box.lg5{background:#fffdf9;border-radius:6px;padding:20px 18px!important;border:1px solid #f1e3d6;box-shadow:0 3px 0 #f6e9dd}
+.article-content.lg.lg5 .lg-n{font-size:14.5px;line-height:1.95;color:#4a3a3e;text-indent:1em;margin:12px 0}
+.article-content.lg.lg5 .lg-d{margin:10px 0 10px 1em}
+.article-content.lg.lg5 .lg-av{display:none}
+.article-content.lg.lg5 .lg-b{display:block}
+.article-content.lg.lg5 .lg-nm{display:block;font-size:10.5px;letter-spacing:2px;color:#d22f3c;font-weight:900;margin-bottom:1px}
+.article-content.lg.lg5 .lg-c1 .lg-nm,.article-content.lg.lg5 .lg-c3 .lg-nm{color:#2f5fa8}
+.article-content.lg.lg5 .lg-tx{font-size:15px;color:#2b1d20}
+.article-content.lg.lg5 .lg-tx:before{content:"“";color:#e8768a;font-family:Georgia,serif;font-size:1.2em;margin-right:1px}
+.article-content.lg.lg5 .lg-tx:after{content:"”";color:#e8768a;font-family:Georgia,serif;font-size:1.2em;margin-left:1px}
+.article-content.lg.lg5 figure img{max-width:72%;margin:0 auto;background:#fff;padding:6px;box-shadow:0 3px 8px rgba(74,59,64,.14)}
+.article-content.lg.lg5 figcaption{font:17px Seolnong,var(--font,sans-serif)!important;color:#6b4a52!important}
+.article-content.lg.lg-hasav.lg2 .lg-d{grid-template-columns:28px 60px 1fr}
+.article-content.lg.lg-hasav.lg2 .lg-av{display:block;width:26px;height:26px;border-radius:50%;border:1.5px solid #f2bcc5;align-self:center;background:#fde3ea}
+.article-content.lg.lg-hasav.lg2 .lg-ini{display:grid;place-items:center;font-style:normal;font-weight:900;font-size:11px;color:#d22f3c}
+.article-content.lg.lg-hasav.lg5 .lg-d{display:flex;gap:9px;align-items:flex-start}
+.article-content.lg.lg-hasav.lg5 .lg-av{display:block;width:34px;height:34px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1.5px #f2bcc5;background:#fde3ea;margin-top:2px}
+.article-content.lg.lg-hasav.lg5 .lg-ini{display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px;color:#d22f3c}
+.article-content.lg.lg-hasav.lg2 .lg-nm{text-align:left}
+.article-content.lg.lg-box.lg3>p,.article-content.lg.lg-box.lg3>.lg-t,.article-content.lg.lg-box.lg3>h2,.article-content.lg.lg-box.lg3>h3,.article-content.lg.lg-box.lg3>blockquote{padding:8px 12px;margin:0!important}
+.article-content.lg.lg-box.lg5>p{text-indent:1em;line-height:2;color:#3a2a2e;margin:0 0 1.1em}
+.article-content.lg.lg-box.lg5>p:first-child::first-letter{font-size:1.6em;color:#d22f3c;font-weight:900}
+.article-content.lg.lg-box.lg3>p{line-height:1.9}
+.article-content.lg.lg-box.lg2>p{line-height:1.9}
+
+/* 아래 버튼줄 · 창 */
+.bot{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#000;border-top:1px solid var(--ln)}
+.bot>div{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:6px;height:60px;padding:0 14px env(safe-area-inset-bottom)}
+.cnt{flex:1;font:italic 13px "Cormorant Garamond",serif;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb{height:38px;padding:0 12px;border:1px solid #555;font-size:13.5px;white-space:nowrap}
+.bb.blk{color:#fff;border-color:#fff;letter-spacing:2px;padding:0 14px}
+.bb.blk:hover{background:#fff;color:#000}
+.ov{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.7)}
+.ov.on{display:flex}
+.sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:#000;border-top:2px solid var(--ln);padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 14px;font:italic 500 20px "Cormorant Garamond",serif;display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--ln)}
+.sheet h3 button{width:36px;height:36px;font-size:16px;color:var(--mu);font-style:normal}
+.grp{margin-bottom:16px}
+.grp>span{display:block;font-size:12.5px;color:var(--mu);margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{min-height:38px;padding:0 12px;border:1px solid #444;font-size:13.5px}
+.opt.on{border-color:#fff;background:#fff;color:#000}
+.opt i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border:1px solid #666}
+.sheet input[type=text],.sheet input[type=number]{width:100%;height:42px;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--fg);padding:0 2px;font:16px "Pretendard","Noto Sans KR",sans-serif;outline:0}
+.two{display:flex;gap:12px}.two>div{flex:1}
+.only-b,.only-l{display:none}
+.sheet[data-e=bible] .only-b,.sheet[data-e=love] .only-l{display:block}
+.pf{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.pf div{display:flex;align-items:center;gap:8px;border:1px solid #333;padding:4px 8px 4px 4px;font-size:13px}
+.pf img{width:34px;height:34px;object-fit:cover;object-position:50% 12%}
+.pf button{color:var(--mu);min-width:28px;min-height:28px}
+.pfadd{display:flex;gap:8px;align-items:center}
+.pfadd input[type=text]{flex:1}
+.pfadd label{display:flex;align-items:center;justify-content:center;height:40px;padding:0 12px;border:1px solid #fff;font-size:13.5px;white-space:nowrap;cursor:pointer}
+.res img{display:block;width:100%;height:auto;margin:4px 0 10px}
+.res p{margin:0 0 12px;font-size:13px;color:var(--mu);text-align:center}
+.res .acts{display:flex;gap:8px}
+.res .acts>*{flex:1;display:flex;align-items:center;justify-content:center;height:44px;border:1px solid #555;font-size:14px;text-decoration:none;color:var(--fg)}
+.wait{padding:40px 0;text-align:center;color:var(--mu);font-style:italic}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:50;background:#fff;color:#000;font-size:13px;padding:7px 14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+
+/* ===== 방 나누기 ===== */
+.rooms{display:flex;gap:0;margin:-8px 0 22px;border-bottom:1px solid #333}
+.rooms button{height:44px;padding:0 16px;font:italic 16px "Cormorant Garamond","Nanum Myeongjo",serif;color:var(--mu);letter-spacing:.04em}
+.rooms button i{font-style:normal;color:#8a1c1c;margin-right:4px}
+.rooms button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -2px 0 #fff}
+html[data-room="1"] .only-s,html:not([data-room="1"]) .only-z{display:none!important}
+
+/* ===== 絶対常数 병원 방 — 러브 병동 스킨 ===== */
+html[data-room="1"]{color-scheme:light;--fg:#4a3b40;--ln:#f2bcc5;--mu:#b08a93}
+html[data-room="1"],html[data-room="1"] body{background:#fbf3f5}
+html[data-room="1"] .rooms{border-color:#f2d3da}
+html[data-room="1"] .rooms button{font:600 14px "Pretendard","Noto Sans KR",sans-serif;color:#b08a93}
+html[data-room="1"] .rooms button i{color:#d22f3c}
+html[data-room="1"] .rooms button[aria-pressed=true]{color:#d22f3c;box-shadow:inset 0 -3px 0 #d22f3c}
+html[data-room="1"] .h-title{position:relative;align-items:center;border:2px solid #f0c3cd;border-radius:14px;background:#fff;padding:18px 18px 16px 70px;box-shadow:0 3px 0 #f6dbe1;font:900 22px "Pretendard","Noto Sans KR",sans-serif;color:#2b1d20}
+html[data-room="1"] .h-title .cap{position:absolute;left:16px;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:#d22f3c;box-shadow:inset 0 0 0 3px #fff,0 0 0 2px #d22f3c}
+html[data-room="1"] .h-title .cap::before,html[data-room="1"] .h-title .cap::after{content:"";position:absolute;left:50%;top:50%;background:#fff;border-radius:2px;transform:translate(-50%,-50%)}
+html[data-room="1"] .h-title .cap::before{width:20px;height:6px}html[data-room="1"] .h-title .cap::after{width:6px;height:20px}
+html[data-room="1"] .h-title small{font:900 10px sans-serif;letter-spacing:2px;color:#fff;background:#b9b1b4;padding:5px 10px 6px;border-radius:7px 7px 11px 11px;box-shadow:inset 0 -3px 0 #9a9195}
+html[data-room="1"] .h-title::after{content:"";position:absolute;right:16px;top:-12px;width:70px;height:24px;transform:rotate(8deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 62 22'%3E%3Crect x='1' y='1' width='60' height='20' rx='10' fill='%23f1c8a3' stroke='%23d9a67c'/%3E%3Crect x='20' y='4' width='22' height='14' rx='3' fill='%23e6b48c'/%3E%3Cg fill='%23d9a67c'%3E%3Ccircle cx='9' cy='8' r='1'/%3E%3Ccircle cx='13' cy='14' r='1'/%3E%3Ccircle cx='49' cy='8' r='1'/%3E%3Ccircle cx='53' cy='14' r='1'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+html[data-room="1"] .h-info{border:0;padding:16px 4px;font-size:14px}
+html[data-room="1"] .h-info .u{color:#d22f3c;font-weight:800}
+html[data-room="1"] .h-menu{gap:6px;margin-top:6px}
+html[data-room="1"] .h-menu button{min-height:34px;padding:0 13px;border:2px solid #f2bcc5;border-radius:17px;background:#fff;color:#d22f3c;font-weight:700;font-size:13px}
+html[data-room="1"] .h-menu button+button::before{content:none}
+html[data-room="1"] .top{background:#fff;border:2px solid #f0c3cd;border-radius:12px;padding:0 6px;box-shadow:0 3px 0 #f6dbe1}
+html[data-room="1"] .tb{color:#6b4a52;border-radius:8px}
+html[data-room="1"] .tb:hover{background:#fde3ea}
+html[data-room="1"] .tb.sel,html[data-room="1"] .tb.tx{font:600 13px "Pretendard",sans-serif;border:1.5px solid #f2bcc5;border-radius:15px;color:#d22f3c}
+html[data-room="1"] .sep{background:#f2d3da}
+html[data-room="1"] .seg{border-color:#f2d3da;margin-top:10px}
+html[data-room="1"] .seg button{font:700 14px "Pretendard",sans-serif;color:#b08a93;letter-spacing:0}
+html[data-room="1"] .seg button[aria-pressed=true]{color:#d22f3c;box-shadow:inset 0 -3px 0 #d22f3c}
+html[data-room="1"] .pane-w{background:#fff repeating-linear-gradient(transparent 0 calc(1.85em - 1px),#f3d9df calc(1.85em - 1px) 1.85em);border:2px solid #f0c3cd;border-radius:12px;padding:6px 18px 10px 30px;margin-top:16px;position:relative;box-shadow:0 3px 0 #f6dbe1}
+html[data-room="1"] .pane-w::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:2px solid #f4a3b5}
+html[data-room="1"] .ainfo{border-color:#f2d3da;font-weight:700;color:#d22f3c}
+html[data-room="1"] .ainfo span:last-child{font-style:normal;color:#b08a93;font-weight:500}
+html[data-room="1"] .wttl{border-color:#f2d3da;color:#2b1d20;font-weight:800}
+html[data-room="1"] .ed{color:#2b1d20}
+html[data-room="1"] [contenteditable]:empty::before{color:#d8b3bc}
+html[data-room="1"] .tip{color:#9a7a82}html[data-room="1"] .tip b{color:#6b4a52}html[data-room="1"] .tip code{color:#d22f3c;background:#fde3ea;padding:0 4px;border-radius:4px}
+html[data-room="1"] .pop{background:#fff;border:2px solid #f2bcc5;border-radius:12px;color:#4a3b40}
+html[data-room="1"] .pop .ls button+button{border-color:#fbe4ea}
+html[data-room="1"] .pop .gh{color:#d22f3c}
+html[data-room="1"] .sw{border-radius:50%;border-color:#f2d3da}
+html[data-room="1"] .bot{background:#fff;border-top:2px solid #f2bcc5}
+html[data-room="1"] .cnt{font:12.5px "Pretendard",sans-serif;color:#b08a93}
+html[data-room="1"] .bb{border:2px solid #f2bcc5;border-radius:19px;color:#d22f3c;font-weight:700}
+html[data-room="1"] .bb.blk{background:#d22f3c;border-color:#d22f3c;color:#fff;letter-spacing:1px;box-shadow:0 3px 0 #a8202c}
+html[data-room="1"] .ov{background:rgba(74,59,64,.45)}
+html[data-room="1"] .sheet{background:#fff;color:#4a3b40;border-top:0;border-radius:18px 18px 0 0}
+html[data-room="1"] .sheet h3{font:800 17px "Pretendard",sans-serif;color:#d22f3c;border-color:#f2d3da}
+html[data-room="1"] .grp>span{color:#b08a93}
+html[data-room="1"] .opt{border:1.5px solid #f2bcc5;border-radius:18px;color:#6b4a52}
+html[data-room="1"] .opt.on{background:#d22f3c;border-color:#d22f3c;color:#fff}
+html[data-room="1"] .sheet input[type=text],html[data-room="1"] .sheet input[type=number]{color:#2b1d20;border-color:#f2bcc5}
+html[data-room="1"] .pf div{border-color:#f2d3da;border-radius:10px}
+html[data-room="1"] .pfadd label{border:2px solid #d22f3c;color:#d22f3c;border-radius:20px;font-weight:700}
+html[data-room="1"] .res .acts>*{border:2px solid #f2bcc5;border-radius:22px;color:#d22f3c}
+html[data-room="1"] .toast{background:#d22f3c;color:#fff;border-radius:16px}
+html[data-room="1"] .rq-note,html[data-room="1"] .wait{color:#b08a93}
+html[data-room="1"] .out-love{border-radius:12px}
+@media(min-width:900px){html[data-room="1"] .pane-w{margin-top:16px}}
+
+/* ===== 간편 스킨 고르기 줄 ===== */
+.skinbar{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 0 4px}
+.skinbar>div{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.skinbar>div::-webkit-scrollbar{display:none}
+.skinbar b{flex:none;font:500 12px "Pretendard",sans-serif;color:var(--mu);margin-right:2px}
+.chip{flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border:1px solid #444;font-size:13px;white-space:nowrap}
+.chip i{display:inline-block;width:11px;height:11px;border:1px solid #777}
+.chip.on{background:#fff;color:#000;border-color:#fff}
+html[data-room="1"] .chip{border:1.5px solid #f2bcc5;border-radius:16px;background:#fff;color:#6b4a52;font-weight:600}
+html[data-room="1"] .chip.on{background:#d22f3c;border-color:#d22f3c;color:#fff;box-shadow:0 2px 0 #9e1b2a}
+html[data-room="1"] .skinbar b{color:#d22f3c;font-weight:800}
+
+/* ===== 絶対常数 머리 (블로그 스킨 헤더 그대로) ===== */
+html[data-room="1"] body{background:#fbe3ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M20 15h4v5h5v4h-5v5h-4v-5h-5v-4h5z' fill='%23fff' opacity='.9'/%3E%3C/svg%3E")!important}
+.ztape{position:relative;background:#fff;border:18px solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Crect x='3' y='3' width='66' height='66' rx='5' fill='%23f8f1e6' stroke='%239e1b2a' stroke-width='3'/%3E%3Crect x='24' y='24' width='24' height='24' fill='%23fff' stroke='%239e1b2a' stroke-width='2'/%3E%3Cg fill='%23f8f1e6' stroke='%239e1b2a' stroke-width='2.5'%3E%3Crect x='2' y='2' width='20' height='20' rx='4'/%3E%3Crect x='50' y='2' width='20' height='20' rx='4'/%3E%3Crect x='2' y='50' width='20' height='20' rx='4'/%3E%3Crect x='50' y='50' width='20' height='20' rx='4'/%3E%3C/g%3E%3Cg fill='%23d22f3c'%3E%3Cpath d='M10 6h4v4h4v4h-4v4h-4v-4H6v-4h4z'/%3E%3Cpath d='M58 6h4v4h4v4h-4v4h-4v-4h-4v-4h4z'/%3E%3Cpath d='M10 54h4v4h4v4h-4v4h-4v-4H6v-4h4z'/%3E%3Cpath d='M58 54h4v4h4v4h-4v4h-4v-4h-4v-4h4z'/%3E%3Ccircle cx='36' cy='12' r='3.2'/%3E%3Ccircle cx='36' cy='60' r='3.2'/%3E%3Ccircle cx='12' cy='36' r='3.2'/%3E%3Ccircle cx='60' cy='36' r='3.2'/%3E%3C/g%3E%3C/svg%3E") 24 round}
+.zhead{position:relative;z-index:5;text-align:center;padding:26px 14px 20px;margin-bottom:10px}
+.zhead .badge{position:absolute;right:-6px;top:-6px;width:84px;height:84px;animation:zsway 4s ease-in-out infinite;pointer-events:none}
+@keyframes zsway{50%{transform:rotate(-12deg)}}
+@media(prefers-reduced-motion:reduce){.zhead .badge{animation:none}}
+.titlebox2{padding:4px 0 12px;text-align:center}
+.titlebox2 .cap{display:block;width:58px;height:28px;margin:0 auto 4px;transform:rotate(-7deg)}
+.title2{margin:0;font-family:"Noto Sans JP","Noto Sans KR",sans-serif;font-weight:900;line-height:1;font-size:46px;padding:6px 0}
+.title2 span{display:inline-block;color:#2b1d20;text-shadow:3px 0 0 #fff,-3px 0 0 #fff,0 3px 0 #fff,0 -3px 0 #fff,2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 5px 0 #f2a7bf}
+.title2 span:nth-child(4n+1){transform:rotate(-8deg) translateY(4px)}
+.title2 span:nth-child(4n+2){color:#c4222f;transform:rotate(6deg) translateY(-6px) scale(.9)}
+.title2 span:nth-child(4n+3){transform:rotate(-3deg) translateY(2px)}
+.title2 span:nth-child(4n+4){color:#c4222f;transform:rotate(9deg) translateY(-3px) scale(1.08)}
+.band{display:flex;align-items:center;gap:8px;width:min(330px,100%);margin:4px auto 0;padding:5px 10px 5px 6px;border-radius:20px;background:linear-gradient(#f7bccd,#f2a7bf);box-shadow:inset 0 -2px 0 #e48ea9}
+.band .snap{flex:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#f4c2d0 60%,#e48ea9);box-shadow:0 1px 0 #d07894}
+.band .bx{flex:none;display:flex;width:18px;height:18px;padding:3px;border-radius:3px;background:#fff}
+.band .bx svg{width:100%;height:100%}
+.band .bt{flex:1;min-width:0;padding:2px 10px;border-radius:4px;background:#fff;font-size:12px;color:#4a3b40;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band .holes{flex:none;width:22px;height:8px;background:radial-gradient(circle,#e48ea9 2px,transparent 2.5px) 0 0/7px 8px repeat-x}
+.zmenu{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.patch{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:4px 14px 4px 11px;background:#fff;border:2px solid #d22f3c;border-radius:4px;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #f4bcc3;font:900 11px/1.6 Arial,sans-serif;letter-spacing:2px;color:#d22f3c;white-space:nowrap}
+.patch svg{width:10px;height:10px}
+.patch:hover,.patch.warn{background:#d22f3c;color:#fff!important}
+.patch:hover svg path,.patch.warn svg path{fill:#fff}
+@media(max-width:600px){.title2{font-size:40px}.zhead .badge{width:60px;height:60px;right:-10px;top:-14px}.patch{padding:3px 9px;letter-spacing:1px;font-size:10px}}
+
+/* ===== 絶対常数 글 화면 (MEDICAL CHART, 블로그 스킨 그대로) ===== */
+.out-love{--font:"Pretendard","Noto Sans KR",sans-serif;--red:#d22f3c;--dred:#9e1b2a;--pink:#f2a7bf;--pink2:#f7c6d5;--pale:#fde9ef;--ink:#4a3b40;--mute:#a88f97;
+ background:#fbe3ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M20 15h4v5h5v4h-5v5h-4v-5h-5v-4h5z' fill='%23fff' opacity='.9'/%3E%3C/svg%3E");padding:34px 16px 22px;color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.7}
+.zcard{position:relative;background:#fff;border-radius:14px;padding:20px 18px;box-shadow:0 3px 0 #f2c4d2}
+.zcard .h2{display:flex;align-items:center;gap:8px;font:900 12px Arial,sans-serif;letter-spacing:3px;color:var(--red);padding-bottom:10px;margin-bottom:12px;border-bottom:2px dashed var(--pink2)}
+.zcard .h2 svg{flex:none;width:16px;height:16px}
+.zcard .stk{position:absolute;pointer-events:none;filter:drop-shadow(0 2px 1px #0000001f)}
+.zcard .stk-tape{width:110px;height:36px;left:50%;top:-18px;margin-left:-55px;transform:rotate(-3deg)}
+.zchart .stamp{position:absolute;right:20px;top:24px;padding:6px 10px;border:3px double var(--red);border-radius:6px;color:var(--red);font-size:16px;letter-spacing:6px;transform:rotate(12deg);opacity:.85;font-weight:700;pointer-events:none}
+.rec{display:grid;grid-template-columns:90px 1fr;row-gap:6px;font-size:13px;margin:0}
+.rec dt{color:var(--mute);letter-spacing:1px}
+.rec dd{margin:0;border-bottom:1px dotted var(--pink2);min-width:0}
+.rec dd.t{font-size:18px;font-weight:600;color:var(--ink);padding-right:70px;word-break:keep-all}
+.out-love .article-content{margin-top:18px;padding:18px 4px;font-size:15px;line-height:1.9;word-break:keep-all;overflow-wrap:anywhere}
+.out-love .article-content p{min-height:1em;margin:0}
+.out-love .article-content blockquote{margin:14px 0;padding:10px 14px;border-left:3px solid var(--pink);background:var(--pale)}
+@media(max-width:600px){.zchart .stamp{font-size:12px;right:10px;top:14px}.rec{grid-template-columns:72px 1fr}.rec dd.t{padding-right:54px}}
+
+/* ===== 차트 글자 고치기 ===== */
+.out-love .zchart .stamp{pointer-events:auto;z-index:3}
+.out-love .zlb-tab,.out-love .zlb-bed{z-index:3}
+.out-love [data-z]{outline:0;border-radius:3px;cursor:text;-webkit-user-select:text;user-select:text}
+.out-love [data-z]:focus{background:#fff3a8;box-shadow:0 0 0 2px #fff3a8}
+.out-love .h2 [data-z]:empty::before,.out-love [data-z]:empty::before{content:"　";}
+.article-content.zfix.lg.lg-box.lg2:before,.article-content.zfix.lg.lg-box.lg3:before,.article-content.zfix.th1:after,.article-content.zfix.th4 .bedcard:before{content:none!important}
+.article-content.zfix.th1:before{content:""}
+.zlb-script{display:block;font:900 10px sans-serif;letter-spacing:3px;color:#d22f3c;border-bottom:2px solid #2b1d20;padding-bottom:8px;margin-bottom:10px}
+.zlb-rec{display:block;background:#d22f3c;color:#fff;font:900 11px sans-serif;letter-spacing:1.5px;padding:9px 12px}
+.zlb-tab{white-space:nowrap;position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#b9b1b4;color:#fff;font:900 10px sans-serif;letter-spacing:2px;padding:6px 14px 7px;border-radius:7px 7px 12px 12px;box-shadow:inset 0 -4px 0 #9a9195;z-index:2}
+.zlb-bed{position:absolute;top:-9px;right:12px;background:#d22f3c;color:#fff;font:900 9px sans-serif;letter-spacing:2px;padding:3px 8px;border-radius:8px}
+.article-content.zfix.lg.lg3 .lg-n span:before{content:var(--zobs,"※ 관찰 · ")}
+.out-love .zlb-rec:focus,.out-love .zlb-bed:focus,.out-love .zlb-tab:focus{color:#2b1d20}
+
+/* ===== 사진 · 프사 맞추기 ===== */
+.ed .pic{margin:10px 0;cursor:pointer;width:100%}
+.ed .pic img{display:block;max-width:100%;height:auto;outline:1px solid #444}
+.ed .pic[data-w="50"]{width:50%}.ed .pic[data-w="75"]{width:75%}
+.bp-fig{margin:12px auto 14px;max-width:100%}
+.bp-fig img{display:block;width:100%;height:auto;box-shadow:0 0 0 .6px var(--ink)}
+.out-love .article-content figure{margin:16px auto}
+.out-love .article-content figure img{display:block;max-width:100%;height:auto}
+.out-love .lg-av{cursor:pointer}
+.crop input[type=text]{width:100%;height:42px;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--fg);font:16px "Pretendard","Noto Sans KR",sans-serif;outline:0;margin-bottom:14px}
+.cstage{position:relative;width:min(280px,76vw);aspect-ratio:1;margin:0 auto;overflow:hidden;background:#222 repeating-conic-gradient(#2c2c2c 0 25%,#222 0 50%) 0 0/20px 20px;touch-action:none;cursor:grab;border-radius:6px}
+.cstage img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.cmask{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 400px rgba(0,0,0,.45);outline:2px solid #fff;outline-offset:-2px;pointer-events:none}
+.chint{text-align:center;font-size:12px;color:var(--mu);margin:10px 0 4px}
+.crow{display:flex;align-items:center;gap:10px;margin:6px auto 14px;width:min(300px,90%)}
+.crow input{flex:1;accent-color:#d22f3c}
+.cbtns{display:flex;gap:8px}
+.cbtn{flex:1;display:flex;align-items:center;justify-content:center;height:44px;border:1px solid #555;font-size:14px;cursor:pointer}
+.cbtn.blk{border-color:#fff}
+html[data-room="1"] .crop input[type=text]{color:#2b1d20;border-color:#f2bcc5}
+html[data-room="1"] .cstage{background:#fde9ef repeating-conic-gradient(#fbdbe4 0 25%,#fde9ef 0 50%) 0 0/20px 20px}
+html[data-room="1"] .cmask{box-shadow:0 0 0 400px rgba(255,255,255,.6);outline-color:#d22f3c}
+html[data-room="1"] .cbtn{border:2px solid #f2bcc5;border-radius:22px;color:#d22f3c;font-weight:700}
+html[data-room="1"] .cbtn.blk{background:#d22f3c;border-color:#d22f3c;color:#fff}
+html[data-room="1"] .ed .pic img{outline-color:#f2bcc5}
+.pfimg{display:block;padding:0}
+
+/* ===== 자유 크기 ===== */
+.szbox{width:min(300px,84vw);padding:4px 6px 6px}
+.szrow{display:flex;align-items:center;gap:8px;padding:6px 8px}
+.szrow input{flex:1;accent-color:#d22f3c}
+.szrow b{min-width:30px;text-align:center;font-weight:600}
+.szrow button{width:36px;height:36px;border:1px solid #555;font-size:18px;flex:none}
+.szq{display:flex;flex-wrap:wrap;gap:4px;padding:4px 8px}
+.szq button{min-width:38px;height:32px;border:1px solid #444;font-size:13px}
+html[data-room="1"] .szrow button,html[data-room="1"] .szq button{border:1.5px solid #f2bcc5;border-radius:16px;color:#d22f3c;font-weight:700}
+.gsz{display:flex;align-items:center;gap:6px}
+.gsz span{min-width:36px;text-align:center;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <nav class="rooms" id="rooms"><button type="button" data-r="0"><i>†</i> Sang du Christ !</button><button type="button" data-r="1"><i>✚</i> 絶対常数</button></nav>
+ <div class="only-s">
+ <div class="h-title"><span>Sang du Christ !</span><small>— excerpta —</small></div>
+ <div class="h-info"><div>Info :</div><div><div class="u">발췌 노트</div><div class="h-menu"><button type="button" id="setB">Décor</button><button type="button" id="saveB">Imago</button><button type="button" id="newB">Nouveau</button></div></div></div>
+ </div>
+ <div class="ztape zhead only-z"><svg class="badge" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="zta" d="M18 50a32 32 0 0 1 64 0" fill="none"/><path id="ztb" d="M14 50a36 36 0 0 0 72 0" fill="none"/></defs><circle cx="50" cy="50" r="48" fill="#fde9ef" stroke="#f2a7bf" stroke-width="2"/><path d="M42 30h16v12h12v16H58v12H42V58H30V42h12z" fill="#d22f3c"/><text font-family="Arial Black,Arial" font-weight="900" font-size="13" fill="#9e1b2a" letter-spacing="1"><textPath href="#zta" startOffset="50%" text-anchor="middle">LOVE SICK</textPath></text><text font-family="Arial Black,Arial" font-weight="900" font-size="12" fill="#9e1b2a" letter-spacing="1"><textPath href="#ztb" startOffset="50%" text-anchor="middle">PATIENT</textPath></text></svg>
+  <div class="titlebox2"><svg class="cap" viewBox="0 0 64 30" aria-hidden="true"><path d="M3 25Q32 31 61 25L56 5Q32-1 8 5Z" fill="#fff" stroke="#d22f3c" stroke-width="2.2" stroke-linejoin="round"/><path d="M29.5 6.5h5v5h5v5h-5v5h-5v-5h-5v-5h5z" fill="#d22f3c"/></svg><h1 class="title2" id="zTitle">絶対常数</h1></div>
+  <div class="band"><i class="snap"></i><span class="bx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#d22f3c"/></svg></span><span class="bt">발췌 차트실 · LOVE WARD 0413</span><i class="holes"></i></div>
+  <nav class="zmenu"><button type="button" class="patch" id="zSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#d22f3c"/></svg>CHART</button><button type="button" class="patch" id="zSave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#d22f3c"/></svg>SAVE</button><button type="button" class="patch" id="zNew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#d22f3c"/></svg>NEW</button></nav>
+ </div>
+</header>
+<div class="top"><div class="tools" id="tools">
+ <button type="button" class="tb sel" data-pop="font" id="fontB">글꼴</button>
+ <button type="button" class="tb sel" data-pop="size" id="sizeB">크기</button>
+ <span class="sep"></span>
+ <button type="button" class="tb" data-c="bold" title="굵게"><b style="font-size:16px">B</b></button>
+ <button type="button" class="tb" data-c="italic" title="기울임"><i style="font:italic 16px serif">I</i></button>
+ <button type="button" class="tb" data-c="underline" title="밑줄"><u>U</u></button>
+ <button type="button" class="tb" data-c="strikeThrough" title="취소선"><s>S</s></button>
+ <button type="button" class="tb" data-pop="color" title="글자색" style="flex-direction:column;gap:0"><span style="line-height:1">A</span><span class="cv" id="cvA" style="background:#8a1c1c"></span></button>
+ <button type="button" class="tb" data-pop="hl" title="형광펜" style="flex-direction:column;gap:0"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/></svg><span class="cv" id="cvH" style="background:#f3d27a"></span></button>
+ <span class="sep"></span>
+ <button type="button" class="tb tx only-s" data-pop="verse"><b>✠</b>구절·시</button>
+ <button type="button" class="tb tx only-s" data-c="tr" title="줄 맨 앞에 = 넣기/빼기">= 번역줄</button>
+ <button type="button" class="tb tx only-s" data-c="nn" title="줄 맨 앞에 ~ 넣기/빼기">~ 번호 빼기</button>
+ <button type="button" class="tb tx only-z" data-c="act" title="고른 글자를 *지문* 으로">*지문*</button>
+ <span class="sep"></span>
+ <button type="button" class="tb" data-pop="align" title="정렬"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h10"/></svg></button>
+ <label class="tb" title="사진 넣기" id="picB"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" id="picF" accept="image/*" hidden></label>
+ <button type="button" class="tb" data-c="quote" title="인용"><svg viewBox="0 0 24 24"><path d="M7 7h4v4c0 3-1 5-4 6M14 7h4v4c0 3-1 5-4 6"/></svg></button>
+ <button type="button" class="tb" data-c="removeFormat" title="서식 지우기"><svg viewBox="0 0 24 24"><path d="M6 5h12M12 5l-3 14M4 20L20 4"/></svg></button>
+ <button type="button" class="tb" data-c="undo" title="되돌리기"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-3"/></svg></button>
+ <button type="button" class="tb" data-c="redo" title="다시 하기"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H9a5 5 0 000 10h3"/></svg></button>
+</div></div>
+<div class="seg"><button type="button" data-m="w" aria-pressed="true"><span class="only-s">✎ Scribere · 쓰기</span><span class="only-z">✎ 기록하기</span></button><button type="button" data-m="v" aria-pressed="false"><span class="only-s">✠ Legere · 보기</span><span class="only-z">✚ 열람하기</span></button></div>
+
+<div class="skinbar" id="skinbar"></div>
+<div class="panes" id="panes" data-m="w">
+ <section class="pane-w">
+  <div class="ainfo"><span id="dLbl">Liber :</span><span id="today"></span></div>
+  <div class="wttl" id="ttl" contenteditable="true" data-ph="제목"></div>
+  <div class="ed" id="ed" contenteditable="true" data-ph="여기에 글을 붙여넣거나 쓰세요."></div>
+  <p class="tip" id="tipB">성경 책장 규칙 — 줄 하나에 <code>구절.</code> <code>구절 사랑 연인.</code> <code>구절 죽음.</code> <code>구절 시편 23:4.</code> <code>시.</code> <code>시 사랑 이별.</code> 을 쓰면 그 자리에 무작위 구절·시가 들어가요. 맨 위 줄이면 제목 아래, 가운데면 붉은 세로줄, 맨 끝이면 맺음(AMEN). 줄 앞 <code>=</code> 번역줄, <code>~</code> 번호 빼기, “따옴표 대사”는 붉게.</p>
+  <p class="tip" id="tipL">러브 병동 규칙 — 지문은 <code>*별표로 감싸기*</code>, 대사는 <code>이름: 대사</code>, 대사 안 <code>*별표*</code>는 흐린 행동 글씨. 프사는 꾸미기에서 이름과 사진을 넣어요.</p>
+ </section>
+ <section class="pane-v">
+  <div class="vwrap"><div id="card"></div></div>
+  <p class="rq-note only-z" id="vnote">차트 안 글자(MEDICAL CHART, 面会謝絶, 진료 기록·입원일·병동, BED CARD 칸, SCRIPT 머리말 등)는 눌러서 바로 고칠 수 있어요</p>
+ </section>
+</div>
+</div>
+
+<div class="bot"><div><span class="cnt" id="cnt">0자</span><button type="button" class="bb only-s" id="rollB">✠ 다시 뽑기</button><button type="button" class="bb" id="setB2">꾸미기</button><button type="button" class="bb blk" id="saveB2"><span class="only-s">† 저장</span><span class="only-z">✚ 저장</span></button></div></div>
+<div class="pop" id="pop"></div>
+
+<div class="ov" id="setOv"><div class="sheet" id="sheet">
+ <h3><span class="only-s">Décor · 꾸미기</span><span class="only-z">✚ 차트 꾸미기</span> <button type="button" data-close aria-label="닫기">✕</button></h3>
+ <div class="only-b">
+  <div class="two grp"><div><span>카테고리 (머리글·제목 위)</span><input type="text" id="catIn"></div><div style="flex:.45"><span>장 번호</span><input type="number" id="noIn" min="1" max="3999"></div></div>
+  <div class="grp"><span>종이</span><div class="opts" id="pO"></div></div>
+  <div class="grp"><span>본문 글꼴 (한글 성경체)</span><div class="opts" id="bfO"></div></div>
+  <div class="grp"><span>제목·머리글·첫 글자 글꼴 (중세 서체는 로마자에만 나오고 한글은 명조로)</span><div class="opts" id="hfO"></div></div>
+  <div class="grp"><span>맨 아래 출처 · 서명 (비우면 안 나와요)</span><input type="text" id="sigIn" placeholder="예: — Rosalie, III"></div>
+ </div>
+ <div class="only-l">
+  <div class="grp"><span>병동 이름 (차트의 '병동' 칸)</span><input type="text" id="wardIn" placeholder="러브 병동"></div>
+  <div class="grp"><span>종이</span><div class="opts" id="lpO"></div></div>
+  <div class="grp"><span>로그 모양 (자동 = 대사가 있을 때만 대본)</span><div class="opts" id="lgO"></div></div>
+  <div class="grp"><span>글마다 프사 (이름은 대사의 이름과 똑같이)</span><div class="pf" id="pfL"></div>
+   <div class="pfadd"><input type="text" id="pfN" placeholder="이름 (예: 미나진)"><label>사진 고르기<input type="file" id="pfF" accept="image/*" hidden></label></div>
+   <p class="tip" style="margin-top:6px">사진을 누르면 다시 맞출 수 있어요. 차트에서 동그란 프사 칸을 눌러도 돼요.</p></div>
+ </div>
+ <div class="grp"><span>이미지 모양</span><div class="opts" id="ratO"></div></div>
+ <div class="grp only-l"><span>차트 문구 (눌러서 고친 글자들)</span><div class="opts"><button type="button" class="opt" id="zReset">처음 문구로 되돌리기</button></div></div>
+ <div class="grp only-l"><span>기록지의 관찰 머리말</span><input type="text" id="obsIn" placeholder="※ 관찰 · "></div>
+</div></div>
+<div class="ov" id="resOv"><div class="sheet res" id="res"></div></div>
+<div class="ov" id="cropOv"><div class="sheet crop">
+ <h3><span>프사 맞추기</span><button type="button" data-cclose aria-label="닫기">✕</button></h3>
+ <input type="text" id="cropN" placeholder="이름 (대사의 이름과 똑같이, 예: 미나진)">
+ <div class="cstage" id="cStage"><img id="cImg" alt="" draggable="false"><i class="cmask"></i></div>
+ <p class="chint">한 손가락으로 끌어서 옮기고, 두 손가락으로 벌려서 확대해요</p>
+ <div class="crow"><span>−</span><input type="range" id="cZoom" min="100" max="500" value="100" aria-label="확대"><span>＋</span></div>
+ <div class="cbtns"><label class="cbtn">다른 사진<input type="file" id="cFile" accept="image/*" hidden></label><button type="button" class="cbtn" data-cclose>취소</button><button type="button" class="cbtn blk" id="cSave">✚ 프사로 저장</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t="undefined"!=typeof globalThis?globalThis:t||self).htmlToImage={})}(this,(function(t){"use strict";function e(t,e,n,r){return new(n||(n=Promise))((function(i,o){function u(t){try{a(r.next(t))}catch(t){o(t)}}function c(t){try{a(r.throw(t))}catch(t){o(t)}}function a(t){var e;t.done?i(t.value):(e=t.value,e instanceof n?e:new n((function(t){t(e)}))).then(u,c)}a((r=r.apply(t,e||[])).next())}))}function n(t,e){var n,r,i,o,u={label:0,sent:function(){if(1&i[0])throw i[1];return i[1]},trys:[],ops:[]};return o={next:c(0),throw:c(1),return:c(2)},"function"==typeof Symbol&&(o[Symbol.iterator]=function(){return this}),o;function c(c){return function(a){return function(c){if(n)throw new TypeError("Generator is already executing.");for(;o&&(o=0,c[0]&&(u=0)),u;)try{if(n=1,r&&(i=2&c[0]?r.return:c[0]?r.throw||((i=r.return)&&i.call(r),0):r.next)&&!(i=i.call(r,c[1])).done)return i;switch(r=0,i&&(c=[2&c[0],i.value]),c[0]){case 0:case 1:i=c;break;case 4:return u.label++,{value:c[1],done:!1};case 5:u.label++,r=c[1],c=[0];continue;case 7:c=u.ops.pop(),u.trys.pop();continue;default:if(!(i=u.trys,(i=i.length>0&&i[i.length-1])||6!==c[0]&&2!==c[0])){u=0;continue}if(3===c[0]&&(!i||c[1]>i[0]&&c[1]<i[3])){u.label=c[1];break}if(6===c[0]&&u.label<i[1]){u.label=i[1],i=c;break}if(i&&u.label<i[2]){u.label=i[2],u.ops.push(c);break}i[2]&&u.ops.pop(),u.trys.pop();continue}c=e.call(t,u)}catch(t){c=[6,t],r=0}finally{n=i=0}if(5&c[0])throw c[1];return{value:c[0]?c[1]:void 0,done:!0}}([c,a])}}}var r,i=(r=0,function(){return r+=1,"u".concat("0000".concat((Math.random()*Math.pow(36,4)<<0).toString(36)).slice(-4)).concat(r)});function o(t){for(var e=[],n=0,r=t.length;n<r;n++)e.push(t[n]);return e}var u=null;function c(t){return void 0===t&&(t={}),u||(u=t.includeStyleProperties?t.includeStyleProperties:o(window.getComputedStyle(document.documentElement)))}function a(t,e){var n=(t.ownerDocument.defaultView||window).getComputedStyle(t).getPropertyValue(e);return n?parseFloat(n.replace("px","")):0}function s(t,e){void 0===e&&(e={});var n,r,i,o=e.width||(r=a(n=t,"border-left-width"),i=a(n,"border-right-width"),n.clientWidth+r+i),u=e.height||function(t){var e=a(t,"border-top-width"),n=a(t,"border-bottom-width");return t.clientHeight+e+n}(t);return{width:o,height:u}}var l=16384;function f(t,e){return void 0===e&&(e={}),t.toBlob?new Promise((function(n){t.toBlob(n,e.type?e.type:"image/png",e.quality?e.quality:1)})):new Promise((function(n){for(var r=window.atob(t.toDataURL(e.type?e.type:void 0,e.quality?e.quality:void 0).split(",")[1]),i=r.length,o=new Uint8Array(i),u=0;u<i;u+=1)o[u]=r.charCodeAt(u);n(new Blob([o],{type:e.type?e.type:"image/png"}))}))}function h(t){return new Promise((function(e,n){var r=new Image;r.onload=function(){r.decode().then((function(){requestAnimationFrame((function(){return e(r)}))}))},r.onerror=n,r.crossOrigin="anonymous",r.decoding="async",r.src=t}))}function d(t){return e(this,void 0,void 0,(function(){return n(this,(function(e){return[2,Promise.resolve().then((function(){return(new XMLSerializer).serializeToString(t)})).then(encodeURIComponent).then((function(t){return"data:image/svg+xml;charset=utf-8,".concat(t)}))]}))}))}function v(t,r,i){return e(this,void 0,void 0,(function(){var e,o,u;return n(this,(function(n){return e="http://www.w3.org/2000/svg",o=document.createElementNS(e,"svg"),u=document.createElementNS(e,"foreignObject"),o.setAttribute("width","".concat(r)),o.setAttribute("height","".concat(i)),o.setAttribute("viewBox","0 0 ".concat(r," ").concat(i)),u.setAttribute("width","100%"),u.setAttribute("height","100%"),u.setAttribute("x","0"),u.setAttribute("y","0"),u.setAttribute("externalResourcesRequired","true"),o.appendChild(u),u.appendChild(t),[2,d(o)]}))}))}var p=function(t,e){if(t instanceof e)return!0;var n=Object.getPrototypeOf(t);return null!==n&&(n.constructor.name===e.name||p(n,e))};function g(t,e,n,r){var i=".".concat(t,":").concat(e),o=n.cssText?function(t){var e=t.getPropertyValue("content");return"".concat(t.cssText," content: '").concat(e.replace(/'|"/g,""),"';")}(n):function(t,e){return c(e).map((function(e){var n=t.getPropertyValue(e),r=t.getPropertyPriority(e);return"".concat(e,": ").concat(n).concat(r?" !important":"",";")})).join(" ")}(n,r);return document.createTextNode("".concat(i,"{").concat(o,"}"))}function m(t,e,n,r){var o=window.getComputedStyle(t,n),u=o.getPropertyValue("content");if(""!==u&&"none"!==u){var c=i();try{e.className="".concat(e.className," ").concat(c)}catch(t){return}var a=document.createElement("style");a.appendChild(g(c,n,o,r)),e.appendChild(a)}}var w="application/font-woff",y="image/jpeg",b={woff:w,woff2:w,ttf:"application/font-truetype",eot:"application/vnd.ms-fontobject",png:"image/png",jpg:y,jpeg:y,gif:"image/gif",tiff:"image/tiff",svg:"image/svg+xml",webp:"image/webp"};function S(t){var e=function(t){var e=/\.([^./]*?)$/g.exec(t);return e?e[1]:""}(t).toLowerCase();return b[e]||""}function E(t){return-1!==t.search(/^(data:)/)}function x(t,e){return"data:".concat(e,";base64,").concat(t)}function C(t,r,i){return e(this,void 0,void 0,(function(){var e,o;return n(this,(function(n){switch(n.label){case 0:return[4,fetch(t,r)];case 1:if(404===(e=n.sent()).status)throw new Error('Resource "'.concat(e.url,'" not found'));return[4,e.blob()];case 2:return o=n.sent(),[2,new Promise((function(t,n){var r=new FileReader;r.onerror=n,r.onloadend=function(){try{t(i({res:e,result:r.result}))}catch(t){n(t)}},r.readAsDataURL(o)}))]}}))}))}var P={};function R(t,r,i){return e(this,void 0,void 0,(function(){var e,o,u,c,a;return n(this,(function(n){switch(n.label){case 0:if(e=function(t,e,n){var r=t.replace(/\?.*/,"");return n&&(r=t),/ttf|otf|eot|woff2?/i.test(r)&&(r=r.replace(/.*\//,"")),e?"[".concat(e,"]").concat(r):r}(t,r,i.includeQueryParams),null!=P[e])return[2,P[e]];i.cacheBust&&(t+=(/\?/.test(t)?"&":"?")+(new Date).getTime()),n.label=1;case 1:return n.trys.push([1,3,,4]),[4,C(t,i.fetchRequestInit,(function(t){var e=t.res,n=t.result;return r||(r=e.headers.get("Content-Type")||""),function(t){return t.split(/,/)[1]}(n)}))];case 2:return u=n.sent(),o=x(u,r),[3,4];case 3:return c=n.sent(),o=i.imagePlaceholder||"",a="Failed to fetch resource: ".concat(t),c&&(a="string"==typeof c?c:c.message),a&&console.warn(a),[3,4];case 4:return P[e]=o,[2,o]}}))}))}function T(t){return e(this,void 0,void 0,(function(){var e;return n(this,(function(n){return"data:,"===(e=t.toDataURL())?[2,t.cloneNode(!1)]:[2,h(e)]}))}))}function A(t,r){return e(this,void 0,void 0,(function(){var e,i,o,u;return n(this,(function(n){switch(n.label){case 0:return t.currentSrc?(e=document.createElement("canvas"),i=e.getContext("2d"),e.width=t.clientWidth,e.height=t.clientHeight,null==i||i.drawImage(t,0,0,e.width,e.height),[2,h(e.toDataURL())]):(o=t.poster,u=S(o),[4,R(o,u,r)]);case 1:return[2,h(n.sent())]}}))}))}function k(t,r){var i;return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return e.trys.push([0,3,,4]),(null===(i=null==t?void 0:t.contentDocument)||void 0===i?void 0:i.body)?[4,I(t.contentDocument.body,r,!0)]:[3,2];case 1:return[2,e.sent()];case 2:return[3,4];case 3:return e.sent(),[3,4];case 4:return[2,t.cloneNode(!1)]}}))}))}var L=function(t){return null!=t.tagName&&"SVG"===t.tagName.toUpperCase()};function N(t,e,n){return p(e,Element)&&(function(t,e,n){var r=e.style;if(r){var i=window.getComputedStyle(t);i.cssText?(r.cssText=i.cssText,r.transformOrigin=i.transformOrigin):c(n).forEach((function(n){var o=i.getPropertyValue(n);if("font-size"===n&&o.endsWith("px")){var u=Math.floor(parseFloat(o.substring(0,o.length-2)))-.1;o="".concat(u,"px")}p(t,HTMLIFrameElement)&&"display"===n&&"inline"===o&&(o="block"),"d"===n&&e.getAttribute("d")&&(o="path(".concat(e.getAttribute("d"),")")),r.setProperty(n,o,i.getPropertyPriority(n))}))}}(t,e,n),function(t,e,n){m(t,e,":before",n),m(t,e,":after",n)}(t,e,n),function(t,e){p(t,HTMLTextAreaElement)&&(e.innerHTML=t.value),p(t,HTMLInputElement)&&e.setAttribute("value",t.value)}(t,e),function(t,e){if(p(t,HTMLSelectElement)){var n=e,r=Array.from(n.children).find((function(e){return t.value===e.getAttribute("value")}));r&&r.setAttribute("selected","")}}(t,e)),e}function I(t,r,i){return e(this,void 0,void 0,(function(){return n(this,(function(u){return i||!r.filter||r.filter(t)?[2,Promise.resolve(t).then((function(t){return function(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){return p(t,HTMLCanvasElement)?[2,T(t)]:p(t,HTMLVideoElement)?[2,A(t,r)]:p(t,HTMLIFrameElement)?[2,k(t,r)]:[2,t.cloneNode(L(t))]}))}))}(t,r)})).then((function(i){return function(t,r,i){var u,c;return e(this,void 0,void 0,(function(){var e;return n(this,(function(n){switch(n.label){case 0:return L(r)?[2,r]:(e=[],0===(e=null!=(a=t).tagName&&"SLOT"===a.tagName.toUpperCase()&&t.assignedNodes?o(t.assignedNodes()):p(t,HTMLIFrameElement)&&(null===(u=t.contentDocument)||void 0===u?void 0:u.body)?o(t.contentDocument.body.childNodes):o((null!==(c=t.shadowRoot)&&void 0!==c?c:t).childNodes)).length||p(t,HTMLVideoElement)?[2,r]:[4,e.reduce((function(t,e){return t.then((function(){return I(e,i)})).then((function(t){t&&r.appendChild(t)}))}),Promise.resolve())]);case 1:return n.sent(),[2,r]}var a}))}))}(t,i,r)})).then((function(e){return N(t,e,r)})).then((function(t){return function(t,r){return e(this,void 0,void 0,(function(){var e,i,o,u,c,a,s,l,f,h,d,v,p;return n(this,(function(n){switch(n.label){case 0:if(0===(e=t.querySelectorAll?t.querySelectorAll("use"):[]).length)return[2,t];i={},p=0,n.label=1;case 1:return p<e.length?(o=e[p],(u=o.getAttribute("xlink:href"))?(c=t.querySelector(u),a=document.querySelector(u),c||!a||i[u]?[3,3]:(s=i,l=u,[4,I(a,r,!0)])):[3,3]):[3,4];case 2:s[l]=n.sent(),n.label=3;case 3:return p++,[3,1];case 4:if((f=Object.values(i)).length){for(h="http://www.w3.org/1999/xhtml",(d=document.createElementNS(h,"svg")).setAttribute("xmlns",h),d.style.position="absolute",d.style.width="0",d.style.height="0",d.style.overflow="hidden",d.style.display="none",v=document.createElementNS(h,"defs"),d.appendChild(v),p=0;p<f.length;p++)v.appendChild(f[p]);t.appendChild(d)}return[2,t]}}))}))}(t,r)}))]:[2,null]}))}))}var D=/url\((['"]?)([^'"]+?)\1\)/g,H=/url\([^)]+\)\s*format\((["']?)([^"']+)\1\)/g,M=/src:\s*(?:url\([^)]+\)\s*format\([^)]+\)[,;]\s*)+/g;function F(t,r,i,o,u){return e(this,void 0,void 0,(function(){var e,c,a,s;return n(this,(function(n){switch(n.label){case 0:return n.trys.push([0,5,,6]),e=i?function(t,e){if(t.match(/^[a-z]+:\/\//i))return t;if(t.match(/^\/\//))return window.location.protocol+t;if(t.match(/^[a-z]+:/i))return t;var n=document.implementation.createHTMLDocument(),r=n.createElement("base"),i=n.createElement("a");return n.head.appendChild(r),n.body.appendChild(i),e&&(r.href=e),i.href=t,i.href}(r,i):r,c=S(r),a=void 0,u?[4,u(e)]:[3,2];case 1:return s=n.sent(),a=x(s,c),[3,4];case 2:return[4,R(e,c,o)];case 3:a=n.sent(),n.label=4;case 4:return[2,t.replace((l=r,f=l.replace(/([.*+?^${}()|\[\]\/\\])/g,"\\$1"),new RegExp("(url\\(['\"]?)(".concat(f,")(['\"]?\\))"),"g")),"$1".concat(a,"$3"))];case 5:return n.sent(),[3,6];case 6:return[2,t]}var l,f}))}))}function V(t){return-1!==t.search(D)}function q(t,r,i){return e(this,void 0,void 0,(function(){var e,o;return n(this,(function(n){return V(t)?(e=function(t,e){var n=e.preferredFontFormat;return n?t.replace(M,(function(t){for(;;){var e=H.exec(t)||[],r=e[0],i=e[2];if(!i)return"";if(i===n)return"src: ".concat(r,";")}})):t}(t,i),o=function(t){var e=[];return t.replace(D,(function(t,n,r){return e.push(r),t})),e.filter((function(t){return!E(t)}))}(e),[2,o.reduce((function(t,e){return t.then((function(t){return F(t,e,r,i)}))}),Promise.resolve(e))]):[2,t]}))}))}function U(t,r,i){var o;return e(this,void 0,void 0,(function(){var e,u;return n(this,(function(n){switch(n.label){case 0:return(e=null===(o=r.style)||void 0===o?void 0:o.getPropertyValue(t))?[4,q(e,null,i)]:[3,2];case 1:return u=n.sent(),r.style.setProperty(t,u,r.style.getPropertyPriority(t)),[2,!0];case 2:return[2,!1]}}))}))}function j(t,r){return e(this,void 0,void 0,(function(){var e,i;return n(this,(function(n){switch(n.label){case 0:return[4,U("background",t,r)];case 1:return n.sent()?[3,3]:[4,U("background-image",t,r)];case 2:n.sent(),n.label=3;case 3:return[4,U("mask",t,r)];case 4:return(i=n.sent())?[3,6]:[4,U("-webkit-mask",t,r)];case 5:i=n.sent(),n.label=6;case 6:return(e=i)?[3,8]:[4,U("mask-image",t,r)];case 7:e=n.sent(),n.label=8;case 8:return e?[3,10]:[4,U("-webkit-mask-image",t,r)];case 9:n.sent(),n.label=10;case 10:return[2]}}))}))}function O(t,r){return e(this,void 0,void 0,(function(){var e,i,o;return n(this,(function(n){switch(n.label){case 0:return(e=p(t,HTMLImageElement))&&!E(t.src)||p(t,SVGImageElement)&&!E(t.href.baseVal)?[4,R(i=e?t.src:t.href.baseVal,S(i),r)]:[2];case 1:return o=n.sent(),[4,new Promise((function(n,i){t.onload=n,t.onerror=r.onImageErrorHandler?function(){for(var t=[],e=0;e<arguments.length;e++)t[e]=arguments[e];try{n(r.onImageErrorHandler.apply(r,t))}catch(t){i(t)}}:i;var u=t;u.decode&&(u.decode=n),"lazy"===u.loading&&(u.loading="eager"),e?(t.srcset="",t.src=o):t.href.baseVal=o}))];case 2:return n.sent(),[2]}}))}))}function B(t,r){return e(this,void 0,void 0,(function(){var e,i;return n(this,(function(n){switch(n.label){case 0:return e=o(t.childNodes),i=e.map((function(t){return z(t,r)})),[4,Promise.all(i).then((function(){return t}))];case 1:return n.sent(),[2]}}))}))}function z(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return p(t,Element)?[4,j(t,r)]:[3,4];case 1:return e.sent(),[4,O(t,r)];case 2:return e.sent(),[4,B(t,r)];case 3:e.sent(),e.label=4;case 4:return[2]}}))}))}var W={};function $(t){return e(this,void 0,void 0,(function(){var e,r;return n(this,(function(n){switch(n.label){case 0:return null!=(e=W[t])?[2,e]:[4,fetch(t)];case 1:return[4,n.sent().text()];case 2:return r=n.sent(),e={url:t,cssText:r},W[t]=e,[2,e]}}))}))}function G(t,r){return e(this,void 0,void 0,(function(){var i,o,u,c,a=this;return n(this,(function(s){return i=t.cssText,o=/url\(["']?([^"')]+)["']?\)/g,u=i.match(/url\([^)]+\)/g)||[],c=u.map((function(u){return e(a,void 0,void 0,(function(){var e;return n(this,(function(n){return(e=u.replace(o,"$1")).startsWith("https://")||(e=new URL(e,t.url).href),[2,C(e,r.fetchRequestInit,(function(t){var e=t.result;return i=i.replace(u,"url(".concat(e,")")),[u,e]}))]}))}))})),[2,Promise.all(c).then((function(){return i}))]}))}))}function _(t){if(null==t)return[];for(var e=[],n=t.replace(/(\/\*[\s\S]*?\*\/)/gi,""),r=new RegExp("((@.*?keyframes [\\s\\S]*?){([\\s\\S]*?}\\s*?)})","gi");;){if(null===(u=r.exec(n)))break;e.push(u[0])}n=n.replace(r,"");for(var i=/@import[\s\S]*?url\([^)]*\)[\s\S]*?;/gi,o=new RegExp("((\\s*?(?:\\/\\*[\\s\\S]*?\\*\\/)?\\s*?@media[\\s\\S]*?){([\\s\\S]*?)}\\s*?})|(([\\s\\S]*?){([\\s\\S]*?)})","gi");;){var u;if(null===(u=i.exec(n))){if(null===(u=o.exec(n)))break;i.lastIndex=o.lastIndex}else o.lastIndex=i.lastIndex;e.push(u[0])}return e}function J(t,r){return e(this,void 0,void 0,(function(){var e,i;return n(this,(function(n){return e=[],i=[],t.forEach((function(e){if("cssRules"in e)try{o(e.cssRules||[]).forEach((function(t,n){if(t.type===CSSRule.IMPORT_RULE){var o=n+1,u=$(t.href).then((function(t){return G(t,r)})).then((function(t){return _(t).forEach((function(t){try{e.insertRule(t,t.startsWith("@import")?o+=1:e.cssRules.length)}catch(e){console.error("Error inserting rule from remote css",{rule:t,error:e})}}))})).catch((function(t){console.error("Error loading remote css",t.toString())}));i.push(u)}}))}catch(o){var n=t.find((function(t){return null==t.href}))||document.styleSheets[0];null!=e.href&&i.push($(e.href).then((function(t){return G(t,r)})).then((function(t){return _(t).forEach((function(t){n.insertRule(t,n.cssRules.length)}))})).catch((function(t){console.error("Error loading remote stylesheet",t)}))),console.error("Error inlining remote css file",o)}})),[2,Promise.all(i).then((function(){return t.forEach((function(t){if("cssRules"in t)try{o(t.cssRules||[]).forEach((function(t){e.push(t)}))}catch(e){console.error("Error while reading CSS rules from ".concat(t.href),e)}})),e}))]}))}))}function Q(t){return t.filter((function(t){return t.type===CSSRule.FONT_FACE_RULE})).filter((function(t){return V(t.style.getPropertyValue("src"))}))}function X(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:if(null==t.ownerDocument)throw new Error("Provided element is not within a Document");return[4,J(o(t.ownerDocument.styleSheets),r)];case 1:return[2,Q(e.sent())]}}))}))}function K(t){return t.trim().replace(/["']/g,"")}function Y(t,r){return e(this,void 0,void 0,(function(){var e,i;return n(this,(function(n){switch(n.label){case 0:return[4,X(t,r)];case 1:return e=n.sent(),i=function(t){var e=new Set;return function t(n){(n.style.fontFamily||getComputedStyle(n).fontFamily).split(",").forEach((function(t){e.add(K(t))})),Array.from(n.children).forEach((function(e){e instanceof HTMLElement&&t(e)}))}(t),e}(t),[4,Promise.all(e.filter((function(t){return i.has(K(t.style.fontFamily))})).map((function(t){var e=t.parentStyleSheet?t.parentStyleSheet.href:null;return q(t.cssText,e,r)})))];case 2:return[2,n.sent().join("\n")]}}))}))}function Z(t,r){return e(this,void 0,void 0,(function(){var e,i,o,u,c;return n(this,(function(n){switch(n.label){case 0:return null==r.fontEmbedCSS?[3,1]:(i=r.fontEmbedCSS,[3,5]);case 1:return r.skipFonts?(o=null,[3,4]):[3,2];case 2:return[4,Y(t,r)];case 3:o=n.sent(),n.label=4;case 4:i=o,n.label=5;case 5:return(e=i)&&(u=document.createElement("style"),c=document.createTextNode(e),u.appendChild(c),t.firstChild?t.insertBefore(u,t.firstChild):t.appendChild(u)),[2]}}))}))}function tt(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){var e,i,o,u;return n(this,(function(n){switch(n.label){case 0:return e=s(t,r),i=e.width,o=e.height,[4,I(t,r,!0)];case 1:return[4,Z(u=n.sent(),r)];case 2:return n.sent(),[4,z(u,r)];case 3:return n.sent(),function(t,e){var n=t.style;e.backgroundColor&&(n.backgroundColor=e.backgroundColor),e.width&&(n.width="".concat(e.width,"px")),e.height&&(n.height="".concat(e.height,"px"));var r=e.style;null!=r&&Object.keys(r).forEach((function(t){n[t]=r[t]}))}(u,r),[4,v(u,i,o)];case 4:return[2,n.sent()]}}))}))}function et(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){var e,i,o,u,c,a,f,d,v;return n(this,(function(n){switch(n.label){case 0:return e=s(t,r),i=e.width,o=e.height,[4,tt(t,r)];case 1:return[4,h(n.sent())];case 2:return u=n.sent(),c=document.createElement("canvas"),a=c.getContext("2d"),f=r.pixelRatio||function(){var t,e;try{e=process}catch(t){}var n=e&&e.env?e.env.devicePixelRatio:null;return n&&(t=parseInt(n,10),Number.isNaN(t)&&(t=1)),t||window.devicePixelRatio||1}(),d=r.canvasWidth||i,v=r.canvasHeight||o,c.width=d*f,c.height=v*f,r.skipAutoScale||function(t){(t.width>l||t.height>l)&&(t.width>l&&t.height>l?t.width>t.height?(t.height*=l/t.width,t.width=l):(t.width*=l/t.height,t.height=l):t.width>l?(t.height*=l/t.width,t.width=l):(t.width*=l/t.height,t.height=l))}(c),c.style.width="".concat(d),c.style.height="".concat(v),r.backgroundColor&&(a.fillStyle=r.backgroundColor,a.fillRect(0,0,c.width,c.height)),a.drawImage(u,0,0,c.width,c.height),[2,c]}}))}))}t.getFontEmbedCSS=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){return[2,Y(t,r)]}))}))},t.toBlob=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,et(t,r)];case 1:return[4,f(e.sent())];case 2:return[2,e.sent()]}}))}))},t.toCanvas=et,t.toJpeg=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,et(t,r)];case 1:return[2,e.sent().toDataURL("image/jpeg",r.quality||1)]}}))}))},t.toPixelData=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){var e,i,o,u;return n(this,(function(n){switch(n.label){case 0:return e=s(t,r),i=e.width,o=e.height,[4,et(t,r)];case 1:return u=n.sent(),[2,u.getContext("2d").getImageData(0,0,i,o).data]}}))}))},t.toPng=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,et(t,r)];case 1:return[2,e.sent().toDataURL()]}}))}))},t.toSvg=tt}));
+
+</script>
+<script>const DATA={"FB":[["Périsse le jour où je suis né, Et la nuit qui dit: Un enfant mâle est conçu!","내가 태어난 날이 없어져 버렸으면, 사내아이를 배었다 하던 그 밤도.","Job 3:3"],["Ce jour! qu'il se change en ténèbres, Que Dieu n'en ait point souci dans le ciel, Et que la lumière ne rayonne plus sur lui!","그날이 어둠으로 바뀌어, 하늘의 하느님도 돌보지 않고, 빛도 다시 비추지 않기를!","Job 3:4"],["Que l'obscurité et l'ombre de la mort s'en emparent, Que des nuées établissent leur demeure au-dessus de lui, Et que de noirs phénomènes l'épouvantent!","어둠과 죽음의 그늘이 그날을 차지하고, 구름이 그 위에 머물며, 검은 징조가 그날을 두렵게 하기를!","Job 3:5"],["Cette nuit! que les ténèbres en fassent leur proie, Qu'elle disparaisse de l'année, Qu'elle ne soit plus comptée parmi les mois!","그 밤은 어둠에 삼켜져, 한 해에서 사라지고 달 수에도 들지 않기를!","Job 3:6"],["Que cette nuit devienne stérile, Que l'allégresse en soit bannie!","그 밤은 메마르고, 기쁨은 그 밤에서 쫓겨나기를!","Job 3:7"],["Que les étoiles de son crépuscule s'obscurcissent, Qu'elle attende en vain la lumière, Et qu'elle ne voie point les paupières de l'aurore!","그 밤의 새벽별들은 어두워지고, 헛되이 빛을 기다리며, 새벽의 눈꺼풀을 보지 못하기를!","Job 3:9"],["Pourquoi ne suis-je pas mort dans le ventre de ma mère? Pourquoi n'ai-je pas expiré au sortir de ses entrailles?","어찌하여 나는 어머니 배 속에서 죽지 않았던가? 어찌하여 나오자마자 숨지지 않았던가?","Job 3:11"],["Je serais couché maintenant, je serais tranquille, Je dormirais, je reposerais,","그랬다면 지금쯤 누워 고요히 잠들어 쉬고 있으련만.","Job 3:13"],["Ou je n'existerais pas, je serais comme un avorton caché, Comme des enfants qui n'ont pas vu la lumière.","아니면 묻혀 버린 유산된 아이처럼, 빛을 보지 못한 아이들처럼 아예 없었으련만.","Job 3:16"],["Là ne s'agitent plus les méchants, Et là se reposent ceux qui sont fatigués et sans force;","그곳에서는 악인도 더는 소란 피우지 못하고, 지치고 힘없는 이들이 쉰다.","Job 3:17"],["Ce que je crains, c'est ce qui m'arrive; Ce que je redoute, c'est ce qui m'atteint.","내가 두려워하던 것이 내게 닥치고, 무서워하던 것이 나를 덮친다.","Job 3:25"],["Je n'ai ni tranquillité, ni paix, ni repos, Et le trouble s'est emparé de moi.","내게는 평온도, 평화도, 쉼도 없고, 괴로움만이 나를 사로잡았다.","Job 3:26"],["Le sort de l'homme sur la terre est celui d'un soldat, Et ses jours sont ceux d'un mercenaire.","땅 위에서 사람의 운명은 병사의 것이요, 그의 날은 품팔이꾼의 날이다.","Job 7:1"],["Mon corps se couvre de vers et d'une croûte terreuse, Ma peau se crevasse et se dissout.","내 몸은 구더기와 흙딱지로 덮이고, 살갗은 갈라져 녹아내린다.","Job 7:5"],["Mes jours sont plus rapides que la navette du tisserand, Ils s'évanouissent: plus d'espérance!","내 날은 베틀의 북보다 빨리 지나가, 희망도 없이 사라진다.","Job 7:6"],["Souviens-toi que ma vie est un souffle! Mes yeux ne reverront pas le bonheur.","기억하소서, 내 목숨은 한 줄기 숨결일 뿐. 내 눈은 다시 행복을 보지 못하리이다.","Job 7:7"],["L'oeil qui me regarde ne me regardera plus; Ton oeil me cherchera, et je ne serai plus.","나를 보던 눈이 다시는 나를 보지 못하리니, 당신이 나를 찾아도 나는 이미 없으리이다.","Job 7:8"],["Ah! je voudrais être étranglé! Je voudrais la mort plutôt que ces os!","아, 차라리 숨이 막혀 버렸으면! 이 뼈보다 차라리 죽음을 원하노라!","Job 7:15"],["Car je vais me coucher dans la poussière; Tu me chercheras, et je ne serai plus.","나는 이제 먼지 속에 누우리니, 당신이 나를 찾아도 나는 없으리이다.","Job 7:21"],["Mes jours sont plus rapides qu'un courrier; Ils fuient sans avoir vu le bonheur;","내 날은 파발꾼보다 빨라, 행복을 보지도 못한 채 달아난다.","Job 9:25"],["Où règnent l'ombre de la mort et le chaos, Et où la lumière est semblable aux ténèbres.","죽음의 그늘과 혼돈이 다스리고, 빛마저 어둠과 같은 곳.","Job 10:22"],["L'homme né de la femme! Sa vie est courte, sans cesse agitée.","여인에게서 난 사람이여! 그 삶은 짧고 쉴 새 없이 괴롭다.","Job 14:1"],["Il naît, il est coupé comme une fleur; Il fuit et disparaît comme une ombre.","꽃처럼 피었다가 꺾이고, 그림자처럼 달아나 사라진다.","Job 14:2"],["Comment d'un être souillé sortira-t-il un homme pur? Il n'en peut sortir aucun.","더럽혀진 것에서 어찌 깨끗한 사람이 나오랴? 하나도 나올 수 없다.","Job 14:4"],["Mais l'homme meurt, et il perd sa force;","그러나 사람은 죽고, 그 힘을 잃는다.","Job 14:10"],["Si l'homme une fois mort pouvait revivre, J'aurais de l'espoir tout le temps de mes souffrances,","사람이 한 번 죽고 다시 살 수 있다면, 괴로운 날 내내 희망을 품으련만.","Job 14:14"],["La pierre est broyée par les eaux, Et la terre emportée par leur courant; Ainsi tu détruis l'espérance de l'homme.","물이 돌을 갈아 부수고 물살이 흙을 쓸어 가듯, 당신은 사람의 희망을 무너뜨리신다.","Job 14:19"],["C'est pour lui seul qu'il éprouve de la douleur en son corps, C'est pour lui seul qu'il ressent de la tristesse en son âme.","그는 홀로 몸의 고통을 겪고, 홀로 영혼의 슬픔을 느낀다.","Job 14:22"],["Mon espérance, où donc est-elle? Mon espérance, qui peut la voir?","내 희망은 어디에 있는가? 내 희망을 누가 볼 수 있는가?","Job 17:15"],["Je m'adresse à vous, à vous tous qui passez ici! Regardez et voyez s'il est une douleur pareille à ma douleur,","지나가는 모든 이들이여! 보라, 내 고통과 같은 고통이 또 있는가.","Lamentations 1:12"],["Je suis l'homme qui a vu la misère Sous la verge de sa fureur.","나는 그분 분노의 매 아래서 비참을 겪은 사람이다.","Lamentations 3:1"],["Il m'a conduit, mené dans les ténèbres, Et non dans la lumière.","그분은 나를 빛이 아닌 어둠 속으로 이끄셨다.","Lamentations 3:2"],["Il a fait dépérir ma chair et ma peau, Il a brisé mes os.","그분은 내 살과 살갗을 시들게 하시고, 내 뼈를 부수셨다.","Lamentations 3:4"],["Il m'a rassasié d'amertume, Il m'a enivré d'absinthe.","그분은 나를 쓴맛으로 배불리시고, 쑥으로 취하게 하셨다.","Lamentations 3:15"],["Il a brisé mes dents avec des cailloux, Il m'a couvert de cendre.","그분은 자갈로 내 이를 부수시고, 나를 재로 덮으셨다.","Lamentations 3:16"],["Et j'ai dit: Ma force est perdue, Je n'ai plus d'espérance en l'Éternel!","나는 말하였다. 내 힘은 사라졌고, 주님께 거는 희망도 끊어졌다!","Lamentations 3:18"],["Quand je pense à ma détresse et à ma misère, A l'absinthe et au poison; Quand mon âme s'en souvient, Elle est abattue au dedans de moi.","내 괴로움과 비참함, 쑥과 독을 생각하면, 내 영혼은 속에서 무너져 내린다.","Lamentations 3:19-20"],["Il se tiendra solitaire et silencieux, Parce que l'Éternel le lui impose;","주님께서 지우셨으니, 그는 홀로 말없이 앉아 있으리라.","Lamentations 3:28"],["Il mettra sa bouche dans la poussière, Sans perdre toute espérance;","그는 먼지에 입을 대리라, 희망을 다 잃지는 않은 채.","Lamentations 3:29"],["Tu t'es enveloppé d'un nuage, Pour fermer accès à la prière.","당신은 구름으로 몸을 감싸, 기도가 닿을 길을 막으셨나이다.","Lamentations 3:44"],["Les eaux ont inondé ma tête; Je disais: Je suis perdu!","물이 내 머리 위로 넘쳐흘러, 나는 말하였다. 이제 끝이로구나!","Lamentations 3:54"],["J'ai invoqué ton nom, ô Éternel, Du fond de la fosse.","주님, 깊은 구덩이 밑바닥에서 당신의 이름을 불렀나이다.","Lamentations 3:55"],["Car mon âme est rassasiée de maux, Et ma vie s'approche du séjour des morts.","내 영혼은 불행으로 가득하고, 내 목숨은 죽은 이들의 거처에 다가갑니다.","Psaume 88:4"],["Je suis mis au rang de ceux qui descendent dans la fosse, Je suis comme un homme qui n'a plus de force.","나는 구덩이로 내려가는 이들 가운데 끼었고, 힘이 다한 사람과 같습니다.","Psaume 88:5"],["Je suis étendu parmi les morts, Semblable à ceux qui sont tués et couchés dans le sépulcre,","나는 죽은 이들 사이에 누웠으니, 죽임을 당해 무덤에 누운 자들과 같습니다.","Psaume 88:6"],["Tu m'as jeté dans une fosse profonde, Dans les ténèbres, dans les abîmes.","당신은 나를 깊은 구덩이, 어둠 속, 심연에 던지셨나이다.","Psaume 88:7"],["Tu as éloigné de moi mes amis, Tu m'as rendu pour eux un objet d'horreur; Je suis enfermé et je ne puis sortir.","당신은 벗들을 내게서 멀리하시고 그들에게 나를 끔찍한 것으로 만드셨으니, 나는 갇혀 나갈 수 없나이다.","Psaume 88:9"],["Mes yeux se consument dans la souffrance;","내 눈은 고통 속에 사위어 갑니다.","Psaume 88:10"],["Est-ce pour les morts que tu fais des miracles? Les morts se lèvent-ils pour te louer?","죽은 이들을 위해 기적을 행하시나이까? 죽은 이들이 일어나 당신을 찬양하나이까?","Psaume 88:11"],["Parle-t-on de ta bonté dans le sépulcre, De ta fidélité dans l'abîme?","무덤 속에서 당신의 선하심을, 심연에서 당신의 신실하심을 이야기하나이까?","Psaume 88:12"],["Tes prodiges sont-ils connus dans les ténèbres, Et ta justice dans la terre de l'oubli?","당신의 기적이 어둠 속에서, 당신의 정의가 망각의 땅에서 알려지나이까?","Psaume 88:13"],["Pourquoi, Éternel, repousses-tu mon âme? Pourquoi me caches-tu ta face?","주님, 어찌하여 내 영혼을 물리치시나이까? 어찌하여 얼굴을 숨기시나이까?","Psaume 88:15"],["Je suis malheureux et moribond dès ma jeunesse,","나는 젊어서부터 불행하고 죽어 가는 몸이었나이다.","Psaume 88:16"],["Tes fureurs passent sur moi, Tes terreurs m'anéantissent;","당신의 진노가 나를 휩쓸고, 당신의 두려움이 나를 없애 버립니다.","Psaume 88:17"],["Elles m'environnent tout le jour comme des eaux, Elles m'enveloppent toutes à la fois.","그것들이 온종일 물처럼 나를 에워싸고, 한꺼번에 나를 감쌉니다.","Psaume 88:18"],["Tu as éloigné de moi amis et compagnons; Mes intimes ont disparu.","당신께서 벗과 동무를 내게서 멀리하시니, 가까운 이들이 모두 사라졌나이다.","Psaume 88:19"],["Car mes jours s'évanouissent en fumée, Et mes os sont enflammés comme un tison.","내 날은 연기처럼 사라지고, 내 뼈는 숯불처럼 타오릅니다.","Psaume 102:4"],["Mon coeur est frappé et se dessèche comme l'herbe; J'oublie même de manger mon pain.","내 마음은 얻어맞아 풀처럼 말라 가니, 빵 먹는 것조차 잊었나이다.","Psaume 102:5"],["Mes gémissements sont tels Que mes os s'attachent à ma chair.","신음이 너무 깊어 뼈가 살에 달라붙었나이다.","Psaume 102:6"],["Je ressemble au pélican du désert, Je suis comme le chat-huant des ruines;","나는 광야의 펠리컨 같고, 폐허의 올빼미와 같습니다.","Psaume 102:7"],["Je n'ai plus de sommeil, et je suis Comme l'oiseau solitaire sur un toit.","나는 잠을 잃었고, 지붕 위의 외로운 새와 같습니다.","Psaume 102:8"],["Je mange la poussière au lieu de pain, Et je mêle des larmes à ma boisson,","나는 빵 대신 먼지를 먹고, 마실 것에 눈물을 섞습니다.","Psaume 102:10"],["Mes jours sont comme l'ombre à son déclin, Et je me dessèche comme l'herbe.","내 날은 기우는 그림자 같고, 나는 풀처럼 말라 갑니다.","Psaume 102:12"],["Il a brisé ma force dans la route, Il a abrégé mes jours.","그분은 길에서 내 힘을 꺾으시고, 내 날을 줄이셨다.","Psaume 102:24"],["Je m'en vais comme l'ombre à son déclin, Je suis chassé comme la sauterelle.","나는 기우는 그림자처럼 사라져 가고, 메뚜기처럼 쫓겨납니다.","Psaume 109:23"],["L'homme est semblable à un souffle, Ses jours sont comme l'ombre qui passe.","사람은 숨결과 같고, 그의 날은 지나가는 그림자와 같다.","Psaume 144:4"],["Il se souvient que nous sommes poussière.","그분은 우리가 먼지임을 기억하신다.","Psaume 103:14"],["Tu leur retires le souffle: ils expirent, Et retournent dans leur poussière.","당신이 숨을 거두시면 그들은 숨지고, 제 먼지로 돌아갑니다.","Psaume 104:29"],["Leur souffle s'en va, ils rentrent dans la terre, Et ce même jour leurs desseins périssent.","숨이 떠나면 그들은 흙으로 돌아가고, 그날로 그들의 계획도 사라진다.","Psaume 146:4"],["Tu fais rentrer les hommes dans la poussière,","당신은 사람을 먼지로 돌려보내십니다.","Psaume 90:3"],["Mon Dieu! mon Dieu! pourquoi m'as-tu abandonné?","나의 하느님, 나의 하느님, 어찌하여 나를 버리셨나이까?","Psaume 22:2"],["Du fond de l'abîme je t'invoque, ô Éternel!","깊은 구렁 속에서 당신을 부르나이다, 주님!","Psaume 130:1"],["Vanité des vanités, dit l'Ecclésiaste, vanité des vanités, tout est vanité.","헛되고 헛되다, 코헬렛이 말한다. 헛되고 헛되니, 모든 것이 헛되다.","Ecclésiaste 1:2"],["Tout va dans un même lieu; tout a été fait de la poussière, et tout retourne à la poussière.","모두가 한곳으로 간다. 모든 것이 먼지에서 났으니, 모든 것이 먼지로 돌아간다.","Ecclésiaste 3:20"],["Car qui sait ce qui est bon pour l'homme dans la vie, pendant le nombre des jours de sa vie de vanité, qu'il passe comme une ombre?","그림자처럼 지나가는 헛된 삶의 날 동안, 무엇이 사람에게 좋은지 누가 알겠는가?","Ecclésiaste 6:12"],["avant que s'obscurcissent le soleil et la lumière, la lune et les étoiles,","해와 빛, 달과 별들이 어두워지기 전에.","Ecclésiaste 12:2"],["avant que le cordon d'argent se détache, que le vase d'or se brise,","은줄이 끊어지고, 금 그릇이 깨지기 전에.","Ecclésiaste 12:6"],["avant que la poussière retourne à la terre, comme elle y était, et que l'esprit retourne à Dieu qui l'a donné.","먼지는 본디 있던 땅으로 돌아가고, 숨은 그것을 주신 하느님께 돌아가기 전에.","Ecclésiaste 12:7"],["Vanité des vanités, dit l'Ecclésiaste, tout est vanité.","헛되고 헛되다, 코헬렛이 말한다. 모든 것이 헛되다.","Ecclésiaste 12:8"],["C'est à la sueur de ton visage que tu mangeras du pain, jusqu'à ce que tu retournes dans la terre, d'où tu as été pris; car tu es poussière, et tu retourneras dans la poussière.","너는 흙에서 났으니 흙으로 돌아갈 때까지 얼굴에 땀을 흘려야 빵을 먹으리라. 너는 먼지이니 먼지로 돌아가리라.","Genèse 3:19"],["Maudit soit le jour où je suis né! Que le jour où ma mère m'a enfanté Ne soit pas béni!","내가 태어난 날이 저주를 받아라! 어머니가 나를 낳은 날이 복을 받지 말아라!","Jérémie 20:14"],["Car la mort est montée par nos fenêtres, Elle a pénétré dans nos palais;","죽음이 우리 창문으로 올라와, 우리 궁궐 안으로 스며들었다.","Jérémie 9:21"],["Toute chair est comme l'herbe, Et tout son éclat comme la fleur des champs.","모든 육체는 풀과 같고, 그 아름다움은 들꽃과 같다.","Ésaïe 40:6"],["Te voilà tombé du ciel, Astre brillant, fils de l'aurore!","너는 하늘에서 떨어졌구나, 빛나는 별, 새벽의 아들이여!","Ésaïe 14:12"],["Mon âme est triste jusqu'à la mort;","내 영혼이 죽을 만큼 슬프다.","Matthieu 26:38"],["Je regardai, et voici, parut un cheval d'une couleur pâle. Celui qui le montait se nommait la mort,","내가 보니, 창백한 빛깔의 말이 나타났는데, 그 위에 탄 자의 이름은 죽음이었다.","Apocalypse 6:8"],["Car le salaire du péché, c'est la mort;","죄의 삯은 죽음이다.","Romains 6:23"],["« Si nous confessons nos péchés, il est fidèle et juste pour nous les pardonner »","우리가 죄를 고백하면, 그는 신실하고 의로우시어 우리 죄를 용서하신다.","— 1 Jean 1:9"],["« Si vos péchés sont comme le cramoisi, ils deviendront blancs comme la neige »","너희 죄가 진홍빛 같아도 눈처럼 희어지리라.","— Ésaïe 1:18"],["« Autant l'orient est éloigné de l'occident, autant il éloigne de nous nos transgressions »","동쪽이 서쪽에서 먼 것처럼, 우리의 허물을 우리에게서 멀리 두신다.","— Psaume 103:12"],["« Lave-moi complètement de mon iniquité, et purifie-moi de mon péché »","내 죄악을 온전히 씻어 주시고, 내 죄에서 나를 깨끗하게 하소서.","— Psaume 51:4"],["« Lave-moi, et je serai plus blanc que la neige »","나를 씻어 주소서, 그러면 내가 눈보다 희어지리이다.","— Psaume 51:9"],["« O Dieu ! crée en moi un cœur pur »","하느님, 내 안에 깨끗한 마음을 지어 주소서.","— Psaume 51:12"],["« J'ai dit : J'avouerai mes transgressions à l'Éternel ! Et tu as effacé la peine de mon péché »","내가 말하기를, 내 허물을 주께 고백하리라 하였더니 주께서 내 죄의 벌을 지우셨나이다.","— Psaume 32:5"],["« Tu jetteras au fond de la mer tous leurs péchés »","주께서 그들의 모든 죄를 바다 깊은 곳에 던지시리라.","— Michée 7:19"],["« C'est moi, moi qui efface tes transgressions, et je ne me souviendrai plus de tes péchés »","나, 바로 내가 네 허물을 지우고, 네 죄를 다시는 기억하지 아니하리라.","— Ésaïe 43:25"],["« Tes péchés sont pardonnés »","네 죄가 용서받았다.","— Luc 7:48"],["« Je ne te condamne pas non plus : va, et ne pèche plus »","나도 너를 정죄하지 않는다. 가서, 다시는 죄짓지 마라.","— Jean 8:11"],["« Confessez donc vos péchés les uns aux autres, et priez les uns pour les autres »","그러므로 서로 죄를 고백하고, 서로를 위해 기도하라.","— Jacques 5:16"],["L'Éternel est mon berger: je ne manquerai de rien.","주님은 나의 목자시니, 내게 부족함이 없으리라.","Psaume 23:1"],["Quand je marche dans la vallée de l'ombre de la mort, Je ne crains aucun mal, car tu es avec moi: Ta houlette et ton bâton me rassurent.","내가 죽음의 그늘진 골짜기를 걸어도 두렵지 않으니, 당신이 나와 함께 계시고 당신의 막대기와 지팡이가 나를 안심시키나이다.","Psaume 23:4"],["Car Dieu a tant aimé le monde qu'il a donné son Fils unique, afin que quiconque croit en lui ne périsse point, mais qu'il ait la vie éternelle.","하느님이 세상을 이처럼 사랑하시어 외아들을 주셨으니, 그를 믿는 사람은 누구나 멸망하지 않고 영원한 생명을 얻으리라.","Jean 3:16"],["Jésus pleura.","예수께서 우셨다.","Jean 11:35"],["Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos.","지치고 무거운 짐 진 이들아, 모두 내게로 오너라. 내가 너희를 쉬게 하리라.","Matthieu 11:28"],["Heureux les affligés, car ils seront consolés!","슬퍼하는 이들은 복되다. 그들이 위로를 받으리라!","Matthieu 5:4"],["Je puis tout par celui qui me fortifie.","나에게 힘을 주시는 분 안에서 나는 무엇이든 할 수 있다.","Philippiens 4:13"],["Je vous laisse la paix, je vous donne ma paix. Je ne vous donne pas comme le monde donne. Que votre coeur ne se trouble point, et ne s'alarme point.","평화를 너희에게 남기고 내 평화를 너희에게 준다. 세상이 주는 것과 같지 않으니, 마음이 흔들리지도 두려워하지도 마라.","Jean 14:27"],["Ne crains rien, car je suis avec toi; Ne promène pas des regards inquiets, car je suis ton Dieu;","두려워하지 마라, 내가 너와 함께 있다. 불안하게 두리번거리지 마라, 내가 너의 하느님이다.","Ésaïe 41:10"],["Le soir arrivent les pleurs, Et le matin l'allégresse.","저녁에는 눈물이 찾아와도, 아침에는 기쁨이 오리라.","Psaume 30:6"],["Il essuiera toute larme de leurs yeux, et la mort ne sera plus, et il n'y aura plus ni deuil, ni cri, ni douleur,","그분이 그들의 눈에서 모든 눈물을 닦아 주시리니, 다시는 죽음도, 슬픔도, 울부짖음도, 아픔도 없으리라.","Apocalypse 21:4"],["Mets-moi comme un sceau sur ton coeur, Comme un sceau sur ton bras; Car l'amour est fort comme la mort,","나를 도장처럼 네 마음에, 도장처럼 네 팔에 새겨 다오. 사랑은 죽음처럼 강하니.","Cantique des cantiques 8:6"],["La crainte n'est pas dans l'amour, mais l'amour parfait bannit la crainte;","사랑 안에는 두려움이 없고, 완전한 사랑은 두려움을 몰아낸다.","1 Jean 4:18"],["l'esprit est bien disposé, mais la chair est faible.","마음은 원하지만 육신이 약하구나.","Matthieu 26:41"],["L'Éternel est près de ceux qui ont le coeur brisé, Et il sauve ceux qui ont l'esprit dans l'abattement.","주님은 마음이 부서진 이들 곁에 계시고, 영이 꺾인 이들을 구하신다.","Psaume 34:19"],["La lumière luit dans les ténèbres, et les ténèbres ne l'ont point reçue.","빛이 어둠 속에 비치되, 어둠은 그 빛을 받아들이지 않았다.","Jean 1:5"],["Je lève mes yeux vers les montagnes... D'où me viendra le secours?","내가 산을 향하여 눈을 드노라… 나의 도움은 어디서 오는가?","Psaume 121:1"],["Ta parole est une lampe à mes pieds, Et une lumière sur mon sentier.","당신의 말씀은 내 발의 등불이요, 내 길의 빛이옵니다.","Psaume 119:105"],["Il y a un temps pour tout, un temps pour toute chose sous les cieux:","모든 것에는 때가 있고, 하늘 아래 모든 일에는 시기가 있다.","Ecclésiaste 3:1"],["un temps pour pleurer, et un temps pour rire; un temps pour se lamenter, et un temps pour danser;","울 때가 있고 웃을 때가 있으며, 슬퍼할 때가 있고 춤출 때가 있다.","Ecclésiaste 3:4"],["Maintenant donc ces trois choses demeurent: la foi, l'espérance, la charité; mais la plus grande de ces choses, c'est la charité.","그러므로 이제 믿음, 희망, 사랑, 이 세 가지는 남는다. 그 가운데 가장 큰 것은 사랑이다.","1 Corinthiens 13:13"]],"LOVE":[["Mon bien-aimé est à moi, et je suis à lui; Il fait paître son troupeau parmi les lis.","내 사랑하는 이는 내 것이요 나는 그의 것이라, 그가 백합화 가운데서 양 떼를 먹이는구나.","Cantique des cantiques 2:16","연인"],["Je suis à mon bien-aimé, et mon bien-aimé est à moi;","나는 내 사랑하는 이의 것이요, 내 사랑하는 이는 나의 것이라.","Cantique des cantiques 6:3","연인 맹세"],["Tu es toute belle, mon amie, et il n'y a point en toi de défaut.","나의 사랑아, 너는 온전히 아름다워 네게 아무 흠이 없구나.","Cantique des cantiques 4:7","연인"],["C'est pourquoi l'homme quittera son père et sa mère, et s'attachera à sa femme, et ils deviendront une seule chair.","그러므로 사람이 아비와 어미를 떠나 아내와 하나가 되어, 둘이 한 몸을 이루리라.","Genèse 2:24","연인 맹세"],["La charité est patiente, elle est pleine de bonté;","사랑은 오래 참고, 사랑은 온유하며.","1 Corinthiens 13:4","연인"],["Sur ma couche, pendant les nuits, j'ai cherché celui que mon coeur aime; Je l'ai cherché, et je ne l'ai point trouvé.","밤마다 잠자리에서 내 마음이 사랑하는 이를 찾았노라. 찾아도 찾지 못하였노라.","Cantique des cantiques 3:1","그리움 짝사랑"],["Je me lèverai, et je ferai le tour de la ville, Dans les rues et sur les places; Je chercherai celui que mon coeur aime...","내가 일어나 성 안을 돌아다니며 거리와 광장에서 내 마음이 사랑하는 이를 찾으리라…","Cantique des cantiques 3:2","그리움"],["Soutenez-moi avec des gâteaux de raisins, Fortifiez-moi avec des pommes; Car je suis malade d'amour.","건포도 떡으로 나를 붙들어 주고 사과로 내 힘을 돋워 다오. 내가 사랑으로 병이 났노라.","Cantique des cantiques 2:5","그리움 짝사랑 욕망"],["Je vous en conjure, filles de Jérusalem, Si vous trouvez mon bien-aimé, Que lui direz-vous?... Que je suis malade d'amour.","예루살렘의 딸들아, 너희가 내 사랑하는 이를 만나거든 무어라 전하겠느냐… 내가 사랑으로 병이 났다고 하여라.","Cantique des cantiques 5:8","그리움 짝사랑"],["J'ai ouvert à mon bien-aimé; Mais mon bien-aimé s'en était allé, il avait disparu. Je l'ai cherché, et je ne l'ai point trouvé; Je l'ai appelé, et il ne m'a point répondu.","내가 내 사랑하는 이에게 문을 열었으나 그는 이미 떠나 사라졌더라. 찾아도 찾지 못하였고 불러도 대답이 없었노라.","Cantique des cantiques 5:6","이별 짝사랑 그리움"],["Fuis, mon bien-aimé! Sois semblable à la gazelle ou au faon des biches, Sur les montagnes des aromates!","내 사랑하는 이여, 달아나라! 향기로운 산 위의 노루와 어린 사슴처럼.","Cantique des cantiques 8:14","이별"],["Elle pleure pendant la nuit, et ses joues sont couvertes de larmes; De tous ceux qui l'aimaient nul ne la console;","그녀가 밤새 울어 뺨에 눈물이 마르지 않는구나. 그녀를 사랑하던 이들 가운데 위로하는 자 하나 없도다.","Lamentations 1:2","이별"],["Je suis dans la douleur à cause de toi, Jonathan, mon frère! Tu faisais tout mon plaisir; Ton amour pour moi était admirable, Au-dessus de l'amour des femmes.","내 형제 요나단이여, 너로 인해 내가 괴롭구나! 너는 나의 온 기쁨이었고, 나를 향한 네 사랑은 여인의 사랑보다 놀라웠도다.","2 Samuel 1:26","이별 죽음"],["Ainsi Jacob servit sept années pour Rachel: et elles furent à ses yeux comme quelques jours, parce qu'il l'aimait.","야곱이 라헬을 위하여 일곱 해를 섬겼으나, 그를 사랑하였기에 그 세월이 며칠처럼 여겨졌더라.","Genèse 29:20","짝사랑 맹세"],["Puis Amnon eut pour elle une forte aversion, plus forte que n'avait été son amour.","그 뒤 암논은 그녀를 몹시 미워하였으니, 그 미움이 전에 사랑하던 사랑보다 더 컸더라.","2 Samuel 13:15","금지"],["Les eaux dérobées sont douces, Et le pain du mystère est agréable!","훔친 물이 달고, 몰래 먹는 떡이 맛이 좋다!","Proverbes 9:17","금지 욕망"],["Quelqu'un mettra-t-il du feu dans son sein, Sans que ses vêtements s'enflamment?","사람이 불을 품에 안고서 그 옷이 타지 않을 수 있겠느냐?","Proverbes 6:27","금지 욕망"],["Car les lèvres de l'étrangère distillent le miel, Et son palais est plus doux que l'huile;","낯선 여인의 입술은 꿀을 떨어뜨리고, 그 입은 기름보다 부드러우니라.","Proverbes 5:3","금지 욕망"],["quiconque regarde une femme pour la convoiter a déjà commis un adultère avec elle dans son coeur.","누구든지 여자를 보고 음욕을 품는 자는 마음으로 이미 간음하였느니라.","Matthieu 5:28","금지 욕망"],["Qu'il me baise des baisers de sa bouche! Car ton amour vaut mieux que le vin,","그가 그 입술로 내게 입 맞추기를 원하노라. 너의 사랑은 포도주보다 나으니.","Cantique des cantiques 1:2","욕망 연인"],["Tu me ravis le coeur, ma soeur, ma fiancée,","나의 누이, 나의 신부여, 네가 내 마음을 빼앗았구나.","Cantique des cantiques 4:9","욕망 연인"],["où tu iras j'irai, où tu demeureras je demeurerai;","당신이 가는 곳에 나도 가고, 당신이 머무는 곳에 나도 머물겠나이다.","Ruth 1:16","맹세"],["où tu mourras je mourrai, et j'y serai enterrée.","당신이 죽는 곳에서 나도 죽어 거기 묻히겠나이다.","Ruth 1:17","맹세 죽음"],["Je t'aime d'un amour éternel;","내가 영원한 사랑으로 너를 사랑하노라.","Jérémie 31:3","맹세"],["elle excuse tout, elle croit tout, elle espère tout, elle supporte tout.","모든 것을 덮어 주고, 모든 것을 믿으며, 모든 것을 바라고, 모든 것을 견디느니라.","1 Corinthiens 13:7","맹세"],["Les grandes eaux ne peuvent éteindre l'amour, Et les fleuves ne le submergeraient pas;","많은 물도 이 사랑을 끄지 못하고, 강물도 덮어 버리지 못하리라.","Cantique des cantiques 8:7","맹세 죽음"],["Mets-moi comme un sceau sur ton coeur, Comme un sceau sur ton bras; Car l'amour est fort comme la mort,","나를 도장처럼 네 마음에, 도장처럼 네 팔에 새겨 다오. 사랑은 죽음처럼 강하니.","Cantique des cantiques 8:6","죽음 맹세 연인"],["Il n'y a pas de plus grand amour que de donner sa vie pour ses amis.","사람이 벗을 위하여 제 목숨을 내어놓는 것보다 더 큰 사랑은 없느니라.","Jean 15:13","죽음 맹세"]],"POEMS":[{"t":"n","k":"밤 죽음","fr":"Bientôt nous plongerons dans les froides ténèbres ;/Adieu, vive clarté de nos étés trop courts !","ko":"머지않아 우리는 차가운 어둠 속으로 잠기리라./잘 가라, 너무도 짧았던 우리 여름의 생생한 빛이여!","by":"Charles Baudelaire, « Chant d’automne »"},{"t":"n","k":"밤 슬픔","fr":"Quand le ciel bas et lourd pèse comme un couvercle/Sur l’esprit gémissant en proie aux longs ennuis,","ko":"낮고 무거운 하늘이 뚜껑처럼 내리누를 때,/긴 권태에 시달리며 신음하는 영혼 위로,","by":"Charles Baudelaire, « Spleen »"},{"t":"n","k":"슬픔","fr":"Ma jeunesse ne fut qu’un ténébreux orage,/Traversé çà et là par de brillants soleils ;","ko":"내 젊음은 어두운 폭풍우일 뿐이었다./여기저기 눈부신 햇살이 가로질렀을 뿐.","by":"Charles Baudelaire, « L’Ennemi »"},{"t":"n","k":"밤 슬픔","fr":"Sois sage, ô ma Douleur, et tiens-toi plus tranquille./Tu réclamais le Soir ; il descend ; le voici :","ko":"얌전히 있어라, 오 나의 고통이여, 좀 더 고요히./너는 저녁을 원했지. 저녁이 내려온다. 여기 왔다.","by":"Charles Baudelaire, « Recueillement »"},{"t":"n","k":"죽음","fr":"Dans une terre grasse et pleine d’escargots/Je veux creuser moi-même une fosse profonde,","ko":"달팽이 가득한 기름진 땅에/나는 손수 깊은 구덩이를 파고 싶다.","by":"Charles Baudelaire, « Le Mort joyeux »"},{"t":"n","k":"슬픔","fr":"J’ai plus de souvenirs que si j’avais mille ans.","ko":"나는 천 년을 산 것보다 더 많은 기억을 지녔다.","by":"Charles Baudelaire, « Spleen »"},{"t":"n","k":"죽음","fr":"Souviens-toi que le Temps est un joueur avide/Qui gagne sans tricher, à tout coup ! c’est la loi.","ko":"기억하라, 시간은 탐욕스러운 노름꾼이니/속임수 없이도 매번 이긴다! 그것이 법칙이다.","by":"Charles Baudelaire, « L’Horloge »"},{"t":"n","k":"밤 죽음","fr":"Le soleil s’est noyé dans son sang qui se fige.","ko":"태양은 엉겨 붙는 제 피 속에 빠져 죽었다.","by":"Charles Baudelaire, « Harmonie du soir »"},{"t":"n","k":"슬픔","fr":"Les sanglots longs/Des violons/De l’automne/Blessent mon cœur/D’une langueur/Monotone.","ko":"가을의/바이올린의/긴 흐느낌이/단조로운/나른함으로/내 마음을 찌른다.","by":"Paul Verlaine, « Chanson d’automne »"},{"t":"nl","k":"슬픔 짝사랑","fr":"Il pleure dans mon cœur/Comme il pleut sur la ville ;/Quelle est cette langueur/Qui pénètre mon cœur ?","ko":"내 마음에 눈물이 내린다/도시 위로 비가 내리듯./내 마음속으로 스며드는/이 나른함은 무엇인가?","by":"Paul Verlaine, « Il pleure dans mon cœur »"},{"t":"n","k":"슬픔","fr":"— Qu’as-tu fait, ô toi que voilà/Pleurant sans cesse,/Dis, qu’as-tu fait, toi que voilà,/De ta jeunesse ?","ko":"— 너는 무엇을 했느냐, 거기/끝없이 우는 너는,/말해 보라, 거기 있는 너는/네 젊음을 어찌했느냐?","by":"Paul Verlaine, « Le ciel est, par-dessus le toit »"},{"t":"n","k":"밤 슬픔","fr":"Je suis le Ténébreux, – le Veuf, – l’Inconsolé,/Le Prince d’Aquitaine à la Tour abolie :","ko":"나는 어둠에 싸인 자, 홀아비, 위로받지 못한 자,/무너진 탑의 아키텐 왕자.","by":"Gérard de Nerval, « El Desdichado »"},{"t":"nl","k":"밤 죽음 이별","fr":"Ma seule Étoile est morte, – et mon luth constellé/Porte le Soleil noir de la Mélancolie.","ko":"나의 단 하나의 별은 죽었고, 별이 박힌 내 류트는/우울의 검은 태양을 지니고 있다.","by":"Gérard de Nerval, « El Desdichado »"},{"t":"n","k":"죽음","fr":"Il dort dans le soleil, la main sur sa poitrine/Tranquille. Il a deux trous rouges au côté droit.","ko":"그는 햇살 속에 잠들어 있다, 가슴에 손을 얹고/고요히. 오른쪽 옆구리에 붉은 구멍이 두 개 나 있다.","by":"Arthur Rimbaud, « Le Dormeur du val »"},{"t":"nl","k":"죽음 슬픔 이별","fr":"Je marcherai les yeux fixés sur mes pensées,/Sans rien voir au dehors, sans entendre aucun bruit,","ko":"나는 내 생각에 눈을 고정한 채 걸어가리라,/바깥의 아무것도 보지 않고, 아무 소리도 듣지 않고.","by":"Victor Hugo, « Demain, dès l’aube »"},{"t":"nl","k":"슬픔 그리움 이별","fr":"Un seul être vous manque, et tout est dépeuplé.","ko":"단 한 사람이 없을 뿐인데, 온 세상이 텅 비었다.","by":"Alphonse de Lamartine, « L’Isolement »"},{"t":"nl","k":"밤 이별","fr":"Ô temps ! suspends ton vol, et vous, heures propices !/Suspendez votre cours :","ko":"오 시간이여! 너의 날갯짓을 멈추어라, 그리고 너희 좋은 시절이여!/너희 흐름을 멈추어라.","by":"Alphonse de Lamartine, « Le Lac »"},{"t":"n","k":"슬픔","fr":"J’ai perdu ma force et ma vie,/Et mes amis et ma gaieté ;","ko":"나는 내 힘과 내 삶을 잃었다,/내 벗들과 내 즐거움마저도.","by":"Alfred de Musset, « Tristesse »"},{"t":"n","k":"죽음","fr":"Mais où sont les neiges d’antan ?","ko":"그러나 지난해의 눈은 어디에 있는가?","by":"François Villon, « Ballade des dames du temps jadis »"},{"t":"l","k":"연인","fr":"Mignonne, allons voir si la rose/Qui ce matin avoit desclose/Sa robe de pourpre au Soleil,","ko":"귀여운 이여, 가서 보자꾸나/오늘 아침 햇살 아래/자줏빛 옷을 펼친 그 장미를.","by":"Pierre de Ronsard, « Ode à Cassandre »"},{"t":"l","k":"연인 욕망","fr":"Vivez, si m’en croyez, n’attendez à demain :/Cueillez dès aujourd’hui les roses de la vie.","ko":"내 말을 믿거든 지금 살아라, 내일을 기다리지 말고./오늘부터 삶의 장미를 꺾어라.","by":"Pierre de Ronsard, « Quand vous serez bien vieille »"},{"t":"l","k":"연인 죽음","fr":"Le temps s’en va, le temps s’en va, ma Dame,/Las ! le temps non, mais nous nous en allons,","ko":"세월이 가요, 세월이 가요, 나의 귀부인이여,/아! 세월이 아니라 우리가 가는 것이지요.","by":"Pierre de Ronsard, « Je vous envoie un bouquet »"},{"t":"nl","k":"죽음 이별","fr":"Comme on voit sur la branche au mois de mai la rose/En sa belle jeunesse, en sa première fleur,","ko":"오월 가지 위의 장미를 보듯이,/아름다운 젊음 속, 첫 꽃으로 핀 그 장미를.","by":"Pierre de Ronsard, « Sur la mort de Marie »"},{"t":"l","k":"욕망 짝사랑 금지","fr":"Je vis, je meurs : je me brûle et me noie ;/J’ai chaud extrême en endurant froidure :","ko":"나는 살고, 나는 죽는다. 불타면서 물에 잠긴다./추위를 견디는데도 몹시 뜨겁다.","by":"Louise Labé, Sonnet VIII"},{"t":"l","k":"욕망","fr":"Baise m’encor, rebaise-moi et baise :","ko":"다시 입 맞춰 주오, 또 입 맞춰, 또 입 맞춰 주오.","by":"Louise Labé, Sonnet XVIII"},{"t":"l","k":"그리움 맹세","fr":"Tant que mes yeux pourront larmes épandre/A l’heur passé avec toi regretter,","ko":"내 눈이 눈물을 쏟을 수 있는 한,/너와 함께한 지난 행복을 그리워하리라.","by":"Louise Labé, Sonnet XIV"},{"t":"l","k":"연인 짝사랑","fr":"Voici des fruits, des fleurs, des feuilles et des branches/Et puis voici mon cœur qui ne bat que pour vous.","ko":"여기 열매와 꽃과 잎과 가지가 있어요./그리고 여기, 당신만을 위해 뛰는 내 심장이 있어요.","by":"Paul Verlaine, « Green »"},{"t":"l","k":"그리움 짝사랑","fr":"Je fais souvent ce rêve étrange et pénétrant/D’une femme inconnue, et que j’aime, et qui m’aime","ko":"나는 자주 이상하고도 사무치는 꿈을 꾼다./모르는 여인, 내가 사랑하고 나를 사랑하는 여인의 꿈을.","by":"Paul Verlaine, « Mon rêve familier »"},{"t":"l","k":"그리움 이별","fr":"Souvenir, souvenir, que me veux-tu ?","ko":"추억이여, 추억이여, 나에게 무엇을 바라느냐?","by":"Paul Verlaine, « Nevermore »"},{"t":"l","k":"이별","fr":"— Qu’il était bleu, le ciel, et grand, l’espoir !/— L’espoir a fui, vaincu, vers le ciel noir.","ko":"— 하늘은 얼마나 푸르고, 희망은 얼마나 컸던가!/— 희망은 패하여 검은 하늘로 달아났지.","by":"Paul Verlaine, « Colloque sentimental »"},{"t":"l","k":"이별","fr":"Dans le vieux parc solitaire et glacé/Deux formes ont tout à l’heure passé.","ko":"쓸쓸하고 얼어붙은 옛 정원을/두 그림자가 방금 지나갔다.","by":"Paul Verlaine, « Colloque sentimental »"},{"t":"l","k":"연인 죽음","fr":"Mon enfant, ma sœur,/Songe à la douceur/D’aller là-bas vivre ensemble !/Aimer à loisir,/Aimer et mourir/Au pays qui te ressemble !","ko":"내 아이, 내 누이여,/생각해 보렴, 그 달콤함을/저곳에 가서 함께 사는 일을!/마음껏 사랑하고,/사랑하다 죽는 일을/너를 닮은 그 나라에서!","by":"Charles Baudelaire, « L’Invitation au voyage »"},{"t":"l","k":"연인 그리움","fr":"Mère des souvenirs, maîtresse des maîtresses,/Ô toi, tous mes plaisirs ! ô toi, tous mes devoirs !","ko":"추억의 어머니, 연인 중의 연인이여,/오 그대, 나의 모든 기쁨이여! 오 그대, 나의 모든 의무여!","by":"Charles Baudelaire, « Le Balcon »"},{"t":"l","k":"이별 짝사랑","fr":"Car j’ignore où tu fuis, tu ne sais où je vais,/Ô toi que j’eusse aimée, ô toi qui le savais !","ko":"너는 어디로 달아나는지 나는 모르고, 내가 어디로 가는지 너는 모른다./오 내가 사랑했을 그대여, 오 그것을 알고 있던 그대여!","by":"Charles Baudelaire, « À une passante »"},{"t":"l","k":"그리움 금지","fr":"Ton souvenir en moi luit comme un ostensoir !","ko":"네 추억이 내 안에서 성체 현시대처럼 빛난다!","by":"Charles Baudelaire, « Harmonie du soir »"},{"t":"l","k":"금지 욕망","fr":"Toi qui, comme un coup de couteau,/Dans mon cœur plaintif es entrée ;","ko":"칼날의 일격처럼/신음하는 내 심장 속으로 들어온 너.","by":"Charles Baudelaire, « Le Vampire »"},{"t":"l","k":"짝사랑 금지","fr":"Je t’adore à l’égal de la voûte nocturne,/Ô vase de tristesse, ô grande taciturne,","ko":"나는 밤하늘의 궁륭만큼 너를 숭배한다,/오 슬픔의 그릇이여, 오 깊이 말 없는 여인이여.","by":"Charles Baudelaire, « Je t’adore à l’égal de la voûte nocturne »"},{"t":"l","k":"금지 욕망","fr":"Viens-tu du ciel profond ou sors-tu de l’abîme,/Ô Beauté ?","ko":"너는 깊은 하늘에서 왔느냐, 심연에서 나왔느냐,/오 아름다움이여?","by":"Charles Baudelaire, « Hymne à la Beauté »"},{"t":"l","k":"욕망 짝사랑","fr":"Viens sur mon cœur, âme cruelle et sourde,","ko":"내 가슴 위로 오라, 잔인하고 귀먹은 영혼이여.","by":"Charles Baudelaire, « Le Léthé »"},{"t":"l","k":"죽음 연인","fr":"Nous aurons des lits pleins d’odeurs légères,/Des divans profonds comme des tombeaux,","ko":"우리에게는 은은한 향기 가득한 침대가,/무덤처럼 깊은 소파가 있으리라.","by":"Charles Baudelaire, « La Mort des amants »"},{"t":"l","k":"죽음","fr":"Alors, ô ma beauté ! dites à la vermine/Qui vous mangera de baisers,","ko":"그때, 오 나의 아름다운 이여! 입맞춤으로/당신을 먹어 치울 구더기에게 말해 주오.","by":"Charles Baudelaire, « Une charogne »"},{"t":"l","k":"맹세","fr":"Aimons toujours ! Aimons encore !/Quand l’amour s’en va, l’espoir fuit.","ko":"언제나 사랑하자! 또다시 사랑하자!/사랑이 떠나면 희망도 달아나니.","by":"Victor Hugo, « Aimons toujours ! Aimons encore ! »"},{"t":"l","k":"그리움 이별 죽음","fr":"Demain, dès l’aube, à l’heure où blanchit la campagne,/Je partirai. Vois-tu, je sais que tu m’attends.","ko":"내일, 새벽이 오면, 들판이 하얗게 밝아 올 때,/나는 떠나리라. 보렴, 네가 나를 기다리는 걸 알고 있단다.","by":"Victor Hugo, « Demain, dès l’aube »"},{"t":"l","k":"그리움","fr":"Rappelle-toi, quand l’Aurore craintive/Ouvre au Soleil son palais enchanté ;","ko":"기억해 다오, 수줍은 새벽이/태양에게 그 마법의 궁전을 열어 줄 때를.","by":"Alfred de Musset, « Rappelle-toi »"},{"t":"l","k":"그리움 이별","fr":"Ce soir, ma robe encore en est tout embaumée…/Respires-en sur moi l’odorant souvenir.","ko":"오늘 밤에도 내 옷에는 그 향기가 가득 배어 있어요…/내게서 그 향기로운 추억을 들이마셔요.","by":"Marceline Desbordes-Valmore, « Les Roses de Saadi »"},{"t":"l","k":"이별 연인","fr":"Vous aviez mon cœur,/Moi, j’avais le vôtre :","ko":"당신은 내 마음을 가졌고,/나는 당신의 마음을 가졌지요.","by":"Marceline Desbordes-Valmore, « Qu’en avez-vous fait ? »"},{"t":"l","k":"이별","fr":"N’écris pas. Je suis triste, et je voudrais m’éteindre.","ko":"편지하지 마세요. 나는 슬퍼서, 꺼져 버리고 싶어요.","by":"Marceline Desbordes-Valmore, « Les Séparés »"},{"t":"n","k":"슬픔","fr":"Le Poète est semblable au prince des nuées/Qui hante la tempête et se rit de l’archer ;","ko":"시인은 구름의 왕자와 같아/폭풍 속을 떠돌며 활 쏘는 이를 비웃는다.","by":"Charles Baudelaire, « L’Albatros »"},{"t":"n","k":"슬픔","fr":"Exilé sur le sol au milieu des huées,/Ses ailes de géant l’empêchent de marcher.","ko":"야유 속에 땅으로 쫓겨나니,/거인의 날개가 오히려 걸음을 막는다.","by":"Charles Baudelaire, « L’Albatros »"},{"t":"n","k":"밤","fr":"La Nature est un temple où de vivants piliers/Laissent parfois sortir de confuses paroles ;","ko":"자연은 하나의 신전, 살아 있는 기둥들이/이따금 알 수 없는 말을 흘려보낸다.","by":"Charles Baudelaire, « Correspondances »"},{"t":"n","k":"밤 슬픔","fr":"Il est amer et doux, pendant les nuits d’hiver,/D’écouter, près du feu qui palpite et qui fume,","ko":"쓰고도 달콤하다, 겨울밤에/떨리며 연기 나는 불 곁에서 귀 기울이는 일은.","by":"Charles Baudelaire, « La Cloche fêlée »"},{"t":"n","k":"슬픔","fr":"Moi, mon âme est fêlée,","ko":"나는, 내 영혼은 금이 갔다.","by":"Charles Baudelaire, « La Cloche fêlée »"},{"t":"n","k":"죽음 슬픔","fr":"— Et de longs corbillards, sans tambours ni musique,/Défilent lentement dans mon âme ;","ko":"— 그리고 북도 음악도 없는 긴 영구차들이/내 영혼 속을 천천히 지나간다.","by":"Charles Baudelaire, « Spleen »"},{"t":"n","k":"밤","fr":"Quand la terre est changée en un cachot humide,/Où l’Espérance, comme une chauve-souris,","ko":"땅이 축축한 감옥으로 변하고,/희망이 박쥐처럼 그 안을 맴돌 때,","by":"Charles Baudelaire, « Spleen »"},{"t":"n","k":"슬픔","fr":"Je suis comme le roi d’un pays pluvieux,/Riche, mais impuissant, jeune et pourtant très vieux,","ko":"나는 비 내리는 나라의 왕과 같다./부유하나 무력하고, 젊으나 몹시 늙은.","by":"Charles Baudelaire, « Spleen »"},{"t":"n","k":"슬픔","fr":"Le Printemps adorable a perdu son odeur !","ko":"사랑스러운 봄은 그 향기를 잃었다!","by":"Charles Baudelaire, « Le Goût du néant »"},{"t":"n","k":"슬픔","fr":"Résigne-toi, mon cœur ; dors ton sommeil de brute.","ko":"체념하라, 내 마음이여. 짐승의 잠을 자거라.","by":"Charles Baudelaire, « Le Goût du néant »"},{"t":"nl","k":"슬픔 짝사랑","fr":"J’aime de vos longs yeux la lumière verdâtre,/Douce beauté, mais tout aujourd’hui m’est amer,","ko":"그대의 긴 눈에 어린 푸르스름한 빛을 사랑하오,/다정한 이여, 그러나 오늘은 모든 것이 쓰구려.","by":"Charles Baudelaire, « Chant d’automne »"},{"t":"n","k":"죽음","fr":"Horloge ! dieu sinistre, effrayant, impassible,","ko":"시계여! 불길하고 무섭고 냉정한 신이여,","by":"Charles Baudelaire, « L’Horloge »"},{"t":"n","k":"죽음","fr":"Remember ! Souviens-toi ! prodigue ! Esto memor !","ko":"기억하라! 잊지 마라! 낭비하는 자여! 기억하라!","by":"Charles Baudelaire, « L’Horloge »"},{"t":"n","k":"죽음","fr":"Ô Mort, vieux capitaine, il est temps ! levons l’ancre !","ko":"오 죽음이여, 늙은 선장이여, 때가 되었다! 닻을 올리자!","by":"Charles Baudelaire, « Le Voyage »"},{"t":"n","k":"죽음 밤","fr":"Plonger au fond du gouffre, Enfer ou Ciel, qu’importe ?/Au fond de l’Inconnu pour trouver du nouveau !","ko":"심연 깊이 뛰어들자, 지옥이든 천국이든 무슨 상관이랴?/새로운 것을 찾아 미지의 밑바닥으로!","by":"Charles Baudelaire, « Le Voyage »"},{"t":"n","k":"슬픔","fr":"Amer savoir, celui qu’on tire du voyage !","ko":"쓰디쓴 앎이여, 여행에서 얻는 그것은!","by":"Charles Baudelaire, « Le Voyage »"},{"t":"n","k":"죽음","fr":"C’est la Mort qui console, hélas ! et qui fait vivre ;","ko":"위로하는 것은 죽음이다, 아아! 살게 하는 것도.","by":"Charles Baudelaire, « La Mort des pauvres »"},{"t":"n","k":"밤","fr":"Voici le soir charmant, ami du criminel ;","ko":"여기 매혹적인 저녁이 온다, 죄인의 벗이.","by":"Charles Baudelaire, « Le Crépuscule du soir »"},{"t":"n","k":"밤 죽음","fr":"Vois se pencher les défuntes Années,/Sur les balcons du ciel, en robes surannées ;","ko":"보라, 죽은 세월들이 낡은 옷을 입고/하늘의 발코니에 몸을 기울이는 것을.","by":"Charles Baudelaire, « Recueillement »"},{"t":"nl","k":"밤 죽음 연인","fr":"Et, comme un long linceul traînant à l’Orient,/Entends, ma chère, entends la douce Nuit qui marche.","ko":"동쪽으로 끌리는 긴 수의처럼,/들어 보오, 그대여, 다정한 밤이 걸어오는 소리를.","by":"Charles Baudelaire, « Recueillement »"},{"t":"l","k":"금지 죽음","fr":"Comme les anges à l’œil fauve,/Je reviendrai dans ton alcôve","ko":"황갈색 눈의 천사들처럼/나는 네 침실로 돌아오리라.","by":"Charles Baudelaire, « Le Revenant »"},{"t":"l","k":"죽음","fr":"Lorsque tu dormiras, ma belle ténébreuse,/Au fond d’un monument construit en marbre noir,","ko":"나의 어둡고 아름다운 이여, 그대가/검은 대리석 무덤 깊이 잠들 때,","by":"Charles Baudelaire, « Remords posthume »"},{"t":"l","k":"연인","fr":"Viens, mon beau chat, sur mon cœur amoureux ;","ko":"오렴, 나의 아름다운 고양이야, 사랑에 빠진 내 가슴 위로.","by":"Charles Baudelaire, « Le Chat »"},{"t":"l","k":"욕망","fr":"Quand, les deux yeux fermés, en un soir chaud d’automne,/Je respire l’odeur de ton sein chaleureux,","ko":"따스한 가을 저녁, 두 눈을 감고/그대 뜨거운 가슴의 향기를 들이마실 때,","by":"Charles Baudelaire, « Parfum exotique »"},{"t":"l","k":"욕망","fr":"Ô toison, moutonnant jusque sur l’encolure !","ko":"오 목덜미까지 물결치는 머리칼이여!","by":"Charles Baudelaire, « La Chevelure »"},{"t":"l","k":"욕망","fr":"Que j’aime voir, chère indolente,/De ton corps si beau,","ko":"얼마나 좋은지, 나른한 그대여,/그토록 아름다운 그대 몸을 보는 것이.","by":"Charles Baudelaire, « Le Serpent qui danse »"},{"t":"l","k":"연인 그리움","fr":"Les soirs illuminés par l’ardeur du charbon,/Et les soirs au balcon, voilés de vapeurs roses.","ko":"석탄 불빛에 환하던 저녁들,/장밋빛 안개에 싸인 발코니의 저녁들.","by":"Charles Baudelaire, « Le Balcon »"},{"t":"l","k":"맹세 그리움","fr":"Ces serments, ces parfums, ces baisers infinis,/Renaîtront-ils d’un gouffre interdit à nos sondes,","ko":"그 맹세들, 그 향기들, 그 끝없는 입맞춤들은/우리가 닿을 수 없는 심연에서 다시 태어날까.","by":"Charles Baudelaire, « Le Balcon »"},{"t":"n","k":"밤","fr":"Voici venir les temps où vibrant sur sa tige/Chaque fleur s’évapore ainsi qu’un encensoir ;","ko":"줄기 위에서 떨며 꽃마다/향로처럼 향을 피워 올리는 때가 온다.","by":"Charles Baudelaire, « Harmonie du soir »"},{"t":"nl","k":"밤 그리움","fr":"Valse mélancolique et langoureux vertige !","ko":"우울한 왈츠, 나른한 현기증이여!","by":"Charles Baudelaire, « Harmonie du soir »"},{"t":"l","k":"연인 욕망","fr":"Là, tout n’est qu’ordre et beauté,/Luxe, calme et volupté.","ko":"그곳에선 모든 것이 질서와 아름다움,/호사와 고요와 쾌락뿐.","by":"Charles Baudelaire, « L’Invitation au voyage »"},{"t":"l","k":"이별 짝사랑","fr":"Un éclair… puis la nuit ! — Fugitive beauté/Dont le regard m’a fait soudainement renaître,","ko":"번개 한 줄기… 그리고 밤! — 스쳐 간 아름다움이여,/그 눈길이 나를 문득 다시 태어나게 했건만.","by":"Charles Baudelaire, « À une passante »"},{"t":"l","k":"이별","fr":"Ailleurs, bien loin d’ici ! trop tard ! jamais peut-être !","ko":"다른 곳에서, 아주 멀리서! 너무 늦게! 어쩌면 영영!","by":"Charles Baudelaire, « À une passante »"},{"t":"l","k":"금지","fr":"Infâme à qui je suis lié/Comme le forçat à la chaîne,","ko":"죄수가 사슬에 묶이듯/내가 묶여 있는 파렴치한 이여.","by":"Charles Baudelaire, « Le Vampire »"},{"t":"l","k":"금지 밤","fr":"Le soleil s’est couvert d’un crêpe. Comme lui,/Ô Lune de ma vie ! emmitoufle-toi d’ombre ;","ko":"태양이 검은 상장을 둘렀다. 그처럼/오 내 삶의 달이여! 그림자로 몸을 감싸라.","by":"Charles Baudelaire, « Le Possédé »"},{"t":"l","k":"금지","fr":"Ô mon cher Belzébuth, je t’adore !","ko":"오 나의 사랑하는 베엘제불이여, 너를 숭배한다!","by":"Charles Baudelaire, « Le Possédé »"},{"t":"l","k":"금지","fr":"De Satan ou de Dieu, qu’importe ? Ange ou Sirène,","ko":"사탄에게서 왔든 신에게서 왔든 무슨 상관이랴? 천사든 세이렌이든,","by":"Charles Baudelaire, « Hymne à la Beauté »"},{"t":"l","k":"욕망 금지","fr":"Bizarre déité, brune comme les nuits,","ko":"밤처럼 검은, 기이한 여신이여,","by":"Charles Baudelaire, « Sed non satiata »"},{"t":"nl","k":"죽음 짝사랑","fr":"Je veux dormir ! dormir plutôt que vivre !","ko":"잠들고 싶다! 사느니 차라리 잠들고 싶다!","by":"Charles Baudelaire, « Le Léthé »"},{"t":"l","k":"욕망","fr":"La très-chère était nue, et, connaissant mon cœur,/Elle n’avait gardé que ses bijoux sonores,","ko":"사랑하는 이는 벗고 있었다. 내 마음을 알기에/소리 나는 보석만을 걸치고 있었다.","by":"Charles Baudelaire, « Les Bijoux »"},{"t":"l","k":"죽음 맹세","fr":"Et plus tard un Ange, entr’ouvrant les portes,/Viendra ranimer, fidèle et joyeux,/Les miroirs ternis et les flammes mortes.","ko":"그리고 훗날 한 천사가 문을 살며시 열고/충실하고 기쁘게 와서 되살리리라,/흐려진 거울과 꺼진 불꽃을.","by":"Charles Baudelaire, « La Mort des amants »"},{"t":"n","k":"슬픔","fr":"Je suis la plaie et le couteau !/Je suis le soufflet et la joue !","ko":"나는 상처이자 칼이다!/나는 따귀이자 뺨이다!","by":"Charles Baudelaire, « L’Héautontimorouménos »"},{"t":"n","k":"죽음","fr":"Mon âme est un tombeau que, mauvais cénobite,/Depuis l’éternité je parcours et j’habite ;","ko":"내 영혼은 하나의 무덤, 나쁜 수도사인 나는/영원부터 그 안을 거닐며 산다.","by":"Charles Baudelaire, « Le Mauvais Moine »"},{"t":"n","k":"죽음","fr":"L’Art est long et le Temps est court.","ko":"예술은 길고 시간은 짧다.","by":"Charles Baudelaire, « Le Guignon »"},{"t":"n","k":"밤","fr":"Maint joyau dort enseveli/Dans les ténèbres et l’oubli,","ko":"수많은 보석이 묻힌 채 잠들어 있다/어둠과 망각 속에.","by":"Charles Baudelaire, « Le Guignon »"},{"t":"n","k":"슬픔","fr":"Rembrandt, triste hôpital tout rempli de murmures,/Et d’un grand crucifix décoré seulement,","ko":"렘브란트, 웅얼거림으로 가득한 슬픈 병원,/커다란 십자가 하나로만 꾸며진 곳.","by":"Charles Baudelaire, « Les Phares »"},{"t":"l","k":"죽음 맹세","fr":"Que j’ai gardé la forme et l’essence divine/De mes amours décomposés !","ko":"나는 썩어 버린 내 사랑의/형상과 신성한 본질을 간직했노라!","by":"Charles Baudelaire, « Une charogne »"},{"t":"n","k":"죽음 슬픔","fr":"Ô douleur ! ô douleur ! Le Temps mange la vie,","ko":"오 고통이여! 오 고통이여! 시간이 삶을 먹어 치운다.","by":"Charles Baudelaire, « L’Ennemi »"},{"t":"n","k":"슬픔","fr":"Ange plein de gaieté, connaissez-vous l’angoisse,","ko":"기쁨 가득한 천사여, 그대는 고뇌를 아는가.","by":"Charles Baudelaire, « Réversibilité »"},{"t":"l","k":"죽음 금지","fr":"Je serai ton cercueil, aimable pestilence !","ko":"내가 너의 관이 되리라, 사랑스러운 역병이여!","by":"Charles Baudelaire, « Le Flacon »"},{"t":"l","k":"짝사랑","fr":"Laissez, laissez mon cœur s’enivrer d’un mensonge,","ko":"내버려 두오, 내 마음이 거짓에 취하도록.","by":"Charles Baudelaire, « Semper eadem »"},{"t":"l","k":"연인","fr":"Tes beaux yeux sont las, pauvre amante !","ko":"네 고운 눈이 지쳤구나, 가엾은 연인이여!","by":"Charles Baudelaire, « Le Jet d’eau »"},{"t":"l","k":"그리움","fr":"Mais le vert paradis des amours enfantines,","ko":"그러나 어린 날 사랑의 푸른 낙원은,","by":"Charles Baudelaire, « Moesta et errabunda »"},{"t":"n","k":"슬픔","fr":"Je sais que la douleur est la noblesse unique","ko":"나는 안다, 고통만이 유일한 고귀함임을.","by":"Charles Baudelaire, « Bénédiction »"},{"t":"nl","k":"밤 금지","fr":"Ô Satan, prends pitié de ma longue misère !","ko":"오 사탄이여, 나의 긴 비참을 불쌍히 여기소서!","by":"Charles Baudelaire, « Les Litanies de Satan »"},{"t":"n","k":"밤","fr":"Sans cesse à mes côtés s’agite le Démon ;","ko":"쉴 새 없이 내 곁에서 악마가 꿈틀댄다.","by":"Charles Baudelaire, « La Destruction »"},{"t":"nl","k":"슬픔 금지","fr":"— Ah ! Seigneur ! donnez-moi la force et le courage/De contempler mon cœur et mon corps sans dégoût !","ko":"— 아! 주여! 제게 힘과 용기를 주소서,/역겨움 없이 제 마음과 몸을 바라볼 수 있도록!","by":"Charles Baudelaire, « Un voyage à Cythère »"},{"t":"l","k":"그리움","fr":"Andromaque, je pense à vous !","ko":"안드로마케여, 그대를 생각하오!","by":"Charles Baudelaire, « Le Cygne »"},{"t":"n","k":"슬픔","fr":"Paris change ! mais rien dans ma mélancolie/N’a bougé !","ko":"파리는 변한다! 그러나 내 우울 속에서는/아무것도 움직이지 않았다!","by":"Charles Baudelaire, « Le Cygne »"},{"t":"l","k":"짝사랑","fr":"Mon cœur est un palais flétri par la cohue ;","ko":"내 마음은 군중에게 짓밟혀 시든 궁전이다.","by":"Charles Baudelaire, « Causerie »"},{"t":"l","k":"욕망 금지","fr":"Que m’importe que tu sois sage ?/Sois belle ! et sois triste !","ko":"네가 정숙한들 내게 무슨 상관이랴?/아름다워라! 그리고 슬퍼하라!","by":"Charles Baudelaire, « Madrigal triste »"},{"t":"n","k":"슬픔 죽음","fr":"Et je m’en vais/Au vent mauvais/Qui m’emporte/Deçà, delà,/Pareil à la/Feuille morte.","ko":"그리고 나는 간다/나를 데려가는/궂은 바람에 실려/이리저리,/낙엽처럼.","by":"Paul Verlaine, « Chanson d’automne »"},{"t":"n","k":"슬픔","fr":"Tout suffocant/Et blême, quand/Sonne l’heure,/Je me souviens/Des jours anciens/Et je pleure ;","ko":"숨 막히고/창백하게, 종이/울릴 때면,/나는 지난날을/떠올리며/운다.","by":"Paul Verlaine, « Chanson d’automne »"},{"t":"nl","k":"슬픔 짝사랑","fr":"C’est bien la pire peine/De ne savoir pourquoi/Sans amour et sans haine/Mon cœur a tant de peine !","ko":"가장 큰 괴로움은/이유를 모른다는 것,/사랑도 미움도 없이/내 마음이 이토록 아프다니!","by":"Paul Verlaine, « Il pleure dans mon cœur »"},{"t":"l","k":"그리움","fr":"Son regard est pareil au regard des statues,","ko":"그녀의 눈길은 조각상의 눈길과 같다.","by":"Paul Verlaine, « Mon rêve familier »"},{"t":"l","k":"그리움","fr":"Est-elle brune, blonde ou rousse ? — Je l’ignore.","ko":"그녀는 갈색 머리일까, 금발일까, 붉은 머리일까? — 나는 모른다.","by":"Paul Verlaine, « Mon rêve familier »"},{"t":"l","k":"연인","fr":"Votre âme est un paysage choisi/Que vont charmant masques et bergamasques","ko":"그대의 영혼은 고른 풍경,/가면과 베르가마스크 춤꾼들이 홀리며 지나가는.","by":"Paul Verlaine, « Clair de lune »"},{"t":"l","k":"이별","fr":"Tels ils marchaient dans les avoines folles,/Et la nuit seule entendit leurs paroles.","ko":"그렇게 그들은 들귀리 사이를 걸었고,/밤만이 그들의 말을 들었다.","by":"Paul Verlaine, « Colloque sentimental »"},{"t":"l","k":"이별 그리움","fr":"— Te souvient-il de notre extase ancienne ?/— Pourquoi voulez-vous donc qu’il m’en souvienne ?","ko":"— 우리의 옛 황홀을 기억하오?/— 어째서 내가 그걸 기억하길 바라나요?","by":"Paul Verlaine, « Colloque sentimental »"},{"t":"l","k":"연인","fr":"Ne le déchirez pas avec vos deux mains blanches/Et qu’à vos yeux si beaux l’humble présent soit doux.","ko":"그대의 하얀 두 손으로 찢지 마오./그 고운 눈에 이 소박한 선물이 다정하기를.","by":"Paul Verlaine, « Green »"},{"t":"l","k":"연인","fr":"J’arrive tout couvert encore de rosée/Que le vent du matin vient glacer à mon front.","ko":"나는 아직 이슬에 온통 젖은 채 왔소,/아침 바람이 내 이마에서 얼려 놓은 이슬에.","by":"Paul Verlaine, « Green »"},{"t":"n","k":"슬픔","fr":"Le ciel est, par-dessus le toit,/Si bleu, si calme !","ko":"하늘은 지붕 너머로/그토록 푸르고, 그토록 고요하다!","by":"Paul Verlaine, « Le ciel est, par-dessus le toit »"},{"t":"nl","k":"슬픔 짝사랑","fr":"Les roses étaient toutes rouges,/Et les lierres étaient tout noirs.","ko":"장미는 온통 붉었고,/담쟁이는 온통 검었다.","by":"Paul Verlaine, « Spleen »"},{"t":"l","k":"짝사랑 이별","fr":"Je crains toujours, — ce qu’est d’attendre !/Quelque fuite atroce de vous.","ko":"나는 늘 두렵다, — 기다린다는 건 이런 것!/그대가 끔찍하게 달아나 버릴까.","by":"Paul Verlaine, « Spleen »"},{"t":"l","k":"그리움 연인","fr":"Ah ! les premières fleurs, qu’elles sont parfumées !/Et qu’il bruit avec un murmure charmant/Le premier oui qui sort de lèvres bien-aimées !","ko":"아! 첫 꽃들은 얼마나 향기로운지!/사랑하는 입술에서 흘러나온 첫 '네'는/얼마나 다정하게 속삭이는지!","by":"Paul Verlaine, « Nevermore »"},{"t":"n","k":"밤 죽음","fr":"Un grand sommeil noir/Tombe sur ma vie :/Dormez, tout espoir,/Dormez, toute envie !","ko":"크고 검은 잠이/내 삶 위로 떨어진다./잠들어라, 모든 희망이여,/잠들어라, 모든 바람이여!","by":"Paul Verlaine, « Un grand sommeil noir »"},{"t":"l","k":"맹세","fr":"Mon Dieu m’a dit : Mon fils, il faut m’aimer.","ko":"나의 하느님이 말씀하셨다. 아들아, 너는 나를 사랑해야 한다.","by":"Paul Verlaine, « Sagesse »"},{"t":"l","k":"욕망","fr":"C’est l’extase langoureuse,/C’est la fatigue amoureuse,","ko":"이것은 나른한 황홀,/이것은 사랑의 피로.","by":"Paul Verlaine, « C’est l’extase langoureuse »"},{"t":"l","k":"연인","fr":"La lune blanche/Luit dans les bois ;","ko":"하얀 달이/숲속에 빛난다.","by":"Paul Verlaine, « La lune blanche »"},{"t":"n","k":"죽음","fr":"C’est un trou de verdure où chante une rivière,","ko":"강물이 노래하는 푸른 골짜기.","by":"Arthur Rimbaud, « Le Dormeur du val »"},{"t":"n","k":"죽음","fr":"Les parfums ne font pas frissonner sa narine ;","ko":"향기에도 그의 콧날은 떨리지 않는다.","by":"Arthur Rimbaud, « Le Dormeur du val »"},{"t":"nl","k":"죽음 밤 짝사랑","fr":"Sur l’onde calme et noire où dorment les étoiles/La blanche Ophélia flotte comme un grand lys,","ko":"별들이 잠든 고요하고 검은 물결 위로/하얀 오필리아가 커다란 백합처럼 떠간다.","by":"Arthur Rimbaud, « Ophélie »"},{"t":"nl","k":"죽음","fr":"Ô pâle Ophélia ! belle comme la neige !/Oui tu mourus, enfant, par un fleuve emporté !","ko":"오 창백한 오필리아여! 눈처럼 아름다운 이여!/그래, 너는 죽었지, 아이야, 강물에 휩쓸려!","by":"Arthur Rimbaud, « Ophélie »"},{"t":"l","k":"연인","fr":"Et j’irai loin, bien loin, comme un bohémien,/Par la Nature, — heureux comme avec une femme.","ko":"나는 멀리, 아주 멀리 가리라, 떠돌이처럼,/자연 속으로, — 한 여인과 함께인 듯 행복하게.","by":"Arthur Rimbaud, « Sensation »"},{"t":"l","k":"짝사랑 연인","fr":"On n’est pas sérieux, quand on a dix-sept ans.","ko":"열일곱 살에는 진지할 수 없는 법.","by":"Arthur Rimbaud, « Roman »"},{"t":"n","k":"슬픔","fr":"Mais, vrai, j’ai trop pleuré ! Les Aubes sont navrantes.","ko":"그러나 정말, 나는 너무 울었다! 새벽은 가슴 아프다.","by":"Arthur Rimbaud, « Le Bateau ivre »"},{"t":"n","k":"죽음","fr":"Ô que ma quille éclate ! Ô que j’aille à la mer !","ko":"오 내 용골이여 부서져라! 오 나는 바다로 가리라!","by":"Arthur Rimbaud, « Le Bateau ivre »"},{"t":"n","k":"슬픔","fr":"Oisive jeunesse/À tout asservie,/Par délicatesse/J’ai perdu ma vie.","ko":"모든 것에 매인/한가한 젊음이여,/여린 마음 탓에/나는 내 삶을 잃었다.","by":"Arthur Rimbaud, « Chanson de la plus haute tour »"},{"t":"l","k":"맹세","fr":"Elle est retrouvée./Quoi ? — L’Éternité./C’est la mer allée/Avec le soleil.","ko":"다시 찾았다./무엇을? — 영원을./그것은 태양과 함께/떠나간 바다.","by":"Arthur Rimbaud, « L’Éternité »"},{"t":"nl","k":"죽음 그리움","fr":"Et quand j’arriverai, je mettrai sur ta tombe/Un bouquet de houx vert et de bruyère en fleur.","ko":"그리고 도착하면, 네 무덤 위에 놓으리라/푸른 호랑가시나무와 꽃 핀 히스 한 다발을.","by":"Victor Hugo, « Demain, dès l’aube »"},{"t":"n","k":"슬픔","fr":"Seul, inconnu, le dos courbé, les mains croisées,/Triste, et le jour pour moi sera comme la nuit.","ko":"홀로, 아무도 모르게, 등을 굽히고 손을 모은 채,/슬프게. 내게 낮은 밤과 같으리라.","by":"Victor Hugo, « Demain, dès l’aube »"},{"t":"n","k":"죽음","fr":"Oh ! combien de marins, combien de capitaines/Qui sont partis joyeux pour des courses lointaines,","ko":"오! 얼마나 많은 선원과 선장들이/먼 항해를 향해 기쁘게 떠났던가.","by":"Victor Hugo, « Oceano Nox »"},{"t":"n","k":"슬픔 죽음","fr":"J’ai bien assez vécu, puisque dans mes douleurs/Je marche sans trouver de bras qui me secourent,","ko":"나는 충분히 살았다. 고통 속을 걸어도/나를 붙잡아 줄 팔 하나 찾지 못하니.","by":"Victor Hugo, « Veni, vidi, vixi »"},{"t":"n","k":"밤","fr":"Quel dieu, quel moissonneur de l’éternel été/Avait, en s’en allant, négligemment jeté/Cette faucille d’or dans le champ des étoiles.","ko":"어떤 신이, 영원한 여름의 어떤 추수꾼이/떠나면서 무심히 던져 두었나/별들의 들판에 이 황금 낫을.","by":"Victor Hugo, « Booz endormi »"},{"t":"l","k":"욕망 연인","fr":"Puisque j’ai mis ma lèvre à ta coupe encor pleine ;","ko":"아직 가득한 그대의 잔에 내 입술을 대었으니.","by":"Victor Hugo, « Puisque j’ai mis ma lèvre »"},{"t":"n","k":"죽음","fr":"Je vis cette faucheuse. Elle était dans son champ.","ko":"나는 그 낫 든 여인을 보았다. 그녀는 제 들판에 있었다.","by":"Victor Hugo, « Mors »"},{"t":"n","k":"죽음","fr":"L’œil était dans la tombe et regardait Caïn.","ko":"눈은 무덤 속에 있었고, 카인을 바라보고 있었다.","by":"Victor Hugo, « La Conscience »"},{"t":"nl","k":"밤 죽음 그리움","fr":"Dans la nuit du Tombeau, Toi qui m’as consolé,/Rends-moi le Pausilippe et la mer d’Italie,","ko":"무덤의 밤 속에서 나를 위로해 준 그대여,/내게 포실리포와 이탈리아의 바다를 돌려다오.","by":"Gérard de Nerval, « El Desdichado »"},{"t":"l","k":"그리움","fr":"La Treizième revient… C’est encor la première ;","ko":"열세 번째 여인이 돌아온다… 그녀는 여전히 첫 번째 여인이다.","by":"Gérard de Nerval, « Artémis »"},{"t":"l","k":"그리움","fr":"Il est un air pour qui je donnerais/Tout Rossini, tout Mozart et tout Weber,","ko":"하나의 노래가 있다, 그것을 위해서라면 나는 내주리라/로시니도, 모차르트도, 베버도 전부.","by":"Gérard de Nerval, « Fantaisie »"},{"t":"l","k":"그리움","fr":"Que, dans une autre existence peut-être,/J’ai déjà vue… — et dont je me souviens !","ko":"어쩌면 다른 생에서/이미 보았던… — 그리고 기억하는 그 여인!","by":"Gérard de Nerval, « Fantaisie »"},{"t":"n","k":"죽음 밤","fr":"Ainsi, toujours poussés vers de nouveaux rivages,/Dans la nuit éternelle emportés sans retour,","ko":"그렇게, 늘 새로운 기슭으로 떠밀리며/영원한 밤 속으로 돌아올 길 없이 실려 가니,","by":"Alphonse de Lamartine, « Le Lac »"},{"t":"l","k":"연인","fr":"Laissez-nous savourer les rapides délices/Des plus beaux de nos jours !","ko":"우리 생애 가장 아름다운 날들의/덧없는 기쁨을 맛보게 해 다오!","by":"Alphonse de Lamartine, « Le Lac »"},{"t":"l","k":"연인 맹세","fr":"Aimons donc, aimons donc ! de l’heure fugitive,/Hâtons-nous, jouissons !","ko":"그러니 사랑하자, 사랑하자! 달아나는 시간을/서둘러 누리자!","by":"Alphonse de Lamartine, « Le Lac »"},{"t":"n","k":"슬픔","fr":"Que me font ces vallons, ces palais, ces chaumières,/Vains objets dont pour moi le charme est envolé ?","ko":"이 골짜기, 이 궁전, 이 초가집들이 내게 무엇이랴,/내게서 매력이 날아가 버린 헛된 것들이.","by":"Alphonse de Lamartine, « L’Isolement »"},{"t":"n","k":"슬픔","fr":"Salut ! bois couronnés d’un reste de verdure !","ko":"잘 있거라! 남은 푸르름을 관처럼 쓴 숲이여!","by":"Alphonse de Lamartine, « L’Automne »"},{"t":"n","k":"슬픔","fr":"Le seul bien qui me reste au monde/Est d’avoir quelquefois pleuré.","ko":"이 세상에 내게 남은 단 하나의 보물은/이따금 울어 보았다는 것.","by":"Alfred de Musset, « Tristesse »"},{"t":"l","k":"연인","fr":"Poète, prends ton luth et me donne un baiser ;","ko":"시인이여, 류트를 들고 내게 입 맞춰 다오.","by":"Alfred de Musset, « La Nuit de mai »"},{"t":"n","k":"슬픔","fr":"Les plus désespérés sont les chants les plus beaux,/Et j’en sais d’immortels qui sont de purs sanglots.","ko":"가장 절망적인 노래가 가장 아름답다./나는 순전한 흐느낌뿐인 불멸의 노래들을 안다.","by":"Alfred de Musset, « La Nuit de mai »"},{"t":"l","k":"그리움","fr":"Un souvenir heureux est peut-être sur terre/Plus vrai que le bonheur.","ko":"행복한 추억은 어쩌면 이 땅 위에서/행복보다 더 참된 것.","by":"Alfred de Musset, « Souvenir »"},{"t":"l","k":"이별 맹세","fr":"Rappelle-toi, lorsque les destinées/M’auront de toi pour jamais séparé,","ko":"기억해 다오, 운명이/나를 그대에게서 영영 떼어 놓을 때.","by":"Alfred de Musset, « Rappelle-toi »"},{"t":"n","k":"죽음","fr":"Mes chers amis, quand je mourrai,/Plantez un saule au cimetière.","ko":"사랑하는 벗들이여, 내가 죽거든/묘지에 버드나무 한 그루를 심어 주게.","by":"Alfred de Musset, « Lucie »"},{"t":"nl","k":"죽음","fr":"Ô vraiment marâtre Nature,/Puisqu’une telle fleur ne dure/Que du matin jusques au soir !","ko":"오 참으로 매정한 자연이여,/이런 꽃이 고작/아침부터 저녁까지만 피다니!","by":"Pierre de Ronsard, « Ode à Cassandre »"},{"t":"l","k":"연인 그리움","fr":"Quand vous serez bien vieille, au soir, à la chandelle,/Assise auprès du feu, dévidant et filant,","ko":"그대가 아주 늙어, 저녁 촛불 아래/불가에 앉아 실을 감고 자을 때,","by":"Pierre de Ronsard, « Quand vous serez bien vieille »"},{"t":"nl","k":"죽음","fr":"Je serai sous la terre et fantôme sans os :","ko":"나는 땅 아래 뼈 없는 유령이 되어 있으리라.","by":"Pierre de Ronsard, « Quand vous serez bien vieille »"},{"t":"l","k":"죽음 이별","fr":"Pour obsèques reçois mes larmes et mes pleurs,/Ce vase plein de lait, ce panier plein de fleurs,","ko":"장례 대신 내 눈물과 울음을 받아 다오,/우유 가득한 이 그릇과 꽃 가득한 이 바구니를.","by":"Pierre de Ronsard, « Sur la mort de Marie »"},{"t":"l","k":"죽음","fr":"Et des amours desquelles nous parlons,/Quand serons morts, n’en sera plus nouvelle :","ko":"우리가 이야기하는 이 사랑도/우리가 죽고 나면 아무 소식도 남지 않으리.","by":"Pierre de Ronsard, « Je vous envoie un bouquet »"},{"t":"n","k":"죽음","fr":"Je n’ai plus que les os, un squelette je semble,","ko":"내게는 이제 뼈만 남아 해골처럼 보인다.","by":"Pierre de Ronsard, « Derniers vers »"},{"t":"l","k":"욕망 짝사랑","fr":"Tout à un coup je ris et je larmoie,","ko":"단숨에 나는 웃고 또 운다.","by":"Louise Labé, Sonnet VIII"},{"t":"l","k":"짝사랑","fr":"Ainsi Amour inconstamment me mène ;","ko":"이렇게 사랑은 변덕스럽게 나를 이끈다.","by":"Louise Labé, Sonnet VIII"},{"t":"l","k":"욕망","fr":"Donne m’en un de tes plus savoureux,/Donne m’en un de tes plus amoureux :","ko":"가장 달콤한 입맞춤 하나를 주오,/가장 사랑 가득한 입맞춤 하나를 주오.","by":"Louise Labé, Sonnet XVIII"},{"t":"l","k":"죽음 맹세","fr":"Prierai la Mort noircir mon plus clair jour.","ko":"죽음에게 빌리라, 내 가장 밝은 날을 검게 물들여 달라고.","by":"Louise Labé, Sonnet XIV"},{"t":"l","k":"짝사랑","fr":"Ô beaux yeux bruns, ô regards détournés,","ko":"오 아름다운 갈색 눈이여, 오 돌려 버린 눈길이여,","by":"Louise Labé, Sonnet II"},{"t":"l","k":"연인","fr":"J’ai voulu ce matin te rapporter des roses ;","ko":"오늘 아침 너에게 장미를 가져다주고 싶었어.","by":"Marceline Desbordes-Valmore, « Les Roses de Saadi »"},{"t":"l","k":"이별","fr":"Les nœuds trop serrés n’ont pu les contenir.","ko":"너무 꽉 묶은 매듭이 그것들을 붙잡지 못했지.","by":"Marceline Desbordes-Valmore, « Les Roses de Saadi »"},{"t":"l","k":"이별 그리움","fr":"Les beaux étés sans toi, c’est la nuit sans flambeau.","ko":"너 없는 아름다운 여름은 횃불 없는 밤이야.","by":"Marceline Desbordes-Valmore, « Les Séparés »"},{"t":"n","k":"죽음","fr":"Frères humains qui après nous vivez,/N’ayez les cœurs contre nous endurcis,","ko":"우리 뒤에 살아갈 인간 형제들이여,/우리를 향해 마음을 굳게 닫지 마오.","by":"François Villon, « Ballade des pendus »"},{"t":"n","k":"죽음","fr":"Mais priez Dieu que tous nous veuille absoudre !","ko":"다만 하느님께 빌어 주오, 우리 모두를 용서해 주시기를!","by":"François Villon, « Ballade des pendus »"},{"t":"n","k":"슬픔","fr":"La chair est triste, hélas ! et j’ai lu tous les livres.","ko":"육체는 슬프다, 아아! 그리고 나는 모든 책을 읽었다.","by":"Stéphane Mallarmé, « Brise marine »"},{"t":"l","k":"그리움 밤","fr":"La lune s’attristait. Des séraphins en pleurs/Rêvant, l’archet aux doigts, dans le calme des fleurs","ko":"달이 슬퍼지고 있었다. 눈물 흘리는 세라핌들이/손가락에 활을 쥔 채, 고요한 꽃들 속에서 꿈꾸며","by":"Stéphane Mallarmé, « Apparition »"},{"t":"n","k":"죽음","fr":"Tel qu’en Lui-même enfin l’éternité le change,","ko":"마침내 영원이 그를 그 자신으로 바꾸어 놓듯,","by":"Stéphane Mallarmé, « Le Tombeau d’Edgar Poe »"},{"t":"n","k":"죽음","fr":"Gémir, pleurer, prier est également lâche.","ko":"신음하고, 울고, 비는 것은 모두 비겁하다.","by":"Alfred de Vigny, « La Mort du loup »"},{"t":"n","k":"죽음","fr":"Puis après, comme moi, souffre et meurs sans parler.","ko":"그런 다음, 나처럼, 말없이 견디다 죽어라.","by":"Alfred de Vigny, « La Mort du loup »"},{"t":"n","k":"죽음","fr":"Pleurez, doux alcyons ! ô vous, oiseaux sacrés,","ko":"울어라, 다정한 물총새들아! 오 너희 성스러운 새들아,","by":"André Chénier, « La Jeune Tarentine »"},{"t":"n","k":"죽음","fr":"Elle a vécu, Myrto, la jeune Tarentine.","ko":"그녀는 살다 갔다, 미르토, 타렌툼의 젊은 처녀는.","by":"André Chénier, « La Jeune Tarentine »"}],"TH":{"사랑":"amour|aim[eé]|charit|bien-aim|사랑|i","죄":"péché|iniquit|transgress|souill|죄|","죽음":"mort|poussi|sépulcre|fosse|죽|무덤|먼지|i","슬픔":"trist|pleur|larme|douleur|gémi|afflig|슬프|슬퍼|눈물|울|i","용서":"pardon|effac|lave|blanc|용서|씻|희어|i","기도":"invoqu|prière|priez|기도|부르|i","구원":"sauv|salut|repos|berger|vie éternelle|구원|생명|쉬게|목자|i"},"BOOKS":[["창세기","창"],["출애굽기","출"],["레위기","레"],["민수기","민"],["신명기","신"],["여호수아","수"],["사사기","삿"],["룻기","룻"],["사무엘상","삼상"],["사무엘하","삼하"],["열왕기상","왕상"],["열왕기하","왕하"],["역대상","대상"],["역대하","대하"],["에스라","스"],["느헤미야","느"],["에스더","에"],["욥기","욥"],["시편","시","시편"],["잠언","잠"],["전도서","전"],["아가","아"],["이사야","사"],["예레미야","렘"],["예레미야애가","애","애가"],["에스겔","겔"],["다니엘","단"],["호세아","호"],["요엘","욜"],["아모스","암"],["오바댜","옵"],["요나","욘"],["미가","미"],["나훔","나"],["하박국","합"],["스바냐","습"],["학개","학"],["스가랴","슥"],["말라기","말"],["마태복음","마"],["마가복음","막"],["누가복음","눅"],["요한복음","요"],["사도행전","행"],["로마서","롬"],["고린도전서","고전"],["고린도후서","고후"],["갈라디아서","갈"],["에베소서","엡"],["빌립보서","빌"],["골로새서","골"],["데살로니가전서","살전"],["데살로니가후서","살후"],["디모데전서","딤전"],["디모데후서","딤후"],["디도서","딛"],["빌레몬서","몬"],["히브리서","히"],["야고보서","약"],["베드로전서","벧전"],["베드로후서","벧후"],["요한일서","요일"],["요한이서","요이"],["요한삼서","요삼"],["유다서","유"],["요한계시록","계","계시록"]]}
+;</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ed=$('ed'),ttl=$('ttl'),card=$('card'),pop=$('pop');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+const roman=n=>{let o='';RM.forEach(p=>{while(n>=p[0]){o+=p[1];n-=p[0];}});return o;};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+
+/* ---------- 글꼴 ---------- */
+const KO=[['나눔명조','"Nanum Myeongjo"'],['송명','"Song Myung"'],['본명조','"Noto Serif KR"'],['함렛','"Hahmlet"'],['고운바탕','"Gowun Batang"']];
+const MED=[['Unifraktur (프락투어)','"UnifrakturMaguntia"'],['Texturina (텍스투라)','"Texturina"'],['Grenze Gotisch (고딕)','"Grenze Gotisch"'],['Uncial Antiqua (언셜)','"Uncial Antiqua"'],['Pirata One','"Pirata One"'],['MedievalSharp','"MedievalSharp"'],['Cormorant Garamond','"Cormorant Garamond"']];
+const ETC=[['고딕','"Pretendard","Noto Sans KR"'],['손글씨','"Nanum Pen Script"']];
+const stack=f=>f+',"Nanum Myeongjo","Noto Serif KR",serif';
+const zstack=f=>f+',"Pretendard","Noto Sans KR",sans-serif';
+const CUTE=[['기본 (프리텐다드)','"Pretendard"'],['주아','"Jua"'],['개구','"Gaegu"'],['하이멜로디','"Hi Melody"'],['감자꽃','"Gamja Flower"'],['푸어스토리','"Poor Story"'],['연성','"Yeon Sung"'],['동글','"Dongle"'],['큐트폰트','"Cute Font"'],['싱글데이','"Single Day"'],['고운돋움','"Gowun Dodum"'],['나눔손글씨 펜','"Nanum Pen Script"'],['도트 (DotGothic16)','"DotGothic16"']];
+const SIZES=[11,12,13,14,15,16,18,20,24,28,34];
+const COLORS=['#1e1812','#4a3c2c','#8d887d','#f2f2f2','#8a1c1c','#7c1414','#b3141e','#6b1f4a','#2c3e6b','#1f5b5e','#3d5a2a','#b08d3c','#d22f3c','#e8768a','#2f5fa8','#5f3dc4','#2f9e44','#e8590c'];
+const HLS=['#f3d27a','#fff176','#ffd8a8','#f5b7b1','#fcc2d7','#fde3ea','#d0bfff','#a5d8ff','#b2f2bb','#e6dcc4','#c9a86866','none'];
+
+/* ---------- 설정 ---------- */
+const EDS=[['성경 책장 (altair)','bible'],['러브 병동 (絶対常数)','love']];
+const PAPERS=[['크림 책장','cream','#f2ead8'],['회색 복사지','gray','#d8d8d4'],['흰 종이','white','#fbfaf6'],['검은 책장','black','#141210']];
+const LPAPERS=[['종이 없음',0,'#ffffff'],['차트지',1,'#fff'],['팔찌',4,'#fff8fa'],['일지',5,'#fffdf8']];
+const LOGS=[['자동',0],['대본',2],['기록지',3],['소설',5]];
+const RATS=[['글 길이대로',0],['정사각 1:1',1],['세로 4:5',1.25],['스토리 9:16',16/9]];
+let S={e:0,p:0,cat:'',no:7,fs0:15,fs1:15,zf:0,sig:'',bf:0,hf:0,lp:1,lg:0,rat:0,shuf:0};
+let PF={},PFSRC={};
+
+/* ---------- 선택 영역 ---------- */
+let saved=null;
+const inEd=n=>n&&(ed.contains(n)||ttl.contains(n));
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&inEd(s.anchorNode))saved=s.getRangeAt(0).cloneRange();});
+const restore=()=>{if(!saved)return false;const s=getSelection();s.removeAllRanges();s.addRange(saved);return true;};
+const after=()=>{tidy();store();};
+const cmd=(c,v)=>{restore();document.execCommand('styleWithCSS',false,true);document.execCommand(c,false,v);after();};
+const wrap=st=>{if(!restore()||getSelection().isCollapsed)return toast('먼저 글자를 골라 주세요');const s=getSelection();
+ document.execCommand('styleWithCSS',false,false);document.execCommand('fontSize',false,'7');
+ const root=ttl.contains(s.anchorNode)?ttl:ed;
+ const made=[];root.querySelectorAll('font[size="7"]').forEach(f=>{const sp=document.createElement('span');Object.assign(sp.style,st);sp.innerHTML=f.innerHTML;f.replaceWith(sp);sp.querySelectorAll('span').forEach(i=>{for(const k in st)i.style[k]='';});made.push(sp);});
+ if(made.length){const r=document.createRange();r.setStartBefore(made[0]);r.setEndAfter(made[made.length-1]);s.removeAllRanges();s.addRange(r);saved=r.cloneRange();}
+ lastMade=made;
+ after();};
+const blockOf=n=>{while(n&&n.parentNode!==ed)n=n.parentNode;return n&&n.nodeType==1?n:null;};
+function tidy(){
+ if(!ed.firstChild)ed.innerHTML='<div><br></div>';
+ [...ed.childNodes].forEach(n=>{if(n.nodeType==3){if(!n.data.trim()){n.remove();return;}const d=document.createElement('div');n.replaceWith(d);d.appendChild(n);}});
+ [...ed.children].forEach(d=>{if(d.tagName!='DIV'||!d.querySelector(':scope>div,:scope>blockquote'))return;const out=[];let cur=null;
+  [...d.childNodes].forEach(n=>{if(n.nodeType==1&&/^(DIV|BLOCKQUOTE)$/.test(n.tagName)){out.push(n);cur=null;}else{if(n.nodeType==1&&n.tagName=='BR'&&!cur)return;if(!cur){cur=document.createElement('div');out.push(cur);}cur.appendChild(n);}});
+  d.replaceWith(...out);});
+}
+
+/* ---------- 도구줄 ---------- */
+document.querySelectorAll('.tb').forEach(b=>b.addEventListener('pointerdown',e=>e.preventDefault()));
+pop.addEventListener('pointerdown',e=>{if(e.target.tagName!='INPUT')e.preventDefault();});
+const prefix=ch=>{restore();const d=saved&&blockOf(saved.startContainer);if(!d)return toast('줄을 먼저 눌러 주세요');
+ const tw=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);let f=tw.nextNode();
+ if(f&&new RegExp('^\\s*['+ch+']').test(f.data))f.data=f.data.replace(new RegExp('^\\s*['+ch+']\\s?'),'');
+ else{if(f)f.data=ch[0]+' '+f.data.replace(/^\s*[=＝~～]\s?/,'');else d.insertBefore(document.createTextNode(ch[0]+' '),d.firstChild);}
+ after();};
+$('tools').addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)return;
+ if(b.dataset.pop)return openPop(b.dataset.pop,b);
+ if(!b.dataset.c)return;
+ const c=b.dataset.c;closePop();
+ if(c=='tr')return prefix('=＝');
+ if(c=='nn')return prefix('~～');
+ if(c=='act'){if(!restore()||getSelection().isCollapsed)return toast('지문 글자를 골라 주세요');const t=getSelection().toString();document.execCommand('insertText',false,'*'+t.replace(/^\*|\*$/g,'')+'*');after();return;}
+ if(c=='quote'){restore();const inQ=getSelection().anchorNode?.parentElement?.closest('blockquote');cmd('formatBlock',inQ?'div':'blockquote');return;}
+ cmd(c);});
+const LOVEK=['연인','그리움','이별','짝사랑','금지','맹세','죽음','욕망'];
+function openPop(k,b){
+ if(pop.classList.contains('on')&&pop.dataset.k==k)return closePop();
+ let h='';
+ const fl=(arr)=>arr.map(f=>`<button type="button" data-ff='${f[1]}' style='font-family:${stack(f[1])}'>${f[0]}</button>`).join('');
+ if(k=='font')h=S.e==1?`<div class="ls"><div class="gh">귀여운 글꼴</div>${CUTE.map(f=>`<button type="button" data-ff='${f[1]}' style='font-family:${zstack(f[1])}'>${f[0]}</button>`).join('')}</div>`:`<div class="ls"><div class="gh">한글 성경체</div>${fl(KO)}<div class="gh">중세 서체 (로마자)</div>${fl(MED)}</div>`;
+ if(k=='size'){restore();const sel=getSelection();const an=sel.anchorNode&&(sel.anchorNode.nodeType==3?sel.anchorNode.parentElement:sel.anchorNode);const cur=Math.round(parseFloat(getComputedStyle(an&&inEd(an)?an:ed).fontSize))||16;lastSpans=null;
+  h=`<div class="szbox"><div class="gh">고른 글자 크기 · 글자를 먼저 골라 주세요</div><div class="szrow"><button type="button" data-sd="-1" aria-label="작게">−</button><input type="range" id="szR" min="8" max="80" value="${cur}" aria-label="고른 글자 크기"><b id="szO">${cur}</b><button type="button" data-sd="1" aria-label="크게">＋</button></div>
+  <div class="szq">${[11,13,15,18,22,28,36,48].map(s=>`<button type="button" data-s="${s}">${s}</button>`).join('')}</div>
+  <div class="gh" style="margin-top:6px">전체 글 크기 (보기 화면)</div><div class="szrow"><button type="button" data-gd="-1" aria-label="전체 작게">−</button><input type="range" id="gzR" min="10" max="28" step="0.5" value="${S['fs'+S.e]}" aria-label="전체 크기"><b id="gzO">${S['fs'+S.e]}</b><button type="button" data-gd="1" aria-label="전체 크게">＋</button></div></div>`;}
+ if(k=='color')h='<div class="sws">'+COLORS.map(c=>`<button type="button" class="sw" data-col="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')+'</div><div class="row">직접 고르기<input type="color" id="cusC" value="#8a1c1c"></div>';
+ if(k=='hl')h='<div class="sws">'+HLS.map(c=>`<button type="button" class="sw ${c=='none'?'none':''}" data-hl="${c}" style="${c=='none'?'':'background:'+c}" aria-label="${c=='none'?'형광펜 지우기':c}"></button>`).join('')+'</div><div class="row">직접 고르기<input type="color" id="cusH" value="#f3d27a"></div>';
+ if(k=='align')h='<div class="ls">'+[['justifyFull','양쪽 정렬'],['justifyLeft','왼쪽 정렬'],['justifyCenter','가운데 정렬'],['justifyRight','오른쪽 정렬']].map(a=>`<button type="button" data-al="${a[0]}">${a[1]}</button>`).join('')+'</div>';
+ if(k=='verse'){const v=x=>`<button type="button" data-ins="${x}">${x}</button>`;
+  h='<div class="ls"><div class="gh">성경 구절 (무작위)</div>'+['구절.','구절 사랑.'].map(v).join('')+LOVEK.map(x=>v('구절 사랑 '+x+'.')).join('')+['구절 죄.','구절 죽음.','구절 슬픔.','구절 용서.','구절 기도.','구절 구원.'].map(v).join('')+
+  '<div class="gh">정해진 구절 (예시를 고쳐 쓰세요)</div>'+v('구절 시편 23:4.')+'<div class="gh">프랑스 옛 시 (무작위)</div>'+['시.','시 사랑.'].map(v).join('')+LOVEK.map(x=>v('시 사랑 '+x+'.')).join('')+['시 밤.','시 죽음.','시 슬픔.'].map(v).join('')+'</div>';}
+ pop.innerHTML=h;pop.dataset.k=k;pop.classList.add('on');popAt=Date.now();
+ const r=b.getBoundingClientRect(),w=pop.offsetWidth;pop.style.top=(r.bottom+6)+'px';pop.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
+ const cc=$('cusC'),ch=$('cusH');
+ if(cc)cc.addEventListener('change',()=>{setColor(cc.value);closePop();});
+ if(ch)ch.addEventListener('change',()=>{setHL(ch.value);closePop();});}
+let lastSpans=null,lastMade=[];
+function setSz(v){v=Math.max(6,Math.min(120,Math.round(v)));
+ if(lastSpans&&lastSpans.length&&lastSpans.every(s=>s.isConnected)){lastSpans.forEach(s=>s.style.fontSize=v+'px');after();}
+ else{const ok=restore()&&!getSelection().isCollapsed;if(!ok)return toast('먼저 글자를 골라 주세요');wrap({fontSize:v+'px'});lastSpans=lastMade.slice();}
+ const r=$('szR'),o=$('szO');if(r){r.value=v;o.textContent=v;}$('sizeB').textContent=v;}
+function setGz(v){v=Math.max(10,Math.min(28,v));S['fs'+S.e]=v;const r=$('gzR'),o=$('gzO');if(r){r.value=v;o.textContent=v;}render();store();}
+pop.addEventListener('input',e=>{if(e.target.id=='szR')setSz(+e.target.value);if(e.target.id=='gzR')setGz(+e.target.value);});
+function closePop(){pop.classList.remove('on');}
+const setColor=c=>{cmd('foreColor',c);$('cvA').style.background=c;};
+const setHL=c=>{if(c=='none')return cmd('hiliteColor','transparent');cmd('hiliteColor',c);$('cvH').style.background=c;};
+pop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.ff){wrap({fontFamily:(S.e==1?zstack:stack)(d.ff)});$('fontB').textContent=b.textContent.split(' (')[0];}
+ if(d.s){setSz(+d.s);return;}
+ if(d.sd){setSz((+$('szR').value)+(+d.sd));return;}
+ if(d.gd){setGz((+$('gzR').value)+(+d.gd)*0.5);return;}
+ if(d.col)setColor(d.col);
+ if(d.hl)setHL(d.hl);
+ if(d.al)cmd(d.al);
+ if(d.ins){restore();const blk=saved&&blockOf(saved.startContainer);const nd=document.createElement('div');nd.textContent=d.ins;
+  if(blk&&!blk.textContent.trim())blk.replaceWith(nd);else if(blk)blk.after(nd);else ed.appendChild(nd);
+  const r=document.createRange();r.selectNodeContents(nd);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);saved=r.cloneRange();after();}
+ closePop();});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,.tb'))closePop();});
+let popAt=0;addEventListener('scroll',()=>{if(Date.now()-popAt>500)closePop();});
+
+/* ---------- 붙여넣기 ---------- */
+ed.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');
+ document.execCommand('insertHTML',false,t.split(/\r?\n/).map(l=>`<div>${esc(l)||'<br>'}</div>`).join(''));after();});
+ed.addEventListener('input',after);
+ttl.addEventListener('input',after);
+ttl.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain').replace(/\n/g,' '));});
+ttl.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();ed.focus();}});
+
+/* ================= 성경 책장 만들기 ================= */
+const TH={};for(const k in DATA.TH){const [src,fl]=DATA.TH[k].split(/\|(?=[a-z]*$)/);TH[k]=new RegExp(src,fl);}
+const BOOKS=DATA.BOOKS,LOVE=DATA.LOVE,POEMS=DATA.POEMS,VERSES=DATA.FB.slice(0,87),ALLV=DATA.FB.concat(LOVE);
+const bookNo=s=>{s=s.replace(/\s+/g,'');for(let i=0;i<BOOKS.length;i++)if(BOOKS[i].indexOf(s)>-1)return i+1;for(let i=0;i<BOOKS.length;i++)if(s.length>=2&&BOOKS[i][0].indexOf(s)===0)return i+1;return 0;};
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))|0;return Math.abs(h);};
+const pick=(l,seed)=>l.length?l[seed%l.length]:null;
+const API_CACHE={};
+function quoteBox(kind,fr,ko,ref,lines){
+ const b=el(kind=='mid'?'blockquote':'div','bp-q '+(kind=='head'?'bp-epi':kind=='end'?'bp-end':'bp-mid')),i=el('i'),e=el('em');
+ const put=(n,t)=>{if(lines)t.split('/').forEach((l,k)=>{if(k)n.appendChild(el('br'));n.appendChild(document.createTextNode(l));});else n.textContent=t;};
+ put(i,fr);put(e,ko);b.append(i,e,el('small','',ref+(kind=='end'&&!lines?' · AMEN':'')));return b;}
+function initialSVG(ch){
+ const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 60 60');
+ s.innerHTML='<rect x="1" y="1" width="58" height="58" fill="none" stroke="#7c1414" stroke-width=".9"/><rect x="4" y="4" width="52" height="52" fill="none" stroke="#7c1414" stroke-width=".5"/><g fill="none" stroke="#b39a72" stroke-width=".8"><path d="M7 50c6-14 2-26 10-34s20-6 26-12M53 10c-6 14-2 26-10 34s-20 6-26 12"/><path d="M14 22q-6-2-6-8q6 0 8 6M46 38q6 2 6 8q-6 0-8-6M24 10q2-5 7-5q-1 5-6 6M36 50q-2 5-7 5q1-5 6-6"/></g><g fill="#b39a72"><circle cx="10" cy="10" r="1.3"/><circle cx="50" cy="50" r="1.3"/><circle cx="50" cy="10" r="1"/><circle cx="10" cy="50" r="1"/></g>';
+ const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+ [['x','30'],['y','42'],['text-anchor','middle'],['font-size','30'],['fill',S.p==3?'#e9e2d4':'#2a2018'],['stroke',getComputedStyle(document.documentElement).getPropertyValue('--x')||PAPERS[S.p][2]],['stroke-width','3'],['paint-order','stroke']].forEach(a=>t.setAttribute(a[0],a[1]));
+ t.setAttribute('font-family',stack(MED.concat(KO)[S.hf]?.[1]||'"Nanum Myeongjo"').replace(/"/g,"'"));t.textContent=ch;s.appendChild(t);
+ const w=el('span','bp-ini');w.appendChild(s);return w;}
+const firstText=n=>{const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())if(t.nodeValue.replace(/[\s ]/g,''))return t;return null;};
+function redQuotes(p){const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),list=[];let n;while(n=w.nextNode())if(/[“"]/.test(n.nodeValue))list.push(n);
+ list.forEach(t=>{const parts=t.nodeValue.split(/(“[^”]*”|"[^"]*")/);if(parts.length<2)return;const f=document.createDocumentFragment();parts.forEach((x,i)=>{if(x)f.appendChild(i%2?el('span','bp-red',x):document.createTextNode(x));});t.replaceWith(f);});}
+function buildBible(){
+ const pg=el('div','bible');pg.dataset.p=PAPERS[S.p][1];pg.style.setProperty('--fs',(S.fs0||15)+'px');
+ const HF=[...KO,...MED][S.hf]?.[1]||'"Nanum Myeongjo"';pg.style.setProperty('--hf',stack(HF));pg.style.setProperty('--bf',stack(KO[S.bf][1]));
+ const title=ttl.textContent.trim(),cat=(S.cat||'').trim(),R=roman(Math.max(1,+S.no||1));
+ const rh=el('div','bp-rh');rh.append(el('span','',cat.toUpperCase()),el('b','',R),el('span','',title));
+ const head=el('div');pg.append(rh);if(cat)pg.append(el('div','bp-bn',cat.toUpperCase()));else{const sp=el('div');sp.style.height='18px';pg.append(sp);}pg.append(el('div','bp-ti',title||' '),el('div','bp-orn','✠ ✠ ✠'),head);
+ const DIR=/^(구절|시)(?:\s+([^.。]+?))?\s*[.。]?$/;
+ const items=[];let n=0,ini=false;
+ [...ed.children].forEach((blk,bi)=>{
+  if(blk.classList.contains('pic')){const im=blk.querySelector('img');if(im){const f=el('figure','bp-fig');f.style.width=(blk.dataset.w||100)+'%';const c=el('img');c.src=im.src;c.alt='';f.appendChild(c);pg.appendChild(f);}return;}
+  if(blk.tagName=='BLOCKQUOTE'){const q=el('blockquote');q.innerHTML=blk.innerHTML;pg.appendChild(q);items.push({p:q,text:true});return;}
+  const txt=blk.textContent.replace(/ /g,' ').trim();if(!txt)return;
+  const p=el('p');p.innerHTML=blk.innerHTML;pg.appendChild(p);
+  const d=txt.match(DIR);if(d){items.push({p,dir:d,seed:hash(txt)+bi*7+S.shuf*131});return;}
+  let ft=firstText(p);
+  if(/^[=＝]/.test(txt)){ft.nodeValue=ft.nodeValue.replace(/^[\s ]*[=＝]\s?/,'');p.classList.add('bp-tr');items.push({p,text:true});return;}
+  if(/^[~～]/.test(txt)){ft.nodeValue=ft.nodeValue.replace(/^[\s ]*[~～]\s?/,'');items.push({p,text:true});return;}
+  n++;redQuotes(p);ft=firstText(p);
+  if(!ini&&ft){const lead=ft.nodeValue.match(/^[\s ]*/)[0],ch=String.fromCodePoint(ft.nodeValue.codePointAt(lead.length));
+   if(/[가-힣A-Za-zÀ-ÿ0-9]/.test(ch)){ft.nodeValue=lead+ft.nodeValue.slice(lead.length+ch.length);p.insertBefore(initialSVG(ch),p.firstChild);ini=true;items.push({p,text:true});return;}}
+  const s=el('sup','bp-n',String(n));const host=ft&&ft.parentNode!==p?ft.parentNode:p;if(ft)host.insertBefore(s,ft);else p.prepend(s);items.push({p,text:true});});
+ let f0=-1,l0=-1;items.forEach((it,i)=>{if(it.text){if(f0<0)f0=i;l0=i;}});
+ items.forEach((it,i)=>{if(!it.dir)return;
+  const kind=(f0<0||i<f0)?'head':(i>l0?'end':'mid'),key=(it.dir[2]||'').trim();let box;
+  if(it.dir[1]=='시'){const kw=key.split(/\s+/),sub=kw[1]||'';let pool;
+   if(kw[0]=='사랑'){pool=POEMS.filter(x=>x.t.includes('l')&&(!sub||x.k.includes(sub)));if(!pool.length)pool=POEMS.filter(x=>x.t.includes('l'));}
+   else{pool=POEMS.filter(x=>x.t.includes('n')&&(!key||x.k.includes(key)));if(!pool.length)pool=POEMS.filter(x=>x.t.includes('n'));}
+   const po=pick(pool,it.seed);box=quoteBox(kind,po.fr,po.ko,po.by,true);}
+  else{const ref=key.match(/^(.+?)\s*(\d+)\s*[:：장]\s*(\d+)\s*절?$/);
+   if(ref&&bookNo(ref[1])){const bn=bookNo(ref[1]),ch=+ref[2],vn=+ref[3],ck=bn+':'+ch+':'+vn,c=API_CACHE[ck];
+    if(c&&c.ok)box=quoteBox(kind,c.fr,c.ko,c.ref,false);
+    else{box=quoteBox(kind,c?'구절을 불러오지 못했어요':'…','',BOOKS[bn-1][0]+' '+ch+':'+vn,false);if(!c)fetchVerse(bn,ch,vn,ck);}}
+   else{const kw=key.split(/\s+/),sub=kw[1]||'';
+    let list=kw[0]=='사랑'?(sub?LOVE.filter(x=>x[3].includes(sub)):LOVE):key&&TH[key]?ALLV.filter(x=>TH[key].test(x[0]+' '+x[1])):VERSES;
+    if(!list.length)list=kw[0]=='사랑'?LOVE:VERSES;const vv=pick(list,it.seed);box=quoteBox(kind,vv[0],vv[1],String(vv[2]).replace(/^—\s*/,''),false);}}
+  if(kind=='head'){head.appendChild(box);it.p.remove();}else it.p.replaceWith(box);});
+ if(S.sig)pg.appendChild(el('div','bp-sig',S.sig));
+ pg.appendChild(el('div','bp-ft','— '+R.toLowerCase()+' —'));pg.appendChild(el('div','bp-rib'));
+ const out=el('div','out-bible');out.appendChild(pg);return out;}
+function fetchVerse(bn,ch,vn,ck){API_CACHE[ck]={pending:true};const API='https://api.getbible.net/v2/';
+ const gj=u=>Promise.race([fetch(u).then(r=>r.json()),new Promise((_,no)=>setTimeout(no,7000))]);
+ Promise.all([gj(API+'ls1910/'+bn+'/'+ch+'.json'),gj(API+'korean/'+bn+'/'+ch+'.json')]).then(r=>{
+  const v=j=>{const a=(j&&j.verses)||[];for(const x of a)if(+x.verse===vn)return x.text.trim();return '';};
+  API_CACHE[ck]={ok:true,fr:v(r[0])||'…',ko:v(r[1]),ref:(r[0].book_name||BOOKS[bn-1][0])+' '+ch+':'+vn};render();
+ },()=>{API_CACHE[ck]={fail:true};render();});}
+
+/* ================= 러브 병동 만들기 (보내 준 파일의 규칙 그대로) ================= */
+const lgEsc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lgInl=h=>h.replace(/\*([^*]+)\*/g,'<em class="lg-act">$1</em>');
+function lgParse(ac,pf){
+ let order=[],found=0;
+ const lineOf=html=>{const tmp=document.createElement('div');tmp.innerHTML=html;const txt=(tmp.textContent||'').replace(/ /g,' ').trim();if(!txt)return null;
+  if(/^\*/.test(txt))return{k:'n',h:lgInl(lgEsc(txt)).replace(/^<em class="lg-act">([\s\S]*)<\/em>$/,'$1').replace(/^\*|\*$/g,'')};
+  const m=txt.match(/^([^:：*\n]{1,12})\s*[:：]\s*([\s\S]*)$/);
+  if(m&&!/^https?$/i.test(m[1].trim())){const nm=m[1].trim();let i=order.indexOf(nm);if(i<0){order.push(nm);i=order.length-1;}return{k:'d',n:nm,idx:i,h:lgInl(lgEsc(m[2]))};}
+  return null;};
+ const cnt={};let nd=0,nn=0;
+ [...ac.children].forEach(p=>{if(p.tagName!=='P')return;p.innerHTML.split(/<br\s*\/?>/i).forEach(h=>{const L=lineOf(h);if(!L)return;if(L.k==='n')nn++;else{nd++;cnt[L.n]=(cnt[L.n]||0)+1;}});});
+ order=[];let mx=0;for(const k in cnt)mx=Math.max(mx,cnt[k]);
+ if(!((nd>=2&&mx>=2)||(nn>=1&&nd>=1)))return;
+ [...ac.children].forEach(p=>{if(p.tagName!=='P')return;const out=[];let ok=false;
+  p.innerHTML.split(/<br\s*\/?>/i).forEach(h=>{const L=lineOf(h);if(L){ok=true;out.push(L);}else if(h.replace(/<[^>]*>/g,'').trim())out.push({k:'t',h});});
+  if(!ok)return;found++;const frag=document.createDocumentFragment();
+  out.forEach(L=>{const d=document.createElement('div');
+   if(L.k==='n'){d.className='lg-n';d.innerHTML='<span>'+L.h+'</span>';}
+   else if(L.k==='t'){d.className='lg-t';d.innerHTML=L.h;}
+   else{const src=pf[L.n.toLowerCase()];const av=src?'<i class="lg-av lg-own"><img alt="" src="'+lgEsc(src)+'"></i>':'<i class="lg-av lg-ini">'+lgEsc(L.n.charAt(0))+'</i>';
+    d.className='lg-d lg-'+(L.idx%2?'r':'l')+' lg-c'+(L.idx%4);d.innerHTML=av+'<div class="lg-b"><b class="lg-nm">'+lgEsc(L.n)+'</b><div class="lg-tx">'+(L.h||'…')+'</div></div>';}
+   frag.appendChild(d);});p.replaceWith(frag);});
+ if(found){ac.classList.add('lg');if(Object.keys(pf).length)ac.classList.add('lg-hasav');}}
+function buildLove(){
+ const n=LPAPERS[S.lp][1],lgv=LOGS[S.lg][1],title=ttl.textContent.trim(),d=new Date();
+ const out=el('div','out-love'),art=el('article','zcard zchart');
+ art.innerHTML=`<svg class="stk stk-tape" viewBox="0 0 120 40" aria-hidden="true"><rect x="1" y="1" width="118" height="38" rx="19" fill="#f6dcb5" stroke="#d9b383" stroke-width="1.5"/><rect x="40" y="6" width="40" height="28" rx="5" fill="#ecc28f"/><g fill="#fff" opacity=".85"><circle cx="12" cy="14" r="1.6"/><circle cx="20" cy="14" r="1.6"/><circle cx="28" cy="14" r="1.6"/><circle cx="16" cy="22" r="1.6"/><circle cx="24" cy="22" r="1.6"/><circle cx="32" cy="22" r="1.6"/><circle cx="12" cy="30" r="1.6"/><circle cx="20" cy="30" r="1.6"/><circle cx="28" cy="30" r="1.6"/><circle cx="92" cy="14" r="1.6"/><circle cx="100" cy="14" r="1.6"/><circle cx="108" cy="14" r="1.6"/><circle cx="88" cy="22" r="1.6"/><circle cx="96" cy="22" r="1.6"/><circle cx="104" cy="22" r="1.6"/><circle cx="92" cy="30" r="1.6"/><circle cx="100" cy="30" r="1.6"/><circle cx="108" cy="30" r="1.6"/></g><g fill="#d9a46b"><circle cx="48" cy="13" r="1.5"/><circle cx="56" cy="13" r="1.5"/><circle cx="64" cy="13" r="1.5"/><circle cx="72" cy="13" r="1.5"/><circle cx="52" cy="20" r="1.5"/><circle cx="60" cy="20" r="1.5"/><circle cx="68" cy="20" r="1.5"/><circle cx="48" cy="27" r="1.5"/><circle cx="56" cy="27" r="1.5"/><circle cx="64" cy="27" r="1.5"/><circle cx="72" cy="27" r="1.5"/></g></svg><div class="h2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#d22f3c"/></svg><span data-z="h2"></span></div><span class="stamp" data-z="stamp"></span>
+  <dl class="rec"><dt data-z="r1l"></dt><dd class="t" data-z="title"></dd><dt data-z="r2l"></dt><dd data-z="r2v"></dd><dt data-z="r3l"></dt><dd data-z="r3v"></dd></dl>`;
+ const ac=el('div','article-content');ac.style.zoom=((S.fs1||15)/15).toFixed(3);ac.style.fontFamily=zstack(CUTE[S.zf||0][1]);
+ [...ed.children].forEach(blk=>{if(blk.classList.contains('pic')){const im=blk.querySelector('img');if(im){const f=el('figure','imageblock'),sp=el('span'),c=el('img');c.src=im.src;c.alt='';sp.appendChild(c);f.appendChild(sp);if(blk.dataset.w&&blk.dataset.w!='100'){f.style.width=blk.dataset.w+'%';f.style.marginLeft=f.style.marginRight='auto';}ac.appendChild(f);}return;}
+  if(!blk.textContent.trim())return;const p=el(blk.tagName=='BLOCKQUOTE'?'blockquote':'p');p.innerHTML=blk.innerHTML;ac.appendChild(p);});
+ if(n)ac.classList.add('th'+n);
+ if(n===4){const bc=el('dl','bedcard');bc.innerHTML='<span class="zlb-bed" data-z="bed"></span><dt data-z="b1l"></dt><dd data-z="b1v"></dd><dt data-z="b2l"></dt><dd data-z="b2v"></dd><dt data-z="b3l"></dt><dd data-z="b3v"></dd><dt data-z="b4l"></dt><dd style="color:#d22f3c" data-z="b4v"></dd>';ac.prepend(bc);}
+ if(n===1)ac.prepend(Object.assign(el('span','zlb-tab'),{}));if(n===1)ac.firstChild.dataset.z='tab';
+ ac.classList.add('lg'+(lgv||2));if(!n)ac.classList.add('lg-box');if(lgv)ac.classList.add('lg');
+ art.appendChild(ac);out.appendChild(art);card.replaceChildren(out);
+ const pf={};for(const k in PF)pf[k.toLowerCase()]=PF[k];lgParse(ac,pf);
+ ac.classList.add('zfix');ac.style.setProperty('--zobs',JSON.stringify(zv('obs')));
+ if(ac.matches('.lg.lg-box.lg2')){const l=el('div','zlb-script');l.dataset.z='script';ac.prepend(l);}
+ if(ac.matches('.lg.lg-box.lg3')){const l=el('div','zlb-rec');l.dataset.z='rec';ac.prepend(l);}
+ out.querySelectorAll('[data-z]').forEach(x=>{const k=x.dataset.z;x.textContent=k=='title'?(title||' '):zv(k);x.contentEditable='true';x.spellcheck=false;});
+ return null;}
+const ZDEF={h2:'MEDICAL CHART',stamp:'面会謝絶',r1l:'진료 기록',r2l:'입원일',r3l:'병동',bed:'BED CARD',b1l:'환자',b1v:'VIPER · 0413호',b2l:'기록',b3l:'담당',b3v:'RN MINAJIN ♡',b4l:'상태',b4v:'절대 안정 · 면회사절',tab:'MEDICAL CHART · 0413',script:'SCRIPT · LOVE WARD #0413',rec:'✚ 진료 대화 기록지 · CONVERSATION RECORD',obs:'※ 관찰 · '};
+function zv(k){const z=S.z||{};if(z[k]!=null&&z[k]!=='')return z[k];const d=new Date();
+ if(k=='r2v')return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;if(k=='r3v')return S.ward||'러브 병동';if(k=='b2v')return ttl.textContent.trim();return ZDEF[k]||'';}
+/* 차트 글자 바로 고치기 */
+card.addEventListener('input',e=>{const x=e.target.closest('[data-z]');if(!x)return;const k=x.dataset.z,v=x.textContent.replace(/\n/g,' ').trim();
+ if(k=='title'){ttl.textContent=v;}else{S.z=S.z||{};S.z[k]=v;if(k=='r3v')S.ward=v;}
+ if(k=='title'||k=='b2v'){out2('[data-z="'+(k=='title'?'b2v':'title')+'"]',k=='title'&&!(S.z&&S.z.b2v)?v:null);}
+ clearTimeout(tm);tm=setTimeout(saveNow,400);});
+const out2=(q,v)=>{if(v==null)return;const n=card.querySelector(q);if(n&&n!==document.activeElement)n.textContent=v;};
+card.addEventListener('keydown',e=>{if(e.target.closest('[data-z]')&&e.key=='Enter'){e.preventDefault();e.target.blur();}});
+card.addEventListener('paste',e=>{if(!e.target.closest('[data-z]'))return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain').replace(/\s*\n\s*/g,' '));});
+card.addEventListener('focusout',e=>{if(e.target.closest('[data-z]'))later();});
+
+/* ================= 보기 그리기 ================= */
+let rt;
+function render(){const e=EDS[S.e][1];drawBar();
+ if(e=='bible'){card.replaceChildren(buildBible());}else buildLove();
+ card.style.minHeight=RATS[S.rat][1]?Math.round(card.offsetWidth*RATS[S.rat][1])+'px':'';
+ card.firstChild.style.minHeight=card.style.minHeight;
+ $('rollB').style.display=e=='bible'&&/^(구절|시)/m.test(ed.innerText)?'':'none';
+ $('tipB').style.display=e=='bible'?'':'none';$('tipL').style.display=e=='love'?'':'none';
+ const t=ed.innerText.replace(/\n+$/,'');$('cnt').textContent=`공백 포함 ${t.length}자 · 자동 저장`;}
+const later=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#card [data-z]'))return;render();},250);};
+
+/* ---------- 꾸미기 ---------- */
+const opts=(id,arr,key,lab)=>{$(id).innerHTML=arr.map((a,i)=>`<button type="button" class="opt ${S[key]==i?'on':''}" data-k="${key}" data-i="${i}">${lab(a)}</button>`).join('');};
+function drawBar(){const r=S.e,c=(arr,key,lab)=>arr.map((a,i)=>`<button type="button" class="chip ${S[key]==i?'on':''}" data-k="${key}" data-i="${i}">${lab(a)}</button>`).join('');
+ $('skinbar').innerHTML=r==0?`<div><b>종이</b>${c(PAPERS,'p',a=>`<i style="background:${a[2]}"></i>${a[0].replace(' 책장','').replace(' 복사지','').replace(' 종이','')}`)}</div><div><b>제목 글꼴</b>${c([...KO,...MED].slice(0,9),'hf',a=>`<span style='font-family:${stack(a[1])}'>${a[0].split(' (')[0].replace('Unifraktur','Fraktur')}</span>`)}</div>`
+  :`<div><b>종이</b>${c(LPAPERS,'lp',a=>a[0].replace('종이 없음','없음'))}</div><div><b>로그</b>${c(LOGS,'lg',a=>a[0])}</div><div><b>글꼴</b>${c(CUTE,'zf',a=>`<span style='font-family:${zstack(a[1])}'>${a[0].replace(' (프리텐다드)','').replace(' (DotGothic16)','')}</span>`)}</div>`;
+ $('skinbar').insertAdjacentHTML('beforeend',`<div class="gsz"><b>전체 크기</b><button type="button" class="chip" data-g="-1" aria-label="전체 작게">−</button><span>${S['fs'+r]}</span><button type="button" class="chip" data-g="1" aria-label="전체 크게">＋</button></div>`);}
+$('skinbar').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.g){setGz(S['fs'+S.e]+(+b.dataset.g)*0.5);return;}S[b.dataset.k]=+b.dataset.i;drawBar();render();store();});
+function drawSet(){$('sheet').dataset.e=EDS[S.e][1];
+ opts('pO',PAPERS,'p',a=>`<i style="background:${a[2]}"></i>${a[0]}`);
+ opts('bfO',KO,'bf',a=>`<span style="font-family:${stack(a[1])}">${a[0]}</span>`);
+ opts('hfO',[...KO,...MED],'hf',a=>`<span style="font-family:${stack(a[1])}">${a[0].split(' (')[0]}</span>`);
+ opts('lpO',LPAPERS,'lp',a=>`<i style="background:${a[2]}"></i>${a[0]}`);opts('lgO',LOGS,'lg',a=>a[0]);opts('ratO',RATS,'rat',a=>a[0]);
+ $('pfL').innerHTML=Object.keys(PF).map(k=>`<div><button type="button" data-crop="${esc(k)}" class="pfimg"><img src="${esc(PF[k])}" alt="${esc(k)} 프사 다시 맞추기"></button><span>${esc(k)}</span><button type="button" data-del="${esc(k)}" aria-label="${esc(k)} 프사 지우기">✕</button></div>`).join('')||'<span style="font-size:12.5px;color:#666">아직 없어요 — 없으면 이름 첫 글자가 나와요</span>';}
+$('setOv').addEventListener('click',e=>{const o=e.target.closest('.opt');
+ if(o){S[o.dataset.k]=+o.dataset.i;drawSet();render();store();}
+ const d=e.target.closest('[data-del]');if(d){delete PF[d.dataset.del];delete PFSRC[d.dataset.del];drawSet();render();storePF();}
+ const cr=e.target.closest('[data-crop]');if(cr)openCrop(cr.dataset.crop);
+ if(e.target.closest('[data-close]')||e.target.id=='setOv')$('setOv').classList.remove('on');});
+$('catIn').addEventListener('input',e=>{S.cat=e.target.value;later();store();});
+$('noIn').addEventListener('input',e=>{S.no=e.target.value;later();store();});
+$('sigIn').addEventListener('input',e=>{S.sig=e.target.value;later();store();});
+$('wardIn').addEventListener('input',e=>{S.ward=e.target.value;if(S.z)delete S.z.r3v;later();store();});
+$('obsIn').addEventListener('input',e=>{S.z=S.z||{};S.z.obs=e.target.value;later();store();});
+$('zReset').addEventListener('click',()=>{S.z={};S.ward='';$('wardIn').value='';$('obsIn').value='';render();store();toast('차트 문구를 처음대로 돌렸어요');});
+$('pfF').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;openCrop($('pfN').value.trim(),f);});
+$('setB').onclick=()=>{$('wardIn').value=S.ward||'';$('obsIn').value=(S.z&&S.z.obs)||'';$('catIn').value=S.cat;$('noIn').value=S.no;$('sigIn').value=S.sig;drawSet();$('setOv').classList.add('on');};
+$('setB2').onclick=()=>$('setB').click();$('zSet').onclick=()=>$('setB').click();$('zSave').onclick=()=>$('saveB').click();$('zNew').onclick=()=>{$('newB').click();$('zNew').lastChild.textContent=$('newB').classList.contains('warn')?'한 번 더!':'NEW';$('zNew').classList.toggle('warn',$('newB').classList.contains('warn'));setTimeout(()=>{$('zNew').lastChild.textContent='NEW';$('zNew').classList.remove('warn');},2500);};$('saveB2').onclick=()=>$('saveB').click();
+$('rollB').onclick=()=>{S.shuf++;render();store();toast('새 구절을 뽑았어요');};
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('panes').dataset.m=b.dataset.m;
+ document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.dataset.m=='v')render();scrollTo(0,0);});
+addEventListener('resize',()=>{if(S.rat)render();});
+
+/* ---------- 저장 ---------- */
+let tm;const saveNow=()=>{try{localStorage.setItem('excerpt-room'+S.e,JSON.stringify({t:ttl.innerHTML,b:ed.innerHTML}));localStorage.setItem('excerpt-set',JSON.stringify(S));}catch(e){}};
+function store(){later();clearTimeout(tm);tm=setTimeout(saveNow,400);}
+function storePF(){try{localStorage.setItem('excerpt-pf',JSON.stringify(PF));}catch(e){toast('프사가 너무 커서 이 기기에 못 넣었어요');}try{localStorage.setItem('excerpt-pfsrc',JSON.stringify(PFSRC));}catch(e){}}
+let newArmed=false;
+$('newB').onclick=()=>{const b=$('newB');if(newArmed){ttl.innerHTML='';ed.innerHTML='';tidy();store();toast('새 글을 시작해요');newArmed=false;b.textContent='Nouveau';b.classList.remove('warn');}
+ else{newArmed=true;b.textContent='한 번 더 누르면 지워져요';b.classList.add('warn');setTimeout(()=>{newArmed=false;b.textContent='Nouveau';b.classList.remove('warn');},2500);}};
+
+/* ---------- 이미지로 만들기: 쓰인 글꼴 중 필요한 글자 조각만 담아서 ---------- */
+const FONT_DATA={};
+async function fontCSS(node){
+ const fams=new Set(),chars=new Set();
+ node.querySelectorAll('*').forEach(n=>{getComputedStyle(n).fontFamily.split(',').forEach(f=>fams.add(f.trim().replace(/["']/g,'')));
+  ['::before','::after'].forEach(ps=>{const c=getComputedStyle(n,ps).content;if(c&&c!='none'&&c!='normal')for(const ch of c)chars.add(ch.codePointAt(0));});});
+ getComputedStyle(node).fontFamily.split(',').forEach(f=>fams.add(f.trim().replace(/["']/g,'')));
+ for(const ch of node.textContent)chars.add(ch.codePointAt(0));
+ const hit=range=>{if(!range)return true;return range.split(',').some(r=>{const m=r.trim().replace(/^U\+/i,'').split('-');let a,b;
+  if(m[0].includes('?')){a=parseInt(m[0].replace(/\?/g,'0'),16);b=parseInt(m[0].replace(/\?/g,'F'),16);}else{a=parseInt(m[0],16);b=m[1]?parseInt(m[1],16):a;}
+  for(const c of chars)if(c>=a&&c<=b)return true;return false;});};
+ const rules=[];
+ for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules;}catch(e){continue;}
+  for(const r of rs){if(r.type!==CSSRule.FONT_FACE_RULE)continue;const fam=r.style.getPropertyValue('font-family').replace(/["']/g,'').trim();
+   if(!fams.has(fam)||!hit(r.style.getPropertyValue('unicode-range')))continue;rules.push([r,sh.href]);}}
+ const parts=await Promise.all(rules.map(async([r,base])=>{let css=r.cssText;const urls=[...css.matchAll(/url\(["']?([^"')]+)["']?\)/g)].map(m=>m[1]);
+  for(const u of urls){const abs=new URL(u,base||location.href).href;try{if(!FONT_DATA[abs]){const b=await (await fetch(abs)).blob();FONT_DATA[abs]=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b);});}css=css.split(u).join(FONT_DATA[abs]);}catch(e){return '';}}
+  return css;}));
+ return parts.join('\n');}
+const res=$('res');
+$('saveB').onclick=async()=>{
+ if(!ed.textContent.trim())return toast('먼저 글을 넣어 주세요');
+ closePop();getSelection().removeAllRanges();render();
+ res.innerHTML='<div class="wait">책장을 찍는 중… (처음엔 글꼴을 담느라 조금 걸려요)</div>';$('resOv').classList.add('on');
+ try{await document.fonts.ready;const node=card.firstChild;let css='';try{css=await fontCSS(node);}catch(e){}
+  const o={pixelRatio:1080/node.offsetWidth,fontEmbedCSS:css,cacheBust:false};
+  await htmlToImage.toCanvas(node,o);const cv=await htmlToImage.toCanvas(node,o);
+  const url=cv.toDataURL('image/png');
+  res.innerHTML=`<h3>Imago <button type="button" data-close aria-label="닫기">✕</button></h3><img src="${url}" alt="발췌 이미지"><p>사진을 꾹 눌러 ‘사진 앱에 저장’을 누르세요</p><div class="acts"><a href="${url}" download="excerpt.png">파일로 받기</a><button type="button" id="shB">공유 · 저장</button></div>`;
+  $('shB').onclick=async()=>{try{const bl=await (await fetch(url)).blob();await navigator.share({files:[new File([bl],'excerpt.png',{type:'image/png'})]});}catch(e){toast('사진을 꾹 눌러 저장해 주세요');}};
+ }catch(e){res.innerHTML='<h3>앗 <button type="button" data-close>✕</button></h3><p>이미지를 만들지 못했어요. 다시 눌러 주세요.</p>';}};
+$('resOv').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.id=='resOv')$('resOv').classList.remove('on');});
+
+/* ================= 사진 줄이기 ================= */
+const shrink=(file,max,q)=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q));};im.onerror=()=>{URL.revokeObjectURL(u);no();};im.src=u;});
+
+/* ================= 프사 맞추기 (끌기 · 두 손가락 확대) ================= */
+const cImg=$('cImg'),cStage=$('cStage'),cZoom=$('cZoom');
+let C={src:'',w:1,h:1,z:1,x:0,y:0,orig:''};
+const cBase=()=>{const s=cStage.clientWidth;return Math.max(s/C.w,s/C.h);};
+function cClamp(){const s=cStage.clientWidth,dw=C.w*cBase()*C.z,dh=C.h*cBase()*C.z;C.x=Math.max(-(dw-s)/2,Math.min((dw-s)/2,C.x));C.y=Math.max(-(dh-s)/2,Math.min((dh-s)/2,C.y));}
+function cDraw(){cClamp();const s=cStage.clientWidth,dw=C.w*cBase()*C.z,dh=C.h*cBase()*C.z;
+ cImg.style.width=dw+'px';cImg.style.height=dh+'px';cImg.style.left=((s-dw)/2+C.x)+'px';cImg.style.top=((s-dh)/2+C.y)+'px';cZoom.value=Math.round(C.z*100);}
+function cLoad(src,keep){C.src=src;const im=new Image();im.onload=()=>{C.w=im.width;C.h=im.height;if(!keep){C.z=1;C.x=0;C.y=0;}cImg.src=src;requestAnimationFrame(cDraw);};im.src=src;}
+async function openCrop(name,file){
+ $('cropN').value=name||'';$('cropOv').classList.add('on');
+ if(file){try{cLoad(await shrink(file,900,.88));}catch(e){toast('사진을 열지 못했어요');}}
+ else if(name&&PFSRC[name]){const p=PFSRC[name];C.z=p.z;C.x=p.x;C.y=p.y;cLoad(p.src,true);}
+ else if(name&&PF[name]){cLoad(PF[name]);}
+ else{cImg.removeAttribute('src');toast('다른 사진을 눌러 사진을 골라 주세요');}}
+$('cFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{cLoad(await shrink(f,900,.88));}catch(x){toast('사진을 열지 못했어요');}});
+cZoom.addEventListener('input',()=>{C.z=cZoom.value/100;cDraw();});
+const ptr=new Map();let g0=null;
+cStage.addEventListener('pointerdown',e=>{cStage.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});g0=null;});
+cStage.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const p=ptr.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(ptr.size==1){C.x+=dx;C.y+=dy;}
+ else if(ptr.size==2){const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(g0){C.z=Math.max(1,Math.min(5,C.z*d/g0));C.x+=dx/2;C.y+=dy/2;}g0=d;}
+ cDraw();});
+const pEnd=e=>{ptr.delete(e.pointerId);g0=null;};
+cStage.addEventListener('pointerup',pEnd);cStage.addEventListener('pointercancel',pEnd);
+cStage.addEventListener('wheel',e=>{e.preventDefault();C.z=Math.max(1,Math.min(5,C.z*(e.deltaY<0?1.08:.93)));cDraw();},{passive:false});
+$('cSave').addEventListener('click',()=>{const nm=$('cropN').value.trim();if(!nm)return toast('이름을 써 주세요');if(!cImg.getAttribute('src'))return toast('사진을 먼저 골라 주세요');
+ const s=cStage.clientWidth,O=320,f=O/s,c=document.createElement('canvas');c.width=c.height=O;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,O,O);
+ const dw=C.w*cBase()*C.z,dh=C.h*cBase()*C.z;x.drawImage(cImg,((s-dw)/2+C.x)*f,((s-dh)/2+C.y)*f,dw*f,dh*f);
+ PF[nm]=c.toDataURL('image/jpeg',.88);PFSRC[nm]={src:C.src,z:C.z,x:C.x,y:C.y};storePF();$('pfN').value='';
+ $('cropOv').classList.remove('on');drawSet();render();toast(nm+' 프사를 넣었어요');});
+$('cropOv').addEventListener('click',e=>{if(e.target.closest('[data-cclose]')||e.target.id=='cropOv')$('cropOv').classList.remove('on');});
+/* 차트 속 프사 칸을 누르면 바로 맞추기 */
+card.addEventListener('click',e=>{const av=e.target.closest('.lg-av');if(!av)return;const nm=av.closest('.lg-d')?.querySelector('.lg-nm')?.textContent.trim();if(nm)openCrop(nm);});
+
+/* ================= 글에 사진 넣기 ================= */
+$('picF').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ let src;try{src=await shrink(f,1100,.85);}catch(x){return toast('사진을 열지 못했어요');}
+ const d=document.createElement('div');d.className='pic';d.contentEditable='false';d.dataset.w='100';const im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+ const blk=saved&&blockOf(saved.startContainer);const nx=document.createElement('div');nx.innerHTML='<br>';
+ if(blk&&!blk.textContent.trim()&&!blk.classList.contains('pic'))blk.replaceWith(d);else if(blk)blk.after(d);else ed.appendChild(d);d.after(nx);
+ const r=document.createRange();r.setStart(nx,0);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);saved=r.cloneRange();after();toast('사진을 넣었어요 · 사진을 누르면 크기를 바꿔요');});
+document.getElementById('picB').addEventListener('pointerdown',e=>e.stopPropagation());
+ed.addEventListener('click',e=>{const p=e.target.closest('.pic');if(!p)return;e.preventDefault();
+ pop.innerHTML='<div class="ls">'+[['50','작게'],['75','보통'],['100','크게']].map(a=>`<button type="button" data-pw="${a[0]}">${a[1]}${p.dataset.w==a[0]?' ✓':''}</button>`).join('')+'<button type="button" data-pdel>사진 지우기</button></div>';
+ pop.dataset.k='pic';pop.classList.add('on');popAt=Date.now();const r=p.getBoundingClientRect();pop.style.top=Math.min(innerHeight-200,r.top+20)+'px';pop.style.left=Math.max(8,r.left+20)+'px';pop._pic=p;});
+pop.addEventListener('click',e=>{const p=pop._pic;if(!p||pop.dataset.k!='pic')return;const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pw){p.dataset.w=b.dataset.pw;p.style.width=b.dataset.pw+'%';}if(b.dataset.pdel!=null)p.remove();closePop();after();},true);
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800);}
+
+/* ---------- 시작 ---------- */
+document.execCommand('defaultParagraphSeparator',false,'div');
+const SAMPLE=[{t:'엄',b:['구절 사랑 연인.','섹터 E의 외곽 통로는 이른 시각이라 인적이 드물었다. 녹슨 배관이 천장을 따라 혈관처럼 뻗어 있었고, 어딘가에서 응축수가 똑, 똑, 떨어졌다.','붙잡지 말라고 한 건 자신이었다. 그런데 정작 안달이 난 쪽도 자신이었다.','(로잘리) | "I-I didn\'t gasp. Not even once. You heard it, right?"','= 나, 안 헐떡였어요. 한 번도요. 들었죠?','시 사랑 이별.','알테어는 대답 대신 성큼 다가가 철문을 등 뒤로 밀어 닫았다.']},
+ {t:'0413호 회진',b:['*미나진이 침대 옆으로 다가와 앉았다.*','미나진: 오늘은 좀 어때요?','바이퍼: *눈만 굴리며* 멀쩡해.','미나진: 그럼 업어줘!','바이퍼: 환자한테 시킬 소리야, 그게?']}];
+const ROOM=[{title:'Sang du Christ !',sub:'— excerpta —',info:'Info :',name:'발췌 노트',menu:['Décor','Imago','Nouveau'],dl:'Liber :'},
+ {title:'絶対常数 病院',sub:'LOVE WARD · 0413',info:'진료과 :',name:'발췌 차트실',menu:['차트 꾸미기','진단서 저장','새 차트'],dl:'DATE ·'}];
+$('zTitle').innerHTML=[...'絶対常数'].map(c=>`<span>${c}</span>`).join('');
+function loadRoom(r){S.e=r;document.documentElement.dataset.room=r;const R=ROOM[r];
+ $('dLbl').textContent=R.dl;
+ const d=new Date();$('today').textContent=r?`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`:`${roman(d.getFullYear())} · ${d.getMonth()+1}:${String(d.getDate()).padStart(2,'0')}`;
+ document.querySelectorAll('#rooms button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r==r));
+ let d0=null;try{d0=JSON.parse(localStorage.getItem('excerpt-room'+r)||'null');}catch(e){}
+ if(d0&&(d0.b||d0.t)){ttl.innerHTML=d0.t;ed.innerHTML=d0.b;}else{ttl.textContent=SAMPLE[r].t;ed.innerHTML=SAMPLE[r].b.map(l=>`<div>${esc(l)}</div>`).join('');}
+ tidy();render();}
+$('rooms').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.r===S.e)return;clearTimeout(tm);saveNow();closePop();saved=null;loadRoom(+b.dataset.r);saveNow();scrollTo(0,0);});
+try{Object.assign(S,JSON.parse(localStorage.getItem('excerpt-set')||'{}'));}catch(e){}
+try{PF=JSON.parse(localStorage.getItem('excerpt-pf')||'{}')||{};}catch(e){}
+try{PFSRC=JSON.parse(localStorage.getItem('excerpt-pfsrc')||'{}')||{};}catch(e){}
+if(S.cat=='카테고리 없음')S.cat='';
+loadRoom(S.e===1?1:0);
+}
+</script>
+</body>
+</html>
