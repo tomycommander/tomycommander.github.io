@@ -517,7 +517,6 @@ html[data-room="1"] .hxlib{border-color:#f2d3da}
 .bgpick{display:flex;align-items:center;gap:8px;margin:2px 0 10px;font-size:13px;color:#8a6b73}
 .bgpick input[type=color]{width:44px;height:34px;padding:0;border:1.5px solid #f6d3db;border-radius:8px;background:#fff}
 .bgpart{display:none}.bgpart.on{display:block}
-html[data-room="1"] body{min-height:100vh}
 .hxi.on>button:first-child{border-width:2px}
 .hxi.on small{color:var(--fg)!important}
 html[data-room="1"] .hxi.on button{border-color:#d22f3c!important}
@@ -1033,7 +1032,7 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
     <div class="bgpart" data-for="12">
      <div class="row"><b>적십자 무늬</b><div class="bgrow" data-bg="x"></div></div>
     </div>
-    <p class="tip">사이트 뒤 배경이에요 (저장되는 그림에는 안 들어가요). 고른 배경은 이 기기에 계속 남아요.</p>
+    <p class="tip">약봉투·차트 같은 종이 <b>뒤의 분홍 칸</b> 배경이에요. 저장되는 그림에도 그대로 들어가고, 고른 배경은 이 기기에 계속 남아요.</p>
    </section>
    <section class="dk" data-t="shape">
     <div class="row only-s"><b>카드 폭</b><div class="chips" data-g="cw"></div></div>
@@ -1680,7 +1679,7 @@ let TAB='';const setTab=(t,force)=>{TAB=force?t:(TAB===t?'':t);document.querySel
 $('dtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t);});
 $('croomIn').addEventListener('input',e=>{S.croom=e.target.value;later();store();});
 $('setB2').onclick=()=>{setMode('v');if(!TAB)setTab('skin',1);setTimeout(()=>scrollTo({top:$('deck').getBoundingClientRect().top+scrollY-8,behavior:'smooth'}),60);};
-/* 絶対常数 사이트 배경: 원래(핑크 적십자) / 단색 / 그라데이션 */
+/* 絶対常数 카드 뒤 배경(약봉투·차트 뒤 분홍 칸): 원래(핑크 적십자) / 단색 / 그라데이션 */
 const BGSOLID=[['연분홍','#fbe3ea'],['흰색','#ffffff'],['아이보리','#fbf6ec'],['하늘','#e3f0fb'],['민트','#e2f4ec'],['라벤더','#ece6f7'],['회색','#e9e7e8'],['검정','#1d1a1c']];
 const BGGRAD=[['딸기우유','#fde7ee','#f4a9bb'],['노을','#fde2d4','#f19bb0'],['솜사탕','#fbe3ef','#d9e4fb'],['박하','#e6f7f0','#bfe3f2'],['라벤더','#f3eafb','#cdb9ef'],['밤하늘','#2a2340','#7a2d4a']];
 const BGDIR=[['↓ 위에서 아래','180deg'],['↘ 대각선','135deg'],['→ 옆으로','90deg']];
@@ -1689,7 +1688,7 @@ const BG=()=>{if(!S.bg)S.bg={m:0,c:'#fbe3ea',a:'#fde7ee',b:'#f4a9bb',d:0,x:1};re
 function applyBg(){let st=$('pageBg');if(!st){st=document.createElement('style');st.id='pageBg';document.head.appendChild(st);}
  const g=BG();if(!g.m){st.textContent='';return;}
  const base=g.m==1?g.c:`linear-gradient(${(BGDIR[g.d]||BGDIR[0])[1]},${g.a},${g.b})`;
- st.textContent=`html[data-room="1"],html[data-room="1"] body{background:${g.x?BGCROSS+',':''}${g.m==1?base:base+','+g.b}!important}`;}
+ st.textContent=`#card .out-love:not(.flat){background:${g.x?BGCROSS+',':''}${g.m==1?base:base+','+g.b}!important}`;}
 function drawBg(){const g=BG(),sec=$('bgSec');if(!sec)return;const sw=c=>`<i style="background:${c}"></i>`;
  const row=(k,h)=>{const n=sec.querySelector(`[data-bg="${k}"]`);if(n)n.innerHTML=h;};
  row('m',[['원래 (핑크 적십자)',0],['단색',1],['그라데이션',2]].map(([t,i])=>`<button type="button" data-bgm="${i}" class="${g.m==i?'on':''}">${t}</button>`).join(''));
