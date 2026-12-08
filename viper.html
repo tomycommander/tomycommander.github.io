@@ -1469,6 +1469,8 @@ function buildBible(){
   let ft=firstText(p);
   /* 대사 줄 "3 | "…"" : 양쪽 맞춤 대신 왼쪽 맞춤 (단어 사이가 벌어지지 않게) */
   if(/^\d+\s*[|｜]/.test(txt))p.classList.add('bp-dl');
+  /* 줄 전체가 (괄호) 안이면 = 번역줄처럼 */
+  if(/^[(（][\s\S]*[)）]$/.test(txt)&&ft){ft.nodeValue=ft.nodeValue.replace(/^[\s\u00a0]*[(（]/,'');const tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let lt=null,x;while(x=tw.nextNode())if(x.nodeValue.trim())lt=x;if(lt)lt.nodeValue=lt.nodeValue.replace(/[)）][\s\u00a0]*$/,'');p.classList.add('bp-tr');items.push({p,text:true});return;}
   if(/^[=＝]/.test(txt)){ft.nodeValue=ft.nodeValue.replace(/^[\s ]*[=＝]\s?/,'');p.classList.add('bp-tr');items.push({p,text:true});return;}
   if(/^[~～]/.test(txt)){ft.nodeValue=ft.nodeValue.replace(/^[\s ]*[~～]\s?/,'');items.push({p,text:true});return;}
   if(basic){items.push({p,text:true});return;}
