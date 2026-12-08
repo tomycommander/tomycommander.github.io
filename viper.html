@@ -592,6 +592,11 @@ html[data-room="1"] .askb .blk{background:#d22f3c;color:#fff;border-color:#d22f3
 .pfadd input[type=text]{flex:1}
 .pfadd label{display:flex;align-items:center;justify-content:center;height:40px;padding:0 12px;border:1px solid #fff;font-size:13.5px;white-space:nowrap;cursor:pointer}
 .res img{display:block;width:100%;height:auto;margin:4px 0 10px}
+/* 저장 창: 사진을 꾹 누르면 글자 선택(파란 칸)이 아니라 사진 저장 메뉴만 나오게 */
+#resOv,#resOv *{-webkit-user-select:none!important;user-select:none!important}
+#resOv img{-webkit-touch-callout:default!important;pointer-events:auto}
+html.saving body{-webkit-user-select:none;user-select:none}
+html.saving #ed,html.saving #ttl{-webkit-user-select:none!important;user-select:none!important}
 .res p{margin:0 0 12px;font-size:13px;color:var(--mu);text-align:center}
 .res .acts{display:flex;gap:8px}
 .res .acts>*{flex:1;display:flex;align-items:center;justify-content:center;height:44px;border:1px solid #555;font-size:14px;text-decoration:none;color:var(--fg)}
@@ -1935,6 +1940,10 @@ $('cutB').onclick=()=>{cutSnap();const blk=saved&&blockOf(saved.startContainer);
  after();render();toast(msg);};
 
 
+
+/* 저장 창이 열려 있는 동안 뒤의 글이 눌리거나 선택되지 않게 */
+function resLock(on){document.documentElement.classList.toggle('saving',on);[ed,ttl].forEach(x=>x.contentEditable=on?'false':'true');if(on){try{getSelection().removeAllRanges();}catch(e){}if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}}
+new MutationObserver(()=>{if(!$('resOv').classList.contains('on'))resLock(false);}).observe($('resOv'),{attributes:true,attributeFilter:['class']});
 /* 찾아 바꾸기 (여러 개) */
 let REPU=null,REPS=[];try{REPS=JSON.parse(localStorage.getItem('excerpt-rep')||'[]');}catch(e){}if(!Array.isArray(REPS)||!REPS.length)REPS=[['','']];
 const repKeep=()=>{try{localStorage.setItem('excerpt-rep',JSON.stringify(REPS));}catch(e){}};
@@ -2016,7 +2025,7 @@ async function saveAll(){const N=PAGES.length,keep=S['pg'+S.e]||0,urls=[];
 $('saveB').onclick=async()=>{
  if(!ed.textContent.trim())return toast('먼저 글을 넣어 주세요');
  closePop();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();getSelection().removeAllRanges();STKSEL=-1;render();
- res.innerHTML='<div class="wait">책장을 찍는 중… (처음엔 글꼴을 담느라 조금 걸려요)</div>';$('resOv').classList.add('on');
+ resLock(true);res.innerHTML='<div class="wait">책장을 찍는 중… (처음엔 글꼴을 담느라 조금 걸려요)</div>';$('resOv').classList.add('on');
  try{await document.fonts.ready;const node=card.firstChild;let css='';try{css=await fontCSS(node);}catch(e){}
   let pr=Math.max(1080,node.offsetWidth*1.8)/node.offsetWidth;const area=node.offsetWidth*node.offsetHeight*pr*pr;if(area>15e6)pr*=Math.sqrt(15e6/area);
   const o={pixelRatio:pr,fontEmbedCSS:css,cacheBust:false};
