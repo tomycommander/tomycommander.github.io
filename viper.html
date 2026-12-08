@@ -743,6 +743,9 @@ html[data-room="1"] body{background:#fbe3ea url("data:image/svg+xml,%3Csvg xmlns
 .pgnav[hidden]{display:none}
 .pgnav button{width:40px;height:36px;border:1px solid currentColor;background:transparent;color:inherit;font-size:14px;border-radius:18px;cursor:pointer}
 .pgnav button:disabled{opacity:.3}
+.pgnav .pgo{width:auto;padding:0 12px;font-size:12.5px;font-weight:600}
+.pgnav{flex-wrap:wrap;row-gap:8px}
+.pgcb{display:flex;gap:8px;margin-top:12px}.pgcb button{flex:1;height:40px;border:1px solid currentColor;border-radius:10px;background:none;color:inherit;font-size:13px;font-weight:600}.pgcb button:disabled{opacity:.35}
 .pgnav b{min-width:64px;text-align:center;font-size:14px;letter-spacing:2px}
 .pgno.pgb{clear:both;margin:18px 0 2px;text-align:center;font:italic 400 calc(var(--fs,15px)*.85)/1 'Cormorant Garamond',Georgia,'Times New Roman',serif;letter-spacing:4px;color:inherit;opacity:.7}
 .pgno.pgl{display:table;margin:16px auto 2px;padding:5px 14px 5px 5px;border:1.5px solid #e8414f;border-radius:20px;background:#fff;color:#d22f3c;font:800 11px/1.4 sans-serif;letter-spacing:2px;zoom:1}
@@ -1106,6 +1109,7 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
     <div class="row"><b>장 나누기</b><div class="chips" data-g="pm"></div></div>
     <div class="slr pgs" id="pnRow"><span>한 장에</span><input type="range" id="pnR" min="2" max="40" step="1" aria-label="한 장에 들어갈 줄 수"><b id="pnO"></b></div>
     <div class="row"><b>장 번호</b><div class="chips" data-g="pno"></div></div>
+    <div class="pgcb"><button type="button" id="pgUndo">↶ 방금 나눈 것 되돌리기</button><button type="button" id="pgOrig">⟲ 나누기 전 원본으로</button></div>
     <p class="tip">✂ 이 칸이 열려 있을 때 아래 미리보기에서 <b>자르고 싶은 문장을 누르면</b> “여기서 장을 자르겠습니까?” 창이 떠요. 다음 장 첫 문장을 다시 누르면 나누기를 지울 수 있어요.</p>
     <p class="tip"><b>직접</b>: 쓰기 화면 도구줄의 <b>✂ 나누기</b>를 누른 자리에서 다음 장으로 넘어가요. <b>자동</b>: 정한 줄 수만큼씩 저절로 나눠요 (번역 줄 <b>=</b> 은 위 대사와 같은 장에 붙어 있어요).</p>
    </section>
@@ -1160,7 +1164,7 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
    </section>
    </div>
   </div>
-  <div class="pgnav" id="pgNav" hidden><button type="button" id="pgPrev" aria-label="앞 장">◀</button><b id="pgLab">1 / 1</b><button type="button" id="pgNext" aria-label="다음 장">▶</button></div>
+  <div class="pgnav" id="pgNav" hidden><button type="button" id="pgPrev" aria-label="앞 장">◀</button><b id="pgLab">1 / 1</b><button type="button" id="pgNext" aria-label="다음 장">▶</button><button type="button" class="pgo" id="pgUndo2">↶ 되돌리기</button><button type="button" class="pgo" id="pgOrig2">원본</button></div>
   <div class="vwrap"><div class="vfit" id="vfit"><div id="card"></div></div></div>
   <div class="vrow"><div class="stkbar" id="stkBar" hidden><button type="button" class="chip" data-sa="sm">− 작게</button><button type="button" class="chip" data-sa="lg">＋ 크게</button><button type="button" class="chip" data-sa="rl">⟲</button><button type="button" class="chip" data-sa="rr">⟳</button><button type="button" class="chip" data-sa="front">맨 앞으로</button><button type="button" class="chip" data-sa="del">떼기</button><button type="button" class="chip" data-sa="done">완료</button></div><p class="rq-note fitn" id="fitN" hidden></p><button type="button" class="chip only-s" id="rollB">✠ 구절 다시 뽑기</button></div>
   <p class="rq-note only-z" id="vnote">차트 안 글자(MEDICAL CHART, 진료 기록 칸 등)는 눌러서 바로 고칠 수 있어요</p>
@@ -1448,6 +1452,24 @@ function pageList(){const all=[...ed.children],k=PGK();
  ps.push(cur);return trimPages(ps);}
 function trimPages(ps){ps=ps.map((p,i)=>{p=p.slice();if(i>0)while(p.length&&isBlank(p[0]))p.shift();while(p.length&&isBlank(p[p.length-1]))p.pop();return p;}).filter(p=>p.length);return ps.length?ps:[[]];}
 const curBlocks=()=>PAGES?(PAGES[PGI]||[]):[...ed.children].filter(b=>!b.classList.contains('pgcut'));
+
+/* 성경: 줄 끝 (괄호 번역) → 아래에 = 번역줄로 따로 */
+function bibleSplit(list){const out=[];
+ list.forEach(blk=>{if(blk.classList.contains('pic')||blk.tagName=='BLOCKQUOTE'){out.push(blk);return;}
+  const txt=blk.textContent.replace(/ /g,' ').trim();
+  if(!txt||/^[(（=＝]/.test(txt)){out.push(blk);return;}
+  const m=txt.match(/^([\s\S]*?)\s*[(（]([^()（）]+)[)）]\s*$/);
+  if(!m||!m[1].trim()||!(/["”'’」』]$/.test(m[1].trim())||/^\d+\s*[|｜]/.test(txt))){out.push(blk);return;}
+  const c=blk.cloneNode(true);const tw=document.createTreeWalker(c,NodeFilter.SHOW_TEXT);let lt=null,x;while(x=tw.nextNode())if(x.nodeValue.trim())lt=x;
+  if(!lt){out.push(blk);return;}
+  const v=lt.nodeValue,o=Math.max(v.lastIndexOf('('),v.lastIndexOf('（'));
+  if(o<0){out.push(blk);return;}
+  lt.nodeValue=v.slice(0,o).replace(/[\s ]+$/,'');
+  /* 괄호가 여러 글자 조각에 걸쳐 있으면 뒤 조각도 지우기 */
+  let n=lt;const rm=[];const tw2=document.createTreeWalker(c,NodeFilter.SHOW_TEXT);tw2.currentNode=lt;while(n=tw2.nextNode())rm.push(n);rm.forEach(z=>z.nodeValue='');
+  const t=document.createElement('div');t.textContent='= '+m[2].trim();
+  out.push(c,t);});
+ return out;}
 function buildBible(){
  const SK=(PAPERS[S.p]||PAPERS[0])[1],basic=SK=='basic',hxm=SK=='html',chat=!!S.chat0;
  const pg=el('div','bible');pg.dataset.p=SK;if(hxm)hxVars(pg);pg.style.setProperty('--fs',(S.fs0||15)+'px');pg.style.setProperty('--vs',((S.vs0||100)/100).toFixed(2));
@@ -1460,7 +1482,7 @@ function buildBible(){
   if(S.sig)main.appendChild(el('div','bp-sig',S.sig));pg.appendChild(el('div','bp-ft'+(S.ftOff?' bp-off':''),(S.ft||'').trim()?S.ft.trim():'— '+R.toLowerCase()+' —'));pg.appendChild(el('div','bp-rib'));if(hxm)pg.prepend(hxLayer());const out=el('div','out-bible'+(basic||hxm?' flat':''));out.appendChild(pg);return out;}
  const DIR=/^(구절|시)(?:\s+([^.。]+?))?\s*[.。]?$/;
  const items=[];let n=0,ini=false;
- curBlocks().forEach((blk,bi)=>{
+ bibleSplit(curBlocks()).forEach((blk,bi)=>{
   if(blk.classList.contains('pic')){const im=blk.querySelector('img');if(im){const f=el('figure','bp-fig');f.style.width=(blk.dataset.w||100)+'%';const c=el('img');c.src=im.src;c.alt='';f.appendChild(c);if(blk.dataset.span=='1')f.classList.add('span');body.appendChild(f);}return;}
   if(blk.tagName=='BLOCKQUOTE'){const q=el('blockquote');q.innerHTML=blk.innerHTML;body.appendChild(q);items.push({p:q,text:true});return;}
   const txt=blk.textContent.replace(/ /g,' ').trim();if(!txt){body.appendChild(el('div','bp-gap'));return;}
@@ -1701,7 +1723,7 @@ function pgMark(k,i,N){const z=n=>String(n).padStart(2,'0'),R=roman,t=el('div','
 function render(){const e=EDS[S.e][1];drawBar();card.style.width=cardW()+'px';
  PAGES=pageList();PGI=Math.max(0,Math.min(PAGES.length-1,S['pg'+S.e]||0));S['pg'+S.e]=PGI;
  if(e=='bible'){card.replaceChildren(buildBible());}else buildLove();
- {const N=PAGES.length,nv=$('pgNav');nv.hidden=N<2;$('pgLab').textContent=`${PGI+1} / ${N}`;$('pgPrev').disabled=PGI==0;$('pgNext').disabled=PGI>=N-1;
+ {const N=PAGES.length,nv=$('pgNav');nv.hidden=N<2;$('pgLab').textContent=`${PGI+1} / ${N}`;$('pgPrev').disabled=PGI==0;$('pgNext').disabled=PGI>=N-1;if(typeof pgBtns=='function')pgBtns();
   const o=card.firstChild;if(o&&N>1&&PGK().no){
    if(e=='bible'){const m=o.querySelector('.bp-main')||o.querySelector('.bible')||o;m.appendChild(pgMark('b-'+((PAPERS[S.p]||[])[1]||'cream'),PGI+1,N));}
    else{const ac=o.querySelector('.article-content')||o;ac.appendChild(pgMark('l-'+((LPAPERS[S.lp]||[])[1]||0),PGI+1,N));}}}
@@ -1739,7 +1761,7 @@ $('deck').addEventListener('change',async e=>{if(e.target.id!='hdF')return;const
 $('deck').addEventListener('click',e=>{
  const d=e.target.closest('[data-del]');if(d){delete PF[d.dataset.del];delete PFSRC[d.dataset.del];drawSet();render();storePF();return;}
  const cr=e.target.closest('[data-crop]');if(cr)return openCrop(cr.dataset.crop);
- const b=e.target.closest('.chip');if(!b||b.tagName=='LABEL'||!b.closest('.chips'))return;const k=b.dataset.k,i=+b.dataset.i;
+ const b=e.target.closest('.chip');if(!b||b.tagName=='LABEL'||!b.closest('.chips'))return;const k=b.dataset.k,i=+b.dataset.i;if(/^pm\d$/.test(k)&&(S[k]||0)!=i)cutSnap();
  if(b.dataset.st=='g'){setGz(S['fs'+S.e]+(+b.dataset.d)*0.5);return;}
  if(b.dataset.st=='v'){S.vs0=Math.max(60,Math.min(200,(S.vs0||100)+(+b.dataset.d)*5));render();store();return;}
  if(b.dataset.st=='ini'){S.ini=Math.max(30,Math.min(140,(+S.ini||54)+(+b.dataset.d)*6));render();store();return;}
@@ -1906,7 +1928,7 @@ const res=$('res');
 $('pgPrev').onclick=()=>{S['pg'+S.e]=Math.max(0,(S['pg'+S.e]||0)-1);render();};
 $('pgNext').onclick=()=>{S['pg'+S.e]=(S['pg'+S.e]||0)+1;render();};
 $('cutB').addEventListener('pointerdown',e=>e.preventDefault());
-$('cutB').onclick=()=>{const blk=saved&&blockOf(saved.startContainer);const d=document.createElement('div');d.className='pgcut';d.contentEditable='false';d.textContent='✂ 여기서 다음 장';
+$('cutB').onclick=()=>{cutSnap();const blk=saved&&blockOf(saved.startContainer);const d=document.createElement('div');d.className='pgcut';d.contentEditable='false';d.textContent='✂ 여기서 다음 장';
  const nx=document.createElement('div');nx.innerHTML='<br>';
  if(blk&&blk.parentNode===ed){blk.after(d);if(!d.nextElementSibling)d.after(nx);}else{ed.appendChild(d);d.after(nx);}
  let msg='나누기 표시를 넣었어요 · 표시를 누르면 지워져요';if((S['pm'+S.e]||0)!=1){S['pm'+S.e]=1;msg='나누기를 넣고 ‘직접’ 나누기로 바꿨어요';}
@@ -1933,6 +1955,14 @@ $('repGo').onclick=()=>{const list=REPS.filter(r=>r[0]);if(!list.length){toast('
  list.forEach(([f,t])=>{repNodes().forEach(x=>{if(x.data.includes(f)){tot+=x.data.split(f).length-1;x.data=x.data.split(f).join(t);}});});
  after();render();$('repU').hidden=false;repShow();$('repC').textContent=`${tot}개를 바꿨어요`;toast(`${tot}개 바꿨어요`);};
 $('repU').onclick=()=>{if(!REPU)return;ttl.innerHTML=REPU.t;ed.innerHTML=REPU.b;REPU=null;after();render();$('repU').hidden=true;repShow();toast('되돌렸어요');};
+
+/* 장 나누기 되돌리기 · 원본으로 */
+var CUTH=[[],[]];
+function cutSnap(){const h=CUTH[S.e];h.push({b:ed.innerHTML,pm:S['pm'+S.e]||0,pg:S['pg'+S.e]||0});if(h.length>30)h.shift();pgBtns();}
+function pgBtns(){if(!CUTH||!$('pgUndo'))return;const h=CUTH[S.e]||[],has=!!ed.querySelector('.pgcut')||(S['pm'+S.e]||0)!=0;['pgUndo','pgUndo2'].forEach(id=>{const b=$(id);if(b)b.disabled=!h.length;});['pgOrig','pgOrig2'].forEach(id=>{const b=$(id);if(b)b.disabled=!has;});}
+function pgUndo(){const h=CUTH[S.e];const x=h.pop();if(!x){toast('되돌릴 게 없어요');return;}ed.innerHTML=x.b;S['pm'+S.e]=x.pm;S['pg'+S.e]=x.pg;after();render();pgBtns();toast('방금 나눈 것을 되돌렸어요');}
+function pgOrig(){if(!ed.querySelector('.pgcut')&&!(S['pm'+S.e]||0)){toast('이미 원본이에요');return;}cutSnap();ed.querySelectorAll('.pgcut').forEach(c=>c.remove());S['pm'+S.e]=0;S['pg'+S.e]=0;after();render();pgBtns();toast('나누기 전 원본으로 돌아왔어요 · ↶ 되돌리기로 다시 나눌 수 있어요');}
+$('pgUndo').onclick=pgUndo;$('pgUndo2').onclick=pgUndo;$('pgOrig').onclick=pgOrig;$('pgOrig2').onclick=pgOrig;
 /* 보기 꾸미기 화면에서 문장을 눌러 장 나누기 */
 const cutNorm=x=>(x||'').replace(/[\s *＊∗⁎✱﹡:：|｜"“”'‘’=＝~～]/g,'');
 function cutFind(e){const t=e.target;
@@ -1962,7 +1992,7 @@ card.addEventListener('click',e=>{if(e.defaultPrevented||TAB!=='split')return;co
  $('cutOv').classList.add('on');});
 $('cutNo').onclick=()=>{CUTB=null;$('cutOv').classList.remove('on');};
 $('cutOv').addEventListener('click',e=>{if(e.target.id=='cutOv')$('cutNo').onclick();});
-$('cutYes').onclick=()=>{const b=CUTB;$('cutOv').classList.remove('on');CUTB=null;if(!b||b.parentNode!==ed)return;
+$('cutYes').onclick=()=>{const b=CUTB;$('cutOv').classList.remove('on');CUTB=null;if(!b||b.parentNode!==ed)return;cutSnap();
  if(CUTM==2){let pv=b.previousElementSibling;while(pv&&!pv.classList.contains('pgcut'))pv=pv.previousElementSibling;if(pv)pv.remove();S['pg'+S.e]=Math.max(0,(S['pg'+S.e]||0)-1);after();render();toast('나누기를 지웠어요');return;}
  const wasAuto=(S['pm'+S.e]||0)==2;autoToCuts();
  let at=b;while(at.previousElementSibling&&isBlank(at.previousElementSibling)&&!at.previousElementSibling.classList.contains('pgcut'))at=at.previousElementSibling;
@@ -1970,7 +2000,7 @@ $('cutYes').onclick=()=>{const b=CUTB;$('cutOv').classList.remove('on');CUTB=nul
  S['pm'+S.e]=1;after();render();
  const N=PAGES.length;let pi=PAGES.findIndex(pg=>pg.includes(b));if(pi<0)pi=0;S['pg'+S.e]=pi;render();
  toast(wasAuto?'잘랐어요 · 자동 나누기는 ✂ 표시로 바꿔 뒀어요':`잘랐어요 · 지금 ${pi+1} / ${N} 장`);};
-ed.addEventListener('click',e=>{const c=e.target.closest('.pgcut');if(!c)return;e.preventDefault();c.remove();after();render();toast('나누기 표시를 지웠어요');});
+ed.addEventListener('click',e=>{const c=e.target.closest('.pgcut');if(!c)return;cutSnap();e.preventDefault();c.remove();after();render();toast('나누기 표시를 지웠어요');});
 /* 지금 카드 한 장을 그림으로 */
 async function snapCard(){await document.fonts.ready;const node=card.firstChild;let css='';try{css=await fontCSS(node);}catch(e){}
  let pr=Math.max(1080,node.offsetWidth*1.8)/node.offsetWidth;const area=node.offsetWidth*node.offsetHeight*pr*pr;if(area>15e6)pr*=Math.sqrt(15e6/area);
