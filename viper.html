@@ -748,6 +748,57 @@ html[data-room="1"] body{background:#fbe3ea url("data:image/svg+xml,%3Csvg xmlns
 .pgno.pgl{display:table;margin:16px auto 2px;padding:5px 14px 5px 5px;border:1.5px solid #e8414f;border-radius:20px;background:#fff;color:#d22f3c;font:800 11px/1.4 sans-serif;letter-spacing:2px;zoom:1}
 .pgno.pgl i{display:inline-block;width:18px;height:18px;margin-right:8px;border-radius:50%;background:#e8414f;color:#fff;font-style:normal;font-size:11px;line-height:18px;text-align:center;vertical-align:middle;letter-spacing:0}
 .pgno.pgl s{text-decoration:none;opacity:.45;margin:0 2px}
+/* ===== 카드 잠금: 저장할 때 글씨가 눌리지 않게 ===== */
+#card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#card [data-z]{pointer-events:none;-webkit-user-select:none;user-select:none}
+html[data-ct="words"] #card [data-z]{pointer-events:auto;-webkit-user-select:text;user-select:text}
+html[data-ct="split"] #card{cursor:pointer}
+/* ===== 찾아 바꾸기 ===== */
+#repOv{align-items:center}
+.sheet.rep label{display:block;margin:0 0 12px}
+.sheet.rep label span{display:block;font-size:12px;opacity:.7;margin-bottom:4px}
+.sheet.rep input{width:100%;height:44px;border:1px solid currentColor;border-radius:10px;background:none;color:inherit;padding:0 12px;font:16px "Pretendard","Noto Sans KR",sans-serif;outline:0;box-sizing:border-box}
+.sheet.rep .rc{font-size:13px;margin:0 0 14px;opacity:.8;min-height:18px}
+.sheet.rep .rh,.sheet.rep .rr{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr) 34px;gap:6px;align-items:center}
+.sheet.rep .rh span{font-size:12px;opacity:.7}
+.sheet.rep .rr{margin-bottom:8px}.sheet.rep .rr>i{font-style:normal;text-align:center;opacity:.6}
+.sheet.rep .rr input{height:42px;padding:0 10px}
+.sheet.rep .rr button{width:34px;height:42px;border:0;background:none;color:inherit;font-size:16px;opacity:.6}
+.sheet.rep .rr small{grid-column:1/-1;font-size:11px;opacity:.65;margin:-2px 0 2px 4px}
+.sheet.rep .radd{display:block;width:100%;height:42px;margin:4px 0 12px;border:1.5px dashed currentColor;border-radius:10px;background:none;color:inherit;font-size:14px;font-weight:600;opacity:.8}
+#repL{max-height:46vh;overflow:auto}
+.sheet.rep .rx[hidden]{display:none!important}
+.sheet.rep .rx{display:block;width:100%;margin-top:8px;height:40px;font-size:13px;opacity:.75;border:0;background:none;color:inherit;text-decoration:underline}
+/* ===== 스킨별 장 번호 ===== */
+.pgno.pgv{clear:both;display:flex;justify-content:center;align-items:center;gap:8px;margin:18px auto 4px;text-align:center;line-height:1.2}
+.pgv-b-cream{font:italic 500 calc(var(--fs,15px)*.9) 'Cormorant Garamond',Georgia,serif;letter-spacing:2px;color:inherit}
+.pgv-b-cream i,.pgv-b-black i{font-style:normal;color:#9e1b1b;font-size:.95em}.pgv-b-cream s{text-decoration:none;color:#9e1b1b}
+.pgv-b-gray{font:400 11px/1 "Courier New",monospace;letter-spacing:1px;color:#555;border-top:1px solid #999;width:60%;padding-top:7px}
+.pgv-b-white{font:400 calc(var(--fs,15px)*.95) 'Cormorant Garamond',Georgia,serif;letter-spacing:3px;color:#333}
+.pgv-b-white b{flex:0 0 40px;height:1px;background:currentColor;opacity:.35}.pgv-b-white em{font-size:.75em;opacity:.55;letter-spacing:1px}
+.pgv-b-black{font:italic 500 calc(var(--fs,15px)*.9) 'Cormorant Garamond',Georgia,serif;letter-spacing:3px;color:#c9a86a}
+.pgv-b-basic{font:12px/1 sans-serif;color:#999;letter-spacing:1px}
+.pgv-l-0,.pgv-l-11{font:600 12px/1 sans-serif;color:#b0a0a6;letter-spacing:2px}
+.pgv-l-1{gap:0;font:800 10px/1 sans-serif;letter-spacing:2px}
+.pgv-l-1 span{background:#9b9b9f;color:#fff;padding:5px 9px;border-radius:3px 0 0 3px}.pgv-l-1 b{background:#fff;color:#6c6c72;border:1.5px solid #9b9b9f;padding:3.5px 9px;border-radius:0 3px 3px 0}
+.pgv-l-4{gap:0;font:800 10px/1 sans-serif;letter-spacing:2px;color:#d22f3c}
+.pgv-l-4 span{border:1.5px solid #e8414f;border-right:0;padding:5px 8px 5px 10px;background:#fff}
+#card .pgv-l-4 b{background:#e8414f!important;color:#fff!important;padding:6.5px 10px;border:0!important;font:inherit!important;margin:0!important}
+.pgv-l-4 i{width:9px;height:9px;border-radius:50%;border:2px solid #e8414f;background:#fff;margin:0 6px}
+.pgv-l-5{gap:4px;font:italic 600 14px/1 Georgia,serif;color:#d86a7c;border-bottom:1.5px dashed #f2bcc5;padding:0 14px 4px;width:max-content}
+.pgv-l-5 em{font-size:11px;opacity:.6}
+.pgv-l-6{flex-direction:column;gap:5px}
+.pgv-l-6 .cap{display:inline-flex;border:1.5px solid #e8414f;border-radius:20px;overflow:hidden;font:800 12px/1 sans-serif}
+#card .pgv-l-6 .cap b{background:#e8414f!important;color:#fff!important;padding:5px 12px 5px 14px}.pgv-l-6 .cap em{font-style:normal;color:#d22f3c;background:#fff;padding:5px 14px 5px 10px}
+.pgv-l-6 small{font:700 9.5px/1 sans-serif;color:#d86a7c;letter-spacing:2px}
+.pgv-l-7{font:600 11px/1 "Courier New",monospace;color:#555;letter-spacing:1px;border-top:1px dashed #aaa;border-bottom:1px dashed #aaa;padding:7px 0;width:85%}
+.pgv-l-8 span{display:inline-flex;border:1.5px solid #333;font:12px/1 sans-serif}
+.pgv-l-8 b{background:#f2f2f2;border-right:1.5px solid #333;padding:6px 10px;font-weight:700;color:#333}.pgv-l-8 em{font-style:normal;padding:6px 14px;color:#d22f3c;font-weight:700;letter-spacing:1px}
+.pgv-l-9{font:700 12px/1 "Courier New",monospace;color:#5dff9a;letter-spacing:2px;text-shadow:0 0 6px #5dff9a88}
+.pgv-l-9 svg{width:60px;height:16px;fill:none;stroke:#5dff9a;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 0 3px #5dff9a)}
+.pgv-l-10{gap:7px;font:700 12px/1 sans-serif;color:#4f8fb8;letter-spacing:2px}
+.pgv-l-10 i{width:10px;height:10px;background:#8cc4e6;border-radius:0 50% 50% 50%;transform:rotate(45deg)}
+.pgv-l-10 em{font-style:normal;font-size:9px;opacity:.6}
 .slr.pgs{grid-template-columns:62px 1fr 42px}
 .slr.pgs[hidden]{display:none}
 .res-all{display:block;width:100%;margin-top:8px}
@@ -939,6 +990,7 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
 </header>
 <div class="top"><div class="tools" id="tools">
  <button type="button" class="tb tx" id="cutB" title="여기서 다음 장으로 나누기">✂ 나누기</button>
+ <button type="button" class="tb tx" id="repB" title="글자 찾아 바꾸기">⇄ 바꾸기</button>
  <button type="button" class="tb sel" data-pop="font" id="fontB">글꼴</button>
  <button type="button" class="tb szb" data-sz="-1" title="글자 작게" aria-label="고른 글자 작게">가<small>−</small></button><button type="button" class="tb sel" data-pop="size" id="sizeB">크기</button><button type="button" class="tb szb" data-sz="1" title="글자 크게" aria-label="고른 글자 크게"><big>가</big><small>＋</small></button>
  <span class="sep"></span>
@@ -1054,7 +1106,7 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
     <div class="row"><b>장 나누기</b><div class="chips" data-g="pm"></div></div>
     <div class="slr pgs" id="pnRow"><span>한 장에</span><input type="range" id="pnR" min="2" max="40" step="1" aria-label="한 장에 들어갈 줄 수"><b id="pnO"></b></div>
     <div class="row"><b>장 번호</b><div class="chips" data-g="pno"></div></div>
-    <p class="tip">✂ 아래 미리보기에서 <b>자르고 싶은 문장을 누르면</b> “여기서 장을 자르겠습니까?” 창이 떠요. 다음 장 첫 문장을 다시 누르면 나누기를 지울 수 있어요.</p>
+    <p class="tip">✂ 이 칸이 열려 있을 때 아래 미리보기에서 <b>자르고 싶은 문장을 누르면</b> “여기서 장을 자르겠습니까?” 창이 떠요. 다음 장 첫 문장을 다시 누르면 나누기를 지울 수 있어요.</p>
     <p class="tip"><b>직접</b>: 쓰기 화면 도구줄의 <b>✂ 나누기</b>를 누른 자리에서 다음 장으로 넘어가요. <b>자동</b>: 정한 줄 수만큼씩 저절로 나눠요 (번역 줄 <b>=</b> 은 위 대사와 같은 장에 붙어 있어요).</p>
    </section>
    <section class="dk" data-t="shape">
@@ -1101,6 +1153,7 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
     <p class="tip">이름은 대사의 이름과 똑같이 써요. 사진을 누르면 다시 맞출 수 있어요.</p>
    </section>
    <section class="dk only-z" data-t="words">
+    <p class="tip">✎ 이 칸이 열려 있을 때만 카드 안 글씨(병동·이름 칸 등)를 눌러 바로 고칠 수 있어요. 다른 때는 카드를 눌러도 아무것도 안 눌려요.</p>
     <div class="fld"><span>병동 이름 (차트의 '병동' 칸)</span><input type="text" id="wardIn" placeholder="러브 병동"></div>
     <div class="fld"><span>기록지의 관찰 머리말</span><input type="text" id="obsIn" placeholder="※ 관찰 · "></div>
     <button type="button" class="chip" id="zReset">처음 문구로 되돌리기</button>
@@ -1120,6 +1173,13 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
 <div class="pop" id="pop"></div>
 
 <div class="ov" id="cutOv"><div class="sheet ask" role="dialog" aria-modal="true"><b id="cutT">✂ 여기서 장을 자르겠습니까?</b><p id="cutP"></p><span class="cutq" id="cutQ"></span><div class="askb"><button type="button" id="cutNo">아니요</button><button type="button" class="blk" id="cutYes">자르기</button></div></div></div>
+<div class="ov" id="repOv"><div class="sheet ask rep" role="dialog" aria-modal="true"><b>⇄ 글자 바꾸기</b><p>글 전체(제목 포함)에서 찾은 말을 모두 바꿔요. 적어 둔 목록은 이 기기에 남아요.</p>
+<div class="rh"><span>찾을 말</span><span></span><span>바꿀 말</span><span></span></div>
+<div id="repL"></div>
+<button type="button" class="radd" id="repAdd">＋ 바꿀 말 추가</button>
+<div class="rc" id="repC"></div>
+<div class="askb"><button type="button" id="repX">닫기</button><button type="button" class="blk" id="repGo">모두 바꾸기</button></div>
+<button type="button" class="rx" id="repU" hidden>↶ 방금 바꾼 것 되돌리기</button></div></div>
 <div class="ov" id="askOv"><div class="sheet ask" role="dialog" aria-modal="true"><b>이전에 쓰던 글이 있어요</b><p id="askP"></p><div class="askb"><button type="button" id="askNew">새로 쓰기</button><button type="button" class="blk" id="askLoad">불러오기</button></div></div></div>
 <div class="ov" id="resOv"><div class="sheet res" id="res"></div></div>
 <div class="ov" id="cropOv"><div class="sheet crop">
@@ -1615,13 +1675,34 @@ let SC=1;const vfit=$('vfit');
 function fitCard(){const w=vfit.clientWidth||400;SC=w/(card.offsetWidth||400);card.style.transform=SC===1?'':`scale(${SC})`;vfit.style.height=Math.ceil(card.offsetHeight*SC)+'px';}
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>requestAnimationFrame(fitCard));ro.observe(card);ro.observe(vfit);}
 addEventListener('resize',fitCard);
+
+/* 스킨마다 어울리는 장 번호 */
+function pgMark(k,i,N){const z=n=>String(n).padStart(2,'0'),R=roman,t=el('div','pgno pgv pgv-'+k);let h;
+ switch(k){
+  case 'b-cream':h=`<i>✠</i><span>Folium ${R(i)}</span><s>·</s><span>${R(N)}</span><i>✠</i>`;break;
+  case 'b-gray':h=`<span>p. ${i} / ${N}</span>`;break;
+  case 'b-white':h=`<b></b><span>${R(i)}</span><em>of ${R(N)}</em><b></b>`;break;
+  case 'b-black':h=`<i>❦</i><span>${R(i)} / ${R(N)}</span><i>❦</i>`;break;
+  case 'b-basic':h=`${i} / ${N}`;break;
+  case 'l-1':h=`<span>CHART PAGE</span><b>${z(i)} / ${z(N)}</b>`;break;
+  case 'l-4':h=`<i></i><span>ID BAND</span><b>${i} / ${N}</b><i></i>`;break;
+  case 'l-5':h=`<span>p.${i}</span><em>/ ${N}</em>`;break;
+  case 'l-6':h=`<span class="cap"><b>${i}</b><em>/ ${N}</em></span><small>포째 복용 중</small>`;break;
+  case 'l-7':h=`<span>** PAGE ${z(i)} OF ${z(N)} **</span>`;break;
+  case 'l-8':h=`<span><b>매수</b><em>${i} / ${N} 매</em></span>`;break;
+  case 'l-9':h=`<svg viewBox="0 0 60 16" aria-hidden="true"><path d="M0 8h18l4-6 5 12 4-9 3 3h26"/></svg><b>PG ${i}/${N}</b>`;break;
+  case 'l-10':h=`<i></i><span>${i} / ${N}</span><em>DRIP</em>`;break;
+  case 'l-12':t.className='pgno pgl';h=`<i>✚</i>PAGE ${i} <s>/</s> ${N}`;break;
+  case 'b-html':t.className='pgno pgb';h=`— ${R(i)} / ${R(N)} —`;break;
+  default:h=`<span>${i} / ${N}</span>`;}
+ t.innerHTML=h;return t;}
 function render(){const e=EDS[S.e][1];drawBar();card.style.width=cardW()+'px';
  PAGES=pageList();PGI=Math.max(0,Math.min(PAGES.length-1,S['pg'+S.e]||0));S['pg'+S.e]=PGI;
  if(e=='bible'){card.replaceChildren(buildBible());}else buildLove();
  {const N=PAGES.length,nv=$('pgNav');nv.hidden=N<2;$('pgLab').textContent=`${PGI+1} / ${N}`;$('pgPrev').disabled=PGI==0;$('pgNext').disabled=PGI>=N-1;
   const o=card.firstChild;if(o&&N>1&&PGK().no){
-   if(e=='bible'){const m=o.querySelector('.bp-main')||o.querySelector('.bible')||o;m.appendChild(el('div','pgno pgb',`— ${roman(PGI+1)} / ${roman(N)} —`));}
-   else{const ac=o.querySelector('.article-content')||o;const t=el('div','pgno pgl');t.innerHTML=`<i>✚</i>PAGE ${PGI+1} <s>/</s> ${N}`;ac.appendChild(t);}}}
+   if(e=='bible'){const m=o.querySelector('.bp-main')||o.querySelector('.bible')||o;m.appendChild(pgMark('b-'+((PAPERS[S.p]||[])[1]||'cream'),PGI+1,N));}
+   else{const ac=o.querySelector('.article-content')||o;ac.appendChild(pgMark('l-'+((LPAPERS[S.lp]||[])[1]||0),PGI+1,N));}}}
  whoFix(); fitShape();if(card.firstChild)stkLayer(card.firstChild);fitCard();
  $('rollB').style.display=e=='bible'&&!S.chat0&&/^(구절|시)/m.test(ed.innerText)?'':'none';
  $('tipB').style.display=e=='bible'?'':'none';$('tipL').style.display=e=='love'?'':'none';
@@ -1721,7 +1802,7 @@ $('zReset').addEventListener('click',()=>{S.z={};S.ward='';$('wardIn').value='';
 $('pfF').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;openCrop($('pfN').value.trim(),f);});
 const fillIns=()=>{$('croomIn').value=S.croom||'';$('wardIn').value=S.ward||'';$('obsIn').value=(S.z&&S.z.obs)||'';$('catIn').value=S.cat||'';$('noIn').value=S.no;$('sigIn').value=S.sig||'';$('iniTxtIn').value=S.iniTxt||'';$('ornIn').value=S.orn||'';$('ftIn').value=S.ft||'';};
 const setMode=m=>{$('panes').dataset.m=m;document.documentElement.dataset.m=m;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m==m));if(m=='v')render();};
-let TAB='';const setTab=(t,force)=>{TAB=force?t:(TAB===t?'':t);document.querySelectorAll('#dtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===TAB));document.querySelectorAll('.dk').forEach(s=>s.classList.toggle('on',s.dataset.t===TAB));$('dpanel').classList.toggle('on',!!TAB);};
+let TAB='';const setTab=(t,force)=>{TAB=force?t:(TAB===t?'':t);document.documentElement.dataset.ct=TAB;document.querySelectorAll('#dtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===TAB));document.querySelectorAll('.dk').forEach(s=>s.classList.toggle('on',s.dataset.t===TAB));$('dpanel').classList.toggle('on',!!TAB);};
 $('dtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t);});
 $('croomIn').addEventListener('input',e=>{S.croom=e.target.value;later();store();});
 $('setB2').onclick=()=>{setMode('v');if(!TAB)setTab('skin',1);setTimeout(()=>scrollTo({top:$('deck').getBoundingClientRect().top+scrollY-8,behavior:'smooth'}),60);};
@@ -1829,6 +1910,27 @@ $('cutB').onclick=()=>{const blk=saved&&blockOf(saved.startContainer);const d=do
  let msg='나누기 표시를 넣었어요 · 표시를 누르면 지워져요';if((S['pm'+S.e]||0)!=1){S['pm'+S.e]=1;msg='나누기를 넣고 ‘직접’ 나누기로 바꿨어요';}
  after();render();toast(msg);};
 
+
+/* 찾아 바꾸기 (여러 개) */
+let REPU=null,REPS=[];try{REPS=JSON.parse(localStorage.getItem('excerpt-rep')||'[]');}catch(e){}if(!Array.isArray(REPS)||!REPS.length)REPS=[['','']];
+const repKeep=()=>{try{localStorage.setItem('excerpt-rep',JSON.stringify(REPS));}catch(e){}};
+function repNodes(){const out=[];[ttl,ed].forEach(root=>{const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let t;while(t=tw.nextNode()){const pe=t.parentElement;if(pe&&pe.closest('.pgcut'))continue;out.push(t);}});return out;}
+function repCount(f){if(!f)return 0;let n=0;repNodes().forEach(t=>{n+=t.data.split(f).length-1;});return n;}
+const escA=x=>String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function repDraw(){$('repL').innerHTML=REPS.map((r,i)=>`<div class="rr" data-i="${i}"><input type="text" data-f="0" value="${escA(r[0])}" placeholder="예: 당신이" autocomplete="off"><i>→</i><input type="text" data-f="1" value="${escA(r[1])}" placeholder="예: 그녀가" autocomplete="off"><button type="button" data-del aria-label="이 줄 지우기">✕</button><small></small></div>`).join('');repShow();}
+function repShow(){let tot=0;$('repL').querySelectorAll('.rr').forEach(row=>{const f=REPS[+row.dataset.i][0],n=repCount(f);tot+=n;row.querySelector('small').textContent=f?(n?`${n}개 있어요`:'글 안에 없어요'):'';});$('repC').textContent=tot?`모두 ${tot}개를 바꿀 수 있어요`:'';}
+$('repL').addEventListener('input',e=>{const x=e.target.closest('input');if(!x)return;const i=+x.closest('.rr').dataset.i;REPS[i][+x.dataset.f]=x.value;repKeep();repShow();});
+$('repL').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const i=+e.target.closest('.rr').dataset.i;REPS.splice(i,1);if(!REPS.length)REPS=[['','']];repKeep();repDraw();});
+$('repAdd').onclick=()=>{REPS.push(['','']);repKeep();repDraw();const ins=$('repL').querySelectorAll('.rr:last-child input');$('repL').scrollTop=1e5;ins[0]&&ins[0].focus();};
+$('repB').onclick=()=>{closePop();$('repU').hidden=!REPU;repDraw();$('repOv').classList.add('on');};
+$('repX').onclick=()=>{$('repOv').classList.remove('on');document.activeElement&&document.activeElement.blur();};
+$('repOv').addEventListener('click',e=>{if(e.target.id=='repOv')$('repX').onclick();});
+$('repGo').onclick=()=>{const list=REPS.filter(r=>r[0]);if(!list.length){toast('찾을 말을 먼저 써 주세요');return;}
+ let tot=0;list.forEach(r=>tot+=repCount(r[0]));if(!tot){toast('바꿀 말을 글 안에서 못 찾았어요');return;}
+ REPU={t:ttl.innerHTML,b:ed.innerHTML};tot=0;
+ list.forEach(([f,t])=>{repNodes().forEach(x=>{if(x.data.includes(f)){tot+=x.data.split(f).length-1;x.data=x.data.split(f).join(t);}});});
+ after();render();$('repU').hidden=false;repShow();$('repC').textContent=`${tot}개를 바꿨어요`;toast(`${tot}개 바꿨어요`);};
+$('repU').onclick=()=>{if(!REPU)return;ttl.innerHTML=REPU.t;ed.innerHTML=REPU.b;REPU=null;after();render();$('repU').hidden=true;repShow();toast('되돌렸어요');};
 /* 보기 꾸미기 화면에서 문장을 눌러 장 나누기 */
 const cutNorm=x=>(x||'').replace(/[\s *＊∗⁎✱﹡:：|｜"“”'‘’=＝~～]/g,'');
 function cutFind(e){const t=e.target;
@@ -1847,7 +1949,7 @@ function autoToCuts(){/* 자동으로 나뉜 장을 ✂ 표시로 바꿔 그대�
  PAGES.slice(1).forEach(pg=>{const f=pg[0];if(f&&f.parentNode===ed&&!(f.previousElementSibling&&f.previousElementSibling.classList.contains('pgcut')))f.before(mkCut());});}
 function mkCut(){const d=document.createElement('div');d.className='pgcut';d.contentEditable='false';d.textContent='✂ 여기서 다음 장';return d;}
 let CUTB=null,CUTM=0;
-card.addEventListener('click',e=>{if(e.defaultPrevented)return;const b=cutFind(e);if(!b)return;
+card.addEventListener('click',e=>{if(e.defaultPrevented||TAB!=='split')return;const b=cutFind(e);if(!b)return;
  const all=[...ed.children].filter(x=>!x.classList.contains('pgcut')&&!isBlank(x));
  let pv=b.previousElementSibling;while(pv&&isBlank(pv)&&!pv.classList.contains('pgcut'))pv=pv.previousElementSibling;
  const s=b.textContent.replace(/\s+/g,' ').trim();$('cutQ').textContent=b.classList.contains('pic')?'🖼 사진':('“'+(s.length>50?s.slice(0,50)+'…':s)+'”');
@@ -1881,7 +1983,7 @@ async function saveAll(){const N=PAGES.length,keep=S['pg'+S.e]||0,urls=[];
   if(navigator.canShare&&!navigator.canShare({files:fs}))throw 0;await navigator.share({files:fs});}catch(e){if(e&&e.name=='AbortError')return;toast('사진을 하나씩 꾹 눌러 저장해 주세요');}};}
 $('saveB').onclick=async()=>{
  if(!ed.textContent.trim())return toast('먼저 글을 넣어 주세요');
- closePop();getSelection().removeAllRanges();STKSEL=-1;render();
+ closePop();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();getSelection().removeAllRanges();STKSEL=-1;render();
  res.innerHTML='<div class="wait">책장을 찍는 중… (처음엔 글꼴을 담느라 조금 걸려요)</div>';$('resOv').classList.add('on');
  try{await document.fonts.ready;const node=card.firstChild;let css='';try{css=await fontCSS(node);}catch(e){}
   let pr=Math.max(1080,node.offsetWidth*1.8)/node.offsetWidth;const area=node.offsetWidth*node.offsetHeight*pr*pr;if(area>15e6)pr*=Math.sqrt(15e6/area);
