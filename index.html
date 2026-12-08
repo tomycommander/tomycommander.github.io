@@ -589,6 +589,13 @@ svg.i{width:1em;height:1em;display:block;fill:none;stroke:currentColor;stroke-wi
   <div class="vfull" id="vFull" hidden=""><iframe id="vFullF" sandbox="allow-scripts allow-popups"></iframe><button id="vFullX" title="닫기">✕</button></div>
   <input type="file" id="vFile" accept=".html,.htm,.txt,.css,text/*" hidden=""><input type="file" id="vImpF" accept=".json,.txt,application/json,text/*" hidden="">
 </div>
+<div class="modal" id="p2PwModal" hidden="">
+  <div class="box">
+    <h4 style="font-family:Georgia,'Times New Roman',serif;font-style:italic">Sang du Christ !</h4>
+    <input type="password" id="p2PwInput" placeholder="비밀번호" inputmode="numeric">
+    <div class="r"><button id="p2PwCancel">취소</button><button class="go" id="p2PwOk">들어가기</button></div>
+  </div>
+</div>
 <div class="modal" id="pzPwModal" hidden="">
   <div class="box">
     <h4>프롬프트 공유</h4>
@@ -664,7 +671,10 @@ const CATS_F=[["원피스","dress"],["바지","pants"],["치마","skirt"],["기�
 const CATS_M=[["캐주얼","tee"],["스트릿","cap"],["댄디","tie"],["빈티지","glasses"],["기타","hanger"]];
 /* ── 페어: 페어마다 캐릭터 두 명, 캐릭터마다 옷이 따로 있어요 ── */
 const PAIR_DEFAULT=()=>[{id:1,name:"페어 1",m:[{k:"f",n:"여자",ic:"female",c:"f"},{k:"m",n:"남자",ic:"male",c:"m"}]}];
-function pairs(){if(!Array.isArray(DATA.pairs)||!DATA.pairs.length)DATA.pairs=PAIR_DEFAULT();return DATA.pairs;}
+/* 페어는 두 개만: 지금 페어 + 나중에 넣을 페어(비밀번호) */
+function pairs(){if(!Array.isArray(DATA.pairs)||!DATA.pairs.length)DATA.pairs=PAIR_DEFAULT();
+  if(DATA.pairs.length<2){const id=Math.max(0,...DATA.pairs.map(p=>p.id))+1;DATA.pairs.push({id,name:"페어 "+id,m:[{k:"p"+id+"a",n:"캐릭터 1",ic:"",c:"f"},{k:"p"+id+"b",n:"캐릭터 2",ic:"",c:"m"}]});}
+  return DATA.pairs.slice(0,2);}
 const curPair=()=>pairs().find(p=>p.id===S.pair)||pairs()[0];
 function memberOf(k){for(const p of pairs())for(const m of p.m)if(m.k===k)return m;return null;}
 const memIdx=k=>{for(const p of pairs()){const i=p.m.findIndex(m=>m.k===k);if(i>=0)return i;}return 0;};
@@ -741,7 +751,7 @@ function render(){
   const PR=curPair();S.pair=PR.id;if(!PR.m.some(m=>m.k===S.g)){S.g=PR.m[0].k;S.cat="전체";S.page=0;}
   const PB=$('pairbar');PB.innerHTML='<span class="lbl">PAIR</span>';
   pairs().forEach(p=>{const b=document.createElement('button');b.className=p.id===PR.id?'on':'';b.textContent=p.name||'페어';b.onclick=()=>setPair(p.id);PB.appendChild(b);});
-  if(S.admin){[['＋ 페어','add'],['✎ 고치기','ed']].forEach(([t,k])=>{const b=document.createElement('button');b.className='pa';b.textContent=t;b.onclick=k==='add'?addPair:openPair;PB.appendChild(b);});}
+  if(S.admin){[['✎ 고치기','ed']].forEach(([t,k])=>{const b=document.createElement('button');b.className='pa';b.textContent=t;b.onclick=k==='add'?addPair:openPair;PB.appendChild(b);});}
   $('gSym').innerHTML=symFor(S.g);$('gName').textContent=memName(S.g);$('gOrb').title=memName(S.g)+' (눌러서 바꾸기)';
   $('gtoggle').innerHTML="";
   PR.m.forEach(m=>{const b=document.createElement('button');b.className=m.k===S.g?'on':'';b.title=memName(m.k);b.innerHTML=symFor(m.k);b.onclick=()=>setG(m.k);$('gtoggle').appendChild(b);});
@@ -825,7 +835,11 @@ function comboParts(){return ["base","hair","face","outfit","pose"].map(p=>DATA.
 function copyText(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}).finally(()=>toast(msg));}
 function step(d){const L=list();if(!L.length)return;let p=L.indexOf(cur());p=(p+d+L.length)%L.length;S.sel[K()]=L[p].id;S.page=Math.floor(p/PER);render();}
 function setG(g){S.g=g;S.cat="전체";S.page=0;render();}
-function setPair(id){if(id===S.pair)return;S.pair=id;S.g=curPair().m[0].k;S.cat="전체";S.page=0;render();toast(`'${curPair().name}'(으)로 바꿨어요`);}
+const P2_PASSWORD="0529";
+const p2Ok=()=>{try{return sessionStorage.getItem('dr-p2')==='1';}catch(e){return false;}};
+let p2Want=null;
+function setPair(id){if(id===S.pair)return;
+  if(pairs()[1]&&id===pairs()[1].id&&!S.admin&&!p2Ok()){p2Want=id;$('p2PwInput').value='';$('p2PwModal').hidden=false;setTimeout(()=>$('p2PwInput').focus(),50);return;}S.pair=id;S.g=curPair().m[0].k;S.cat="전체";S.page=0;render();toast(`'${curPair().name}'(으)로 바꿨어요`);}
 function addPair(){const P=pairs();const id=Math.max(0,...P.map(p=>p.id))+1;
   P.push({id,name:"페어 "+id,m:[{k:"p"+id+"a",n:"캐릭터 1",ic:"",c:"f"},{k:"p"+id+"b",n:"캐릭터 2",ic:"",c:"m"}]});
   S.pair=id;S.g="p"+id+"a";S.cat="전체";S.page=0;touch();render();openPair();}
@@ -838,9 +852,11 @@ function openPair(){
     [["f","원피스·바지·치마"],["m","캐주얼·스트릿·댄디·빈티지"]].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=m.c===v?'on':'';b.onclick=()=>{m.c=v;
       DATA.outfits.forEach(o=>{if(o.gender===m.k&&partOf(o)==='outfit'&&!catsFor(m.k).some(c=>c[0]===o.cat))o.cat="기타";});S.cat="전체";touch();render();openPair();};B.querySelector('.o2').appendChild(b);});
   });
-  $('pmDel').hidden=pairs().length<2;$('pairModal').hidden=false;
+  $('pmDel').hidden=true;$('pairModal').hidden=false;
 }
 $('pmOk').onclick=()=>$('pairModal').hidden=true;
+const p2Try=()=>{if($('p2PwInput').value===P2_PASSWORD){try{sessionStorage.setItem('dr-p2','1');}catch(e){}$('p2PwModal').hidden=true;const id=p2Want;p2Want=null;if(id!=null)setPair(id);}else{$('p2PwInput').value='';toast('비밀번호가 달라요');}};
+$('p2PwOk').onclick=p2Try;$('p2PwInput').onkeydown=e=>{if(e.key==='Enter')p2Try();};$('p2PwCancel').onclick=()=>{$('p2PwModal').hidden=true;p2Want=null;};
 $('pmDel').onclick=()=>{const PR=curPair();const ks=PR.m.map(m=>m.k);const n=DATA.outfits.filter(o=>ks.includes(o.gender)).length;
   if(!confirm(`'${PR.name}' 페어를 지울까요?`+(n?`\n이 페어에 들어 있는 옷·사진 ${n}개도 같이 지워져요.`:'')))return;
   DATA.outfits=DATA.outfits.filter(o=>!ks.includes(o.gender));ks.forEach(k=>{if(DATA.look)delete DATA.look[k];});
