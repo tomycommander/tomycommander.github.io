@@ -563,7 +563,8 @@ html[data-room="1"] .szgo button{border:1.5px solid #d22f3c;border-radius:16px;c
 .ov{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.7)}
 .ov.on{display:flex}
 .tb.szb{min-width:38px;gap:0;font-weight:700}.tb.szb small{font-size:11px;margin-left:1px}.tb.szb big{font-size:17px}
-#askOv{align-items:center}
+#askOv,#cutOv{align-items:center}
+.cutq{display:block;margin:0 0 16px;padding:10px 12px;border-left:3px solid #c0394a;font-size:14px;line-height:1.5;opacity:.85;word-break:break-all}
 .sheet.ask{max-width:340px;width:calc(100% - 40px);padding:22px 20px 18px;border-radius:14px;text-align:center}
 .sheet.ask b{display:block;font-size:17px;margin-bottom:8px}
 .sheet.ask p{font-size:13px;opacity:.75;margin:0 0 16px;line-height:1.5;word-break:break-all}
@@ -1053,6 +1054,7 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
     <div class="row"><b>장 나누기</b><div class="chips" data-g="pm"></div></div>
     <div class="slr pgs" id="pnRow"><span>한 장에</span><input type="range" id="pnR" min="2" max="40" step="1" aria-label="한 장에 들어갈 줄 수"><b id="pnO"></b></div>
     <div class="row"><b>장 번호</b><div class="chips" data-g="pno"></div></div>
+    <p class="tip">✂ 아래 미리보기에서 <b>자르고 싶은 문장을 누르면</b> “여기서 장을 자르겠습니까?” 창이 떠요. 다음 장 첫 문장을 다시 누르면 나누기를 지울 수 있어요.</p>
     <p class="tip"><b>직접</b>: 쓰기 화면 도구줄의 <b>✂ 나누기</b>를 누른 자리에서 다음 장으로 넘어가요. <b>자동</b>: 정한 줄 수만큼씩 저절로 나눠요 (번역 줄 <b>=</b> 은 위 대사와 같은 장에 붙어 있어요).</p>
    </section>
    <section class="dk" data-t="shape">
@@ -1117,6 +1119,7 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
 <div class="bot"><div><span class="cnt" id="cnt">0자</span><button type="button" class="bb" id="newB2">새 글</button><button type="button" class="bb" id="setB2">꾸미기</button><button type="button" class="bb blk" id="saveB2"><span class="only-s">† 저장</span><span class="only-z">✚ 저장</span></button></div></div>
 <div class="pop" id="pop"></div>
 
+<div class="ov" id="cutOv"><div class="sheet ask" role="dialog" aria-modal="true"><b id="cutT">✂ 여기서 장을 자르겠습니까?</b><p id="cutP"></p><span class="cutq" id="cutQ"></span><div class="askb"><button type="button" id="cutNo">아니요</button><button type="button" class="blk" id="cutYes">자르기</button></div></div></div>
 <div class="ov" id="askOv"><div class="sheet ask" role="dialog" aria-modal="true"><b>이전에 쓰던 글이 있어요</b><p id="askP"></p><div class="askb"><button type="button" id="askNew">새로 쓰기</button><button type="button" class="blk" id="askLoad">불러오기</button></div></div></div>
 <div class="ov" id="resOv"><div class="sheet res" id="res"></div></div>
 <div class="ov" id="cropOv"><div class="sheet crop">
@@ -1825,6 +1828,44 @@ $('cutB').onclick=()=>{const blk=saved&&blockOf(saved.startContainer);const d=do
  if(blk&&blk.parentNode===ed){blk.after(d);if(!d.nextElementSibling)d.after(nx);}else{ed.appendChild(d);d.after(nx);}
  let msg='나누기 표시를 넣었어요 · 표시를 누르면 지워져요';if((S['pm'+S.e]||0)!=1){S['pm'+S.e]=1;msg='나누기를 넣고 ‘직접’ 나누기로 바꿨어요';}
  after();render();toast(msg);};
+
+/* 보기 꾸미기 화면에서 문장을 눌러 장 나누기 */
+const cutNorm=x=>(x||'').replace(/[\s *＊∗⁎✱﹡:：|｜"“”'‘’=＝~～]/g,'');
+function cutFind(e){const t=e.target;
+ if(t.closest('[data-z],.stkr,.lg-av,.pgno,button,input,a,[contenteditable="true"]'))return null;
+ const bl=curBlocks();const fig=t.closest('figure');
+ if(fig){const figs=[...card.querySelectorAll('figure')],pics=bl.filter(b=>b.classList.contains('pic'));return pics[figs.indexOf(fig)]||null;}
+ let key='';const r=document.caretRangeFromPoint?document.caretRangeFromPoint(e.clientX,e.clientY):(document.caretPositionFromPoint?(()=>{const q=document.caretPositionFromPoint(e.clientX,e.clientY);return q&&{startContainer:q.offsetNode};})():null);
+ if(r&&r.startContainer&&r.startContainer.nodeType==3&&card.contains(r.startContainer))key=cutNorm(r.startContainer.nodeValue);
+ const tb=bl.filter(b=>cutNorm(b.textContent));
+ const hit=k=>{if(k.length<2)return null;const kk=k.slice(0,40);return tb.find(b=>cutNorm(b.textContent).includes(kk))||null;};
+ let b=key.length>=5?hit(key):null;
+ if(!b){const bx=t.closest('p,blockquote,li,.lg-d,.lg-l,div');const k2=bx?cutNorm(bx.textContent):'';b=hit(k2)||(k2?tb.filter(x=>{const n=cutNorm(x.textContent);return n.length>=3&&k2.includes(n);}).sort((a,c)=>cutNorm(c.textContent).length-cutNorm(a.textContent).length)[0]:null)||(key.length>=2?hit(key):null);}
+ return b||null;}
+function autoToCuts(){/* 자동으로 나뉜 장을 ✂ 표시로 바꿔 그대로 유지 */
+ if((S['pm'+S.e]||0)!=2||!PAGES||PAGES.length<2)return;
+ PAGES.slice(1).forEach(pg=>{const f=pg[0];if(f&&f.parentNode===ed&&!(f.previousElementSibling&&f.previousElementSibling.classList.contains('pgcut')))f.before(mkCut());});}
+function mkCut(){const d=document.createElement('div');d.className='pgcut';d.contentEditable='false';d.textContent='✂ 여기서 다음 장';return d;}
+let CUTB=null,CUTM=0;
+card.addEventListener('click',e=>{if(e.defaultPrevented)return;const b=cutFind(e);if(!b)return;
+ const all=[...ed.children].filter(x=>!x.classList.contains('pgcut')&&!isBlank(x));
+ let pv=b.previousElementSibling;while(pv&&isBlank(pv)&&!pv.classList.contains('pgcut'))pv=pv.previousElementSibling;
+ const s=b.textContent.replace(/\s+/g,' ').trim();$('cutQ').textContent=b.classList.contains('pic')?'🖼 사진':('“'+(s.length>50?s.slice(0,50)+'…':s)+'”');
+ CUTB=b;
+ if(pv&&pv.classList.contains('pgcut')&&(S['pm'+S.e]||0)==1){CUTM=2;$('cutT').textContent='✂ 이 장 나누기를 지울까요?';$('cutP').textContent='이 문장 앞의 나누기를 지우면 앞 장과 다시 합쳐져요.';$('cutYes').textContent='지우기';}
+ else if(all[0]===b){toast('맨 첫 문장은 자를 수 없어요');return;}
+ else{CUTM=1;$('cutT').textContent='✂ 여기서 장을 자르겠습니까?';$('cutP').textContent='이 문장부터 다음 장으로 넘어가요.';$('cutYes').textContent='자르기';}
+ $('cutOv').classList.add('on');});
+$('cutNo').onclick=()=>{CUTB=null;$('cutOv').classList.remove('on');};
+$('cutOv').addEventListener('click',e=>{if(e.target.id=='cutOv')$('cutNo').onclick();});
+$('cutYes').onclick=()=>{const b=CUTB;$('cutOv').classList.remove('on');CUTB=null;if(!b||b.parentNode!==ed)return;
+ if(CUTM==2){let pv=b.previousElementSibling;while(pv&&!pv.classList.contains('pgcut'))pv=pv.previousElementSibling;if(pv)pv.remove();S['pg'+S.e]=Math.max(0,(S['pg'+S.e]||0)-1);after();render();toast('나누기를 지웠어요');return;}
+ const wasAuto=(S['pm'+S.e]||0)==2;autoToCuts();
+ let at=b;while(at.previousElementSibling&&isBlank(at.previousElementSibling)&&!at.previousElementSibling.classList.contains('pgcut'))at=at.previousElementSibling;
+ if(!(at.previousElementSibling&&at.previousElementSibling.classList.contains('pgcut')))at.before(mkCut());
+ S['pm'+S.e]=1;after();render();
+ const N=PAGES.length;let pi=PAGES.findIndex(pg=>pg.includes(b));if(pi<0)pi=0;S['pg'+S.e]=pi;render();
+ toast(wasAuto?'잘랐어요 · 자동 나누기는 ✂ 표시로 바꿔 뒀어요':`잘랐어요 · 지금 ${pi+1} / ${N} 장`);};
 ed.addEventListener('click',e=>{const c=e.target.closest('.pgcut');if(!c)return;e.preventDefault();c.remove();after();render();toast('나누기 표시를 지웠어요');});
 /* 지금 카드 한 장을 그림으로 */
 async function snapCard(){await document.fonts.ready;const node=card.firstChild;let css='';try{css=await fontCSS(node);}catch(e){}
