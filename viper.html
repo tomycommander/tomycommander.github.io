@@ -937,6 +937,7 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
  </div>
 </header>
 <div class="top"><div class="tools" id="tools">
+ <button type="button" class="tb tx" id="cutB" title="여기서 다음 장으로 나누기">✂ 나누기</button>
  <button type="button" class="tb sel" data-pop="font" id="fontB">글꼴</button>
  <button type="button" class="tb szb" data-sz="-1" title="글자 작게" aria-label="고른 글자 작게">가<small>−</small></button><button type="button" class="tb sel" data-pop="size" id="sizeB">크기</button><button type="button" class="tb szb" data-sz="1" title="글자 크게" aria-label="고른 글자 크게"><big>가</big><small>＋</small></button>
  <span class="sep"></span>
@@ -955,7 +956,6 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
  <button type="button" class="tb tx only-z" data-c="act" title="고른 글자를 *지문* 으로">*지문*</button>
  <span class="sep"></span>
  <button type="button" class="tb" data-pop="align" title="정렬"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h10"/></svg></button>
- <button type="button" class="tb tx" id="cutB" title="여기서 다음 장으로 나누기">✂ 나누기</button>
  <label class="tb" title="사진 넣기" id="picB"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" id="picF" accept="image/*" hidden></label>
  <button type="button" class="tb" data-c="quote" title="인용"><svg viewBox="0 0 24 24"><path d="M7 7h4v4c0 3-1 5-4 6M14 7h4v4c0 3-1 5-4 6"/></svg></button>
  <button type="button" class="tb" data-c="removeFormat" title="서식 지우기"><svg viewBox="0 0 24 24"><path d="M6 5h12M12 5l-3 14M4 20L20 4"/></svg></button>
@@ -978,6 +978,7 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
   <div class="deck" id="deck">
    <nav class="dtabs" id="dtabs">
     <button type="button" data-t="skin">스킨</button>
+    <button type="button" data-t="split">✂ 장 나누기</button>
     <button type="button" data-t="code">HTML 코드</button>
     <button type="button" data-t="lib">스킨 보관함</button>
     <button type="button" data-t="chat">채팅</button>
@@ -1048,11 +1049,13 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
     </div>
     <p class="tip">약봉투·차트 같은 종이 <b>뒤의 분홍 칸</b> 배경이에요. 저장되는 그림에도 그대로 들어가고, 고른 배경은 이 기기에 계속 남아요.</p>
    </section>
-   <section class="dk" data-t="shape">
+   <section class="dk" data-t="split">
     <div class="row"><b>장 나누기</b><div class="chips" data-g="pm"></div></div>
     <div class="slr pgs" id="pnRow"><span>한 장에</span><input type="range" id="pnR" min="2" max="40" step="1" aria-label="한 장에 들어갈 줄 수"><b id="pnO"></b></div>
     <div class="row"><b>장 번호</b><div class="chips" data-g="pno"></div></div>
     <p class="tip"><b>직접</b>: 쓰기 화면 도구줄의 <b>✂ 나누기</b>를 누른 자리에서 다음 장으로 넘어가요. <b>자동</b>: 정한 줄 수만큼씩 저절로 나눠요 (번역 줄 <b>=</b> 은 위 대사와 같은 장에 붙어 있어요).</p>
+   </section>
+   <section class="dk" data-t="shape">
     <div class="row only-s"><b>카드 폭</b><div class="chips" data-g="cw"></div></div>
     <p class="tip only-s">넓게 하면 가로로 긴 책장이 돼요. 그만큼 글자는 작아 보이니 아래 <b>전체 크기</b>를 키워 주세요.</p>
     <div class="row"><b>모양</b><div class="chips" data-g="rat"></div></div>
