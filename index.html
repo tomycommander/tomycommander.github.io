@@ -673,9 +673,10 @@ const CATS_M=[["캐주얼","tee"],["스트릿","cap"],["댄디","tie"],["빈티�
 const PAIR_DEFAULT=()=>[{id:1,name:"페어 1",m:[{k:"f",n:"여자",ic:"female",c:"f"},{k:"m",n:"남자",ic:"male",c:"m"}]}];
 /* 페어는 두 개만: 지금 페어 + 나중에 넣을 페어(비밀번호) */
 function pairs(){if(!Array.isArray(DATA.pairs)||!DATA.pairs.length)DATA.pairs=PAIR_DEFAULT();
-  if(DATA.pairs.length<2){const id=Math.max(0,...DATA.pairs.map(p=>p.id))+1;DATA.pairs.push({id,name:"페어 "+id,m:[{k:"p"+id+"a",n:"여자",ic:"female",c:"f"},{k:"p"+id+"b",n:"남자",ic:"male",c:"m"}]});}
+  if(DATA.pairs.length<2){const id=Math.max(0,...DATA.pairs.map(p=>p.id))+1;DATA.pairs.push({id,name:"페어 "+id,m:[{k:"p"+id+"a",n:"여자",ic:"female",c:"f"},{k:"p"+id+"b",n:"여자",ic:"female",c:"m"}]});}
   /* 페어 2도 페어 1과 같은 모양(♀ 여자 / ♂ 남자)으로 */
-  const P2=DATA.pairs[1];if(P2&&P2.m){if(P2.m[0]&&P2.m[0].n==="캐릭터 1"&&!P2.m[0].ic){P2.m[0].n="여자";P2.m[0].ic="female";P2.m[0].c="f";}if(P2.m[1]&&P2.m[1].n==="캐릭터 2"&&!P2.m[1].ic){P2.m[1].n="남자";P2.m[1].ic="male";P2.m[1].c="m";}}
+  const P2=DATA.pairs[1];if(P2&&P2.m){if(P2.m[0]&&P2.m[0].n==="캐릭터 1"&&!P2.m[0].ic){P2.m[0].n="여자";P2.m[0].ic="female";P2.m[0].c="f";}if(P2.m[1]&&(P2.m[1].n==="캐릭터 2"||P2.m[1].n==="남자")&&P2.m[1].ic!=="female"){P2.m[1].n="여자";P2.m[1].ic="female";if(!P2.m[1].c)P2.m[1].c="m";}}
+  /* 페어 2는 두 캐릭터 다 여자 (♀ 여자 / ♀ 여자) */
   return DATA.pairs.slice(0,2);}
 const curPair=()=>pairs().find(p=>p.id===S.pair)||pairs()[0];
 function memberOf(k){for(const p of pairs())for(const m of p.m)if(m.k===k)return m;return null;}
@@ -842,7 +843,7 @@ const P2_PASSWORD="0529";
 const p2Ok=()=>{try{return sessionStorage.getItem('dr-p2')==='1';}catch(e){return false;}};
 let p2Want=null;
 function setPair(id){if(id===S.pair)return;const _P=pairs().find(p=>p.id===id);
-  if(pairs()[1]&&id===pairs()[1].id&&!S.admin&&!p2Ok()){p2Want=id;$('p2PwInput').value='';$('p2PwModal').hidden=false;setTimeout(()=>$('p2PwInput').focus(),50);return;}S.pair=id;S.g=((_P&&_P.m.find(m=>m.ic==='male'))||curPair().m[0]).k;S.cat="전체";S.page=0;render();toast(`'${curPair().name}'(으)로 바꿨어요`);}
+  if(pairs()[1]&&id===pairs()[1].id&&!S.admin&&!p2Ok()){p2Want=id;$('p2PwInput').value='';$('p2PwModal').hidden=false;setTimeout(()=>$('p2PwInput').focus(),50);return;}S.pair=id;S.g=((_P&&_P.m.find(m=>m.ic==='male'))||curPair().m[1]||curPair().m[0]).k;S.cat="전체";S.page=0;render();toast(`'${curPair().name}'(으)로 바꿨어요`);}
 function addPair(){const P=pairs();const id=Math.max(0,...P.map(p=>p.id))+1;
   P.push({id,name:"페어 "+id,m:[{k:"p"+id+"a",n:"캐릭터 1",ic:"",c:"f"},{k:"p"+id+"b",n:"캐릭터 2",ic:"",c:"m"}]});
   S.pair=id;S.g="p"+id+"a";S.cat="전체";S.page=0;touch();render();openPair();}
@@ -966,6 +967,9 @@ $('exportBtn').onclick=()=>{
 function fit(){
   const box=$('fit'),w=box.firstElementChild;
   const W=document.documentElement.clientWidth,H=window.innerHeight;
+  /* 관리자일 때 옷이 없는 페어도 옷이 있는 페어와 똑같은 높이·자리로 */
+  {const eb=$('editBox'),col=eb.parentElement,ec=$('editCard'),vb=$('viewBox');col.style.minHeight='';
+   if(S.admin){const k=[ec.hidden,vb.hidden,eb.hidden];ec.hidden=false;vb.hidden=true;eb.hidden=false;const ch=col.offsetHeight;ec.hidden=k[0];vb.hidden=k[1];eb.hidden=k[2];col.style.minHeight=ch+'px';}}
   const s=Math.min(W/1220,H/w.offsetHeight);
   box.style.transform=`scale(${s})`;
   box.style.width='1220px';
