@@ -1228,6 +1228,7 @@ span.kao{white-space:nowrap}
 #dragLine{position:fixed;display:none;height:4px;border-radius:2px;background:#e25a5a;box-shadow:0 0 0 2px #fff8;z-index:40;pointer-events:none}#dragTip{position:fixed;display:none;left:50%;top:64px;transform:translateX(-50%);background:#000c;color:#fff;font:600 12.5px sans-serif;padding:6px 12px;border-radius:14px;z-index:41;pointer-events:none}
 .dragging{opacity:.75;position:relative;z-index:30;box-shadow:0 8px 24px #0006;transition:none!important}
 .ed .pic img,#card figure img{-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#saveOv{position:fixed;inset:0;z-index:60;background:#000d;display:flex;align-items:center;justify-content:center;padding:20px}.sv-in{max-width:520px;width:100%;text-align:center;color:#fff;font:14px "Pretendard",sans-serif}.sv-in img{max-width:100%;max-height:62vh;display:block;margin:0 auto 12px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px;-webkit-touch-callout:default}.sv-in p{margin:0 0 12px}.sv-in button{display:block;width:100%;height:46px;margin:8px 0;border:1px solid #fff;font-size:15px;color:#fff}.sv-in .sv-sh{background:#fff;color:#000;font-weight:700}
 .hcards p{margin:3px 0!important;font-size:12.5px}.hcards b{margin-right:6px}
 
 /* MEDEVAC: 혈액팩 안의 혈액만 출렁이기 */
@@ -1395,7 +1396,7 @@ span.kao{white-space:nowrap}
    </section>
    <section class="dk" data-t="ascii" id="ascSec">
     <div class="as-pv"><canvas id="ascCv"></canvas><img id="ascOrig" alt=""><div class="as-empty" id="ascEmpty">글에 사진을 넣으면 여기서 아스키로 바꿀 수 있어요</div></div>
-    <div class="as-seg" id="ascView"><button type="button" id="ascDl" class="dl">⤓ 그림만 저장</button><button type="button" data-v="o">원래 사진</button><button type="button" data-v="a">아스키</button><button type="button" data-v="b">나란히</button></div>
+    <div class="as-seg" id="ascView"><button type="button" id="ascDl" class="dl">⤓ 그림만 사진에 저장</button><button type="button" data-v="o">원래 사진</button><button type="button" data-v="a">아스키</button><button type="button" data-v="b">나란히</button></div>
     <div class="as-h only-z">틀 <small>병동 방</small></div><div class="as-ch only-z" id="ascFr"></div>
     <div class="as-h">사진 고르기 <small id="ascCnt"></small></div><div class="as-th" id="ascTh"></div>
     <div class="as-tip" id="ascTip"></div>
@@ -3119,8 +3120,8 @@ B.addEventListener('click',async()=>{if(!on()){toast('혈액팩(MEDEVAC) 스킨�
    for(let yy=0;yy<fh;yy++)for(let xx=0;xx<fw;xx++){const i=yy*fw+xx,v=near(d[i*4],d[i*4+1],d[i*4+2]),gi=(fy+yy)*W+fx+xx;if(k&&PREV[gi]===v)idx[i]=255;else{idx[i]=v;PREV[gi]=v;}}
    w8(0x21);w8(0xF9);w8(4);w8(k?0x05:0x04);w16(6);w8(255);w8(0);w8(0x2C);w16(fx);w16(fy);w16(fw);w16(fh);w8(0);w8(8);const dat=lzw(idx,8);for(let i=0;i<dat.length;i+=255){const n=Math.min(255,dat.length-i);w8(n);for(let j=0;j<n;j++)out.push(dat[i+j]);}w8(0);
    if(k%4==3)await new Promise(r=>setTimeout(r,0));}
-  w8(0x3B);const blob=new Blob([new Uint8Array(out)],{type:'image/gif'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='medevac-'+Date.now()+'.gif';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},2000);
-  window.__lastGif=blob;toast('수액팩이 움직이는 움짤을 저장했어요 ('+Math.round(blob.size/1024)+'KB)');}
+  w8(0x3B);const blob=new Blob([new Uint8Array(out)],{type:'image/gif'});saveImg(blob,'medevac-'+Date.now()+'.gif');
+  window.__lastGif=blob;}
  catch(e){toast('움짤을 만들지 못했어요');console.warn(e);}finally{card.firstElementChild&&card.firstElementChild.classList.remove('md-still');B.textContent=t0;B.disabled=false;}});})();
 
 
@@ -3166,6 +3167,15 @@ edx.addEventListener('pointerdown',e=>{const p=e.target.closest('.pic');if(!p||e
 card.addEventListener('pointerdown',e=>{const f=e.target.closest('figure,.ecg-block');if(!f||!f.querySelector('img,canvas')||f.closest('.asw-cover'))return;arm('card',f,x=>edPics()[cardFigs().indexOf(x)],e);});
 ['click'].forEach(k=>{edx.addEventListener(k,e=>{if(Date.now()-blockClick<350){e.stopImmediatePropagation();e.preventDefault();}},true);card.addEventListener(k,e=>{if(Date.now()-blockClick<350){e.stopImmediatePropagation();e.preventDefault();}},true);});
 })();
+
+
+/* ===== 사진 앱에 바로 저장 (공유 창) ===== */
+window.saveImg=(blob,name)=>{const file=new File([blob],name,{type:blob.type});
+ const ov=()=>{let o=document.getElementById('saveOv');if(o)o.remove();o=document.createElement('div');o.id='saveOv';const u=URL.createObjectURL(blob);
+  o.innerHTML=`<div class="sv-in"><img src="${u}" alt=""><p>사진을 <b>꾹 눌러</b> → <b>'사진 앱에 저장'</b></p><button type="button" class="sv-sh">공유 · 이미지 저장</button><button type="button" class="sv-x">닫기</button></div>`;document.body.appendChild(o);
+  o.querySelector('.sv-x').onclick=()=>{o.remove();URL.revokeObjectURL(u);};o.querySelector('.sv-sh').onclick=()=>{if(navigator.share)navigator.share({files:[file]}).catch(()=>{});else{const a=document.createElement('a');a.href=u;a.download=name;a.click();}};};
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(e=>{if(e&&e.name!='AbortError')ov();});return;}}catch(e){}ov();};
+window.dataToBlob=d=>{const [h,b]=d.split(','),m=h.match(/:(.*?);/)[1],bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:m});};
 
 /* ===== 아스키 새 형식 14가지 ===== */
 (()=>{const X=['hatch','spiral','engrave','stipple','halftone','stars','cross','petal','matrix','glitch','typewriter','mosaic','ecg','stitch'];
@@ -3308,7 +3318,7 @@ $a('ascGo').onclick=()=>{if((NEW||!P)&&A.mode=='shape'&&A.shape!='photo'){NEW=fa
 $a('ascRev').onclick=()=>{if(!P||!P.dataset.asc)return;const po=P.querySelector('img.po'),main=P.querySelector('img');if(po){main.src=po.src;po.remove();}delete P.dataset.asc;delete P.dataset.where;delete P.dataset.wpos;after();render();ui();toast('원래 사진으로 돌렸어요');};
 $a('ascDl').onclick=e=>{e.stopPropagation();const r=make(14);if(!r){toast('사진을 고르거나 기본 모양을 골라 주세요');return;}
  let out=r;if(A.bg=='none'){out=document.createElement('canvas');out.width=r.width+80;out.height=r.height+80;const g=out.getContext('2d');g.fillStyle=S_().e==1?'#ffffff':'#f3e9d2';g.fillRect(0,0,out.width,out.height);g.drawImage(r,40,40);}
- out.toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='ascii-'+Date.now()+'.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},1500);toast('그림만 따로 저장했어요');},'image/png');};
+ saveImg(dataToBlob(out.toDataURL('image/png')),'ascii-'+Date.now()+'.png');};
 document.getElementById('covB').addEventListener('click',()=>{ascOpen(null,{mode:'shape',shape:'latin',stext:'body',where:'cover',fit:'repeat',over:'shrink'});COV=true;toast('모양을 고르고 ✦ 적용을 누르면 맨 앞 장이 표지가 돼요');});
 document.getElementById('shpB').addEventListener('click',()=>{ascOpen(null,{mode:'shape',shape:'heart',stext:'body'});toast('모양을 고르고 ✦ 적용을 누르면 글에 들어가요');});
 const pullTxt=k=>{if(k=='sel'){const p=P&&P.previousElementSibling;let b=p;while(b&&(b.classList.contains('pic')||!b.textContent.trim()))b=b.previousElementSibling;const sel=getSelection().toString().trim();return sel||(b?b.textContent:'');}
