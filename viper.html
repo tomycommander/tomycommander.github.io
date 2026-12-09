@@ -1118,7 +1118,7 @@ figure.al-wrap{float:right;margin:4px 0 8px 14px!important;max-width:60%}
 .as-sl{display:grid;grid-template-columns:74px 1fr 34px;align-items:center;gap:8px;font-size:12.5px;margin:2px 0}.as-sl input{width:100%;accent-color:#c9a03a}.as-sl b{text-align:right;font-weight:600}
 .as-bt{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1.2fr 1.3fr;gap:6px;margin-top:16px;padding:8px 0 2px;background:#000}.as-bt button{height:42px;border:1px solid var(--ln);font-size:13px;padding:0 10px}.as-bt #ascGo{background:var(--fg);color:#000;font-weight:700}.as-bt button:disabled{opacity:.4}
 .pop .pasc{display:block;width:100%;margin-top:12px;height:40px;border:1px solid #c9a03a;color:#e8c56a;font-size:13.5px}
-.ed .pic img.po{display:none}.ed .pic[data-asc]{position:relative}.ed .pic[data-asc]:not([data-fr]):not([data-bf])::after{content:"✦ 아스키";position:absolute;left:6px;top:6px;padding:2px 8px;border-radius:9px;background:#c9a03a;color:#000;font:700 11px sans-serif}
+.ed .pic img.po,.ed .pic img.pn{display:none}.ed .pic[data-nk] img{background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/14px 14px}.ed .pic[data-asc]{position:relative}.ed .pic[data-asc]:not([data-fr]):not([data-bf])::after{content:"✦ 아스키";position:absolute;left:6px;top:6px;padding:2px 8px;border-radius:9px;background:#c9a03a;color:#000;font:700 11px sans-serif}
 html[data-room="1"] .as-pv{background:#fff;border:1.5px solid #f2bcc5;border-radius:10px}html[data-room="1"] .as-h{color:#d22f3c}
 html[data-room="1"] .as-ch button,html[data-room="1"] .as-col{border:1.5px solid #f2bcc5;color:#d22f3c;background:#fff}html[data-room="1"] .as-ch button.on,html[data-room="1"] .as-col.on{background:#d22f3c;color:#fff;border-color:#d22f3c}
 html[data-room="1"] .as-ch button.rec{border-color:#d22f3c}html[data-room="1"] .as-ch button i{color:#d22f3c}html[data-room="1"] .as-ch button.on i{color:#ffd6dc}
@@ -1223,6 +1223,7 @@ pre.aa,.kaa pre,.kmi pre,.bs-root pre.aa{font-family:"M PLUS 1 Code","MS PGothic
 html[data-room="1"] .krec button,html[data-room="1"] .kwho button{border-color:#f2bcc5;color:#2b1d20}html[data-room="1"] .kwho button.on{background:#d22f3c;color:#fff;border-color:#d22f3c}
 .isnew{position:relative}.isnew::after{content:"?";position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:50%;background:#c9a03a;color:#000;font:700 10px/14px sans-serif;text-align:center}html[data-room="1"] .isnew::after{background:#d22f3c;color:#fff}
 span.kao{white-space:nowrap}
+.chips:has(>.fcat){flex-wrap:wrap!important;overflow:visible!important;white-space:normal!important;max-height:none!important}.fcat small{white-space:nowrap}.fcat{flex-basis:100%;width:100%;margin:8px 0 2px;border-top:1px dashed #444;padding-top:6px}.fcat:first-child{border-top:0;margin-top:0;padding-top:0}.fcat small{font:700 11.5px "Pretendard",sans-serif;color:var(--mu);letter-spacing:.04em}html[data-room="1"] .fcat{border-color:#f2d3da}html[data-room="1"] .fcat small{color:#d22f3c}
 .hcards p{margin:3px 0!important;font-size:12.5px}.hcards b{margin-right:6px}
 
 /* MEDEVAC: 혈액팩 안의 혈액만 출렁이기 */
@@ -1235,6 +1236,8 @@ span.kao{white-space:nowrap}
 #gifB{display:none}html[data-room="1"].md-on #gifB{display:inline-flex}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;700&family=Gothic+A1:wght@400;700&family=Sunflower:wght@400;700&family=Orbit&family=Do+Hyeon&family=Black+Han+Sans&family=Nanum+Brush+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=WDXL+Lubrifont+JP+N&family=IBM+Plex+Sans+JP&family=BIZ+UDGothic&family=BIZ+UDMincho&family=Darumadrop+One&family=Mochiy+Pop+One&family=Hina+Mincho&family=Kaisei+Opti&family=Kaisei+Decol&family=Kaisei+HarunoUmi&family=Kaisei+Tokumin&family=M+PLUS+1&family=M+PLUS+2&family=Shippori+Mincho&family=Shippori+Mincho+B1&family=Murecho&family=Yuji+Syuku&family=Yuji+Boku&family=Yuji+Mai&family=Zen+Maru+Gothic&family=Zen+Kaku+Gothic+New&family=Zen+Kaku+Gothic+Antique&family=Zen+Old+Mincho&family=Zen+Antique&family=Zen+Antique+Soft&family=Zen+Kurenaido&family=New+Tegomin&family=Stick&family=RocknRoll+One&family=Reggae+One&family=Klee+One&family=Rampart+One&family=Train+One&family=Kiwi+Maru&family=Dela+Gothic+One&family=Kosugi&family=Kosugi+Maru&family=Yomogi&family=Hachi+Maru+Pop&family=Potta+One&family=Yusei+Magic&family=Chokokutai&display=swap">
 </head>
 <body>
 <div class="wrap">
@@ -1513,10 +1516,13 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 /* ---------- 글꼴 ---------- */
 const KO=[['나눔명조','"Nanum Myeongjo"'],['송명','"Song Myung"'],['본명조','"Noto Serif KR"'],['함렛','"Hahmlet"'],['고운바탕','"Gowun Batang"']];
 const MED=[['Unifraktur (프락투어)','"UnifrakturMaguntia"'],['Texturina (텍스투라)','"Texturina"'],['Grenze Gotisch (고딕)','"Grenze Gotisch"'],['Uncial Antiqua (언셜)','"Uncial Antiqua"'],['Pirata One','"Pirata One"'],['MedievalSharp','"MedievalSharp"'],['Cormorant Garamond','"Cormorant Garamond"']];
+const JP=[['WD-XL 滑油字','"WDXL Lubrifont JP N"'],['IBM Plex Sans JP','"IBM Plex Sans JP"'],['BIZ UDゴシック','"BIZ UDGothic"'],['BIZ UD明朝','"BIZ UDMincho"'],['ダルマドロップ','"Darumadrop One"'],['モッチーポップ','"Mochiy Pop One"'],['ひな明朝','"Hina Mincho"'],['解星オプティ','"Kaisei Opti"'],['解星デコール','"Kaisei Decol"'],['解星 春の海','"Kaisei HarunoUmi"'],['解星 特ミン','"Kaisei Tokumin"'],['M PLUS 1','"M PLUS 1"'],['M PLUS 2','"M PLUS 2"'],['M PLUS 1 Code','"M PLUS 1 Code"'],['しっぽり明朝','"Shippori Mincho"'],['しっぽり明朝 B1','"Shippori Mincho B1"'],['牟礼町','"Murecho"'],['佑字 肅','"Yuji Syuku"'],['佑字 朴','"Yuji Boku"'],['佑字 舞','"Yuji Mai"'],['ZEN丸ゴシック','"Zen Maru Gothic"'],['ZEN角ゴシック New','"Zen Kaku Gothic New"'],['ZEN角ゴシック Antique','"Zen Kaku Gothic Antique"'],['ZENオールド明朝','"Zen Old Mincho"'],['ZENアンチック','"Zen Antique"'],['ZENアンチックソフト','"Zen Antique Soft"'],['ZEN紅道','"Zen Kurenaido"'],['ニューテゴミン','"New Tegomin"'],['ステッキ','"Stick"'],['ロックンロール','"RocknRoll One"'],['レゲエ','"Reggae One"'],['クレー','"Klee One"'],['ランパート','"Rampart One"'],['トレイン','"Train One"'],['キウイ丸','"Kiwi Maru"'],['デラゴシック','"Dela Gothic One"'],['小杉ゴシック','"Kosugi"'],['小杉丸','"Kosugi Maru"'],['よもぎ','"Yomogi"'],['はちまるポップ','"Hachi Maru Pop"'],['ポッタ','"Potta One"'],['油性マジック','"Yusei Magic"'],['彫刻体','"Chokokutai"']];
+const BK=[['본고딕 (Noto Sans KR)','"Noto Sans KR"'],['나눔고딕','"Nanum Gothic"'],['IBM Plex Sans KR','"IBM Plex Sans KR"'],['Gothic A1','"Gothic A1"'],['해바라기','"Sunflower"'],['오르빗','"Orbit"'],['도현','"Do Hyeon"'],['검은고딕','"Black Han Sans"'],['나눔손글씨 붓','"Nanum Brush Script"']];window.JP_=JP;
 const ETC=[['고딕','"Pretendard","Noto Sans KR"'],['손글씨','"Nanum Pen Script"']];
 const stack=f=>f+',"Nanum Myeongjo","Noto Serif KR",serif';
 const zstack=f=>f+',"Pretendard","Noto Sans KR",sans-serif';
 const CUTE=[['기본 (프리텐다드)','"Pretendard"'],['주아','"Jua"'],['개구','"Gaegu"'],['하이멜로디','"Hi Melody"'],['감자꽃','"Gamja Flower"'],['푸어스토리','"Poor Story"'],['연성','"Yeon Sung"'],['동글','"Dongle"'],['큐트폰트','"Cute Font"'],['싱글데이','"Single Day"'],['고운돋움','"Gowun Dodum"'],['나눔손글씨 펜','"Nanum Pen Script"'],['도트 (DotGothic16)','"DotGothic16"']];
+CUTE.push(...JP,...BK);
 const SIZES=[11,12,13,14,15,16,18,20,24,28,34];
 const COLORS=['#1e1812','#4a3c2c','#8d887d','#f2f2f2','#8a1c1c','#7c1414','#b3141e','#6b1f4a','#2c3e6b','#1f5b5e','#3d5a2a','#b08d3c','#d22f3c','#e8768a','#2f5fa8','#5f3dc4','#2f9e44','#e8590c'];
 const HLS=['#f3d27a','#fff176','#ffd8a8','#f5b7b1','#fcc2d7','#fde3ea','#d0bfff','#a5d8ff','#b2f2bb','#e6dcc4','#c9a86866','none'];
@@ -1524,7 +1530,7 @@ const HLS=['#f3d27a','#fff176','#ffd8a8','#f5b7b1','#fcc2d7','#fde3ea','#d0bfff'
 /* ---------- 설정 ---------- */
 const EDS=[['성경 책장 (altair)','bible'],['러브 병동 (絶対常数)','love']];
 const PAPERS=[['크림 책장','cream','#f2ead8'],['회색 복사지','gray','#d8d8d4'],['흰 종이','white','#fbfaf6'],['검은 책장','black','#141210'],['기본','basic','#ffffff'],['HTML 코드','html','#f4ecd9']];
-const BFS=[...KO,['고딕','"Pretendard","Noto Sans KR"']];
+const BFS=[...KO,['고딕','"Pretendard","Noto Sans KR"'],...JP,...BK];
 const LPAPERS=[['종이 없음',0,'#ffffff'],['차트지',1,'#fff'],['팔찌',4,'#fff8fa'],['일지',5,'#fffdf8'],['약봉투',6,'#fff'],['영수증',7,'#fffefa'],['처방전',8,'#fff'],['심박 모니터',9,'#1f1a1c'],['수액팩',10,'#f3f8fb'],['기본',11,'#ffffff'],['HTML 코드',12,'#fde9ef']];
 const LOGS=[['자동',0],['대본',2],['기록지',3],['소설',5],['채팅',6]];
 const CHATS=[['말풍선','basic','all'],['카카오톡','kakao','left'],['인스타 DM','insta','left'],['디스코드','discord','all'],['아이메시지','imsg','none'],['폴더폰 문자','flip','none'],['군용 무전','radio','none']];
@@ -1732,7 +1738,7 @@ function initialSVG(ch){
  s.innerHTML=bg;
  const tx=document.createElementNS('http://www.w3.org/2000/svg','text');
  [['x','30'],['y',String(y)],['text-anchor','middle'],['font-size',String(fs)],['fill',fill],['stroke',stroke],['stroke-width',String(sw)],['paint-order','stroke']].forEach(a=>tx.setAttribute(a[0],a[1]));
- tx.setAttribute('font-family',stack([...KO,...MED][S.hf]?.[1]||'"Nanum Myeongjo"').replace(/"/g,"'"));tx.textContent=ch;s.appendChild(tx);
+ tx.setAttribute('font-family',stack([...KO,...MED,...JP,...BK][S.hf]?.[1]||'"Nanum Myeongjo"').replace(/"/g,"'"));tx.textContent=ch;s.appendChild(tx);
  const L=[...ch].length;if(L>1){tx.setAttribute('font-size',String(Math.round(fs*(L==2?.7:.5))));tx.setAttribute('y',String(Math.round(y-(L==2?5:8)+(st==4?-6:0))));tx.setAttribute('stroke-width',String(sw*.7));}
  const w=el('span','bp-ini'+(st==4?' bp-ini-r':''));const z=Math.max(30,Math.min(140,+S.ini||54));w.style.width=w.style.height=z+'px';w.appendChild(s);return w;}
 const firstText=n=>{const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())if(t.nodeValue.replace(/[\s ]/g,''))return t;return null;};
@@ -1773,7 +1779,7 @@ function bibleSplit(list){const out=[];
 function buildBible(){
  const SK=(PAPERS[S.p]||PAPERS[0])[1],basic=SK=='basic',hxm=SK=='html',chat=!!S.chat0;
  const pg=el('div','bible');pg.dataset.p=SK;if(hxm)hxVars(pg);pg.style.setProperty('--fs',(S.fs0||15)+'px');pg.style.setProperty('--vs',((S.vs0||100)/100).toFixed(2));
- const HF=[...KO,...MED][S.hf]?.[1]||'"Nanum Myeongjo"';pg.style.setProperty('--hf',stack(HF));pg.style.setProperty('--bf',stack((BFS[S.bf]||BFS[0])[1]));
+ const HF=[...KO,...MED,...JP,...BK][S.hf]?.[1]||'"Nanum Myeongjo"';pg.style.setProperty('--hf',stack(HF));pg.style.setProperty('--bf',stack((BFS[S.bf]||BFS[0])[1]));
  const title=ttl.textContent.trim(),cat=(S.cat||'').trim(),R=roman(Math.max(1,+S.no||1));
  const rh=el('div','bp-rh'+(S.rhMode==2?' bp-off':''));rh.append(el('span','',cat.toUpperCase()),el('b',S.rhMode==1?'bp-off':'',R),el('span','',title));
  const head=el('div'),body=el('div','bp-body'+(S.cols==2&&!chat?' cols2':''));pg.append(rh);if(HEADIMG.src&&S.hdOn!==0){const hf=el('figure','bp-head');const hi=el('img');hi.alt='';hi.src=headSrc();hf.appendChild(hi);pg.append(hf);}if(cat)pg.append(el('div','bp-bn',cat.toUpperCase()));else{const sp=el('div');sp.style.height='18px';pg.append(sp);}const main=el('div','bp-main');main.append(head,body);pg.append(el('div','bp-ti',title||' '));if(basic&&!title)pg.lastChild.classList.add('bp-empty');pg.append(el('div','bp-orn'+(S.ornOff?' bp-off':''),(S.orn||'').trim()||'✠ ✠ ✠'),main);
@@ -2091,7 +2097,7 @@ function drawBar(){if(typeof applyBg=='function'){applyBg();drawBg();}const r=S.
  if(r==0){put('skin',c(PAPERS,'p',a=>`<i style="background:${a[2]}"></i>${a[0]}`));
   put('cols',c([['1단'],['2단']],'colsI',a=>a[0],S.cols==2?1:0));
   put('bf',c(BFS,'bf',a=>`<span style='font-family:${stack(a[1])}'>${a[0]}</span>`));
-  put('hf',c([...KO,...MED],'hf',a=>`<span style='font-family:${stack(a[1])}'>${a[0].split(' (')[0].replace('Unifraktur','Fraktur')}</span>`));
+  put('hf',c([...KO,...MED,...JP,...BK],'hf',a=>`<span style='font-family:${stack(a[1])}'>${a[0].split(' (')[0].replace('Unifraktur','Fraktur')}</span>`));
   put('rhm',c([['보이기'],['번호만 빼기'],['통째로 빼기']],'rhm',a=>a[0],S.rhMode||0));put('vsz',step('v',(S.vs0||100)+'%'));put('ornon',c([['보이기'],['빼기']],'ornon',a=>a[0],S.ornOff?1:0));put('fton',c([['보이기'],['빼기']],'fton',a=>a[0],S.ftOff?1:0));$('ornF').style.display=S.ornOff?'none':'';$('ftF').style.display=S.ftOff?'none':'';put('inim',c([['글 첫 글자'],['장 번호'],['직접 쓰기'],['목판 없음']],'inim',a=>a[0],(S.inis||0)==6?3:(S.inim||0)));$('iniTxtF').style.display=S.inim==2&&S.inis!=6?'':'none';put('inis',c(INIS,'inis',a=>a[0]));put('inisz',step('ini',S.ini||54));
   put('head',`<label class="chip">${HEADIMG.src?'그림 바꾸기':'그림 넣기'}<input type="file" id="hdF" accept="image/*" hidden></label>${HEADIMG.src?`<button type="button" class="chip ${S.hdEng?'on':''}" data-hd="eng">판화 느낌</button><button type="button" class="chip" data-hd="del">빼기</button>`:''}`);
   $('colsRow').style.display=S.chat0?'none':'';}
@@ -2465,7 +2471,7 @@ function picMenu(p){const ck=(k,v,t,on)=>`<button type="button" class="pk${on?' 
  +(S.e==1?'<div class="gh">틀</div><div class="pr">'+[['','없음'],['rc','🧾 영수증'],['bb','🩸 혈액 라벨'],['xr','☢ 엑스레이'],['env','💊 약봉투'],['iv','💧 수액팩'],['lab','📋 결과지'],['badge','🪪 출입증']].map(a=>ck('pfr',a[0],a[1],(p.dataset.fr||'')==a[0])).join('')+'</div>':'')
  +(p.dataset.fr=='env'?'<div class="gh">봉투 방향</div><div class="pr">'+[['','자동'],['v','세로'],['h','가로']].map(a=>ck('peo',a[0],a[1],(p.dataset.eo||'')==a[0])).join('')+'</div>':'')
  +((p.dataset.fr||p.dataset.bf)?'<div class="pr" style="margin-top:8px">'+ck('pfold',p.dataset.fold=='1'?'0':'1','✂ 길면 접기'+(p.dataset.fold=='1'?' 켜짐':''),p.dataset.fold=='1')+'</div><small>세로로 긴 사진을 4:5에서 잘라 접어요 · 끄면 틀이 아래로 길어져요</small>':'')
- +'<div class="gh">바로 쓰기 <small>아스키 탭이 열려요</small></div><div class="pr">'+[['wrap','⤷ 감싸 흐르게'],['top','▣ 맨 위 그림'],['bg','◌ 배경 무늬'],['sticker','✿ 스티커'],['margin','여백 그림'],['shape','⁂ 이 사진 모양으로 모양 글']].map(a=>`<button type="button" class="pk" data-pq="${a[0]}">${a[1]}</button>`).join('')+'</div>'+'<button type="button" class="pasc" data-pasc>✦ 아스키로 바꾸기'+(p.dataset.asc?' (바뀜)':'')+'</button><button type="button" class="pdel" data-pdel>사진 지우기</button></div>';}
+ +'<div class="gh">바로 쓰기 <small>아스키 탭이 열려요</small></div><div class="pr">'+[['wrap','⤷ 감싸 흐르게'],['top','▣ 맨 위 그림'],['bg','◌ 배경 무늬'],['sticker','✿ 스티커'],['margin','여백 그림'],['shape','⁂ 이 사진 모양으로 모양 글']].map(a=>`<button type="button" class="pk" data-pq="${a[0]}">${a[1]}</button>`).join('')+'</div>'+(p.dataset.nk?'<button type="button" class="pasc" data-pnk="0">↺ 배경 되돌리기</button>':'<button type="button" class="pasc" data-pnk="1">✂ 배경 지우기 (누끼)</button>')+'<button type="button" class="pasc" data-pasc>✦ 아스키로 바꾸기'+(p.dataset.asc?' (바뀜)':'')+'</button><button type="button" class="pdel" data-pdel>사진 지우기</button></div>';}
 function picShow(p){const c=p.querySelector('img');if(!c)return;p.style.width=Math.min(100,+(p.dataset.w||100))+'%';p.dataset.al=p.dataset.al||'c';
  if(p.dataset.cr&&CRR[p.dataset.cr]){c.style.aspectRatio=CRR[p.dataset.cr];c.style.objectFit='cover';c.style.objectPosition=(p.dataset.cx||50)+'% '+(p.dataset.cy||30)+'%';c.style.width='100%';}else{c.style.aspectRatio=c.style.objectFit=c.style.objectPosition='';}}
 const picH=document.createElement('div');picH.id='picH';document.body.appendChild(picH);let picSel=null;
@@ -2485,6 +2491,15 @@ pop.addEventListener('input',e=>{const p=pop._pic;if(!p||!e.target.classList.con
 pop.addEventListener('change',e=>{if(pop._pic&&e.target.classList.contains('prg')){picMenu(pop._pic);after();}});
 pop.addEventListener('click',e=>{const p=pop._pic;if(!p||pop.dataset.k!='pic')return;const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.pdel!=null){p.remove();closePop();picHand();after();return;}
+ if(d.pnk!=null){const im=p.querySelector('img:not(.po):not(.pn)');if(!im)return;
+  if(d.pnk=='0'){const bk=p.querySelector('img.pn');if(bk){im.src=bk.src;bk.remove();}delete p.dataset.nk;picShow(p);setTimeout(()=>{picMenu(p);picHand();},0);after();toast('원래 배경으로 되돌렸어요');return;}
+  if(p.dataset.asc){toast('아스키로 바꾼 사진은 먼저 아스키 탭에서 원래대로 돌린 뒤 지워 주세요');return;}
+  try{const iw=im.naturalWidth,ih=im.naturalHeight,OW=Math.min(1400,iw),OH=Math.round(ih*OW/iw),MW=Math.min(420,OW),M=SHAPE.maskFromImage(im,MW,40);
+   const mc=document.createElement('canvas');mc.width=M.w;mc.height=M.h;const mg=mc.getContext('2d'),md=mg.createImageData(M.w,M.h);for(let i=0;i<M.m.length;i++){md.data[i*4+3]=M.m[i]?255:0;}mg.putImageData(md,0,0);
+   const mb=document.createElement('canvas');mb.width=M.w;mb.height=M.h;const bg2=mb.getContext('2d');bg2.filter='blur(0.7px)';bg2.drawImage(mc,0,0);
+   const oc=document.createElement('canvas');oc.width=OW;oc.height=OH;const og=oc.getContext('2d');og.drawImage(im,0,0,OW,OH);og.globalCompositeOperation='destination-in';og.imageSmoothingEnabled=true;og.drawImage(mb,0,0,OW,OH);
+   const bk=im.cloneNode();bk.className='pn';p.appendChild(bk);im.src=oc.toDataURL('image/png');p.dataset.nk='1';picShow(p);setTimeout(()=>{picMenu(p);picHand();},0);after();toast('배경을 지웠어요 · 흰색·단색 배경 사진에 잘 돼요');}
+  catch(e){toast('이 사진은 배경을 못 지웠어요');}return;}
  if(d.pasc!=null){closePop();picHand();window.ascOpen&&ascOpen(p);return;}
  if(d.pq){closePop();picHand();window.ascOpen&&ascOpen(p,d.pq=='shape'?{mode:'shape',shape:'photo',shade:'color',stext:'body'}:Object.assign({where:d.pq},d.pq=='wrap'||d.pq=='sticker'?{bg:'none'}:{}));return;}
  if(d.pw)p.dataset.w=d.pw;if(d.pal)p.dataset.al=d.pal;if(d.pcr!=null){if(d.pcr)p.dataset.cr=d.pcr;else{delete p.dataset.cr;delete p.dataset.cx;delete p.dataset.cy;}}
@@ -3096,6 +3111,18 @@ B.addEventListener('click',async()=>{if(!on()){toast('혈액팩(MEDEVAC) 스킨�
   window.__lastGif=blob;toast('수액팩이 움직이는 움짤을 저장했어요 ('+Math.round(blob.size/1024)+'KB)');}
  catch(e){toast('움짤을 만들지 못했어요');console.warn(e);}finally{card.firstElementChild&&card.firstElementChild.classList.remove('md-still');B.textContent=t0;B.disabled=false;}});})();
 
+
+/* ===== 폰트 칸: 카테고리 띠 (기본 · 손글씨·개성 · 장식 · 일본어) ===== */
+(()=>{const G=[['기본',['Nanum Myeongjo','Song Myung','Noto Serif KR','Hahmlet','Gowun Batang','Pretendard','Noto Sans KR','Nanum Gothic','IBM Plex Sans KR','Gothic A1','Gowun Dodum','Sunflower','Orbit']],
+ ['손글씨 · 개성',['Nanum Pen Script','Nanum Brush Script','Jua','Gaegu','Hi Melody','Gamja Flower','Poor Story','Yeon Sung','Dongle','Cute Font','Single Day','Do Hyeon','Black Han Sans']],
+ ['중세 · 장식',['UnifrakturMaguntia','Texturina','Grenze Gotisch','Uncial Antiqua','Pirata One','MedievalSharp','Cormorant Garamond','DotGothic16']],
+ ['🇯🇵 일본어',(window.JP_||[]).map(a=>a[1].replace(/"/g,''))]];
+const famOf=b=>{const sp=b.querySelector('span[style]');const m=sp&&sp.getAttribute('style').match(/font-family:\s*['"]?([^,'"]+)/);return m?m[1].trim():'';};
+let busy=0;function group(box){if(busy||box.querySelector('.fcat'))return;const bs=[...box.querySelectorAll(':scope>button')];if(bs.length<8)return;busy=1;
+ const buckets=G.map(()=>[]),rest=[];bs.forEach(b=>{const f=famOf(b);const gi=G.findIndex(g=>g[1].includes(f));(gi<0?rest:buckets[gi]).push(b);});
+ box.textContent='';G.forEach((g,i)=>{const list=i==0?rest.concat(buckets[0]):buckets[i];if(!list.length)return;const h=document.createElement('div');h.className='fcat';h.innerHTML=`<small>${g[0]}</small>`;box.appendChild(h);list.forEach(b=>box.appendChild(b));});busy=0;}
+document.querySelectorAll('.chips[data-g=bf],.chips[data-g=hf],.chips[data-g=zf]').forEach(box=>{new MutationObserver(()=>group(box)).observe(box,{childList:true});group(box);});})();
+
 /* ===== 아스키 새 형식 14가지 ===== */
 (()=>{const X=['hatch','spiral','engrave','stipple','halftone','stars','cross','petal','matrix','glitch','typewriter','mosaic','ecg','stitch'];
 const base=window.asciiArt;
@@ -3186,6 +3213,7 @@ function ui(){const ps=pics();if(P&&!P.isConnected)P=null;if(!P&&ps.length&&!NEW
  $a('ascBg').innerHTML=chip('bg','none','투명 (종이 비침)',A.bg=='none')+chip('bg','#ffffff','흰색',A.bg=='#ffffff')+chip('bg','#0b0b0b','검정',A.bg=='#0b0b0b');
  $a('ascWhere').innerHTML=[['in','글 사이'],['plate','삽화 (틀 없이·또렷하게)'],['top','맨 위 그림'],['div','장면 전환 문양'],['margin','여백 그림'],['bg','배경 무늬'],['wrap','글이 감싸 흐르기'],['sticker','스티커'],['cover','장 표지']].map(a=>chip('where',a[0],a[1],A.where==a[0])).join('')
   +(['margin','wrap'].includes(A.where)?'<span class="as-sep"></span>'+chip('wpos','l','왼쪽',A.wpos=='l')+chip('wpos','r','오른쪽',A.wpos!='l'):'')
+  +(A.where=='div'?'<span class="as-sep"></span>'+chip('divcut','whole','작게 통째로 (십자가·문양)',A.divcut!='band')+chip('divcut','band','가로 띠로 잘라서',A.divcut=='band'):'')
   +(A.where=='sticker'?'<small class="as-note">적용하면 스티커 보관함에 들어가고 카드에 붙어요 · 끌어서 옮기고 돌려요</small>':'')
   +(A.where=='bg'?'<span class="as-sep"></span>'+[['c','가운데'],['t','위'],['b','아래'],['rep','반복']].map(a=>chip('wpos',a[0],a[1],(A.wpos||'c')==a[0])).join('')+chip('bgall','1','모든 장',A.bgall=='1')+chip('bgall','0','이 장만',A.bgall!='1')+`<label class="as-sl" style="width:100%"><span>진하기</span><input type="range" data-s="bgo" min="4" max="40" value="${A.bgo||14}"><b>${A.bgo||14}</b></label>`:'');
  if(S_().e==1)$a('ascFr').innerHTML=[['','틀 없음'],['rc','영수증 첨부'],['bb','혈액 라벨'],['xr','엑스레이'],['env','약봉투'],['iv','수액팩'],['lab','결과지'],['badge','출입증']].map(a=>chip('fr',a[0],a[1],P&&(P.dataset.fr||'')==a[0])).join('');
@@ -3216,7 +3244,7 @@ sec.addEventListener('input',e=>{const t=e.target;if(t.dataset.s){A[t.dataset.s]
  if(t.id=='ascCol'){A.custom=t.value;A.ink='custom';draw();t.parentElement.classList.add('on');}});
 $a('ascGo').onclick=()=>{if((NEW||!P)&&A.mode=='shape'&&A.shape!='photo'){NEW=false;P=null;const r0=make(12);if(r0){const d=document.createElement('div');d.className='pic';d.contentEditable='false';d.innerHTML=`<img src="${r0.toDataURL('image/png')}">`;if(COV){const cut=document.createElement('div');cut.className='pgcut';ed.prepend(cut);ed.prepend(d);COV=false;toast('맨 앞에 표지 장을 넣었어요 · 꾸미기 › 장에서 \'직접\' 나누기로 보여요');}else{ed.appendChild(d);toast('모양 글을 글 끝에 넣었어요');}P=d;}}
  if(!P){toast('먼저 글에 사진을 넣어 주세요');return;}const D=(ed.clientWidth||340)*Math.min(100,+(P.dataset.w||100))/100,pc=Math.max(8,Math.round(D*3/(+A.cols*.62)));const r=make(A.where=='plate'?Math.min(24,pc):(S_().e==1?9:10));if(!r){toast('사진을 아직 불러오는 중이에요');return;}
- let rr=r;if(A.where=='div'){const bh=Math.min(r.height,Math.round(r.width/5));let y0=0;try{const d=r.getContext('2d').getImageData(0,0,r.width,r.height).data,rows=new Float64Array(r.height);const bgc=A.bg!='none';for(let y=0;y<r.height;y++){let t=0;for(let x=0;x<r.width;x+=3){const i=(y*r.width+x)*4;t+=bgc?(765-d[i]-d[i+1]-d[i+2])/765:d[i+3]/255;}rows[y]=t;}let best=-1,acc=0;for(let y=0;y<r.height;y++){acc+=rows[y];if(y>=bh)acc-=rows[y-bh];if(y>=bh-1&&acc>best){best=acc;y0=y-bh+1;}}}catch(e){y0=Math.round(r.height*.3);}rr=document.createElement('canvas');rr.width=r.width;rr.height=Math.min(bh,r.height);rr.getContext('2d').drawImage(r,0,-y0);}
+ let rr=r;if(A.where=='div'&&A.divcut=='band'){const bh=Math.min(r.height,Math.round(r.width/5));let y0=0;try{const d=r.getContext('2d').getImageData(0,0,r.width,r.height).data,rows=new Float64Array(r.height);const bgc=A.bg!='none';for(let y=0;y<r.height;y++){let t=0;for(let x=0;x<r.width;x+=3){const i=(y*r.width+x)*4;t+=bgc?(765-d[i]-d[i+1]-d[i+2])/765:d[i+3]/255;}rows[y]=t;}let best=-1,acc=0;for(let y=0;y<r.height;y++){acc+=rows[y];if(y>=bh)acc-=rows[y-bh];if(y>=bh-1&&acc>best){best=acc;y0=y-bh+1;}}}catch(e){y0=Math.round(r.height*.3);}rr=document.createElement('canvas');rr.width=r.width;rr.height=Math.min(bh,r.height);rr.getContext('2d').drawImage(r,0,-y0);}
  let w=rr;const MX=A.where=='plate'?1500:1000;if(rr.width>MX){w=document.createElement('canvas');w.width=MX;w.height=Math.round(rr.height*MX/rr.width);w.getContext('2d').drawImage(rr,0,0,w.width,w.height);}
  const src=w.toDataURL('image/png'),main=P.querySelector('img');if(!P.querySelector('img.po')){const po=main.cloneNode();po.className='po';P.appendChild(po);}
  if(A.where=='sticker'){try{stkAdd('i',w.toDataURL('image/png'));}catch(e){}}
