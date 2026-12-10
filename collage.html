@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>콜라주 · 발췌 노트</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@700&family=Bebas+Neue&family=Archivo+Black&family=Black+Han+Sans&family=Do+Hyeon&family=Nanum+Myeongjo:wght@800&family=Song+Myung&family=Noto+Serif+JP:wght@900&family=Shippori+Mincho+B1:wght@800&family=Zen+Antique&family=Noto+Sans+JP:wght@900&family=Dela+Gothic+One&family=Rampart+One&family=DotGothic16&family=Yuji+Syuku&family=UnifrakturMaguntia&family=M+PLUS+1+Code:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@700&family=Bebas+Neue&family=Archivo+Black&family=Black+Han+Sans&family=Do+Hyeon&family=Nanum+Myeongjo:wght@800&family=Song+Myung&family=Noto+Serif+JP:wght@900&family=Shippori+Mincho+B1:wght@800&family=Zen+Antique&family=Noto+Sans+JP:wght@900&family=Dela+Gothic+One&family=Rampart+One&family=DotGothic16&family=Yuji+Syuku&family=UnifrakturMaguntia&family=M+PLUS+1+Code:wght@500&family=GFS+Didot&family=Cardo:wght@400;700&family=GFS+Neohellenic:wght@700&display=swap">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#0c0c0c;color:#eee;font:14px/1.45 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overscroll-behavior:none}
@@ -82,8 +82,8 @@ textarea{width:100%;min-height:70px;background:#161616;color:#fff;border:1px sol
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage'),selB=$('sel'),pn=$('pn');
 const BW=1200,RAT=[['1:1',1],['4:5',1.25],['3:4',4/3],['9:16',16/9],['포스터',1.414],['가로 4:3',.75]];
-const FONTS=[['Anton','Anton',400,'IMPACT'],['Oswald','Oswald',700,'OSWALD'],['Bebas','Bebas Neue',400,'BEBAS'],['Archivo','Archivo Black',400,'Archivo'],['블랙한산스','Black Han Sans',400,'천사?'],['도현','Do Hyeon',400,'도현체'],['나눔명조','Nanum Myeongjo',800,'명조'],['송명','Song Myung',400,'송명'],['明朝 극태','Noto Serif JP',900,'虚無'],['しっぽり','Shippori Mincho B1',800,'全て'],['Zen Antique','Zen Antique',400,'美術'],['ゴシック','Noto Sans JP',900,'天使'],['Dela','Dela Gothic One',400,'犬な'],['Rampart','Rampart One',400,'外線'],['도트','DotGothic16',400,'ドット'],['붓 (Yuji)','Yuji Syuku',400,'筆'],['블랙레터','UnifrakturMaguntia',400,'Angel'],['아스키','M PLUS 1 Code',500,'.:#@']];
-const FALL='"Hiragino Mincho ProN","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+const FONTS=[['Anton','Anton',400,'IMPACT'],['Oswald','Oswald',700,'OSWALD'],['Bebas','Bebas Neue',400,'BEBAS'],['Archivo','Archivo Black',400,'Archivo'],['블랙한산스','Black Han Sans',400,'천사?'],['도현','Do Hyeon',400,'도현체'],['나눔명조','Nanum Myeongjo',800,'명조'],['송명','Song Myung',400,'송명'],['明朝 극태','Noto Serif JP',900,'虚無'],['しっぽり','Shippori Mincho B1',800,'全て'],['Zen Antique','Zen Antique',400,'美術'],['ゴシック','Noto Sans JP',900,'天使'],['Dela','Dela Gothic One',400,'犬な'],['Rampart','Rampart One',400,'外線'],['도트','DotGothic16',400,'ドット'],['붓 (Yuji)','Yuji Syuku',400,'筆'],['블랙레터','UnifrakturMaguntia',400,'Angel'],['아스키','M PLUS 1 Code',500,'.:#@'],['Didot 그리스','GFS Didot',400,'αγαπώ'],['Cardo 그리스','Cardo',700,'ἄγγελος'],['Neohellenic','GFS Neohellenic',700,'ΕΡΩΣ']];
+const FALL='"GFS Didot","Hiragino Mincho ProN","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
 const fontStr=(f,sz)=>{const F=FONTS[f]||FONTS[0];return `${F[2]} ${sz}px "${F[1]}",${FALL}`;};
 const BLENDS=[['source-over','보통'],['multiply','곱하기 (흰색 비침)'],['screen','스크린 (검정 비침)'],['difference','반전 겹치기']];
 const INKS=['#111111','#ffffff','#d0021b','#1f3bd6','#7a7a7a'];
