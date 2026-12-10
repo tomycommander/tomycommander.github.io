@@ -97,6 +97,7 @@ button:focus-visible{outline:2px solid #777;outline-offset:1px}
 .bible .bp-gap{height:calc(var(--fs,15px)*.55)}
 .bible p.bp-dl{text-align:left;margin:0 0 4px}
 .bible p.bp-dl+p.bp-tr{margin-top:0}
+.article-content p.ztr{font-size:.82em;opacity:.62;margin-top:-.5em!important}.bs-body p.bs-tr{font-size:.84em;opacity:.6;margin-top:-.7em!important}
 .bible p.bp-tr{text-align:left}
 .bp-rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:10.5px var(--hf);letter-spacing:.12em;color:var(--sub);padding-bottom:4px;border-bottom:.8px solid var(--ink);box-shadow:0 2px 0 var(--pg),0 2.8px 0 var(--ink)}
 .bp-rh span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
@@ -1467,6 +1468,8 @@ span.kao{white-space:nowrap}
     <div class="as-h only-s">성경 방에서도 대사·지문 알아보기</div><div class="as-ch only-s" id="dlgB"></div>
     <div class="as-h">줄임말 <small>미: 바: 로 써도 돼요</small></div>
     <label class="as-in"><input id="dlgAb" placeholder="미=미나진, 바=바이퍼"><small>비우면 자동</small></label>
+    <div class="as-h">이름 대신 번호로 보이기 <small>(알테어) | → 3 |</small></div>
+    <label class="as-in"><input id="dlgNm" placeholder="알테어=3, 로잘리=12"><small>쓰기 칸 글은 그대로, 카드에만 바뀌어요 · 비우면 끔</small></label>
     <p class="tip">줄임말을 비워 두면 글 안의 다른 줄에 나온 이름(또는 프사 이름) 중 그 글자로 시작하는 이름으로 알아서 바꿔요. 채팅 로그에는 대사 형식이 안 먹고, 지문·대사 속 지문만 바뀌어요.</p>
    </section>
    <section class="dk" data-t="font">
@@ -1805,6 +1808,11 @@ function trimPages(ps){ps=ps.map((p,i)=>{p=p.slice();if(i>0)while(p.length&&isBl
 const curBlocks=()=>PAGES?(PAGES[PGI]||[]):[...ed.children].filter(b=>!b.classList.contains('pgcut'));
 
 /* 성경: 줄 끝 (괄호 번역) → 아래에 = 번역줄로 따로 */
+/* 대사 끝 (번역) → 밑에 번역 줄로 */
+function trSplit(list){const out=[];list.forEach(b=>{if(b.tagName=='DIV'&&!b.classList.contains('pic')&&!b.classList.contains('pgcut')){const tx=b.textContent.replace(/ /g,' ').trim();
+  const dl=/[|｜]/.test(tx)||/^[^:：*\n]{1,12}[:：]/.test(tx);const m=tx.match(/^([\s\S]*?["”」』'’])\s*[(（]([^()（）]{1,200})[)）]\s*$/);
+  if(dl&&m&&m[1].replace(/^[(（][^)）]*[)）]/,'').trim()){const c=b.cloneNode(true);c.innerHTML=c.innerHTML.replace(/\s*[(（]([^()（）<>]{1,200})[)）]\s*(<br\s*\/?>)?\s*$/,'');if(c.textContent.trim()!==tx){const t=document.createElement('div');t.dataset.tr='1';t.textContent='='+m[2].trim();out.push(c,t);return;}}}
+ out.push(b);});return out;}
 function bibleSplit(list){const out=[];
  list.forEach(blk=>{if(blk.classList.contains('pic')||blk.tagName=='BLOCKQUOTE'){out.push(blk);return;}
   const txt=blk.textContent.replace(/ /g,' ').trim();
@@ -1833,7 +1841,7 @@ function buildBible(){
   if(S.sig)main.appendChild(el('div','bp-sig',S.sig));pg.appendChild(el('div','bp-ft'+(S.ftOff?' bp-off':''),(S.ft||'').trim()?S.ft.trim():'— '+R.toLowerCase()+' —'));pg.appendChild(el('div','bp-rib'));if(hxm)pg.prepend(hxLayer());const out=el('div','out-bible'+(basic||hxm?' flat':''));out.appendChild(pg);return out;}
  const DIR=/^(구절|시)(?:\s+([^.。]+?))?\s*[.。]?$/;
  const items=[];let n=0,ini=false;
- bibleSplit(curBlocks()).forEach((blk,bi)=>{
+ bibleSplit(trSplit(curBlocks())).forEach((blk,bi)=>{
   if(blk.classList.contains('pic')){const im=blk.querySelector('img');if(im)body.appendChild(bibleFig(blk,im));return;}
   if(blk.tagName=='BLOCKQUOTE'){const q=el('blockquote');q.innerHTML=blk.innerHTML;body.appendChild(q);items.push({p:q,text:true});return;}
   const txt=blk.textContent.replace(/ /g,' ').trim();if(!txt){body.appendChild(el('div','bp-gap'));return;}
@@ -2021,8 +2029,8 @@ function buildLove(){
  art.innerHTML=`<svg class="stk stk-tape" viewBox="0 0 120 40" aria-hidden="true"><rect x="1" y="1" width="118" height="38" rx="19" fill="#f6dcb5" stroke="#d9b383" stroke-width="1.5"/><rect x="40" y="6" width="40" height="28" rx="5" fill="#ecc28f"/><g fill="#fff" opacity=".85"><circle cx="12" cy="14" r="1.6"/><circle cx="20" cy="14" r="1.6"/><circle cx="28" cy="14" r="1.6"/><circle cx="16" cy="22" r="1.6"/><circle cx="24" cy="22" r="1.6"/><circle cx="32" cy="22" r="1.6"/><circle cx="12" cy="30" r="1.6"/><circle cx="20" cy="30" r="1.6"/><circle cx="28" cy="30" r="1.6"/><circle cx="92" cy="14" r="1.6"/><circle cx="100" cy="14" r="1.6"/><circle cx="108" cy="14" r="1.6"/><circle cx="88" cy="22" r="1.6"/><circle cx="96" cy="22" r="1.6"/><circle cx="104" cy="22" r="1.6"/><circle cx="92" cy="30" r="1.6"/><circle cx="100" cy="30" r="1.6"/><circle cx="108" cy="30" r="1.6"/></g><g fill="#d9a46b"><circle cx="48" cy="13" r="1.5"/><circle cx="56" cy="13" r="1.5"/><circle cx="64" cy="13" r="1.5"/><circle cx="72" cy="13" r="1.5"/><circle cx="52" cy="20" r="1.5"/><circle cx="60" cy="20" r="1.5"/><circle cx="68" cy="20" r="1.5"/><circle cx="48" cy="27" r="1.5"/><circle cx="56" cy="27" r="1.5"/><circle cx="64" cy="27" r="1.5"/><circle cx="72" cy="27" r="1.5"/></g></svg><div class="h2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#d22f3c"/></svg><span data-z="h2"></span></div><span class="stamp" data-z="stamp"></span>
   <dl class="rec"><dt data-z="r1l"></dt><dd class="t" data-z="title"></dd><dt data-z="r2l"></dt><dd data-z="r2v"></dd><dt data-z="r3l"></dt><dd data-z="r3v"></dd></dl>`;
  const ac=el('div','article-content'+(S.cols1==2&&!isChat()?' zcols2':''));ac.style.zoom=((S.fs1||15)/15).toFixed(3);ac.style.fontFamily=zstack(CUTE[S.zf||0][1]);
- curBlocks().forEach(blk=>{if(blk.classList.contains('pic')){const im=blk.querySelector('img');if(im&&blk.dataset.fr){ac.appendChild(wardFrame(blk,im));return;}if(im){const f=el('figure','imageblock'),sp=el('span'),c=el('img');c.src=im.src;c.alt='';sp.appendChild(c);f.appendChild(sp);picLook(f,blk,c);if(blk.dataset.asc&&blk.dataset.where)f.dataset.where=blk.dataset.where,f.dataset.wpos=blk.dataset.wpos||'',f.dataset.cap=blk.dataset.cap||'',f.dataset.bgo=blk.dataset.bgo||'';f.dataset.fix=blk.dataset.fix||(blk.dataset.asc?'auto':'');ac.appendChild(f);}return;}
-  if(!blk.textContent.trim())return;const p=el(blk.tagName=='BLOCKQUOTE'?'blockquote':'p');p.innerHTML=blk.innerHTML;if(blk.classList.contains('zq'))p.classList.add('zq');ac.appendChild(p);});
+ trSplit(curBlocks()).forEach(blk=>{if(blk.classList.contains('pic')){const im=blk.querySelector('img');if(im&&blk.dataset.fr){ac.appendChild(wardFrame(blk,im));return;}if(im){const f=el('figure','imageblock'),sp=el('span'),c=el('img');c.src=im.src;c.alt='';sp.appendChild(c);f.appendChild(sp);picLook(f,blk,c);if(blk.dataset.asc&&blk.dataset.where)f.dataset.where=blk.dataset.where,f.dataset.wpos=blk.dataset.wpos||'',f.dataset.cap=blk.dataset.cap||'',f.dataset.bgo=blk.dataset.bgo||'';f.dataset.fix=blk.dataset.fix||(blk.dataset.asc?'auto':'');ac.appendChild(f);}return;}
+  if(!blk.textContent.trim())return;const p=el(blk.tagName=='BLOCKQUOTE'?'blockquote':'p');p.innerHTML=blk.innerHTML;if(blk.dataset.tr){p.textContent=blk.textContent.slice(1);p.classList.add('ztr');}if(blk.classList.contains('zq'))p.classList.add('zq');ac.appendChild(p);});
  if(n)ac.classList.add('th'+n);
  if(n===4){const bc=el('dl','bedcard');bc.innerHTML='<span class="zlb-bed" data-z="bed"></span><dt data-z="b1l"></dt><dd data-z="b1v"></dd><dt data-z="b2l"></dt><dd data-z="b2v"></dd><dt data-z="b3l"></dt><dd data-z="b3v"></dd><dt data-z="b4l"></dt><dd style="color:#d22f3c" data-z="b4v"></dd>';ac.prepend(bc);}
  if(n===1)ac.prepend(Object.assign(el('span','zlb-tab'),{}));if(n===1)ac.firstChild.dataset.z='tab';
@@ -2982,7 +2990,7 @@ function stick(t){if(!t)return;const z=S_().e==1,fs=64,c=document.createElement(
 box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.st){st=b.dataset.st;sp();return;}if(b.dataset.sk){stick(b.dataset.sk);return;}if(b.id=='kaoGo')stick(document.getElementById('kaoIn').value.trim());});sp();
 })();
 /* ===== 대사·지문 형식 + 줄임말 ===== */
-(()=>{const K='excerpt-dlg';let C;try{C=Object.assign({d:'',n:'',a:'',b:0,ab:''},JSON.parse(localStorage.getItem(K)||'{}'));}catch(e){C={d:'',n:'',a:'',b:0,ab:''};}
+(()=>{const K='excerpt-dlg';let C;try{C=Object.assign({d:'',n:'',a:'',b:0,ab:'',nm:'알테어=3, 로잘리=12'},JSON.parse(localStorage.getItem(K)||'{}'));}catch(e){C={d:'',n:'',a:'',b:0,ab:''};}
 const D=[['','기본'],['script','대본 칸'],['badge','이름 배지'],['novel','소설형'],['play','연극 대본'],['log','녹취록'],['bar','색 줄']],N=[['','기본'],['paren','괄호 무대 지시'],['center','가운데 줄'],['memo','포스트잇'],['nurse','간호 기록'],['type','타자기 상자']],Aa=[['','흐린 글씨'],['paren','괄호'],['dash','대시 + 기울임'],['top','위에 작게'],['dot','점선 밑줄']];
 const H=document.documentElement,$d=id=>document.getElementById(id);
 function apply(){H.dataset.dlg=C.d;H.dataset.nar=C.n;H.dataset.act=C.a;}apply();
@@ -2991,6 +2999,15 @@ function ui(){const ch=(k,L)=>L.map(a=>`<button type="button" data-k="${k}" data
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(C));}catch(e){}apply();render();};
 $d('dlgSec').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;C[b.dataset.k]=b.dataset.k=='b'?+b.dataset.v:b.dataset.v;ui();save();});
 $d('dlgAb').addEventListener('change',e=>{C.ab=e.target.value;save();});ui();
+$d('dlgNm').value=C.nm||'';$d('dlgNm').addEventListener('change',e=>{C.nm=e.target.value;save();});
+/* 이름 → 번호 (카드에서만) */
+{const card=document.getElementById('card');const esc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const nmRun=()=>{const M={};(C.nm||'').split(/[,，\n]/).forEach(x=>{const p=x.split('=');if(p[1]&&p[0].trim())M[p[0].trim()]=p[1].trim();});const ks=Object.keys(M);if(!ks.length)return;
+  const re=new RegExp('[(（]\\s*('+ks.map(esc).join('|')+')\\s*[)）]','g');
+  card.querySelectorAll('.lg-nm,.bs-nm,.who-nm,.bd-nm').forEach(e=>{const t=e.textContent.trim();if(M[t]&&e.childElementCount==0)e.textContent=M[t];});
+  const w=document.createTreeWalker(card,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('[contenteditable=true],script,style')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const L=[];while(w.nextNode())L.push(w.currentNode);
+  L.forEach(n=>{const v=n.nodeValue;if(v.indexOf('(')<0&&v.indexOf('（')<0)return;const nv=v.replace(re,(a,k)=>M[k]);if(nv!==v)n.nodeValue=nv;});};
+ window.nmRun_=nmRun;new MutationObserver(()=>{try{nmRun();}catch(e){}}).observe(card,{childList:true});setTimeout(()=>{try{nmRun();}catch(e){}},300);}
 /* 줄임말: 미: → 미나진: */
 window.abbrFix=function(root,pf){const map={};(C.ab||'').split(/[,，\n]/).forEach(x=>{const m=x.split(/[=:：]/);if(m.length==2&&m[0].trim()&&m[1].trim())map[m[0].trim()]=m[1].trim();});
  const full=new Set(Object.keys(pf||{}).map(k=>k));const re=/^((?:\s|<[^>]+>)*)([^:：*<>\n]{1,12}?)(\s*[:：])/;
@@ -3032,11 +3049,12 @@ function build(){const r=room(),dk=mode()=='dark',d=new Date(),dt=d.getFullYear(
   const hd=document.createElement('div');hd.className='bs-tcmd';hd.innerHTML=pr+'cat '+esc(f)+'.txt';root.insertBefore(hd,root.firstChild);
   const ft=root.querySelector('.bs-ft');const tail=document.createElement('div');tail.className='bs-tend';tail.innerHTML=(r?'<div class="bs-vit">HR 128 ♥ <svg viewBox="0 0 60 12"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0,7 14,7 17,5 20,7 24,7 26,1 28,11 30,7 40,7 44,5 47,7 60,7"/></svg> · SpO₂ 98% · NIBP 120/80 · STATUS: LOVE SICK</div>':'')+pr+'<span class="cur">▌</span>';root.appendChild(tail);if(ft)ft.insertAdjacentHTML('afterbegin','');}
  const body=root.querySelector('.bs-body'),nm=ab();
- [...edx.children].forEach(b=>{
+ (window.trSplit?trSplit([...edx.children]):[...edx.children]).forEach(b=>{
   if(b.classList.contains('pic')){const im=b.querySelector('img');if(!im)return;const f=document.createElement('figure');f.className='bs-fig';f.style.width=Math.min(100,+(b.dataset.w||100))+'%';const c=document.createElement('img');c.src=im.src;c.alt='';f.appendChild(c);
    if(b.dataset.asc&&b.dataset.where){f.dataset.where=b.dataset.where;f.dataset.wpos=b.dataset.wpos||'';f.dataset.cap=b.dataset.cap||'';f.dataset.bgo=b.dataset.bgo||'';}f.dataset.fix=b.dataset.fix||(b.dataset.asc?'auto':'');body.appendChild(f);return;}
   if(b.tagName=='BLOCKQUOTE'){const q=document.createElement('blockquote');q.className='bs-q';q.innerHTML=b.innerHTML;body.appendChild(q);return;}
   const tx=b.textContent;if(!tx.trim()&&!b.querySelector('span.aam,img')){return;}
+  if(b.dataset.tr){const q=document.createElement('p');q.className='bs-tr';q.textContent=tx.slice(1);body.appendChild(q);return;}
   const tp=tx.match(/^\s*(>>|<<)\s*/);if(tp){const t=document.createElement('div');t.className='bs-tape'+(tp[1]=='<<'?' l':'');t.textContent=tx.replace(/^\s*(>>|<<)\s*/,'');body.appendChild(t);return;}
   const p=document.createElement('p');let h=mkm(b.innerHTML);const m=tx.match(/^\s*([^:：*\n]{1,12})\s*[:：]\s*/);
   if(r==1&&m){const n=nm(m[1].trim());h=h.replace(/^\s*[^:：]{1,12}[:：]\s*/,'');p.className='bs-d';p.innerHTML=`<b class="bs-nm">${esc(n)}</b>`;const s2=document.createElement('span');s2.innerHTML=h.replace(/\*([^*]+)\*/g,'<em class="bs-a">$1</em>');p.appendChild(s2);}
