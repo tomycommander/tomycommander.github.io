@@ -1016,7 +1016,7 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
 .ab-room::after{content:"⇄";font-style:normal;font-size:11px;color:var(--mu);margin-left:2px}
 .ab-sp{flex:1}
 .ab-seg{display:flex;border:1px solid var(--ln);height:32px}.ab-seg button{padding:0 11px;font-size:13px;color:var(--mu)}.ab-seg button[aria-pressed=true]{background:var(--fg);color:#000;font-weight:700}
-.ab-q{width:32px;height:32px;border:1px solid #555;border-radius:50%;color:var(--mu);font-size:13px}
+.ab-q{width:32px;height:32px;border:1px solid #555;border-radius:50%;color:var(--mu);font-size:13px}.ab-cl{margin-right:5px;font-size:14px;width:30px!important;height:30px!important;flex:none}.ab-seg button{white-space:nowrap}#abRoom{white-space:nowrap;min-width:0;flex:0 1 auto;overflow:hidden}#clIn{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:90;background:#111;color:#eee;border:1px solid #ff2d55;border-radius:14px;padding:10px;font:13px/1.4 'Pretendard',-apple-system,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)}#clIn .ci{display:flex;gap:8px;align-items:center;margin-top:8px}#clIn img{width:52px;height:52px;object-fit:contain;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/10px 10px;border-radius:6px}#clIn button{height:34px;border:1px solid #555;border-radius:8px;padding:0 10px;color:#eee;font-size:12.5px}#clIn button.on{background:#f2f2f2;color:#000}
 .top{top:52px}
 .tgrp{display:flex;gap:4px;padding:6px 0 0}.tgrp button{flex:1;height:34px;border:1px solid #444;font-size:13px;white-space:nowrap}.tgrp button[aria-pressed=true]{background:var(--fg);color:#000;border-color:var(--fg);font-weight:700}
 #tools>[data-tg]{display:none}#tools>.sep{display:none}
@@ -1246,7 +1246,7 @@ span.kao{white-space:nowrap}
 </head>
 <body>
 <div class="wrap">
-<div class="appbar" id="appbar"><button type="button" class="ab-room" id="abRoom"></button><span class="ab-sp"></span><div class="ab-seg"><button type="button" data-m="w">쓰기</button><button type="button" data-m="v">꾸미기</button></div><button type="button" class="ab-q" id="abQ" aria-label="쓰는 법">?</button></div>
+<div class="appbar" id="appbar"><button type="button" class="ab-room" id="abRoom"></button><span class="ab-sp"></span><div class="ab-seg"><button type="button" data-m="w">쓰기</button><button type="button" data-m="v">꾸미기</button></div><button type="button" class="ab-q ab-cl" id="abCl" aria-label="콜라주">✂</button><button type="button" class="ab-q" id="abQ" aria-label="쓰는 법">?</button></div>
 <header class="oldhead">
  <nav class="rooms" id="rooms"><button type="button" data-r="0"><i>†</i> Sang du Christ !</button><button type="button" data-r="1"><i>✚</i> 絶対常数</button></nav>
  <div class="only-s">
@@ -2473,6 +2473,23 @@ $('picF').addEventListener('change',async e=>{const f=e.target.files[0];e.target
  if(blk&&!blk.textContent.trim()&&!blk.classList.contains('pic'))blk.replaceWith(d);else if(blk)blk.after(d);else ed.appendChild(d);d.after(nx);
  const r=document.createRange();r.setStart(nx,0);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);saved=r.cloneRange();after();toast('사진을 넣었어요 · 사진을 누르면 크기를 바꿔요');});
 document.getElementById('picB').addEventListener('pointerdown',e=>e.stopPropagation());
+/* ================= 콜라주 사이트와 주고받기 ================= */
+const XIDB=(()=>{let P;const open=()=>P||(P=new Promise((res,rej)=>{const r=indexedDB.open('excerpt-share',1);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('kv'))db.createObjectStore('kv');if(!db.objectStoreNames.contains('inbox'))db.createObjectStore('inbox',{keyPath:'id'});};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));
+ const tx=(st,mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction(st,mode),s=t.objectStore(st);let out;fn(s,v=>out=v);t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);}));
+ return{push:(to,src,kind)=>tx('inbox','readwrite',s=>s.put({id:Date.now()+'-'+Math.random().toString(36).slice(2),to,src,kind:kind||'img',t:Date.now()})),
+  take:to=>tx('inbox','readwrite',(s,o)=>{const q=s.getAll();q.onsuccess=()=>{const r=(q.result||[]).filter(x=>x.to===to);r.forEach(x=>s.delete(x.id));o(r);};})};})();
+window.XIDB=XIDB;
+$('abCl').addEventListener('click',()=>{location.href='collage.html';});
+let CLQ=[];
+function clPic(src){const d=document.createElement('div');d.className='pic';d.contentEditable='false';d.dataset.w='100';const im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);const nx=document.createElement('div');nx.innerHTML='<br>';ed.appendChild(d);d.after(nx);after();}
+function clStk(src){STKLIB.unshift(src);if(!storeLib())STKLIB.shift();setMode('v');setTimeout(()=>{try{stkAdd('i',src);}catch(e){}},500);}
+function clShow(){let b=document.getElementById('clIn');if(!CLQ.length){if(b)b.remove();return;}if(!b){b=document.createElement('div');b.id='clIn';document.body.appendChild(b);}
+ b.innerHTML='<b>✂ 콜라주에서 그림이 왔어요</b>'+CLQ.map((x,i)=>`<div class="ci"><img src="${x.src}" alt=""><button type="button" data-ci="${i}" data-a="pic" class="${x.kind=='pic'?'on':''}">글에 넣기</button><button type="button" data-ci="${i}" data-a="stk" class="${x.kind=='stk'?'on':''}">스티커로</button><button type="button" data-ci="${i}" data-a="x">버리기</button></div>`).join('');}
+document.addEventListener('click',e=>{const t=e.target.closest('#clIn [data-ci]');if(!t)return;const i=+t.dataset.ci,x=CLQ[i];if(!x)return;CLQ.splice(i,1);
+ if(t.dataset.a=='pic'){setMode('w');clPic(x.src);toast('글 맨 끝에 넣었어요 · 꾹 눌러 옮겨요');}else if(t.dataset.a=='stk'){clStk(x.src);toast('스티커로 붙였어요 · 보관함에도 넣었어요');}clShow();});
+async function clCheck(){try{const r=await XIDB.take('viper');if(r&&r.length){CLQ=CLQ.concat(r);clShow();}}catch(e){}}
+setTimeout(clCheck,700);addEventListener('pageshow',e=>{if(e.persisted)clCheck();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)clCheck();});
+
 function picMenu(p){const ck=(k,v,t,on)=>`<button type="button" class="pk${on?' on':''}" data-${k}="${v}">${t}</button>`,w=+(p.dataset.w||100);
  pop.innerHTML='<div class="pm"><div class="gh">자리 옮기기 <small>사진을 꾹 눌러 위아래로 끌어도 돼요</small></div><div class="pr"><button type="button" class="pk" data-pmv="-1">↑ 위 문단으로</button><button type="button" class="pk" data-pmv="1">↓ 아래 문단으로</button></div><div class="gh">크기 <b class="pv">'+w+'%</b></div><input type="range" class="prg" min="20" max="100" step="1" value="'+w+'"><div class="pr">'+[25,50,75,100].map(v=>ck('pw',v,v,p.dataset.fix=='1'&&w==v)).join('')+ck('pw','auto','자동',p.dataset.fix!='1')+'</div>'
  +'<div class="gh">맞춤</div><div class="pr">'+[['l','◧ 왼쪽'],['c','▣ 가운데'],['r','◨ 오른쪽'],['wrap','글 감싸기']].map(a=>ck('pal',a[0],a[1],(p.dataset.al||'c')==a[0])).join('')+'</div>'
@@ -2482,7 +2499,7 @@ function picMenu(p){const ck=(k,v,t,on)=>`<button type="button" class="pk${on?' 
  +(S.e==1?'<div class="gh">틀</div><div class="pr">'+[['','없음'],['rc','🧾 영수증'],['bb','🩸 혈액 라벨'],['xr','☢ 엑스레이'],['env','💊 약봉투'],['iv','💧 수액팩'],['lab','📋 결과지'],['badge','🪪 출입증']].map(a=>ck('pfr',a[0],a[1],(p.dataset.fr||'')==a[0])).join('')+'</div>':'')
  +(p.dataset.fr=='env'?'<div class="gh">봉투 방향</div><div class="pr">'+[['','자동'],['v','세로'],['h','가로']].map(a=>ck('peo',a[0],a[1],(p.dataset.eo||'')==a[0])).join('')+'</div>':'')
  +((p.dataset.fr||p.dataset.bf)?'<div class="pr" style="margin-top:8px">'+ck('pfold',p.dataset.fold=='1'?'0':'1','✂ 길면 접기'+(p.dataset.fold=='1'?' 켜짐':''),p.dataset.fold=='1')+'</div><small>세로로 긴 사진을 4:5에서 잘라 접어요 · 끄면 틀이 아래로 길어져요</small>':'')
- +'<div class="gh">바로 쓰기 <small>아스키 탭이 열려요</small></div><div class="pr">'+[['wrap','⤷ 감싸 흐르게'],['top','▣ 맨 위 그림'],['bg','◌ 배경 무늬'],['sticker','✿ 스티커'],['margin','여백 그림'],['shape','⁂ 이 사진 모양으로 모양 글']].map(a=>`<button type="button" class="pk" data-pq="${a[0]}">${a[1]}</button>`).join('')+'</div>'+(p.dataset.nk?'<button type="button" class="pasc" data-pnk="0">↺ 배경 되돌리기</button>':'<button type="button" class="pasc" data-pnk="1">✂ 배경 지우기 (누끼)</button>')+'<button type="button" class="pasc" data-pasc>✦ 아스키로 바꾸기'+(p.dataset.asc?' (바뀜)':'')+'</button><button type="button" class="pdel" data-pdel>사진 지우기</button></div>';}
+ +'<div class="gh">바로 쓰기 <small>아스키 탭이 열려요</small></div><div class="pr">'+[['wrap','⤷ 감싸 흐르게'],['top','▣ 맨 위 그림'],['bg','◌ 배경 무늬'],['sticker','✿ 스티커'],['margin','여백 그림'],['shape','⁂ 이 사진 모양으로 모양 글']].map(a=>`<button type="button" class="pk" data-pq="${a[0]}">${a[1]}</button>`).join('')+'</div>'+(p.dataset.nk?'<button type="button" class="pasc" data-pnk="0">↺ 배경 되돌리기</button>':'<button type="button" class="pasc" data-pnk="1">✂ 배경 지우기 (누끼)</button>')+'<button type="button" class="pasc" data-pcl>✂ 콜라주로 보내기</button><button type="button" class="pasc" data-pasc>✦ 아스키로 바꾸기'+(p.dataset.asc?' (바뀜)':'')+'</button><button type="button" class="pdel" data-pdel>사진 지우기</button></div>';}
 function picShow(p){const c=p.querySelector('img');if(!c)return;p.style.width=Math.min(100,+(p.dataset.w||100))+'%';p.dataset.al=p.dataset.al||'c';
  if(p.dataset.cr&&CRR[p.dataset.cr]){c.style.aspectRatio=CRR[p.dataset.cr];c.style.objectFit='cover';c.style.objectPosition=(p.dataset.cx||50)+'% '+(p.dataset.cy||30)+'%';c.style.width='100%';}else{c.style.aspectRatio=c.style.objectFit=c.style.objectPosition='';}}
 const picH=document.createElement('div');picH.id='picH';document.body.appendChild(picH);let picSel=null;
@@ -2513,6 +2530,7 @@ pop.addEventListener('click',e=>{const p=pop._pic;if(!p||pop.dataset.k!='pic')re
    const oc=document.createElement('canvas');oc.width=OW;oc.height=OH;const og=oc.getContext('2d');og.drawImage(im,0,0,OW,OH);og.globalCompositeOperation='destination-in';og.imageSmoothingEnabled=true;og.drawImage(mb,0,0,OW,OH);
    const bk=im.cloneNode();bk.className='pn';p.appendChild(bk);im.src=oc.toDataURL('image/png');p.dataset.nk='1';picShow(p);setTimeout(()=>{picMenu(p);picHand();},0);after();toast('배경을 지웠어요 · 흰색·단색 배경 사진에 잘 돼요');}
   catch(e){toast('이 사진은 배경을 못 지웠어요');}return;}
+ if(d.pcl!=null){const im=p.querySelector('img:not(.po):not(.pn)');if(!im)return;closePop();picHand();XIDB.push('collage',im.src).then(()=>{toast('콜라주로 보내요');setTimeout(()=>location.href='collage.html',400);}).catch(()=>toast('보내지 못했어요'));return;}
  if(d.pasc!=null){closePop();picHand();window.ascOpen&&ascOpen(p);return;}
  if(d.pq){closePop();picHand();window.ascOpen&&ascOpen(p,d.pq=='shape'?{mode:'shape',shape:'photo',shade:'color',stext:'body'}:Object.assign({where:d.pq},d.pq=='wrap'||d.pq=='sticker'?{bg:'none'}:{}));return;}
  if(d.pw=='auto'){p.dataset.w=100;delete p.dataset.fix;}else if(d.pw){p.dataset.w=d.pw;p.dataset.fix='1';}if(d.pal)p.dataset.al=d.pal;if(d.pcr!=null){if(d.pcr)p.dataset.cr=d.pcr;else{delete p.dataset.cr;delete p.dataset.cx;delete p.dataset.cy;}}
