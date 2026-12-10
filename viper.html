@@ -180,6 +180,8 @@ button:focus-visible{outline:2px solid #777;outline-offset:1px}
 
 
 /* ============ 로그 꾸미기 (대본 기본 · 기록지 · 소설) + 글마다 프사 ============ */
+html[data-noav="1"] #card .lg .lg-av{display:none!important}html[data-noav="1"] #card .article-content.lg.lg3 .lg-d{grid-template-columns:64px 1fr}html[data-noav="1"] #card .article-content.lg.lg-hasav.lg2 .lg-d{grid-template-columns:60px 1fr}
+
 .article-content.lg .lg-act,.article-content:not(.lg) .lg-act{font-style:normal;color:#a77f88;font-size:.92em}
 .article-content.lg .lg-t{margin:6px 0}
 .article-content.lg .lg-av img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;border-radius:inherit;display:block}
@@ -200,7 +202,7 @@ button:focus-visible{outline:2px solid #777;outline-offset:1px}
 .article-content.lg.lg-box.lg3:before{content:"✚ 진료 대화 기록지 · CONVERSATION RECORD";display:block;background:#d22f3c;color:#fff;font:900 11px sans-serif;letter-spacing:1.5px;padding:9px 12px}
 .article-content.lg.lg-box.lg3>*{margin-left:0!important;margin-right:0!important}
 .article-content.lg.lg3 .lg-n{background:#fff7f9;border-bottom:1px solid #f6d3db;padding:8px 12px;font-size:12.5px;color:#8a6b73}
-.article-content.lg.lg3 .lg-n span:before{content:"※ 관찰 · ";color:#d22f3c;font-weight:900}
+.article-content.lg.lg3 .lg-n>span:before{content:"※ 관찰 · ";color:#d22f3c;font-weight:900}
 .article-content.lg.lg3 .lg-d{display:grid;grid-template-columns:34px 64px 1fr;gap:8px;align-items:center;border-bottom:1px solid #f6d3db;padding:8px 12px;margin:0}
 .article-content.lg.lg3 .lg-av{width:30px;height:30px;border-radius:6px;background:#f6d3db center 12%/cover}
 .article-content.lg.lg3 .lg-ini{display:grid;place-items:center;font-style:normal;font-weight:900;color:#d22f3c}
@@ -439,7 +441,7 @@ html[data-room="1"] .pane-w{margin-top:10px}
 .chat.cs-radio .lg-tx,.chat.cs-radio .lg-r .lg-tx{display:inline!important;background:none!important;padding:0!important;box-shadow:none!important;color:#9dfc9d!important;border-radius:0!important}
 .chat.cs-radio .lg-tx::after{content:" — over."!important;display:inline!important;color:#2f7a2f}
 .chat.cs-radio .lg-n{display:block!important;background:none!important;color:#4fae4f!important;text-align:left!important;padding:0!important;margin:8px 0!important;font-size:.85em!important}
-.chat.cs-radio .lg-n span::before{content:"// "}
+.chat.cs-radio .lg-n>span::before{content:"// "}
 .chat.cs-radio figure.cimg,.chat.cs-radio figure.cimg-r{margin:6px auto 6px 0!important}
 .chat.cs-radio figure.cimg img{border-radius:0!important;filter:grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.5) brightness(.85);border:1px solid #1f4d1f!important}
 
@@ -613,7 +615,7 @@ html.saving #ed,html.saving #ttl{-webkit-user-select:none!important;user-select:
 .rooms button{height:44px;padding:0 16px;font:italic 16px "Cormorant Garamond","Nanum Myeongjo",serif;color:var(--mu);letter-spacing:.04em}
 .rooms button i{font-style:normal;color:#8a1c1c;margin-right:4px}
 .rooms button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -2px 0 #fff}
-html[data-room="1"] html[data-room="1"] .only-s,html:not([data-room="1"]) .only-z{display:none!important}
+html[data-room="1"] .only-s,html:not([data-room="1"]) .only-z{display:none!important}
 
 /* ===== 絶対常数 병원 방 — 러브 병동 스킨 ===== */
 html[data-room="1"]{color-scheme:light;--fg:#4a3b40;--ln:#f2bcc5;--mu:#b08a93}
@@ -742,7 +744,7 @@ html[data-room="1"] body{background:#fbe3ea url("data:image/svg+xml,%3Csvg xmlns
 .zlb-rec{display:block;background:#d22f3c;color:#fff;font:900 11px sans-serif;letter-spacing:1.5px;padding:9px 12px}
 .zlb-tab{white-space:nowrap;position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#b9b1b4;color:#fff;font:900 10px sans-serif;letter-spacing:2px;padding:6px 14px 7px;border-radius:7px 7px 12px 12px;box-shadow:inset 0 -4px 0 #9a9195;z-index:2}
 .zlb-bed{position:absolute;top:-9px;right:12px;background:#d22f3c;color:#fff;font:900 9px sans-serif;letter-spacing:2px;padding:3px 8px;border-radius:8px}
-.article-content.zfix.lg.lg3 .lg-n span:before{content:var(--zobs,"※ 관찰 · ")}
+.article-content.zfix.lg.lg3 .lg-n>span:before{content:var(--zobs,"※ 관찰 · ")}
 .out-love .zlb-rec:focus,.out-love .zlb-bed:focus,.out-love .zlb-tab:focus{color:#2b1d20}
 
 /* ===== 사진 · 프사 맞추기 ===== */
@@ -1024,7 +1026,7 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
 .tgrp{display:flex;gap:4px;padding:6px 0 0}.tgrp button{flex:1;height:34px;border:1px solid #444;font-size:13px;white-space:nowrap}.tgrp button[aria-pressed=true]{background:var(--fg);color:#000;border-color:var(--fg);font-weight:700}
 #tools>[data-tg]{display:none}#tools>.sep{display:none}
 html[data-tg=t] #tools>[data-tg=t],html[data-tg=p] #tools>[data-tg=p],html[data-tg=i] #tools>[data-tg=i],html[data-tg=e] #tools>[data-tg=e]{display:flex}
-html[data-room="1"] #tools>html[data-room="1"] .only-s,html:not([data-room="1"]) #tools>.only-z{display:none!important}
+html[data-room="1"] #tools>.only-s,html:not([data-room="1"]) #tools>.only-z{display:none!important}
 .dtabs2{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}.dtabs2::-webkit-scrollbar{display:none}
 .dtabs2 button{flex:1 0 auto;height:36px;padding:0 12px;border:1px solid var(--ln);font:600 13.5px "Pretendard","Noto Sans KR",sans-serif;white-space:nowrap}
 .dtabs2 button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
@@ -1162,7 +1164,7 @@ html[data-room="1"] .ktabs button{border:1.5px solid #f2bcc5;color:#d22f3c}html[
 #card .aa-block{display:flex;flex-direction:column;align-items:center;margin:14px 0 12px}#card .aa-block pre.aa{font-size:13px}#card .aa-block small{font:italic 10px "Cormorant Garamond",serif;letter-spacing:.2em;opacity:.7;margin-top:6px}
 /* 대사·지문 형식 (채팅 로그 빼고) */
 #card .bdl{display:block}#card .bdl .lg-d{margin:6px 0}#card .bdl .lg-nm{font-weight:700;margin-right:6px}#card .bdl .lg-b{display:block}#card .bdl .lg-nm,#card .bdl .lg-tx{display:inline}#card .bdl .lg-n{margin:8px 0;font-style:italic;opacity:.85}#card .bdl .lg-act{opacity:.6;font-style:normal}
-html[data-dlg=script] #card .lg:not(.chat) .lg-d{display:grid!important;grid-template-columns:4.6em minmax(0,1fr);gap:0 10px;align-items:baseline}html[data-dlg=script] #card .lg:not(.chat) .lg-av{display:none!important}html[data-dlg=script] #card .lg:not(.chat) .lg-b{display:contents!important}html[data-dlg=script] #card .lg:not(.chat) .lg-nm{display:block!important;text-align:right;border-right:1.5px solid #e3b9c1;padding-right:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html[data-dlg=script] #card .lg:not(.chat) .lg-tx{display:block!important;background:none!important;padding:0!important;border:0!important}
+html[data-dlg=script] #card .lg:not(.chat) .lg-d{display:grid!important;grid-template-columns:4.6em minmax(0,1fr);gap:0 10px;align-items:baseline}html[data-dlg=script] #card .lg:not(.chat) .lg-av{display:none!important}html[data-dlg=script] #card .lg:not(.chat) .lg-b{display:contents!important}html[data-dlg=script] #card .lg:not(.chat) .lg-nm{display:block!important;text-align:left;border-right:1.5px solid #e3b9c1;padding-right:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html[data-dlg=script] #card .lg:not(.chat) .lg-tx{display:block!important;background:none!important;padding:0!important;border:0!important}
 html[data-dlg=badge] #card .lg:not(.chat) .lg-av{display:none!important}html[data-dlg=badge] #card .lg:not(.chat) .lg-b{display:flex!important;gap:9px;align-items:flex-start}html[data-dlg=badge] #card .lg:not(.chat) .lg-nm{font-size:0!important;flex:none}html[data-dlg=badge] #card .lg:not(.chat) .lg-b>:not(.lg-nm):not(.lg-av){flex:1 1 auto;min-width:0;width:auto!important;max-width:none!important}html[data-dlg=badge] #card .lg:not(.chat) .lg-nm::before{content:attr(data-ini);font:700 12px/24px "Pretendard",sans-serif;display:block;width:24px;height:24px;border-radius:50%;text-align:center;background:#d22f3c;color:#fff}html[data-dlg=badge] #card .lg:not(.chat) .lg-c1 .lg-nm::before,html[data-dlg=badge] #card .lg:not(.chat) .lg-c3 .lg-nm::before{background:#2f4f86}html[data-dlg=badge] #card .lg:not(.chat) .lg-tx{background:none!important;padding:2px 0 0!important;border:0!important}
 html[data-dlg=novel] #card .lg:not(.chat) .lg-av{display:none!important}html[data-dlg=novel] #card .lg:not(.chat) .lg-b{display:block!important}html[data-dlg=novel] #card .lg:not(.chat) .lg-nm{display:block!important;font-size:.72em!important;opacity:.65;font-weight:600;margin:0 0 1px}html[data-dlg=novel] #card .lg:not(.chat) .lg-tx{display:block!important;background:none!important;padding:0!important;border:0!important}html[data-dlg=novel] #card .lg:not(.chat) .lg-tx::before{content:"“"}html[data-dlg=novel] #card .lg:not(.chat) .lg-tx::after{content:"”"}
 html[data-dlg=play] #card .lg:not(.chat) .lg-av{display:none!important}html[data-dlg=play] #card .lg:not(.chat) .lg-d{justify-content:center!important;text-align:center}html[data-dlg=play] #card .lg:not(.chat) .lg-b{display:block!important;text-align:center;width:100%}html[data-dlg=play] #card .lg:not(.chat) .lg-nm{display:block!important;letter-spacing:.24em;text-transform:uppercase;font-size:.78em!important;margin-bottom:2px}html[data-dlg=play] #card .lg:not(.chat) .lg-tx{display:block!important;background:none!important;padding:0!important;border:0!important;text-align:center}
@@ -1240,6 +1242,20 @@ html[data-room="1"] .kmi button[data-my],html[data-room="1"] .kmi .kx,html[data-
 .bs-age.age3>.age-st{opacity:1}.bs-age.age3>.age-gr{opacity:.85}.bs-age.age3>.age-sp{opacity:1}
 .bs-age .bs-body,.bs-age .bs-t,.bs-age .dict-pr{text-shadow:0 0 .7px currentColor}.bs-age.age3 .bs-body,.bs-age.age3 .bs-t{text-shadow:0 0 1px currentColor,.3px .2px 0 currentColor}
 .bs-age:not(.age-dk) .bs-body,.bs-age:not(.age-dk) .bs-t{color:color-mix(in srgb,currentColor 88%,#6b4a20)}
+.bs-rec{background:#fff!important;color:#2b1d20!important;padding:22px 18px!important;font:13.5px/1.75 "Pretendard","Noto Sans KR",sans-serif!important}
+.bs-rec .bs-t{font:800 20px/1.3 "Pretendard",sans-serif;color:#2b1d20}.bs-rec .bs-hr{border-top-color:#f2bcc5}.bs-rec .bs-info{color:#d22f3c}
+.bs-rec .bs-body{border:1.5px solid #d22f3c;border-radius:4px;overflow:hidden;background:#fff}
+.bs-rec .bs-body::before{content:"✚ 진료 대화 기록지 · CONVERSATION RECORD";display:block;background:#d22f3c;color:#fff;font:900 11px/1.2 "Pretendard",sans-serif;letter-spacing:1.5px;padding:9px 12px}
+.bs-rec .bs-body>p,.bs-rec .bs-body>.bs-fig,.bs-rec .bs-body>blockquote{margin:0!important;padding:8px 12px!important;border-bottom:1px solid #f6d3db;text-indent:0}
+.bs-rec .bs-body>p:last-child{border-bottom:0}
+.bs-rec .bs-body>p.bs-n{background:#fff7f9;color:#8a6b73;font-size:12.5px;font-style:normal;text-align:left}
+.bs-rec .bs-body>p.bs-n::before{content:"※ 관찰 · ";color:#d22f3c;font-weight:900}
+.bs-rec .bs-body>p.bs-d{display:grid!important;grid-template-columns:30px 64px minmax(0,1fr);gap:8px;align-items:center}
+.bs-rec .bs-ini{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:#f6d3db;color:#d22f3c;font:900 13px "Pretendard",sans-serif;font-style:normal}
+.bs-rec .bs-nm{color:#d22f3c;font-weight:800;font-size:12px;border-right:1.5px solid #f2bcc5;padding-right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0!important;display:block}
+.bs-rec .bs-body>p.bs-d>span{display:block}
+html[data-noav="1"] .bs-rec .bs-ini{display:none}html[data-noav="1"] .bs-rec .bs-body>p.bs-d{grid-template-columns:64px minmax(0,1fr)}
+.bs-rec .bs-body>p.bs-tr{background:#fff;color:#8a6b73;margin-top:0!important;border-top:0}
 /* 2단 (기본 스킨) */
 .bs-cols2 .bs-body{column-count:2;column-gap:28px;column-rule:1px solid color-mix(in srgb,currentColor 14%,transparent)}.bs-cols2 .bs-fig{break-inside:avoid}
 /* ===== 사전 스킨 ===== */
@@ -1475,6 +1491,7 @@ span.kao{white-space:nowrap}
    </section>
    <section class="dk" data-t="dlg" id="dlgSec">
     <div class="as-h">대사 형식 <small>미나진: 대사</small></div><div class="as-ch" id="dlgD"></div>
+    <div class="as-h">이름 앞 프사 <small>미 · 동그라미 사진</small></div><div class="as-ch" id="dlgV"></div>
     <div class="as-h">지문 형식 <small>*지문*</small></div><div class="as-ch" id="dlgN"></div>
     <div class="as-h">대사 속 지문 <small>바이퍼: *눈만 굴리며* 멀쩡해</small></div><div class="as-ch" id="dlgA"></div>
     <div class="as-h only-s">성경 방에서도 대사·지문 알아보기</div><div class="as-ch only-s" id="dlgB"></div>
@@ -1936,7 +1953,7 @@ const ZEND={
  mon:`<svg viewBox="0 0 300 36" aria-hidden="true"><path d="M0 20h120l6-10 6 20 6-26 6 16h30l6-8 6 4h114" fill="none" stroke="#7ff0a6" stroke-width="1.8" stroke-linejoin="round"/><circle cx="294" cy="20" r="3" fill="#7ff0a6"/></svg><b>— END · MONITORING —</b>`,
  iv:`<svg viewBox="0 0 120 44" aria-hidden="true">${[[30,8,.55],[60,20,.8],[90,10,.65]].map(([x,y,o])=>`<path d="M${x} ${y}c5 8 8 12 8 16a8 8 0 01-16 0c0-4 3-8 8-16z" fill="#8fd3f4" opacity="${o}"/>`).join('')}</svg>`,
  basic:`<b>· · ✚ · ·</b>`};
-function zEnd(n,ac,out){if(!S.zinfo||n===12)return;const k=n<6?'card':{6:'bag',7:'rc',8:'rx',9:'mon',10:'iv',11:'basic'}[n];if(!k)return;
+function zEnd(n,ac,out){return;if(!S.zinfo||n===12)return;const k=n<6?'card':{6:'bag',7:'rc',8:'rx',9:'mon',10:'iv',11:'basic'}[n];if(!k)return;
  const e=el('div','zend zend-'+k);e.innerHTML=ZEND[k];
  if(n<6){const a=out.querySelector('.zcard');a&&a.appendChild(e);return;}
  if(n===11){const a=out.querySelector('.zbasic');a&&a.appendChild(e);return;}
@@ -1974,21 +1991,23 @@ function lgParse0(ac,pf){
  const lineOf=html=>{const tmp=document.createElement('div');tmp.innerHTML=html;const txt=(tmp.textContent||'').replace(/ /g,' ').trim();if(!txt)return null;const bare=txt.replace(/\uE003\d+\uE004|\uE005\d+\uE006/g,'').trim();
   if(/^\*/.test(bare))return{k:'n',h:lgInl(lgEsc(txt)).replace(/^<em class="lg-act">([\s\S]*)<\/em>$/,'$1').replace(/^\*|\*$/g,'')};
   const m=txt.match(/^([^:：*\n]{1,12})\s*[:：]\s*([\s\S]*)$/);
-  if(m&&!/^https?$/i.test(m[1].trim())){const nm=m[1].trim();let i=order.indexOf(nm);if(i<0){order.push(nm);i=order.length-1;}return{k:'d',n:nm,idx:i,h:lgInl(lgEsc(m[2]))};}
+  if(m&&!/^https?$/i.test(m[1].trim())){const nm=m[1].trim();let i=order.indexOf(nm);if(i<0){order.push(nm);i=order.length-1;}return{k:'d',n:nm,idx:i,h:lgInl(lgEsc(m[2])),em:!m[2].trim()};}
   return null;};
  const cnt={};let nd=0,nn=0;
  [...ac.children].forEach(p=>{if(p.tagName!=='P')return;p.innerHTML.split(/<br\s*\/?>/i).forEach(h=>{const L=lineOf(h);if(!L)return;if(L.k==='n')nn++;else{nd++;cnt[L.n]=(cnt[L.n]||0)+1;}});});
  order=[];let mx=0;for(const k in cnt)mx=Math.max(mx,cnt[k]);
  if(!((nd>=2&&mx>=2)||nn>=1)){/* 대사·지문 줄이 없어도 문장 속 *별표* 는 지문 글씨로 */[...ac.children].forEach(p=>{if(p.tagName==='P'&&p.innerHTML.includes('*'))p.innerHTML=p.innerHTML.replace(/\*([^*<>\n]+)\*/g,'<em class="lg-act">$1</em>');});return;}
- [...ac.children].forEach(p=>{if(p.tagName!=='P')return;const out=[];let ok=false;
-  p.innerHTML.split(/<br\s*\/?>/i).forEach(h=>{const L=lineOf(h);if(L){ok=true;out.push(L);}else if(h.replace(/<[^>]*>/g,'').trim())out.push({k:'t',h});});
+ let pend=null;[...ac.children].forEach(p=>{if(p.tagName!=='P'){pend=null;return;}
+  if(pend&&p.textContent.trim()){const L0=lineOf(p.innerHTML.split(/<br\s*\/?>/i)[0]);if(!L0||L0.k==='t'){const tx=pend.querySelector('.lg-tx');tx.innerHTML=lgInl(p.innerHTML);pend=null;p.remove();return;}}pend=null;
+  const out=[];let ok=false;
+  p.innerHTML.split(/<br\s*\/?>/i).forEach(h=>{const L=lineOf(h);const last=out[out.length-1];if(!L&&last&&last.k==='d'&&(last.em||last.cont)&&h.replace(/<[^>]*>/g,'').trim()){last.h=(last.em?'':last.h+'<br>')+lgInl(h);last.em=false;last.cont=true;return;}if(L){ok=true;out.push(L);}else if(h.replace(/<[^>]*>/g,'').trim())out.push({k:'t',h});});
   if(!ok)return;found++;const frag=document.createDocumentFragment();
   out.forEach(L=>{const d=document.createElement('div');
    if(L.k==='n'){d.className='lg-n';d.innerHTML='<span>'+L.h+'</span>';}
    else if(L.k==='t'){d.className='lg-t';d.innerHTML=L.h;}
    else{const src=pf[L.n.toLowerCase()];const av=src?'<i class="lg-av lg-own"><img alt="" src="'+lgEsc(src)+'"></i>':'<i class="lg-av lg-ini">'+lgEsc(L.n.charAt(0))+'</i>';
     d.className='lg-d lg-'+(L.idx%2?'r':'l')+' lg-c'+(L.idx%4);d.innerHTML=av+'<div class="lg-b"><b class="lg-nm">'+lgEsc(L.n)+'</b><div class="lg-tx">'+(L.h||'…')+'</div></div>';const wc=WHOCOL[L.n.toLowerCase().replace(/\s+/g,'')];if(wc)d.dataset.who=wc[0];}
-   frag.appendChild(d);});p.replaceWith(frag);});
+   frag.appendChild(d);if(L.k==='d'&&L.em&&L===out[out.length-1])pend=d;});p.replaceWith(frag);});
  if(found){ac.classList.add('lg');if(Object.keys(pf).length)ac.classList.add('lg-hasav');}}
 /* ---------- 병동 사진 틀: 영수증 첨부 · 혈액 라벨 (일반 사진·아스키 둘 다) ---------- */
 const THERM={};
@@ -2041,7 +2060,7 @@ function wardFrame(blk,im){const fr=blk.dataset.fr,f=el('figure','zfr zfr-'+fr),
  else{f.innerHTML=`<div class="zfr-hd" data-z="bbHd"></div><div class="zfr-ph"><img alt="" src="${im.src}"></div><div class="zfr-row"><span data-z="bbDonor"></span><span data-z="bbVol"></span></div><div class="zfr-bar"></div>`;}
  return f;}
 function buildLove(){
- const n=LPAPERS[S.lp][1],lgv=LOGS[S.lg][1],title=ttl.textContent.trim(),d=new Date();
+ if(!LPAPERS[S.lp])S.lp=1;let n=LPAPERS[S.lp][1],lgv=LOGS[S.lg][1];const title=ttl.textContent.trim(),d=new Date();
  const out=el('div','out-love'),art=el('article','zcard zchart');
  art.innerHTML=`<svg class="stk stk-tape" viewBox="0 0 120 40" aria-hidden="true"><rect x="1" y="1" width="118" height="38" rx="19" fill="#f6dcb5" stroke="#d9b383" stroke-width="1.5"/><rect x="40" y="6" width="40" height="28" rx="5" fill="#ecc28f"/><g fill="#fff" opacity=".85"><circle cx="12" cy="14" r="1.6"/><circle cx="20" cy="14" r="1.6"/><circle cx="28" cy="14" r="1.6"/><circle cx="16" cy="22" r="1.6"/><circle cx="24" cy="22" r="1.6"/><circle cx="32" cy="22" r="1.6"/><circle cx="12" cy="30" r="1.6"/><circle cx="20" cy="30" r="1.6"/><circle cx="28" cy="30" r="1.6"/><circle cx="92" cy="14" r="1.6"/><circle cx="100" cy="14" r="1.6"/><circle cx="108" cy="14" r="1.6"/><circle cx="88" cy="22" r="1.6"/><circle cx="96" cy="22" r="1.6"/><circle cx="104" cy="22" r="1.6"/><circle cx="92" cy="30" r="1.6"/><circle cx="100" cy="30" r="1.6"/><circle cx="108" cy="30" r="1.6"/></g><g fill="#d9a46b"><circle cx="48" cy="13" r="1.5"/><circle cx="56" cy="13" r="1.5"/><circle cx="64" cy="13" r="1.5"/><circle cx="72" cy="13" r="1.5"/><circle cx="52" cy="20" r="1.5"/><circle cx="60" cy="20" r="1.5"/><circle cx="68" cy="20" r="1.5"/><circle cx="48" cy="27" r="1.5"/><circle cx="56" cy="27" r="1.5"/><circle cx="64" cy="27" r="1.5"/><circle cx="72" cy="27" r="1.5"/></g></svg><div class="h2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#d22f3c"/></svg><span data-z="h2"></span></div><span class="stamp" data-z="stamp"></span>
   <dl class="rec"><dt data-z="r1l"></dt><dd class="t" data-z="title"></dd><dt data-z="r2l"></dt><dd data-z="r2v"></dd><dt data-z="r3l"></dt><dd data-z="r3v"></dd></dl>`;
@@ -2115,16 +2134,17 @@ function fitShape(){const out=card.firstChild,fn=$('fitN');card.style.minHeight=
  const nat=page.offsetHeight;
  if(nat<=avail+1){if(!solo)page.style.minHeight=avail+'px';else page.style.setProperty('margin-top',((avail-nat)/2)+'px','important');fn.hidden=true;return;}
  const fixed=tg===page?0:nat-tg.offsetHeight,baseW=tg.offsetWidth;
- const hAt=s=>{tg.style.width=(baseW/s)+'px';tg.style.maxWidth='none';return tg.offsetHeight;};
+ const hAt=s=>{tg.style.setProperty('width',(baseW/s)+'px','important');tg.style.setProperty('max-width','none','important');return tg.offsetHeight;};
  const fitS=()=>{let lo=.2,hi=1;for(let i=0;i<16;i++){const m=(lo+hi)/2;if(fixed+hAt(m)*m<=avail)lo=m;else hi=m;}return lo;};
  const imgs=[...tg.querySelectorAll('img,canvas.ecgc')].filter(x=>!x.closest('.asw-bg,.lg-av,.zhx,.hx-bg,[data-fix="1"]')&&x.offsetHeight>60);imgs.forEach(x=>{x.style.maxHeight='';});
  let lo=fitS(),shrunk=0;const MIN=.74;
- if(lo<MIN&&imgs.length){tg.style.width=(baseW/MIN)+'px';tg.style.maxWidth='none';const h0=imgs.map(x=>x.offsetHeight);let a=0,b=1;
+ if(lo<MIN&&imgs.length){tg.style.setProperty('width',(baseW/MIN)+'px','important');tg.style.setProperty('max-width','none','important');const h0=imgs.map(x=>x.offsetHeight);let a=0,b=1;
   const setF=f=>imgs.forEach((x,i)=>{x.style.maxHeight=Math.max(x.closest('[data-fix=auto],[data-where=plate],[data-where=top]')?Math.min(h0[i],avail*.44/MIN):70,h0[i]*f)+'px';x.style.width='auto';x.style.maxWidth='100%';x.style.objectFit='contain';x.style.marginLeft=x.style.marginRight='auto';x.style.display='block';});
   for(let i=0;i<14;i++){const m=(a+b)/2;setF(m);if(fixed+tg.offsetHeight*MIN<=avail)a=m;else b=m;}setF(a);shrunk=1;lo=fitS();}
- const s=lo,h=hAt(s);tg.style.transformOrigin=solo?'top left':'top left';tg.style.transform=`scale(${s})`;tg.style.marginBottom=(-(h*(1-s)))+'px';
+ const s=lo,h=hAt(s);tg.style.transformOrigin=solo?'top left':'top left';tg.style.setProperty('transform',`scale(${s})`,'important');tg.style.setProperty('margin-bottom',(-(h*(1-s)))+'px','important');
  if(solo){const P=out.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);page.style.setProperty('margin-left',((P-baseW)/2)+'px','important');page.style.setProperty('margin-right','0','important');page.style.setProperty('margin-top',Math.max(0,(avail-h*s)/2)+'px','important');}
  if(!solo)page.style.minHeight=avail+'px';
+ if(page.offsetHeight>avail+2||out.scrollHeight>H+2){out.style.height='';out.style.overflow='';page.style.minHeight='';fn.hidden=false;fn.textContent=`글이 너무 길어서 '${RATS[S.rat][0]}' 모양에 다 안 들어가요 · 잘리지 않게 카드를 늘렸어요 · 장 나누기를 쓰면 모양이 맞춰져요.`;return;}
  fn.hidden=false;fn.textContent=shrunk?(s>=.73?`'${RATS[S.rat][0]}' 모양에 맞추려고 사진을 줄였어요 (글자 ${Math.round(s*100)}%).`:`글이 너무 길어서 사진을 줄여도 글자가 ${Math.round(s*100)}%예요 · 장 나누기를 쓰면 글자가 커져요.`):(s<.6&&tg.querySelector('[data-fix="1"]')?`그림 크기를 직접 정해 둬서 글자가 ${Math.round(s*100)}%예요 · 그림을 누르고 크기를 '자동'으로 하거나 장 나누기를 쓰면 글자가 커져요.`:`'${RATS[S.rat][0]}' 모양에 맞추려고 글자를 ${Math.round(s*100)}% 크기로 맞췄어요.`);}
 let SC=1;const vfit=$('vfit');
 function fitCard(){const w=vfit.clientWidth||400;SC=w/(card.offsetWidth||400);card.style.transform=SC===1?'':`scale(${SC})`;vfit.style.height=Math.ceil(card.offsetHeight*SC)+'px';}
@@ -3010,11 +3030,11 @@ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 (()=>{const K='excerpt-dlg';let C;try{C=Object.assign({d:'',n:'',a:'',b:0,ab:'',nm:'알테어=3, 로잘리=12'},JSON.parse(localStorage.getItem(K)||'{}'));}catch(e){C={d:'',n:'',a:'',b:0,ab:''};}
 const D=[['','기본'],['script','대본 칸'],['badge','이름 배지'],['novel','소설형'],['play','연극 대본'],['log','녹취록'],['bar','색 줄']],N=[['','기본'],['paren','괄호 무대 지시'],['center','가운데 줄'],['memo','포스트잇'],['nurse','간호 기록'],['type','타자기 상자']],Aa=[['','흐린 글씨'],['paren','괄호'],['dash','대시 + 기울임'],['top','위에 작게'],['dot','점선 밑줄']];
 const H=document.documentElement,$d=id=>document.getElementById(id);
-function apply(){H.dataset.dlg=C.d;H.dataset.nar=C.n;H.dataset.act=C.a;}apply();
+function apply(){H.dataset.dlg=C.d;H.dataset.nar=C.n;H.dataset.act=C.a;H.dataset.noav=C.nav?'1':'';}apply();
 function ui(){const ch=(k,L)=>L.map(a=>`<button type="button" data-k="${k}" data-v="${a[0]}" class="${C[k]==a[0]?'on':''}">${a[1]}</button>`).join('');
- $d('dlgD').innerHTML=ch('d',D);$d('dlgN').innerHTML=ch('n',N);$d('dlgA').innerHTML=ch('a',Aa);$d('dlgB').innerHTML=`<button type="button" data-k="b" data-v="0" class="${C.b?'':'on'}">끄기</button><button type="button" data-k="b" data-v="1" class="${C.b?'on':''}">켜기</button>`;$d('dlgAb').value=C.ab;}
+ $d('dlgD').innerHTML=ch('d',D);$d('dlgN').innerHTML=ch('n',N);$d('dlgA').innerHTML=ch('a',Aa);$d('dlgB').innerHTML=`<button type="button" data-k="b" data-v="0" class="${C.b?'':'on'}">끄기</button><button type="button" data-k="b" data-v="1" class="${C.b?'on':''}">켜기</button>`;$d('dlgAb').value=C.ab;$d('dlgV').innerHTML=`<button type="button" data-k="nav" data-v="0" class="${C.nav?'':'on'}">켜기</button><button type="button" data-k="nav" data-v="1" class="${C.nav?'on':''}">끄기</button>`;}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(C));}catch(e){}apply();render();};
-$d('dlgSec').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;C[b.dataset.k]=b.dataset.k=='b'?+b.dataset.v:b.dataset.v;ui();save();});
+$d('dlgSec').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;C[b.dataset.k]=(b.dataset.k=='b'||b.dataset.k=='nav')?+b.dataset.v:b.dataset.v;ui();save();});
 $d('dlgAb').addEventListener('change',e=>{C.ab=e.target.value;save();});ui();
 $d('dlgNm').value=C.nm||'';$d('dlgNm').addEventListener('change',e=>{C.nm=e.target.value;save();});
 /* 이름 → 번호 (카드에서만) */
@@ -3057,7 +3077,7 @@ function ab(){let m={};try{const d=JSON.parse(localStorage.getItem('excerpt-dlg'
  return n=>m[n]||(n.length==1&&names.find(x=>x.startsWith(n)))||n;}
 function zf(k,def){const z=(window.S_&&S_().z)||{};return (z&&z[k])||def;}
 function build(){const r=room(),dk=mode()=='dark',d=new Date(),dt=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
- const C=cfg(),m=mode(),root=document.createElement('article');root.className='bs-root bs-r'+r+((r==0?S_().cols:S_().cols1)==2&&!(m=='folk'&&C.sp)&&m!='dict'?' bs-cols2':'')+(m=='term'?' bs-term bs-t-'+(C.tc||'g'):'')+(m=='folk'?' bs-folk'+(C.sp?' spread':'')+(C.eng!==0?' eng':'')+(C.fi===0?' nofi':''):'')+(m=='dict'?' bs-dict dv-'+(C.dv||'a'):'');root.style.setProperty('--hl',C.hl||'#f2a5b8');if(m=='dict'){const db={w:['#ffffff','#111111'],c:['#f6f1e7','#1b160f'],k:['#0b0b0b','#f2f2f2']}[C.db||'w'];root.style.setProperty('--dbg',db[0]);root.style.setProperty('--dfg',db[1]);}const col=m=='term'?({g:['#070d08','#3dff7a','#b6ffcb'],a:['#0d0a04','#ffb43a','#ffe0a8'],w:['#0b0b0b','#e8e8e8','#ffffff']}[C.tc||'g']):m=='dark'?['#000000','#ffffff',r?'#ff6b7a':'#d4a35a']:m=='custom'?[C.bg,C.fg,C.ac]:['#ffffff','#111111',r?'#d22f3c':'#9b1520'];root.style.setProperty('--bg',col[0]);root.style.setProperty('--fg',col[1]);root.style.setProperty('--ac',col[2]);const old=card.firstElementChild;if(old&&old.offsetWidth)root.style.width=old.offsetWidth+'px';
+ const C=cfg(),m=mode(),root=document.createElement('article');root.className='bs-root bs-r'+r+((r==0?S_().cols:S_().cols1)==2&&!(m=='folk'&&C.sp)&&m!='dict'?' bs-cols2':'')+(m=='term'?' bs-term bs-t-'+(C.tc||'g'):'')+(m=='folk'?' bs-folk'+(C.sp?' spread':'')+(C.eng!==0?' eng':'')+(C.fi===0?' nofi':''):'')+(m=='dict'?' bs-dict dv-'+(C.dv||'a'):'')+(m=='rec'?' bs-rec':'');root.style.setProperty('--hl',C.hl||'#f2a5b8');if(m=='dict'){const db={w:['#ffffff','#111111'],c:['#f6f1e7','#1b160f'],k:['#0b0b0b','#f2f2f2']}[C.db||'w'];root.style.setProperty('--dbg',db[0]);root.style.setProperty('--dfg',db[1]);}const col=m=='term'?({g:['#070d08','#3dff7a','#b6ffcb'],a:['#0d0a04','#ffb43a','#ffe0a8'],w:['#0b0b0b','#e8e8e8','#ffffff']}[C.tc||'g']):m=='dark'?['#000000','#ffffff',r?'#ff6b7a':'#d4a35a']:m=='custom'?[C.bg,C.fg,C.ac]:['#ffffff','#111111',r?'#d22f3c':'#9b1520'];root.style.setProperty('--bg',col[0]);root.style.setProperty('--fg',col[1]);root.style.setProperty('--ac',col[2]);const old=card.firstElementChild;if(old&&old.offsetWidth)root.style.width=old.offsetWidth+'px';
  const fx=(t)=>esc(t);
  const inf=[C.c?`<span data-z="bsCat${r}" contenteditable="true">${esc(zf('bsCat'+r,r?'絶対常数':'Sang du Christ'))}</span>`:'',C.d?`<span>${dt}</span>`:''].filter(Boolean).join('<i>·</i>');
  root.innerHTML=(inf?`<div class="bs-info">${inf}</div>`:'')+(C.t?`<h1 class="bs-t">${esc((document.getElementById('ttl').textContent||'').trim()||'제목 없음')}</h1>`:'')+(inf||C.t?'<hr class="bs-hr">':'')+`<div class="bs-body"></div>`+(C.s||C.n?`<div class="bs-ft">${C.s?`<span data-z="bsSign${r}" contenteditable="true">${esc(zf('bsSign'+r,'— minajin'))}</span>`:'<span></span>'}${C.n?`<span data-z="bsNo${r}" contenteditable="true">${esc(zf('bsNo'+r,'No. 01'))}</span>`:''}</div>`:'');
@@ -3066,7 +3086,7 @@ function build(){const r=room(),dk=mode()=='dark',d=new Date(),dt=d.getFullYear(
   const hd=document.createElement('div');hd.className='bs-tcmd';hd.innerHTML=pr+'cat '+esc(f)+'.txt';root.insertBefore(hd,root.firstChild);
   const ft=root.querySelector('.bs-ft');const tail=document.createElement('div');tail.className='bs-tend';tail.innerHTML=(r?'<div class="bs-vit">HR 128 ♥ <svg viewBox="0 0 60 12"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0,7 14,7 17,5 20,7 24,7 26,1 28,11 30,7 40,7 44,5 47,7 60,7"/></svg> · SpO₂ 98% · NIBP 120/80 · STATUS: LOVE SICK</div>':'')+pr+'<span class="cur">▌</span>';root.appendChild(tail);if(ft)ft.insertAdjacentHTML('afterbegin','');}
  const body=root.querySelector('.bs-body'),nm=ab();
- (window.trSplit?trSplit([...edx.children],m=='dict'):[...edx.children]).forEach(b=>{
+ let pendD=null;(window.trSplit?trSplit([...edx.children],m=='dict'):[...edx.children]).forEach(b=>{const pd=pendD;pendD=null;
   if(b.classList.contains('pic')){const im=b.querySelector('img');if(!im)return;const f=document.createElement('figure');f.className='bs-fig';f.style.width=Math.min(100,+(b.dataset.w||100))+'%';const c=document.createElement('img');c.src=im.src;c.alt='';f.appendChild(c);
    if(b.dataset.asc&&b.dataset.where){f.dataset.where=b.dataset.where;f.dataset.wpos=b.dataset.wpos||'';f.dataset.cap=b.dataset.cap||'';f.dataset.bgo=b.dataset.bgo||'';}f.dataset.fix=b.dataset.fix||(b.dataset.asc?'auto':'');body.appendChild(f);return;}
   if(b.tagName=='BLOCKQUOTE'){const q=document.createElement('blockquote');q.className='bs-q';q.innerHTML=b.innerHTML;body.appendChild(q);return;}
@@ -3074,8 +3094,9 @@ function build(){const r=room(),dk=mode()=='dark',d=new Date(),dt=d.getFullYear(
   {const m1=tx.match(/^\s*[=＝]\s*([\s\S]+)$/)||(!b.dataset.tr&&tx.match(/^\s*[(（]([^()（）]+)[)）]\s*$/));if(b.dataset.tr||m1){const q=document.createElement('p');q.className='bs-tr';q.textContent=b.dataset.tr?tx.slice(1):m1[1].trim();body.appendChild(q);return;}}
   const tp=tx.match(/^\s*(>>|<<)\s*/);if(tp){const t=document.createElement('div');t.className='bs-tape'+(tp[1]=='<<'?' l':'');t.textContent=tx.replace(/^\s*(>>|<<)\s*/,'');body.appendChild(t);return;}
   const p=document.createElement('p');let h=mkm(b.innerHTML);const m=tx.match(/^\s*([^:：*\n]{1,12})\s*[:：]\s*/);
-  if(r==1&&m){const n=nm(m[1].trim());h=h.replace(/^\s*[^:：]{1,12}[:：]\s*/,'');p.className='bs-d';p.innerHTML=`<b class="bs-nm">${esc(n)}</b>`;const s2=document.createElement('span');s2.innerHTML=h.replace(/\*([^*]+)\*/g,'<em class="bs-a">$1</em>');p.appendChild(s2);}
-  else if(/^\s*\*[^*]+\*\s*$/.test(tx)){p.className='bs-n';p.textContent=tx.trim().slice(1,-1);}
+  if(pd&&!m&&!/^\s*\*/.test(tx)){const sp=pd.querySelector(':scope>span');if(sp){sp.innerHTML=h.replace(/\*([^*]+)\*/g,'<em class="bs-a">$1</em>');return;}}
+  if((r==1||mode()=='rec')&&m){const n=nm(m[1].trim());h=h.replace(/^\s*[^:：]{1,12}[:：]\s*/,'');p.className='bs-d';p.innerHTML=(mode()=='rec'?`<i class="bs-ini">${esc(n.charAt(0))}</i>`:'')+`<b class="bs-nm">${esc(n)}</b>`;const s2=document.createElement('span');s2.innerHTML=h.replace(/\*([^*]+)\*/g,'<em class="bs-a">$1</em>');p.appendChild(s2);if(!s2.textContent.trim())pendD=p;}
+  else if(/^\s*\*[^*]+\*\s*$/.test(tx)){p.className='bs-n';p.innerHTML=h.replace(/^(\s|<[^>]+>)*\*/,m0=>m0.replace('*','')).replace(/\*((\s|<[^>]+>)*)$/,'$1');}
   else{p.innerHTML=h.replace(/\*([^*]+)\*/g,'<em class="bs-a">$1</em>');if(r==0&&typeof redQuotes=='function'){try{redQuotes(p);}catch(e){}}}
   body.appendChild(p);});
  if(m=='term'){const ROM={'미나진':'MINAJIN','바이퍼':'VIPER','로잘리':'ROSALIE','도노반':'DONOVAN'},seen=[];root.querySelectorAll('.bs-nm').forEach(n=>{const k=n.textContent;if(!seen.includes(k))seen.push(k);n.textContent=ROM[k]||k;n.classList.add('sp'+(seen.indexOf(k)%2));});
@@ -3129,7 +3150,7 @@ let busy=0;function swap(){const sp=mode()=='folk'&&cfg().sp;if(!sp&&card.style.
  if(busy||!mode())return;const o=card.firstElementChild;if(o&&o.classList.contains('bs-root'))return;busy=1;try{const r=build();if(sp){card.style.width='720px';r.style.width='720px';}card.replaceChildren(r);if(sp)spreadFit(r);}finally{busy=0;}}
 new MutationObserver(swap).observe(card,{childList:true});
 function chips(){const m=mode(),el=document.getElementById('bsCh');if(!el)return;const C=cfg();
- el.innerHTML=(room()==1?'<button type="button" data-md="1" class="md">🩸 혈액팩 (MEDEVAC)</button>':'')+[['','끄기 (지금 스킨)'],['light','화이트'],['dark','블랙'],['custom','🎨 직접 색'],['term','⌨ 터미널'],['folk','📖 folklore 책'],['dict','📚 사전']].map(a=>`<button type="button" data-bs="${a[0]}" class="${m==a[0]?'on':''}">${a[1]}</button>`).join('')
+ el.innerHTML=(room()==1?'<button type="button" data-md="1" class="md">🩸 혈액팩 (MEDEVAC)</button>':'')+[['','끄기 (지금 스킨)'],['light','화이트'],['dark','블랙'],['custom','🎨 직접 색'],['term','⌨ 터미널'],['folk','📖 folklore 책'],['dict','📚 사전'],['rec','✚ 진료 대화 기록지']].map(a=>`<button type="button" data-bs="${a[0]}" class="${m==a[0]?'on':''}">${a[1]}</button>`).join('')
  +(m?'<div class="bs-sub"><small>보이기</small>'+SHOW.map(([k,t])=>`<button type="button" data-bsv="${k}" class="${C[k]?'on':''}">${C[k]?'✓ ':''}${t}</button>`).join('')+'</div>':'')
  +(m=='folk'?'<div class="bs-sub"><small>책</small>'+[['sp','펼친 두 쪽'],['eng','삽화 느낌 (옛 판화)'],['fi','본문 기울임'],['bl','핏자국']].map(([k,t])=>{const on=(k=='eng'||k=='fi')?C[k]!==0:!!C[k];return `<button type="button" data-bso="${k}" class="${on?'on':''}">${on?'✓ ':''}${t}</button>`;}).join('')+'</div><div class="bs-sub"><small>제목 밑 장식</small>'+ORNL.map(([k,t])=>`<button type="button" class="bs-o ${(C.orn||'vine')==k?'on':''}" data-bsorn="${k}">${k=='off'||k=='my'?'':ornSvg(k,'o')}${k=='my'&&C.oimg?`<img src="${C.oimg}" style="height:14px">`:''}${t}</button>`).join('')+'<input type="file" accept="image/*" id="bsOrnF" hidden></div>':'')
  +(m=='dict'?'<div class="bs-sub"><small>사전 모양</small>'+[['a','love (굵게)'],['b','Ethereal (부드럽게)'],['c','read: (빽빽하게)']].map(([k,t])=>`<button type="button" data-bsdv="${k}" class="${(C.dv||'a')==k?'on':''}">${t}</button>`).join('')+[['w','흰 바탕'],['c','크림'],['k','검정']].map(([k,t])=>`<button type="button" data-bsdb="${k}" class="${(C.db||'w')==k?'on':''}">${t}</button>`).join('')+`<button type="button" data-bso="dn" class="${C.dn?'on':''}">${C.dn?'✓ ':''}뜻에 번호</button></div><div class="bs-sub"><small>발음 · 품사 (여기에 쓰면 카드에 바로 나와요)</small><label class="as-in" style="width:100%"><input data-bszf="bsPron${room()}" placeholder="발음 예: s‿aɣaˈpo" value="${(zf('bsPron'+room(),'')||'').replace(/"/g,'&quot;')}"></label><label class="as-in" style="width:100%"><input data-bszf="bsPos${room()}" placeholder="품사 예: phr. / noun / v." value="${(zf('bsPos'+room(),'')||'').replace(/"/g,'&quot;')}"></label><small>제목 = 단어 (제목이 비면 본문 첫 줄) · 나머지 본문 = 뜻</small></div>`:'')
