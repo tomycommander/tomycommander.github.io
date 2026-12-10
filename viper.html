@@ -1810,9 +1810,13 @@ const curBlocks=()=>PAGES?(PAGES[PGI]||[]):[...ed.children].filter(b=>!b.classLi
 
 /* 성경: 줄 끝 (괄호 번역) → 아래에 = 번역줄로 따로 */
 /* 대사 끝 (번역) → 밑에 번역 줄로 */
-function trSplit(list,loose){const out=[];list.forEach(b=>{if(b.tagName=='DIV'&&!b.classList.contains('pic')&&!b.classList.contains('pgcut')){const tx=b.textContent.replace(/ /g,' ').trim();
+function cutTail(c){const full=c.textContent,mm=full.match(/\s*[(（][^()（）]{1,400}[)）][\s ]*$/);if(!mm)return;const st=mm.index;
+ const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT);let pos=0,n,first=true;const kill=[];
+ while(n=w.nextNode()){const L=n.nodeValue.length;if(pos+L>st){if(pos>=st)kill.push(n);else n.nodeValue=n.nodeValue.slice(0,st-pos);}pos+=L;}
+ kill.forEach(x=>x.remove());c.querySelectorAll('br').forEach(br=>{if(!br.nextSibling)br.remove();});}
+function trSplit(list,loose){const out=[];if(loose){const L2=[];list.forEach(b=>{if(b.tagName=='DIV'&&!b.classList.contains('pic')&&b.querySelector('br')&&/<br[^>]*>\s*\S/.test(b.innerHTML)){b.innerHTML.split(/<br[^>]*>/).forEach(h=>{if(!h.replace(/<[^>]*>|&nbsp;/g,'').trim())return;const d=document.createElement('div');d.innerHTML=h;L2.push(d);});}else L2.push(b);});list=L2;}list.forEach(b=>{if(b.tagName=='DIV'&&!b.classList.contains('pic')&&!b.classList.contains('pgcut')){const tx=b.textContent.replace(/ /g,' ').trim();
   const dl=loose||/[|｜]/.test(tx)||/^[^:：*\n]{1,12}[:：]/.test(tx);const m=tx.match(loose?/^([\s\S]*?\S)\s*[(（]([^()（）]{1,400})[)）]\s*$/:/^([\s\S]*?["”」』'’])\s*[(（]([^()（）]{1,200})[)）]\s*$/);
-  if(dl&&m&&m[1].replace(/^[(（][^)）]*[)）]/,'').trim()){const c=b.cloneNode(true);c.innerHTML=c.innerHTML.replace(/\s*[(（]([^()（）<>]{1,400})[)）]\s*(<br\s*\/?>)?\s*$/,'');if(c.textContent.trim()!==tx){const t=document.createElement('div');t.dataset.tr='1';t.textContent='='+m[2].trim();out.push(c,t);return;}}}
+  if(dl&&m&&m[1].replace(/^[(（][^)）]*[)）]/,'').trim()){const c=b.cloneNode(true);cutTail(c);if(c.textContent.trim()!==tx){const t=document.createElement('div');t.dataset.tr='1';t.textContent='='+m[2].trim();out.push(c,t);return;}}}
  out.push(b);});return out;}
 function bibleSplit(list){const out=[];
  list.forEach(blk=>{if(blk.classList.contains('pic')||blk.tagName=='BLOCKQUOTE'){out.push(blk);return;}
