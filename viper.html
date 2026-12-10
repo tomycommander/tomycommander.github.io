@@ -97,7 +97,7 @@ button:focus-visible{outline:2px solid #777;outline-offset:1px}
 .bible .bp-gap{height:calc(var(--fs,15px)*.55)}
 .bible p.bp-dl{text-align:left;margin:0 0 4px}
 .bible p.bp-dl+p.bp-tr{margin-top:0}
-.article-content p.ztr{font-size:.82em;opacity:.62;margin-top:-.5em!important}.bs-body p.bs-tr{font-size:.84em;opacity:.6;margin-top:-.7em!important}
+.article-content p.ztr{font-size:.82em;opacity:.62;margin-top:-.5em!important}.bs-body p.bs-tr{font-size:.84em;opacity:.6;margin-top:-.7em!important}.bs-dict .bs-body p.bs-tr{margin-top:-.35em!important;margin-bottom:.7em}
 .bible p.bp-tr{text-align:left}
 .bp-rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:10.5px var(--hf);letter-spacing:.12em;color:var(--sub);padding-bottom:4px;border-bottom:.8px solid var(--ink);box-shadow:0 2px 0 var(--pg),0 2.8px 0 var(--ink)}
 .bp-rh span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
@@ -1810,9 +1810,9 @@ const curBlocks=()=>PAGES?(PAGES[PGI]||[]):[...ed.children].filter(b=>!b.classLi
 
 /* 성경: 줄 끝 (괄호 번역) → 아래에 = 번역줄로 따로 */
 /* 대사 끝 (번역) → 밑에 번역 줄로 */
-function trSplit(list){const out=[];list.forEach(b=>{if(b.tagName=='DIV'&&!b.classList.contains('pic')&&!b.classList.contains('pgcut')){const tx=b.textContent.replace(/ /g,' ').trim();
-  const dl=/[|｜]/.test(tx)||/^[^:：*\n]{1,12}[:：]/.test(tx);const m=tx.match(/^([\s\S]*?["”」』'’])\s*[(（]([^()（）]{1,200})[)）]\s*$/);
-  if(dl&&m&&m[1].replace(/^[(（][^)）]*[)）]/,'').trim()){const c=b.cloneNode(true);c.innerHTML=c.innerHTML.replace(/\s*[(（]([^()（）<>]{1,200})[)）]\s*(<br\s*\/?>)?\s*$/,'');if(c.textContent.trim()!==tx){const t=document.createElement('div');t.dataset.tr='1';t.textContent='='+m[2].trim();out.push(c,t);return;}}}
+function trSplit(list,loose){const out=[];list.forEach(b=>{if(b.tagName=='DIV'&&!b.classList.contains('pic')&&!b.classList.contains('pgcut')){const tx=b.textContent.replace(/ /g,' ').trim();
+  const dl=loose||/[|｜]/.test(tx)||/^[^:：*\n]{1,12}[:：]/.test(tx);const m=tx.match(loose?/^([\s\S]*?\S)\s*[(（]([^()（）]{1,400})[)）]\s*$/:/^([\s\S]*?["”」』'’])\s*[(（]([^()（）]{1,200})[)）]\s*$/);
+  if(dl&&m&&m[1].replace(/^[(（][^)）]*[)）]/,'').trim()){const c=b.cloneNode(true);c.innerHTML=c.innerHTML.replace(/\s*[(（]([^()（）<>]{1,400})[)）]\s*(<br\s*\/?>)?\s*$/,'');if(c.textContent.trim()!==tx){const t=document.createElement('div');t.dataset.tr='1';t.textContent='='+m[2].trim();out.push(c,t);return;}}}
  out.push(b);});return out;}
 function bibleSplit(list){const out=[];
  list.forEach(blk=>{if(blk.classList.contains('pic')||blk.tagName=='BLOCKQUOTE'){out.push(blk);return;}
@@ -3050,7 +3050,7 @@ function build(){const r=room(),dk=mode()=='dark',d=new Date(),dt=d.getFullYear(
   const hd=document.createElement('div');hd.className='bs-tcmd';hd.innerHTML=pr+'cat '+esc(f)+'.txt';root.insertBefore(hd,root.firstChild);
   const ft=root.querySelector('.bs-ft');const tail=document.createElement('div');tail.className='bs-tend';tail.innerHTML=(r?'<div class="bs-vit">HR 128 ♥ <svg viewBox="0 0 60 12"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0,7 14,7 17,5 20,7 24,7 26,1 28,11 30,7 40,7 44,5 47,7 60,7"/></svg> · SpO₂ 98% · NIBP 120/80 · STATUS: LOVE SICK</div>':'')+pr+'<span class="cur">▌</span>';root.appendChild(tail);if(ft)ft.insertAdjacentHTML('afterbegin','');}
  const body=root.querySelector('.bs-body'),nm=ab();
- (window.trSplit?trSplit([...edx.children]):[...edx.children]).forEach(b=>{
+ (window.trSplit?trSplit([...edx.children],m=='dict'):[...edx.children]).forEach(b=>{
   if(b.classList.contains('pic')){const im=b.querySelector('img');if(!im)return;const f=document.createElement('figure');f.className='bs-fig';f.style.width=Math.min(100,+(b.dataset.w||100))+'%';const c=document.createElement('img');c.src=im.src;c.alt='';f.appendChild(c);
    if(b.dataset.asc&&b.dataset.where){f.dataset.where=b.dataset.where;f.dataset.wpos=b.dataset.wpos||'';f.dataset.cap=b.dataset.cap||'';f.dataset.bgo=b.dataset.bgo||'';}f.dataset.fix=b.dataset.fix||(b.dataset.asc?'auto':'');body.appendChild(f);return;}
   if(b.tagName=='BLOCKQUOTE'){const q=document.createElement('blockquote');q.className='bs-q';q.innerHTML=b.innerHTML;body.appendChild(q);return;}
@@ -3081,7 +3081,7 @@ function decor(root,m,C,r){const t=root.querySelector('.bs-t');decorTF(t,C);
   if(ft){const last=ft.querySelector('span:last-child[data-z^=bsNo]');if(last){last.textContent=zf('bsNo'+r,String(no)).replace(/^No\.\s*0*/,'')||String(no);if(C.sp)last.insertAdjacentHTML('beforebegin',`<span class="bs-pg2">${no}</span>`),last.textContent=String(no+1),last.removeAttribute('contenteditable');}}
   if(C.bl){const b1=document.createElement('div');b1.className='bs-blood';b1.style.cssText='right:6%;top:46%;transform:scale(.8) rotate(20deg)';b1.innerHTML=blood(11+r);root.appendChild(b1);const b2=document.createElement('div');b2.className='bs-blood';b2.style.cssText='left:38%;bottom:16%;transform:scale(.45)';b2.innerHTML=blood(29);root.appendChild(b2);}}
  if(m=='dict'){const hr=root.querySelector('.bs-hr');if(hr)hr.remove();let t=root.querySelector('.bs-t');const realT=(document.getElementById('ttl').textContent||'').trim();
-  if(!t||!realT){const fp=root.querySelector('.bs-body>p');if(fp){if(!t){t=document.createElement('h1');t.className='bs-t';const inf=root.querySelector('.bs-info');if(inf)inf.after(t);else root.prepend(t);}t.textContent=fp.textContent.trim();fp.remove();decorTF(t,C);}}
+  if(!t||!realT){const fp=root.querySelector('.bs-body>p:not(.bs-tr)');if(fp){if(!t){t=document.createElement('h1');t.className='bs-t';const inf=root.querySelector('.bs-info');if(inf)inf.after(t);else root.prepend(t);}t.textContent=fp.textContent.trim();fp.remove();decorTF(t,C);}}
   if(t&&!realT&&!root.querySelector('.bs-body>p')){}const dv=C.dv||'a',pr=esc(zf('bsPron'+r,dv=='b'?'i\'θɪəriəl':dv=='c'?'rēd':'luv')),ps=esc(zf('bsPos'+r,dv=='c'?'v.':dv=='b'?'adjective':'noun'));
   const P=`<span data-z="bsPron${r}" contenteditable="true">${pr}</span>`,Q=`<span data-z="bsPos${r}" contenteditable="true">${ps}</span>`;
   const line=dv=='a'?`[${P}] ${Q}`:dv=='b'?`/${P}/ <i>${Q}</i>`:`: |${P}| - <i>${Q}</i>`;const d=document.createElement('div');d.className='dict-pr';d.innerHTML=line;
