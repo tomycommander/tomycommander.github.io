@@ -612,7 +612,7 @@ html.saving #ed,html.saving #ttl{-webkit-user-select:none!important;user-select:
 .rooms button{height:44px;padding:0 16px;font:italic 16px "Cormorant Garamond","Nanum Myeongjo",serif;color:var(--mu);letter-spacing:.04em}
 .rooms button i{font-style:normal;color:#8a1c1c;margin-right:4px}
 .rooms button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -2px 0 #fff}
-html[data-room="1"] .only-s,html:not([data-room="1"]) .only-z{display:none!important}
+html[data-room="1"] html[data-room="1"] .only-s,html:not([data-room="1"]) .only-z{display:none!important}
 
 /* ===== 絶対常数 병원 방 — 러브 병동 스킨 ===== */
 html[data-room="1"]{color-scheme:light;--fg:#4a3b40;--ln:#f2bcc5;--mu:#b08a93}
@@ -858,6 +858,7 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
 .bp-body.cols2 .bp-fig{break-inside:avoid;margin:6px 0 10px}
 .bp-body.cols2 .bp-fig.span{column-span:all;margin:10px auto 14px}
 .bp-body.cols2 .bp-mid{break-inside:avoid}
+.article-content.zcols2{column-count:2;column-gap:20px;column-rule:1px dashed color-mix(in srgb,currentColor 22%,transparent);column-fill:balance}.article-content.zcols2>*{break-inside:avoid}.article-content.zcols2 figure.span{column-span:all}
 .bp-body .bp-end{column-span:all}
 .bp-head{margin:14px 0 6px;padding:3px;border:.6px solid var(--ink)}
 .bp-head img{display:block;width:100%;height:auto}
@@ -1022,7 +1023,7 @@ html[data-room="1"] .fitn{color:#d22f3c!important}
 .tgrp{display:flex;gap:4px;padding:6px 0 0}.tgrp button{flex:1;height:34px;border:1px solid #444;font-size:13px;white-space:nowrap}.tgrp button[aria-pressed=true]{background:var(--fg);color:#000;border-color:var(--fg);font-weight:700}
 #tools>[data-tg]{display:none}#tools>.sep{display:none}
 html[data-tg=t] #tools>[data-tg=t],html[data-tg=p] #tools>[data-tg=p],html[data-tg=i] #tools>[data-tg=i],html[data-tg=e] #tools>[data-tg=e]{display:flex}
-html[data-room="1"] #tools>.only-s,html:not([data-room="1"]) #tools>.only-z{display:none!important}
+html[data-room="1"] #tools>html[data-room="1"] .only-s,html:not([data-room="1"]) #tools>.only-z{display:none!important}
 .dtabs2{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}.dtabs2::-webkit-scrollbar{display:none}
 .dtabs2 button{flex:1 0 auto;height:36px;padding:0 12px;border:1px solid var(--ln);font:600 13.5px "Pretendard","Noto Sans KR",sans-serif;white-space:nowrap}
 .dtabs2 button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
@@ -1219,12 +1220,15 @@ html[data-room="1"] .kmi button[data-my],html[data-room="1"] .kmi .kx,html[data-
 .bs-folk.spread .bs-body{column-count:2;column-gap:56px;column-fill:auto}.bs-folk.spread .bs-ft{margin-top:8px;padding-top:0}.bs-folk.spread{padding:30px 34px 16px!important}
 .bs-folk.spread .bs-t{font-size:28px;margin-top:0}.bs-folk.spread .bs-fig{break-inside:avoid}
 .bs-folk.spread .bs-ft{justify-content:space-around}.bs-folk.spread .bs-ft span:first-child{position:static;order:3;display:none}
+.bs-folk .bs-rh{font-variant-numeric:lining-nums;display:grid;grid-template-columns:1fr 1fr;column-gap:56px;text-align:center;margin:-8px 0 10px;letter-spacing:.14em;font-size:10.5px}.bs-folk .bs-rh span{display:block;text-align:center}
 .bs-pg2{font:italic 13px "IM Fell English",serif}
 .bs-hl{background:linear-gradient(100deg,transparent .4em,var(--hl,#f2a5b8) .5em,var(--hl,#f2a5b8) calc(100% - .4em),transparent calc(100% - .3em));color:inherit;padding:.05em .5em;margin:0 -.4em;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:2px 8px 3px 10px;mix-blend-mode:multiply}
 .bs-ring{position:relative;display:inline;padding:0 .15em}.bs-ring::after{content:"";position:absolute;left:-.55em;right:-.55em;top:-.45em;bottom:-.45em;border:1.4px solid currentColor;border-radius:50%;transform:rotate(-2.5deg);pointer-events:none;opacity:.85}
 .bs-folk.spread .bs-tape{max-width:88%;font-size:18px!important}.bs-tape{width:fit-content;float:right;clear:right;max-width:62%;margin:.3em -.4em .6em .9em;padding:.28em .75em .2em;background:rgba(228,224,214,.92);font:21px/1.05 "Reenie Beanie","Nanum Pen Script",cursive!important;font-style:normal!important;color:#151515;transform:rotate(-3.5deg);box-shadow:0 1px 3px rgba(0,0,0,.18);text-align:left;text-indent:0;position:relative;z-index:1}
 .bs-tape.l{float:left;clear:left;margin:.3em .9em .6em -.4em;transform:rotate(3deg)}
 .bs-blood{position:absolute;pointer-events:none;width:120px;height:120px;color:#9e0d18;opacity:.88}
+/* 2단 (기본 스킨) */
+.bs-cols2 .bs-body{column-count:2;column-gap:28px;column-rule:1px solid color-mix(in srgb,currentColor 14%,transparent)}.bs-cols2 .bs-fig{break-inside:avoid}
 /* ===== 사전 스킨 ===== */
 .bs-dict{background:var(--dbg,#fff)!important;color:var(--dfg,#111)!important;padding:16% 12% 12%!important;font:17px/1.55 "Libre Caslon Text","Nanum Myeongjo",serif!important;display:flex;flex-direction:column;justify-content:center}
 .bs-dict .bs-hr{display:none}.bs-dict .bs-info{opacity:.45;margin-bottom:14px}
@@ -1359,7 +1363,7 @@ span.kao{white-space:nowrap}
     <div class="row only-z"><b>로그</b><div class="chips" data-g="lg"></div></div>
     <div class="row only-z"><b>진료 정보</b><div class="chips" data-g="zinfo"></div></div>
     <div class="row only-z"><b>차트 장식<br><small>MEDICAL CHART·반창고·面会謝絶</small></b><div class="chips" data-g="zdeco"></div></div>
-    <div class="row only-s" id="colsRow"><b>단</b><div class="chips" data-g="cols"></div></div>
+    <div class="row" id="colsRow"><b>단</b><div class="chips" data-g="cols"></div></div>
    </section>
    <section class="dk" data-t="code">
     <div class="hxbox" id="hxBox">
@@ -2016,7 +2020,7 @@ function buildLove(){
  const out=el('div','out-love'),art=el('article','zcard zchart');
  art.innerHTML=`<svg class="stk stk-tape" viewBox="0 0 120 40" aria-hidden="true"><rect x="1" y="1" width="118" height="38" rx="19" fill="#f6dcb5" stroke="#d9b383" stroke-width="1.5"/><rect x="40" y="6" width="40" height="28" rx="5" fill="#ecc28f"/><g fill="#fff" opacity=".85"><circle cx="12" cy="14" r="1.6"/><circle cx="20" cy="14" r="1.6"/><circle cx="28" cy="14" r="1.6"/><circle cx="16" cy="22" r="1.6"/><circle cx="24" cy="22" r="1.6"/><circle cx="32" cy="22" r="1.6"/><circle cx="12" cy="30" r="1.6"/><circle cx="20" cy="30" r="1.6"/><circle cx="28" cy="30" r="1.6"/><circle cx="92" cy="14" r="1.6"/><circle cx="100" cy="14" r="1.6"/><circle cx="108" cy="14" r="1.6"/><circle cx="88" cy="22" r="1.6"/><circle cx="96" cy="22" r="1.6"/><circle cx="104" cy="22" r="1.6"/><circle cx="92" cy="30" r="1.6"/><circle cx="100" cy="30" r="1.6"/><circle cx="108" cy="30" r="1.6"/></g><g fill="#d9a46b"><circle cx="48" cy="13" r="1.5"/><circle cx="56" cy="13" r="1.5"/><circle cx="64" cy="13" r="1.5"/><circle cx="72" cy="13" r="1.5"/><circle cx="52" cy="20" r="1.5"/><circle cx="60" cy="20" r="1.5"/><circle cx="68" cy="20" r="1.5"/><circle cx="48" cy="27" r="1.5"/><circle cx="56" cy="27" r="1.5"/><circle cx="64" cy="27" r="1.5"/><circle cx="72" cy="27" r="1.5"/></g></svg><div class="h2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#d22f3c"/></svg><span data-z="h2"></span></div><span class="stamp" data-z="stamp"></span>
   <dl class="rec"><dt data-z="r1l"></dt><dd class="t" data-z="title"></dd><dt data-z="r2l"></dt><dd data-z="r2v"></dd><dt data-z="r3l"></dt><dd data-z="r3v"></dd></dl>`;
- const ac=el('div','article-content');ac.style.zoom=((S.fs1||15)/15).toFixed(3);ac.style.fontFamily=zstack(CUTE[S.zf||0][1]);
+ const ac=el('div','article-content'+(S.cols1==2&&!isChat()?' zcols2':''));ac.style.zoom=((S.fs1||15)/15).toFixed(3);ac.style.fontFamily=zstack(CUTE[S.zf||0][1]);
  curBlocks().forEach(blk=>{if(blk.classList.contains('pic')){const im=blk.querySelector('img');if(im&&blk.dataset.fr){ac.appendChild(wardFrame(blk,im));return;}if(im){const f=el('figure','imageblock'),sp=el('span'),c=el('img');c.src=im.src;c.alt='';sp.appendChild(c);f.appendChild(sp);picLook(f,blk,c);if(blk.dataset.asc&&blk.dataset.where)f.dataset.where=blk.dataset.where,f.dataset.wpos=blk.dataset.wpos||'',f.dataset.cap=blk.dataset.cap||'',f.dataset.bgo=blk.dataset.bgo||'';f.dataset.fix=blk.dataset.fix||(blk.dataset.asc?'auto':'');ac.appendChild(f);}return;}
   if(!blk.textContent.trim())return;const p=el(blk.tagName=='BLOCKQUOTE'?'blockquote':'p');p.innerHTML=blk.innerHTML;if(blk.classList.contains('zq'))p.classList.add('zq');ac.appendChild(p);});
  if(n)ac.classList.add('th'+n);
@@ -2148,6 +2152,7 @@ function drawBar(){if(typeof applyBg=='function'){applyBg();drawBg();}const r=S.
   put('head',`<label class="chip">${HEADIMG.src?'그림 바꾸기':'그림 넣기'}<input type="file" id="hdF" accept="image/*" hidden></label>${HEADIMG.src?`<button type="button" class="chip ${S.hdEng?'on':''}" data-hd="eng">판화 느낌</button><button type="button" class="chip" data-hd="del">빼기</button>`:''}`);
   $('colsRow').style.display=S.chat0?'none':'';}
  else{put('skin',c(LPAPERS,'lp',a=>`<i style="background:${a[2]}"></i>${a[0]}`));put('lg',c(LOGS,'lg',a=>a[0]));put('zdeco',c([['보이기'],['빼기']],'zdeco',a=>a[0],S.zdeco?1:0));put('zinfo',c([['보이기'],['빼기']],'zinfo',a=>a[0],S.zinfo?1:0));
+  put('cols',c([['1단'],['2단']],'colsI',a=>a[0],S.cols1==2?1:0));$('colsRow').style.display='';
   put('zf',c(CUTE,'zf',a=>`<span style='font-family:${zstack(a[1])}'>${a[0].replace(' (프리텐다드)','').replace(' (DotGothic16)','')}</span>`));}
  put('chaton',c([['끄기'],['켜기']],'chaton',a=>a[0],isChat()?1:0));put('cs',c(CHATS,'cs',a=>a[0]));put('cav',c([['스킨대로'],['넣기'],['빼기']],'cav',a=>a[0]));
  {const k=PGK();put('pm',c([['안 나눔'],['직접 ✂'],['자동']],'pm'+r,a=>a[0],k.m));put('pno',c([['없음'],['있음']],'pno'+r,a=>a[0],k.no?1:0));
@@ -2168,7 +2173,7 @@ $('deck').addEventListener('click',e=>{
  if(b.dataset.st=='v'){S.vs0=Math.max(60,Math.min(200,(S.vs0||100)+(+b.dataset.d)*5));render();store();return;}
  if(b.dataset.st=='ini'){S.ini=Math.max(30,Math.min(140,(+S.ini||54)+(+b.dataset.d)*6));render();store();return;}
  if(b.dataset.hd){if(b.dataset.hd=='eng'){S.hdEng=!S.hdEng;if(S.hdEng)engrave(HEADIMG.src);}else{HEADIMG.src='';try{localStorage.removeItem('excerpt-head');}catch(x){}}render();store();return;}
- if(k=='colsI'){S.cols=i?2:1;}else if(k=='chaton'){if(S.e==0)S.chat0=i;else{if(i){if(LOGS[S.lg][1]!=6)S.lgPrev=S.lg;S.lg=4;}else S.lg=S.lgPrev&&S.lgPrev!=4?S.lgPrev:0;}}else if(k=='cs'||k=='cav'){S[k]=i;if(i!=null&&k=='cs'){if(S.e==0)S.chat0=1;else if(LOGS[S.lg][1]!=6){S.lgPrev=S.lg;S.lg=4;}}}else if(k=='hxc'){HX().c=i;}else if(k=='hxon'){hxOn(i);}else if(k=='inim'){if(i==3){if((S.inis||0)!=6)S.inisPrev=S.inis||0;S.inis=6;}else{S.inim=i;if(S.inis==6)S.inis=S.inisPrev!=null&&S.inisPrev!=6?S.inisPrev:0;}}else if(k=='zinfo'){S.zinfo=i;}else if(k=='zdeco'){S.zdeco=i;}else if(k=='ornon'){S.ornOff=i;}else if(k=='rhm'){S.rhMode=i;}else if(k=='fton'){S.ftOff=i;}else S[k]=i;
+ if(k=='colsI'){if(S.e==1)S.cols1=i?2:1;else S.cols=i?2:1;}else if(k=='chaton'){if(S.e==0)S.chat0=i;else{if(i){if(LOGS[S.lg][1]!=6)S.lgPrev=S.lg;S.lg=4;}else S.lg=S.lgPrev&&S.lgPrev!=4?S.lgPrev:0;}}else if(k=='cs'||k=='cav'){S[k]=i;if(i!=null&&k=='cs'){if(S.e==0)S.chat0=1;else if(LOGS[S.lg][1]!=6){S.lgPrev=S.lg;S.lg=4;}}}else if(k=='hxc'){HX().c=i;}else if(k=='hxon'){hxOn(i);}else if(k=='inim'){if(i==3){if((S.inis||0)!=6)S.inisPrev=S.inis||0;S.inis=6;}else{S.inim=i;if(S.inis==6)S.inis=S.inisPrev!=null&&S.inisPrev!=6?S.inisPrev:0;}}else if(k=='zinfo'){S.zinfo=i;}else if(k=='zdeco'){S.zdeco=i;}else if(k=='ornon'){S.ornOff=i;}else if(k=='rhm'){S.rhMode=i;}else if(k=='fton'){S.ftOff=i;}else S[k]=i;
  render();store();});
 /* HTML 코드 테두리 */
 $('deck').addEventListener('input',e=>{if(e.target.id=='gzR'){setGz(+e.target.value);return;}if(e.target.id=='pnR'){S['pn'+S.e]=+e.target.value;S['pg'+S.e]=0;render();store();return;}const k=e.target.dataset.hx;if(!k)return;HX()[k]=+e.target.value;$('hxO_'+k).textContent=e.target.value;render();store();});
@@ -3018,7 +3023,7 @@ function ab(){let m={};try{const d=JSON.parse(localStorage.getItem('excerpt-dlg'
  return n=>m[n]||(n.length==1&&names.find(x=>x.startsWith(n)))||n;}
 function zf(k,def){const z=(window.S_&&S_().z)||{};return (z&&z[k])||def;}
 function build(){const r=room(),dk=mode()=='dark',d=new Date(),dt=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
- const C=cfg(),m=mode(),root=document.createElement('article');root.className='bs-root bs-r'+r+(m=='term'?' bs-term bs-t-'+(C.tc||'g'):'')+(m=='folk'?' bs-folk'+(C.sp?' spread':'')+(C.eng!==0?' eng':'')+(C.fi===0?' nofi':''):'')+(m=='dict'?' bs-dict dv-'+(C.dv||'a'):'');root.style.setProperty('--hl',C.hl||'#f2a5b8');if(m=='dict'){const db={w:['#ffffff','#111111'],c:['#f6f1e7','#1b160f'],k:['#0b0b0b','#f2f2f2']}[C.db||'w'];root.style.setProperty('--dbg',db[0]);root.style.setProperty('--dfg',db[1]);}const col=m=='term'?({g:['#070d08','#3dff7a','#b6ffcb'],a:['#0d0a04','#ffb43a','#ffe0a8'],w:['#0b0b0b','#e8e8e8','#ffffff']}[C.tc||'g']):m=='dark'?['#000000','#ffffff',r?'#ff6b7a':'#d4a35a']:m=='custom'?[C.bg,C.fg,C.ac]:['#ffffff','#111111',r?'#d22f3c':'#9b1520'];root.style.setProperty('--bg',col[0]);root.style.setProperty('--fg',col[1]);root.style.setProperty('--ac',col[2]);const old=card.firstElementChild;if(old&&old.offsetWidth)root.style.width=old.offsetWidth+'px';
+ const C=cfg(),m=mode(),root=document.createElement('article');root.className='bs-root bs-r'+r+((r==0?S_().cols:S_().cols1)==2&&!(m=='folk'&&C.sp)&&m!='dict'?' bs-cols2':'')+(m=='term'?' bs-term bs-t-'+(C.tc||'g'):'')+(m=='folk'?' bs-folk'+(C.sp?' spread':'')+(C.eng!==0?' eng':'')+(C.fi===0?' nofi':''):'')+(m=='dict'?' bs-dict dv-'+(C.dv||'a'):'');root.style.setProperty('--hl',C.hl||'#f2a5b8');if(m=='dict'){const db={w:['#ffffff','#111111'],c:['#f6f1e7','#1b160f'],k:['#0b0b0b','#f2f2f2']}[C.db||'w'];root.style.setProperty('--dbg',db[0]);root.style.setProperty('--dfg',db[1]);}const col=m=='term'?({g:['#070d08','#3dff7a','#b6ffcb'],a:['#0d0a04','#ffb43a','#ffe0a8'],w:['#0b0b0b','#e8e8e8','#ffffff']}[C.tc||'g']):m=='dark'?['#000000','#ffffff',r?'#ff6b7a':'#d4a35a']:m=='custom'?[C.bg,C.fg,C.ac]:['#ffffff','#111111',r?'#d22f3c':'#9b1520'];root.style.setProperty('--bg',col[0]);root.style.setProperty('--fg',col[1]);root.style.setProperty('--ac',col[2]);const old=card.firstElementChild;if(old&&old.offsetWidth)root.style.width=old.offsetWidth+'px';
  const fx=(t)=>esc(t);
  const inf=[C.c?`<span data-z="bsCat${r}" contenteditable="true">${esc(zf('bsCat'+r,r?'絶対常数':'Sang du Christ'))}</span>`:'',C.d?`<span>${dt}</span>`:''].filter(Boolean).join('<i>·</i>');
  root.innerHTML=(inf?`<div class="bs-info">${inf}</div>`:'')+(C.t?`<h1 class="bs-t">${esc((document.getElementById('ttl').textContent||'').trim()||'제목 없음')}</h1>`:'')+(inf||C.t?'<hr class="bs-hr">':'')+`<div class="bs-body"></div>`+(C.s||C.n?`<div class="bs-ft">${C.s?`<span data-z="bsSign${r}" contenteditable="true">${esc(zf('bsSign'+r,'— minajin'))}</span>`:'<span></span>'}${C.n?`<span data-z="bsNo${r}" contenteditable="true">${esc(zf('bsNo'+r,'No. 01'))}</span>`:''}</div>`:'');
@@ -3047,7 +3052,8 @@ const ORN='<svg class="bs-orn" viewBox="0 0 120 34" aria-hidden="true"><g fill="
 function blood(seed){let s=seed||7;const rn=()=>{s=(s*9301+49297)%233280;return s/233280;};let c='';for(let i=0;i<16;i++){const a=rn()*6.28,d=rn()<.3?rn()*14:14+rn()*44,r=rn()<.25?3+rn()*7:.8+rn()*2.6;c+=`<circle cx="${(60+Math.cos(a)*d).toFixed(1)}" cy="${(60+Math.sin(a)*d).toFixed(1)}" r="${r.toFixed(1)}"/>`;}return `<svg viewBox="0 0 120 120" fill="currentColor">${c}<ellipse cx="60" cy="60" rx="9" ry="7.5"/></svg>`;}
 function decor(root,m,C,r){const tf=TF.find(x=>x[0]==C.tf);const t=root.querySelector('.bs-t');if(t&&tf&&tf[2]){const q=tf[2].match(/^(italic )?(\d+) ([\d.]+)em (.+)$/);if(q){const sp=document.createElement('span');sp.style.cssText=`font-family:${q[4]};font-style:${q[1]?'italic':'normal'};font-weight:${q[2]};font-size:${q[3]}em;letter-spacing:0`;sp.textContent=t.textContent;t.replaceChildren(sp);}}
  if(m=='folk'){const hr=root.querySelector('.bs-hr');if(hr)hr.insertAdjacentHTML('afterend',ORN);else if(t)t.insertAdjacentHTML('afterend',ORN);
-  if(C.sp){const body=root.querySelector('.bs-body');const head=[root.querySelector('.bs-t'),root.querySelector('.bs-hr'),root.querySelector('.bs-orn')].filter(Boolean);head.reverse().forEach(x=>body.prepend(x));}
+  if(C.sp){const inf=root.querySelector('.bs-info');if(inf){const sp=[...inf.querySelectorAll(':scope>span')];inf.classList.add('bs-rh');inf.querySelectorAll(':scope>i').forEach(x=>x.remove());if(sp.length==1)inf.insertAdjacentHTML(sp[0].dataset.z?'beforeend':'afterbegin','<span></span>');}
+   const body=root.querySelector('.bs-body');const head=[root.querySelector('.bs-t'),root.querySelector('.bs-hr'),root.querySelector('.bs-orn')].filter(Boolean);head.reverse().forEach(x=>body.prepend(x));}
   const ft=root.querySelector('.bs-ft');const no=parseInt((zf('bsNo'+r,'')||'').replace(/\D/g,''))||19;
   if(ft){const last=ft.querySelector('span:last-child[data-z^=bsNo]');if(last){last.textContent=zf('bsNo'+r,String(no)).replace(/^No\.\s*0*/,'')||String(no);if(C.sp)last.insertAdjacentHTML('beforebegin',`<span class="bs-pg2">${no}</span>`),last.textContent=String(no+1),last.removeAttribute('contenteditable');}}
   if(C.bl){const b1=document.createElement('div');b1.className='bs-blood';b1.style.cssText='right:6%;top:46%;transform:scale(.8) rotate(20deg)';b1.innerHTML=blood(11+r);root.appendChild(b1);const b2=document.createElement('div');b2.className='bs-blood';b2.style.cssText='left:38%;bottom:16%;transform:scale(.45)';b2.innerHTML=blood(29);root.appendChild(b2);}}
