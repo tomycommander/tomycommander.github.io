@@ -1457,6 +1457,7 @@ span.kao{white-space:nowrap}
     <div class="row only-s"><b>카드 폭</b><div class="chips" data-g="cw"></div></div>
     <p class="tip only-s">넓게 하면 가로로 긴 책장이 돼요. 그만큼 글자는 작아 보이니 아래 <b>전체 크기</b>를 키워 주세요.</p>
     <div class="row"><b>모양</b><div class="chips" data-g="rat"></div></div>
+    <div class="slr"><span>여백</span><input type="range" id="pdR" min="0" max="100" step="5" aria-label="카드 여백"><b id="pdO"></b></div>
     <div class="row"><b>전체 글자<br><small>글 전부</small></b><div class="chips" data-g="gsz"></div></div>
     <div class="slr gzs"><span>전체 크기</span><input type="range" id="gzR" min="8" max="40" step="0.5" aria-label="글 전체 글자 크기"><b id="gzO"></b></div>
     <div class="row only-s"><b>구절 크기</b><div class="chips" data-g="vsz"></div></div>
@@ -2129,6 +2130,7 @@ function fitShape(){const out=card.firstChild,fn=$('fitN');card.style.minHeight=
  page.style.minHeight='';page.style.zoom='';page.style.transform='';page.style.marginBottom='';
  const solo=out.classList.contains('solo'),tg=solo?page:(page.querySelector('.bp-main')||page.querySelector('.article-content')||page);
  tg.style.transform='';tg.style.transformOrigin='';tg.style.width='';tg.style.maxWidth='';tg.style.marginBottom='';tg.style.removeProperty('margin-top');const ctr=tg!==page&&tg.classList.contains('lg3');if(solo){page.style.removeProperty('margin-left');page.style.removeProperty('margin-right');page.style.removeProperty('margin-top');}
+ {const pf=(S['pd'+S.e]??100)/100,els=[out,page,tg].filter((x,i,a)=>a.indexOf(x)==i);els.forEach(x=>['top','right','bottom','left'].forEach(sd=>x.style.removeProperty('padding-'+sd)));if(pf<1){const v=els.map(x=>{const c=getComputedStyle(x);return ['top','right','bottom','left'].map(sd=>parseFloat(c['padding'+sd[0].toUpperCase()+sd.slice(1)])||0);});els.forEach((x,i)=>['top','right','bottom','left'].forEach((sd,j)=>x.style.setProperty('padding-'+sd,(v[i][j]*pf)+'px','important')));}}
  const R=RATS[S.rat][1];if(!R){fn.hidden=true;return;}
  const W=out.offsetWidth,H=Math.round(W*R),cs=getComputedStyle(out),avail=H-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
  out.style.height=H+'px';out.style.overflow='hidden';
@@ -2136,8 +2138,9 @@ function fitShape(){const out=card.firstChild,fn=$('fitN');card.style.minHeight=
  const nat=page.offsetHeight;
  if(nat<=avail+1){if(!solo){page.style.minHeight=avail+'px';if(ctr)tg.style.setProperty('margin-top',Math.max(0,(avail-nat)/2)+'px','important');}else page.style.setProperty('margin-top',((avail-nat)/2)+'px','important');fn.hidden=true;return;}
  const fixed=tg===page?0:nat-tg.offsetHeight,baseW=tg.offsetWidth;
- const hAt=s=>{tg.style.setProperty('width',(baseW/s)+'px','important');tg.style.setProperty('max-width','none','important');return tg.offsetHeight;};
- const fitS=()=>{let lo=.2,hi=1;for(let i=0;i<16;i++){const m=(lo+hi)/2;if(fixed+hAt(m)*m<=avail)lo=m;else hi=m;}return lo;};
+ const hAt=s=>{tg.style.setProperty('width',(baseW/s)+'px','important');tg.style.setProperty('max-width','none','important');return Math.max(tg.offsetHeight,tg.scrollHeight);};
+ const okAt=m=>{const hh=hAt(m);tg.style.transformOrigin='top left';tg.style.setProperty('transform',`scale(${m})`,'important');tg.style.setProperty('margin-bottom',(-(hh*(1-m)))+'px','important');const ok=page.offsetHeight<=avail+1;tg.style.removeProperty('transform');tg.style.removeProperty('margin-bottom');return ok;};
+ const fitS=()=>{let lo=.2,hi=1;for(let i=0;i<16;i++){const m=(lo+hi)/2;if(okAt(m))lo=m;else hi=m;}return lo;};
  const imgs=[...tg.querySelectorAll('img,canvas.ecgc')].filter(x=>!x.closest('.asw-bg,.lg-av,.zhx,.hx-bg,[data-fix="1"]')&&x.offsetHeight>60);imgs.forEach(x=>{x.style.maxHeight='';});
  let lo=fitS(),shrunk=0;const MIN=.74;
  if(lo<MIN&&imgs.length){tg.style.setProperty('width',(baseW/MIN)+'px','important');tg.style.setProperty('max-width','none','important');const h0=imgs.map(x=>x.offsetHeight);let a=0,b=1;
@@ -2146,7 +2149,7 @@ function fitShape(){const out=card.firstChild,fn=$('fitN');card.style.minHeight=
  const s=lo,h=hAt(s);tg.style.transformOrigin=solo?'top left':'top left';tg.style.setProperty('transform',`scale(${s})`,'important');tg.style.setProperty('margin-bottom',(-(h*(1-s)))+'px','important');
  if(solo){const P=out.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);page.style.setProperty('margin-left',((P-baseW)/2)+'px','important');page.style.setProperty('margin-right','0','important');page.style.setProperty('margin-top',Math.max(0,(avail-h*s)/2)+'px','important');}
  if(!solo){if(ctr){page.style.minHeight='';const free=avail-page.offsetHeight;if(free>2)tg.style.setProperty('margin-top',(free/2)+'px','important');}page.style.minHeight=avail+'px';}
- if(page.offsetHeight>avail+2||out.scrollHeight>H+2){out.style.height='';out.style.overflow='';page.style.minHeight='';fn.hidden=false;fn.textContent=`글이 너무 길어서 '${RATS[S.rat][0]}' 모양에 다 안 들어가요 · 잘리지 않게 카드를 늘렸어요 · 장 나누기를 쓰면 모양이 맞춰져요.`;return;}
+ if(page.offsetHeight>avail+2||out.scrollHeight>H+2){const ph=page.offsetHeight,f=avail/ph;if(f>=.3){page.style.transformOrigin='top center';page.style.setProperty('transform',`scale(${f})`,'important');page.style.setProperty('margin-bottom',(-(ph*(1-f)))+'px','important');fn.hidden=false;fn.textContent=`'${RATS[S.rat][0]}' 모양에 맞추려고 카드 전체를 ${Math.round(f*100)}%로 줄였어요 · 장 나누기를 쓰면 더 커져요.`;return;}out.style.height='';out.style.overflow='';page.style.minHeight='';fn.hidden=false;fn.textContent=`글이 너무 길어서 '${RATS[S.rat][0]}' 모양에 다 안 들어가요 · 잘리지 않게 카드를 늘렸어요 · 장 나누기를 쓰면 모양이 맞춰져요.`;return;}
  fn.hidden=false;fn.textContent=shrunk?(s>=.73?`'${RATS[S.rat][0]}' 모양에 맞추려고 사진을 줄였어요 (글자 ${Math.round(s*100)}%).`:`글이 너무 길어서 사진을 줄여도 글자가 ${Math.round(s*100)}%예요 · 장 나누기를 쓰면 글자가 커져요.`):(s<.6&&tg.querySelector('[data-fix="1"]')?`그림 크기를 직접 정해 둬서 글자가 ${Math.round(s*100)}%예요 · 그림을 누르고 크기를 '자동'으로 하거나 장 나누기를 쓰면 글자가 커져요.`:`'${RATS[S.rat][0]}' 모양에 맞추려고 글자를 ${Math.round(s*100)}% 크기로 맞췄어요.`);}
 let SC=1;const vfit=$('vfit');
 function fitCard(){const w=vfit.clientWidth||400;SC=w/(card.offsetWidth||400);card.style.transform=SC===1?'':`scale(${SC})`;vfit.style.height=Math.ceil(card.offsetHeight*SC)+'px';}
@@ -2204,7 +2207,7 @@ function drawBar(){if(typeof applyBg=='function'){applyBg();drawBg();}const r=S.
  put('chaton',c([['끄기'],['켜기']],'chaton',a=>a[0],isChat()?1:0));put('cs',c(CHATS,'cs',a=>a[0]));put('cav',c([['스킨대로'],['넣기'],['빼기']],'cav',a=>a[0]));
  {const k=PGK();put('pm',c([['안 나눔'],['직접 ✂'],['자동']],'pm'+r,a=>a[0],k.m));put('pno',c([['없음'],['있음']],'pno'+r,a=>a[0],k.no?1:0));
   $('pnRow').hidden=k.m!=2;if(document.activeElement!==$('pnR'))$('pnR').value=k.n;$('pnO').textContent=k.n+'줄';}
- put('cw',c(CWS,'cw',a=>a[0],S.cw||0));put('rat',c(RATS,'rat',a=>a[0]));put('gsz',step('g',S['fs'+r]));if(document.activeElement!==$('gzR'))$('gzR').value=S['fs'+r];$('gzO').textContent=S['fs'+r];
+ put('cw',c(CWS,'cw',a=>a[0],S.cw||0));put('rat',c(RATS,'rat',a=>a[0]));put('gsz',step('g',S['fs'+r]));if(document.activeElement!==$('gzR'))$('gzR').value=S['fs'+r];$('gzO').textContent=S['fs'+r];{const pv=S['pd'+r]??100;if(document.activeElement!==$('pdR'))$('pdR').value=pv;$('pdO').textContent=pv+'%';}
  const hx=HX(),on=isHX();put('hxon',c([['끄기'],['켜기']],'hxon',a=>a[0],on?1:0));drawHxLib();
  {put('hxc',c([['어두운 글자'],['밝은 글자']],'hxc',a=>a[0],hx.c||0));['t','b','s'].forEach(k=>{$('hxR_'+k).value=hx[k];$('hxO_'+k).textContent=hx[k];});
   if(document.activeElement!==$('hxT'))$('hxT').value=HXCODE[r]||'';}
@@ -2223,7 +2226,7 @@ $('deck').addEventListener('click',e=>{
  if(k=='colsI'){if(S.e==1)S.cols1=i?2:1;else S.cols=i?2:1;}else if(k=='chaton'){if(S.e==0)S.chat0=i;else{if(i){if(LOGS[S.lg][1]!=6)S.lgPrev=S.lg;S.lg=4;}else S.lg=S.lgPrev&&S.lgPrev!=4?S.lgPrev:0;}}else if(k=='cs'||k=='cav'){S[k]=i;if(i!=null&&k=='cs'){if(S.e==0)S.chat0=1;else if(LOGS[S.lg][1]!=6){S.lgPrev=S.lg;S.lg=4;}}}else if(k=='hxc'){HX().c=i;}else if(k=='hxon'){hxOn(i);}else if(k=='inim'){if(i==3){if((S.inis||0)!=6)S.inisPrev=S.inis||0;S.inis=6;}else{S.inim=i;if(S.inis==6)S.inis=S.inisPrev!=null&&S.inisPrev!=6?S.inisPrev:0;}}else if(k=='zinfo'){S.zinfo=i;}else if(k=='zdeco'){S.zdeco=i;}else if(k=='ornon'){S.ornOff=i;}else if(k=='rhm'){S.rhMode=i;}else if(k=='fton'){S.ftOff=i;}else S[k]=i;
  render();store();});
 /* HTML 코드 테두리 */
-$('deck').addEventListener('input',e=>{if(e.target.id=='gzR'){setGz(+e.target.value);return;}if(e.target.id=='pnR'){S['pn'+S.e]=+e.target.value;S['pg'+S.e]=0;render();store();return;}const k=e.target.dataset.hx;if(!k)return;HX()[k]=+e.target.value;$('hxO_'+k).textContent=e.target.value;render();store();});
+$('deck').addEventListener('input',e=>{if(e.target.id=='gzR'){setGz(+e.target.value);return;}if(e.target.id=='pdR'){S['pd'+S.e]=+e.target.value;$('pdO').textContent=e.target.value+'%';render();store();return;}if(e.target.id=='pnR'){S['pn'+S.e]=+e.target.value;S['pg'+S.e]=0;render();store();return;}const k=e.target.dataset.hx;if(!k)return;HX()[k]=+e.target.value;$('hxO_'+k).textContent=e.target.value;render();store();});
 let hxT;$('hxT').addEventListener('input',e=>{HXCODE[S.e]=e.target.value;clearTimeout(hxT);hxT=setTimeout(()=>{storeHX();if(HXCODE[S.e].trim()&&!isHX())hxOn(1);render();store();},350);});
 
 /* HTML 코드 보관함 */
