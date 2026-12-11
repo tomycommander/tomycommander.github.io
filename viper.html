@@ -717,7 +717,7 @@ html[data-room="1"] body{background:#fbe3ea url("data:image/svg+xml,%3Csvg xmlns
 /* ===== 絶対常数 글 화면 (MEDICAL CHART, 블로그 스킨 그대로) ===== */
 .out-love{--font:"Pretendard","Noto Sans KR",sans-serif;--red:#d22f3c;--dred:#9e1b2a;--pink:#f2a7bf;--pink2:#f7c6d5;--pale:#fde9ef;--ink:#4a3b40;--mute:#a88f97;
  background:#fbe3ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M20 15h4v5h5v4h-5v5h-4v-5h-5v-4h5z' fill='%23fff' opacity='.9'/%3E%3C/svg%3E");padding:34px 16px 22px;color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.7}
-.zcard{position:relative;background:#fff;border-radius:14px;padding:20px 18px;box-shadow:0 3px 0 #f2c4d2}
+.zcard{position:relative;background:#fff;border-radius:14px;padding:20px 18px;box-shadow:none}
 .zcard .h2{display:flex;align-items:center;gap:8px;font:900 12px Arial,sans-serif;letter-spacing:3px;color:var(--red);padding-bottom:10px;margin-bottom:12px;border-bottom:2px dashed var(--pink2)}
 .zcard .h2 svg{flex:none;width:16px;height:16px}
 .zcard .stkr{-webkit-touch-callout:none;position:absolute;pointer-events:none;filter:drop-shadow(0 2px 1px #0000001f)}
@@ -2128,13 +2128,13 @@ function fitShape(){const out=card.firstChild,fn=$('fitN');card.style.minHeight=
  if(!page){fn.hidden=true;return;}
  page.style.minHeight='';page.style.zoom='';page.style.transform='';page.style.marginBottom='';
  const solo=out.classList.contains('solo'),tg=solo?page:(page.querySelector('.bp-main')||page.querySelector('.article-content')||page);
- tg.style.transform='';tg.style.transformOrigin='';tg.style.width='';tg.style.maxWidth='';tg.style.marginBottom='';if(solo){page.style.removeProperty('margin-left');page.style.removeProperty('margin-right');page.style.removeProperty('margin-top');}
+ tg.style.transform='';tg.style.transformOrigin='';tg.style.width='';tg.style.maxWidth='';tg.style.marginBottom='';tg.style.removeProperty('margin-top');const ctr=tg!==page&&tg.classList.contains('lg3');if(solo){page.style.removeProperty('margin-left');page.style.removeProperty('margin-right');page.style.removeProperty('margin-top');}
  const R=RATS[S.rat][1];if(!R){fn.hidden=true;return;}
  const W=out.offsetWidth,H=Math.round(W*R),cs=getComputedStyle(out),avail=H-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
  out.style.height=H+'px';out.style.overflow='hidden';
  
  const nat=page.offsetHeight;
- if(nat<=avail+1){if(!solo)page.style.minHeight=avail+'px';else page.style.setProperty('margin-top',((avail-nat)/2)+'px','important');fn.hidden=true;return;}
+ if(nat<=avail+1){if(!solo){page.style.minHeight=avail+'px';if(ctr)tg.style.setProperty('margin-top',Math.max(0,(avail-nat)/2)+'px','important');}else page.style.setProperty('margin-top',((avail-nat)/2)+'px','important');fn.hidden=true;return;}
  const fixed=tg===page?0:nat-tg.offsetHeight,baseW=tg.offsetWidth;
  const hAt=s=>{tg.style.setProperty('width',(baseW/s)+'px','important');tg.style.setProperty('max-width','none','important');return tg.offsetHeight;};
  const fitS=()=>{let lo=.2,hi=1;for(let i=0;i<16;i++){const m=(lo+hi)/2;if(fixed+hAt(m)*m<=avail)lo=m;else hi=m;}return lo;};
@@ -2145,7 +2145,7 @@ function fitShape(){const out=card.firstChild,fn=$('fitN');card.style.minHeight=
   for(let i=0;i<14;i++){const m=(a+b)/2;setF(m);if(fixed+tg.offsetHeight*MIN<=avail)a=m;else b=m;}setF(a);shrunk=1;lo=fitS();}
  const s=lo,h=hAt(s);tg.style.transformOrigin=solo?'top left':'top left';tg.style.setProperty('transform',`scale(${s})`,'important');tg.style.setProperty('margin-bottom',(-(h*(1-s)))+'px','important');
  if(solo){const P=out.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);page.style.setProperty('margin-left',((P-baseW)/2)+'px','important');page.style.setProperty('margin-right','0','important');page.style.setProperty('margin-top',Math.max(0,(avail-h*s)/2)+'px','important');}
- if(!solo)page.style.minHeight=avail+'px';
+ if(!solo){if(ctr){page.style.minHeight='';const free=avail-page.offsetHeight;if(free>2)tg.style.setProperty('margin-top',(free/2)+'px','important');}page.style.minHeight=avail+'px';}
  if(page.offsetHeight>avail+2||out.scrollHeight>H+2){out.style.height='';out.style.overflow='';page.style.minHeight='';fn.hidden=false;fn.textContent=`글이 너무 길어서 '${RATS[S.rat][0]}' 모양에 다 안 들어가요 · 잘리지 않게 카드를 늘렸어요 · 장 나누기를 쓰면 모양이 맞춰져요.`;return;}
  fn.hidden=false;fn.textContent=shrunk?(s>=.73?`'${RATS[S.rat][0]}' 모양에 맞추려고 사진을 줄였어요 (글자 ${Math.round(s*100)}%).`:`글이 너무 길어서 사진을 줄여도 글자가 ${Math.round(s*100)}%예요 · 장 나누기를 쓰면 글자가 커져요.`):(s<.6&&tg.querySelector('[data-fix="1"]')?`그림 크기를 직접 정해 둬서 글자가 ${Math.round(s*100)}%예요 · 그림을 누르고 크기를 '자동'으로 하거나 장 나누기를 쓰면 글자가 커져요.`:`'${RATS[S.rat][0]}' 모양에 맞추려고 글자를 ${Math.round(s*100)}% 크기로 맞췄어요.`);}
 let SC=1;const vfit=$('vfit');
