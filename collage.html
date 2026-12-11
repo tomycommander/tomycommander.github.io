@@ -70,11 +70,11 @@ textarea{width:100%;min-height:70px;background:#161616;color:#fff;border:1px sol
 </head><body>
 <div class="top"><a href="viper.html" id="back">← 발췌</a><h1>✂ COLLAGE</h1>
 <button type="button" id="undo" aria-label="되돌리기">↶</button><button type="button" id="redo" aria-label="다시">↷</button><button type="button" class="sv" id="saveB">저장</button></div>
-<div id="stageW"><div id="stage"><canvas id="cv"></canvas><div id="sel"><i class="hdel">✕</i><i class="hx">↔</i><i class="hy">↕</i><i class="hrs">↻</i></div><b id="srcH" style="position:absolute;display:none;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #fff;outline:1.5px solid #2d9bff;background:rgba(45,155,255,.25);touch-action:none;cursor:move"></b><div id="hint">아래에서 사진·글자·스티커를 넣어 보세요<br>끌어서 옮기고, 두 손가락으로 키우고 돌려요</div></div></div>
+<div id="stageW"><div id="stage"><canvas id="cv"></canvas><div id="sel"><i class="hdel">✕</i><i class="hx">↔</i><i class="hy">↕</i><i class="hrs">↻</i></div><b id="srcH" style="position:absolute;display:none;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #fff;outline:1.5px solid #2d9bff;background:rgba(45,155,255,.25);touch-action:none;cursor:move"></b><div id="sndTag" style="display:none;position:absolute;left:8px;bottom:8px;z-index:5;background:rgba(0,0,0,.7);color:#fff;font:600 12px/1 system-ui;padding:7px 10px;border-radius:20px;pointer-events:auto;cursor:pointer"></div><div id="hint">아래에서 사진·글자·스티커를 넣어 보세요<br>끌어서 옮기고, 두 손가락으로 키우고 돌려요</div></div></div>
 <div class="bar" id="addBar">
-<button type="button" data-add="img">📷 사진</button><button type="button" data-add="text">Aa 글자</button><button type="button" data-add="frm">▢ 프레임</button><button type="button" data-add="stk">★ 스티커</button><button type="button" data-add="mosaic">▦ 모자이크</button><button type="button" data-add="zoom">🔍 확대 상자</button><button type="button" data-add="tint">▭ 색 상자</button><button type="button" data-add="glitch">≋ 글리치</button><button type="button" data-add="layers">☰ 겹 목록</button><button type="button" data-add="board">⚙ 판</button>
+<button type="button" data-add="img">📷 사진</button><button type="button" data-add="text">Aa 글자</button><button type="button" data-add="frm">▢ 프레임</button><button type="button" data-add="stk">★ 스티커</button><button type="button" data-add="mosaic">▦ 모자이크</button><button type="button" data-add="zoom">🔍 확대 상자</button><button type="button" data-add="tint">▭ 색 상자</button><button type="button" data-add="glitch">≋ 글리치</button><button type="button" data-add="layers">☰ 겹 목록</button><button type="button" id="sndB">🎵 소리</button><button type="button" data-add="board">⚙ 판</button>
 </div>
-<input type="file" id="fileI" accept="image/*" multiple hidden>
+<input type="file" id="fileI" accept="image/*" multiple hidden><input type="file" id="sndI" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.mp4,.mov" hidden><video id="sndV" playsinline preload="metadata" style="display:none"></video>
 <div id="pn"></div>
 <div id="sheet"><div class="in" id="sheetIn"></div></div>
 <div id="toast"></div>
@@ -683,6 +683,45 @@ $('sheet').addEventListener('click',e=>{if(e.target.id=='sheet'){$('sheet').clas
  let d=c.toDataURL('image/png');if(d.length>3.5e6){const k=Math.sqrt(3.5e6/d.length),s=mk(c.width*k,c.height*k);s.getContext('2d').drawImage(c,0,0,s.width,s.height);d=s.toDataURL('image/png');}
  idb.push('viper',d,v.startsWith('stk')?'stk':'pic').then(()=>{toast('발췌로 보냈어요');setTimeout(()=>location.href='viper.html',500);}).catch(()=>toast('보내지 못했어요'));});
 $('saveB').onclick=()=>{const L=L_();sheet(`<h3>저장 · 보내기</h3><button type="button" data-sv="photo">📷 사진에 저장 (바탕 포함)</button><button type="button" data-sv="trans">◌ 바탕 없이 사진에 저장 (투명)</button><button type="button" data-sv="pic">→ 발췌로 보내기 · 글에 넣기</button><button type="button" data-sv="stk">→ 발췌로 보내기 · 스티커 (바탕 없이)</button>${L&&!(L.t=='mosaic'||L.t=='glitch'||L.t=='tint'||L.t=='zoom')?'<button type="button" data-sv="stkone">→ 고른 것만 발췌 스티커로 ('+NM[L.t]+')</button>':''}<button type="button" data-sv="x" style="text-align:center">닫기</button>`);};
+
+/* ---------- 소리 넣기 (음원·동영상 소리 → 소리 있는 영상으로 저장) ---------- */
+let REC=null;const SND={blob:null,name:'',dur:0,st:0,len:0,url:''};const sv_=$('sndV');
+const fmtT=t=>{t=Math.max(0,Math.round(t||0));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0');};
+function sndSet(b,meta){SND.blob=b;SND.name=(meta&&meta.name)||b.name||'소리';SND.st=(meta&&meta.st)||0;SND.len=(meta&&meta.len)||0;if(SND.url)URL.revokeObjectURL(SND.url);SND.url=URL.createObjectURL(b);sv_.src=SND.url;sv_.onloadedmetadata=()=>{SND.dur=isFinite(sv_.duration)?sv_.duration:0;sndTag();};sndTag();}
+function sndTag(){const e=$('sndTag');if(!SND.blob){e.style.display='none';return;}e.style.display='block';e.textContent=`🎵 ${SND.name.slice(0,18)} · ${SND.len?fmtT(SND.len):fmtT(SND.dur-SND.st)}`;}
+function sndSave(){if(SND.blob)idb.set('snd',{b:SND.blob,name:SND.name,st:SND.st,len:SND.len}).catch(()=>toast('소리가 너무 커서 저장은 못 했어요 (지금은 쓸 수 있어요)'));else idb.set('snd',null).catch(()=>{});}
+(async()=>{try{const v=await idb.get('snd');if(v&&v.b)sndSet(v.b,v);}catch(e){}})();
+$('sndI').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;sndSet(f,{name:f.name});sndSave();toast('소리를 넣었어요');setTimeout(sndSheet,300);};
+function sndSheet(){if(REC){sheet(`<h3>🎬 녹화 중…</h3><p style="font-size:22px;font-weight:700;text-align:center" id="recO">…</p><button type="button" data-snd="stop" class="on">■ 여기까지 저장</button>`);return;}if(!SND.blob){$('sndI').click();return;}const d=SND.dur||0;
+ sheet(`<h3>🎵 소리</h3><p style="margin:0 0 10px;font-size:13px;opacity:.75">${SND.name} · 전체 ${fmtT(d)}<br>사진은 소리를 담을 수 없어서, <b>소리 있는 영상</b>으로 저장해요. 길이 제한은 없고, 소리 길이만큼 녹화 시간이 걸려요.</p>
+ <div class="row"><button type="button" data-snd="play">▶ 듣기 / ■ 멈춤</button><button type="button" data-snd="new">🔁 다른 파일로</button></div>
+ <label style="display:block;margin:12px 0 4px;font-size:13px">시작 지점 <b id="sndStO">${fmtT(SND.st)}</b></label><input type="range" id="sndSt" min="0" max="${Math.max(1,Math.floor(d))}" step="1" value="${Math.floor(SND.st)}" style="width:100%">
+ <label style="display:block;margin:12px 0 4px;font-size:13px">길이 <b id="sndLnO">${SND.len?fmtT(SND.len):'끝까지'}</b></label><input type="range" id="sndLn" min="0" max="${Math.max(1,Math.floor(d))}" step="1" value="${Math.floor(SND.len)}" style="width:100%"><small style="opacity:.6">맨 왼쪽 = 끝까지 전부</small>
+ <button type="button" data-snd="rec" class="on" style="margin-top:14px">🎬 소리 있는 영상으로 저장</button><button type="button" data-snd="del">🗑 소리 빼기</button><button type="button" data-sv="x" style="text-align:center">닫기</button>`);}
+$('sndB').onclick=sndSheet;$('sndTag').onclick=sndSheet;
+document.addEventListener('input',e=>{if(e.target.id=='sndSt'){SND.st=+e.target.value;$('sndStO').textContent=fmtT(SND.st);sndTag();}else if(e.target.id=='sndLn'){SND.len=+e.target.value;$('sndLnO').textContent=SND.len?fmtT(SND.len):'끝까지';sndTag();}});
+document.addEventListener('change',e=>{if(e.target.id=='sndSt'||e.target.id=='sndLn')sndSave();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(!b)return;const a=b.dataset.snd;
+ if(a=='play'){if(sv_.paused){sv_.currentTime=SND.st;sv_.muted=false;sv_.play().catch(()=>toast('재생이 안 돼요 — 다른 파일로 해 보세요'));}else sv_.pause();}
+ else if(a=='new'){$('sndI').click();}
+ else if(a=='del'){sv_.pause();SND.blob=null;sv_.removeAttribute('src');sndTag();sndSave();$('sheet').classList.remove('on');toast('소리를 뺐어요');}
+ else if(a=='rec'){sndRec();}
+ else if(a=='stop'&&REC){REC.stop();}});
+async function sndRec(){if(!SND.blob)return;if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('이 브라우저는 영상 저장을 못 해요');return;}
+ sv_.pause();const img=exportCanvas(),k=Math.min(1,1080/Math.max(img.width,img.height)),W=Math.round(img.width*k/2)*2,H=Math.round(img.height*k/2)*2,c=mk(W,H),g=c.getContext('2d');g.drawImage(img,0,0,W,H);
+ const vs=c.captureStream(15),AC=new (window.AudioContext||window.webkitAudioContext)();if(!sv_._src){sv_._src=AC.createMediaElementSource(sv_);sv_._ac=AC;}const ac=sv_._ac;const dst=ac.createMediaStreamDestination();try{sv_._src.disconnect();}catch(x){}sv_._src.connect(dst);
+ const st=new MediaStream([...vs.getVideoTracks(),...dst.stream.getAudioTracks()]);
+ const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+ let mr;try{mr=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:2500000}:{});}catch(x){toast('영상 저장을 시작하지 못했어요');return;}
+ const ch=[];mr.ondataavailable=ev=>{if(ev.data&&ev.data.size)ch.push(ev.data);};REC=mr;
+ const end=SND.len?SND.st+SND.len:(SND.dur||1e9),total=end-SND.st;
+ let tk=setInterval(()=>{g.drawImage(img,0,0,W,H);const t=sv_.currentTime-SND.st,el=$('recO');if(el)el.textContent=`${fmtT(t)} / ${fmtT(total)}`;if(sv_.currentTime>=end-.05||sv_.ended)mr.state!='inactive'&&mr.stop();},200);
+ mr.onstop=()=>{clearInterval(tk);sv_.pause();REC=null;const ty=(mr.mimeType||mt||'video/webm').split(';')[0],ext=ty.includes('mp4')?'mp4':'webm',blob=new Blob(ch,{type:ty});const f=new File([blob],'collage-'+Date.now()+'.'+ext,{type:ty});
+  sheet(`<h3>🎬 영상이 만들어졌어요</h3><video src="${URL.createObjectURL(blob)}" controls playsinline style="width:100%;max-height:50vh;background:#000;border-radius:8px"></video><button type="button" class="on" id="recShare">📤 저장 · 공유하기</button><a id="recDl" download="${f.name}" href="${URL.createObjectURL(blob)}" style="display:block;text-align:center;padding:10px">⬇ 파일로 내려받기 (${ext})</a><button type="button" data-sv="x" style="text-align:center">닫기</button>`);
+  $('recShare').onclick=async()=>{try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else $('recDl').click();}catch(x){}};};
+ sheet(`<h3>🎬 녹화 중…</h3><p style="font-size:13px;opacity:.75">소리 길이만큼 걸려요. 화면을 끄거나 다른 앱으로 가면 멈출 수 있어요.</p><p style="font-size:22px;font-weight:700;text-align:center" id="recO">0:00</p><button type="button" data-snd="stop" class="on">■ 여기까지 저장</button>`);
+ try{if(ac.state=='suspended')await ac.resume();sv_.muted=false;sv_.currentTime=SND.st;await sv_.play();}catch(x){clearInterval(tk);toast('소리를 재생하지 못했어요');return;}
+ mr.start(1000);}
 
 /* ---------- 발췌에서 온 그림 ---------- */
 let INB=[];
