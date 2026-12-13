@@ -1468,7 +1468,7 @@ span.kao{white-space:nowrap}
     <div class="as-pv"><canvas id="ascCv"></canvas><img id="ascOrig" alt=""><div class="as-empty" id="ascEmpty">글에 사진을 넣으면 여기서 아스키로 바꿀 수 있어요</div></div>
     <div class="as-seg" id="ascView"><button type="button" id="ascDl" class="dl">⤓ 그림만 사진에 저장</button><button type="button" data-v="o">원래 사진</button><button type="button" data-v="a">아스키</button><button type="button" data-v="b">나란히</button></div>
     <div class="as-h only-z">틀 <small>병동 방</small></div><div class="as-ch only-z" id="ascFr"></div>
-    <div class="as-h">사진 고르기 <small id="ascCnt"></small></div><div class="as-th" id="ascTh"></div>
+    <div class="as-h">사진 고르기 <small id="ascCnt"></small></div><input type="file" id="ascF" accept="image/*" hidden><div class="as-th" id="ascTh"></div>
     <div class="as-tip" id="ascTip"></div>
     <div class="as-h">회전 <small id="ascRotV"></small></div><div class="as-ch" id="ascRot"></div><label class="as-sl"><span>미세 회전</span><input type="range" data-s="rotf" min="-45" max="45" value="0"><b>0</b></label>
     <div class="as-h">채우기</div><div class="as-ch" id="ascFill"></div>
@@ -2564,6 +2564,7 @@ $('picF').addEventListener('change',async e=>{const f=e.target.files[0];e.target
  if(blk&&!blk.textContent.trim()&&!blk.classList.contains('pic'))blk.replaceWith(d);else if(blk)blk.after(d);else ed.appendChild(d);d.after(nx);
  const r=document.createRange();r.setStart(nx,0);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);saved=r.cloneRange();after();toast('사진을 넣었어요 · 사진을 누르면 크기를 바꿔요');});
 document.getElementById('picB').addEventListener('pointerdown',e=>e.stopPropagation());
+window.addPicEnd_=async f=>{const src=await shrink(f,1100,.85);const d=document.createElement('div');d.className='pic';d.contentEditable='false';d.dataset.w='100';const im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);const nx=document.createElement('div');nx.innerHTML='<br>';ed.appendChild(d);d.after(nx);after();return d;};
 /* ================= 콜라주 사이트와 주고받기 ================= */
 const XIDB=(()=>{let P;const open=()=>P||(P=new Promise((res,rej)=>{const r=indexedDB.open('excerpt-share',1);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('kv'))db.createObjectStore('kv');if(!db.objectStoreNames.contains('inbox'))db.createObjectStore('inbox',{keyPath:'id'});};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));
  const tx=(st,mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction(st,mode),s=t.objectStore(st);let out;fn(s,v=>out=v);t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);}));
@@ -3397,6 +3398,7 @@ let NEW=false,COV=false;const DEF={rot:0,rotf:0,bgo:14,over:'shrink',fit:'repeat
 let A=Object.assign({},DEF),P=null,V='a',tm=0;const $a=id=>document.getElementById(id);
 const chip=(k,v,t,on,x)=>`<button type="button" data-k="${k}" data-v="${v}" class="${on?'on':''}${x?' '+x:''}">${t}</button>`;
 const pics=()=>[...document.querySelectorAll('#ed .pic')];
+document.getElementById('ascF').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=await window.addPicEnd_(f);const im=orig(d);const go=()=>{NEW=false;COV=false;load(d);ui();toast('사진을 넣었어요 · 여기서 바로 아스키로 바꿔요');};if(im.complete)go();else im.onload=go;}catch(x){toast('사진을 열지 못했어요');}});
 const orig=p=>p.querySelector('img.po')||p.querySelector('img');
 let REC={};
 function complexity(img){try{const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,48,48);const d=g.getImageData(0,0,48,48).data;let e=0,n=0,sat=0;
@@ -3464,7 +3466,7 @@ window.ascOpen=(p,pre)=>{NEW=!p&&!!pre&&pre.mode=='shape';load(p);if(pre)Object.
 const sec=$a('ascSec');
 sec.addEventListener('click',e=>{const tx=e.target.closest('[data-tdel]');if(tx){const p=pics()[+tx.dataset.tdel];if(p&&confirm('이 사진을 글에서 지울까요?')){if(p===P)P=null;p.remove();after();render();toast('사진을 지웠어요');}ui();return;}
  const b=e.target.closest('button');if(!b||b.disabled)return;
- if(b.closest('#ascTh')){NEW=false;COV=false;if(b.id=='ascAdd'){setMode('w');document.getElementById('picB').click();return;}const p=pics()[+b.dataset.i];if(p){load(p);if(!p.dataset.asc)A=Object.assign({},A);}ui();return;}
+ if(b.closest('#ascTh')){NEW=false;COV=false;if(b.id=='ascAdd'){document.getElementById('ascF').click();return;}const p=pics()[+b.dataset.i];if(p){load(p);if(!p.dataset.asc)A=Object.assign({},A);}ui();return;}
  if(b.parentElement.id=='ascView'){V=b.dataset.v;ui();return;}
  const k=b.dataset.k,v=b.dataset.v;if(!k)return;
  if(k=='fr'){if(P){if(v)P.dataset.fr=v;else delete P.dataset.fr;after();render();}ui();return;}
