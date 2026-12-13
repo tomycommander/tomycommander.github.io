@@ -2000,7 +2000,7 @@ function lgParse0(ac,pf){
  const cnt={};let nd=0,nn=0;
  [...ac.children].forEach(p=>{if(p.tagName!=='P')return;p.innerHTML.split(/<br\s*\/?>/i).forEach(h=>{const L=lineOf(h);if(!L)return;if(L.k==='n')nn++;else{nd++;cnt[L.n]=(cnt[L.n]||0)+1;}});});
  order=[];let mx=0;for(const k in cnt)mx=Math.max(mx,cnt[k]);
- if(!((nd>=2&&mx>=2)||nn>=1)){/* 대사·지문 줄이 없어도 문장 속 *별표* 는 지문 글씨로 */[...ac.children].forEach(p=>{if(p.tagName==='P'&&p.innerHTML.includes('*'))p.innerHTML=p.innerHTML.replace(/\*([^*<>\n]+)\*/g,'<em class="lg-act">$1</em>');});return;}
+ if(!((nd>=2&&(mx>=2||Object.keys(cnt).length>=2))||nn>=1)){/* 대사·지문 줄이 없어도 문장 속 *별표* 는 지문 글씨로 */[...ac.children].forEach(p=>{if(p.tagName==='P'&&p.innerHTML.includes('*'))p.innerHTML=p.innerHTML.replace(/\*([^*<>\n]+)\*/g,'<em class="lg-act">$1</em>');});return;}
  let pend=null;[...ac.children].forEach(p=>{if(p.tagName!=='P'){pend=null;return;}
   if(pend&&p.textContent.trim()){const L0=lineOf(p.innerHTML.split(/<br\s*\/?>/i)[0]);if(!L0||L0.k==='t'){const tx=pend.querySelector('.lg-tx');tx.innerHTML=lgInl(p.innerHTML);pend=null;p.remove();return;}}pend=null;
   const out=[];let ok=false;
