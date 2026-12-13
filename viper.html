@@ -1764,7 +1764,8 @@ pop.addEventListener('click',e=>{if(pop.dataset.k=='pic'||pop.dataset.k=='kao')r
   const r=document.createRange();r.selectNodeContents(nd);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);saved=r.cloneRange();after();}
  closePop();});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,.tb'))closePop();});
-let popAt=0;addEventListener('scroll',()=>{if(Date.now()-popAt>500&&pop.dataset.k!='pic')closePop();});
+let popAt=0;addEventListener('scroll',()=>{if(Date.now()-popAt>500&&pop.dataset.k!='pic'&&pop.dataset.k!='kao'&&!pop.contains(document.activeElement))closePop();});
+pop.addEventListener('pointerdown',e=>{if(pop.dataset.k=='kao'&&e.target.closest('button'))e.preventDefault();});
 
 /* ---------- 붙여넣기 ---------- */
 ed.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');
@@ -3002,7 +3003,7 @@ function panel(){return '<div class="kp"><div class="ktabs">'+Object.keys(KAO).c
 function open(){const sl=getSelection();saved=sl.rangeCount&&edx.contains(sl.anchorNode)?sl.getRangeAt(0).cloneRange():null;pop.innerHTML=panel();pop.dataset.k='kao';pop.classList.add('on');
  const r=K.getBoundingClientRect();pop.style.top=(r.bottom+6)+'px';pop.style.left='8px';}
 K.addEventListener('pointerdown',e=>e.preventDefault());K.addEventListener('click',()=>{if(pop.classList.contains('on')&&pop.dataset.k=='kao'){pop.classList.remove('on');return;}open();});
-function restore(){edx.focus();if(saved){const g=getSelection();g.removeAllRanges();g.addRange(saved);}else{const r=document.createRange();r.selectNodeContents(edx);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r);}}
+function restore(){try{edx.focus({preventScroll:true});}catch(x){edx.focus();}if(saved){const g=getSelection();g.removeAllRanges();g.addRange(saved);}else{const r=document.createRange();r.selectNodeContents(edx);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r);}}
 pop.addEventListener('click',e=>{if(pop.dataset.k!='kao')return;const b=e.target.closest('button');if(!b)return;e.stopPropagation();
  if(b.dataset.kt){tab=b.dataset.kt;pop.innerHTML=panel();return;}
  if(b.dataset.kadd){const t=(document.getElementById('kpTxt').value||'').replace(/\s+$/,'').replace(/^\n+/,'');if(!t.trim()){toast('먼저 붙여 넣어 주세요');return;}const l=myL();l.unshift({n:document.getElementById('kpNm').value.trim(),t});myS(l);pop.innerHTML=panel();toast('내 것에 추가했어요');return;}

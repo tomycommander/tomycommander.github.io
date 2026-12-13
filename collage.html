@@ -517,10 +517,10 @@ $('fileI').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for
 /* ---------- 손가락 조작 ---------- */
 const P=new Map();let G=null;
 function bp(e){const r=cv.getBoundingClientRect(),k=BW/r.width;return{x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k};}
-function hit(p){for(let i=D.L.length-1;i>=0;i--){const L=D.L[i];if(L.hid||L.lock)continue;const d=dims(L);let dx=p.x-L.x,dy=p.y-L.y;const reg=(L.t=='mosaic'||L.t=='glitch'||L.t=='tint'||L.t=='zoom');if(!reg){const a=-L.r*Math.PI/180;[dx,dy]=[dx*Math.cos(a)-dy*Math.sin(a),dx*Math.sin(a)+dy*Math.cos(a)];}
-  const lx=dx/(L.s*L.kx),ly=dy/(L.s*L.ky);if(Math.abs(lx)>d.w/2||Math.abs(ly)>d.h/2)continue;
-  if(!reg&&!(L.t=='shape'&&L.k=='frm')&&!L.into){const a=art(L);if(a&&Math.min(d.w,d.h)*L.s>60){const px=Math.floor((lx*(L.fx?-1:1)+d.w/2)/d.w*a.cv.width),py=Math.floor((ly*(L.fy?-1:1)+d.h/2)/d.h*a.cv.height);try{const al=a.cv.getContext('2d').getImageData(Math.max(0,px-6),Math.max(0,py-6),12,12).data;let s=0;for(let j=3;j<al.length;j+=4)s+=al[j];if(s<200&&L.id!==SEL)continue;}catch(_){}}}
-  return L;}return null;}
+function hit(p){let fb=null;for(let i=D.L.length-1;i>=0;i--){const L=D.L[i];if(L.hid||L.lock)continue;const d=dims(L);let dx=p.x-L.x,dy=p.y-L.y;const reg=(L.t=='mosaic'||L.t=='glitch'||L.t=='tint'||L.t=='zoom');if(!reg){const a=-L.r*Math.PI/180;[dx,dy]=[dx*Math.cos(a)-dy*Math.sin(a),dx*Math.sin(a)+dy*Math.cos(a)];}
+  const lx=dx/(L.s*L.kx),ly=dy/(L.s*L.ky);if(Math.abs(lx)>d.w/2||Math.abs(ly)>d.h/2)continue;if(!fb)fb=L;const sparse=L.t=='img'&&['ascii','dots','dither','line','contour','xerox'].includes(L.mode);
+  if(!reg&&!sparse&&!(L.t=='shape'&&L.k=='frm')&&!L.into){const a=art(L);if(a&&Math.min(d.w,d.h)*L.s>60){const px=Math.floor((lx*(L.fx?-1:1)+d.w/2)/d.w*a.cv.width),py=Math.floor((ly*(L.fy?-1:1)+d.h/2)/d.h*a.cv.height);try{const rr=Math.max(8,Math.round(a.cv.width*.025)),al=a.cv.getContext('2d').getImageData(Math.max(0,px-rr),Math.max(0,py-rr),rr*2,rr*2).data;let s=0;for(let j=3;j<al.length;j+=4)s+=al[j];if(s<200&&L.id!==SEL)continue;}catch(_){}}}
+  return L;}return fb;}
 stage.addEventListener('pointerdown',e=>{const h=e.target.closest('#sel i');const p=bp(e);P.set(e.pointerId,p);stage.setPointerCapture(e.pointerId);
  const L=L_();
  if(P.size===2&&L){const [a,b]=[...P.values()];G={m:'pinch',L,d0:Math.hypot(b.x-a.x,b.y-a.y),a0:Math.atan2(b.y-a.y,b.x-a.x),s0:L.s,r0:L.r,c0:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},x0:L.x,y0:L.y};LIVE=true;return;}
@@ -674,7 +674,7 @@ function saveImg(blob,name){const file=new File([blob],name,{type:blob.type});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(e=>{if(e&&e.name!='AbortError')ov();});return;}}catch(e){}ov();}
 const toBlob=c=>{const d=c.toDataURL('image/png'),b=atob(d.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:'image/png'});};
 function sheet(h){$('sheetIn').innerHTML=h;$('sheet').classList.add('on');}
-$('sheet').addEventListener('click',e=>{if(e.target.id=='sheet'){$('sheet').classList.remove('on');return;}const b=e.target.closest('[data-sv]');if(!b)return;const v=b.dataset.sv;$('sheet').classList.remove('on');
+$('sheet').addEventListener('click',e=>{if(e.target.id=='sheet'){$('sheet').classList.remove('on');return;}const b=e.target.closest('[data-sv]');if(!b)return;const v=b.dataset.sv;if(v=='vid'){const SL=D.L.find(l=>sndOf(l));if(SL){sndRec(SL);return;}const im=L_()&&L_().t=='img'?L_():D.L.find(l=>l.t=='img');$('sheet').classList.remove('on');if(!im){toast('사진을 먼저 넣어 주세요');return;}SEL=im.id;panel();showSel();toast('영상에 넣을 영상·음원 파일을 골라 주세요');SND_AFTER=1;sndPick(im);return;}$('sheet').classList.remove('on');
  if(!D.L.length){toast('판이 비어 있어요');return;}
  if(v=='photo'){saveImg(toBlob(exportCanvas()),'collage-'+Date.now()+'.png');return;}
  if(v=='trans'){saveImg(toBlob(exportCanvas({trans:1,crop:1})),'collage-'+Date.now()+'.png');return;}
@@ -682,7 +682,7 @@ $('sheet').addEventListener('click',e=>{if(e.target.id=='sheet'){$('sheet').clas
  const c=only?exportCanvas({trans:1,only:SEL}):v.startsWith('stk')?exportCanvas({trans:1,crop:1}):exportCanvas();
  let d=c.toDataURL('image/png');if(d.length>3.5e6){const k=Math.sqrt(3.5e6/d.length),s=mk(c.width*k,c.height*k);s.getContext('2d').drawImage(c,0,0,s.width,s.height);d=s.toDataURL('image/png');}
  idb.push('viper',d,v.startsWith('stk')?'stk':'pic').then(()=>{toast('발췌로 보냈어요');setTimeout(()=>location.href='viper.html',500);}).catch(()=>toast('보내지 못했어요'));});
-$('saveB').onclick=()=>{const L=L_();sheet(`<h3>저장 · 보내기</h3><button type="button" data-sv="photo">📷 사진에 저장 (바탕 포함)</button><button type="button" data-sv="trans">◌ 바탕 없이 사진에 저장 (투명)</button><button type="button" data-sv="pic">→ 발췌로 보내기 · 글에 넣기</button><button type="button" data-sv="stk">→ 발췌로 보내기 · 스티커 (바탕 없이)</button>${L&&!(L.t=='mosaic'||L.t=='glitch'||L.t=='tint'||L.t=='zoom')?'<button type="button" data-sv="stkone">→ 고른 것만 발췌 스티커로 ('+NM[L.t]+')</button>':''}<button type="button" data-sv="x" style="text-align:center">닫기</button>`);};
+$('saveB').onclick=()=>{const L=L_();const SL=D.L.find(l=>sndOf(l));sheet(`<h3>저장 · 보내기</h3><button type="button" data-sv="vid" class="on">🎬 영상으로 저장 ${SL?'(소리 포함 · '+SNDS[SL.id].name.slice(0,14)+')':'(소리 넣기부터)'}</button><button type="button" data-sv="photo">📷 사진에 저장 (바탕 포함)</button><button type="button" data-sv="trans">◌ 바탕 없이 사진에 저장 (투명)</button><button type="button" data-sv="pic">→ 발췌로 보내기 · 글에 넣기</button><button type="button" data-sv="stk">→ 발췌로 보내기 · 스티커 (바탕 없이)</button>${L&&!(L.t=='mosaic'||L.t=='glitch'||L.t=='tint'||L.t=='zoom')?'<button type="button" data-sv="stkone">→ 고른 것만 발췌 스티커로 ('+NM[L.t]+')</button>':''}<button type="button" data-sv="x" style="text-align:center">닫기</button>`);};
 
 /* 판 ↔ 사진 크기 맞추기 */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fitb]');if(!b)return;const L=L_();if(!L)return;const d=dims(L),pw=d.w*L.kx,ph=d.h*L.ky,a=b.dataset.fitb;const o=BH();
@@ -705,12 +705,12 @@ async function extractAudio(f){const ab=await f.arrayBuffer();const AC=new (wind
  ws(0,'RIFF');out.setUint32(4,36+n*ch*2,true);ws(8,'WAVE');ws(12,'fmt ');out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,ch,true);out.setUint32(24,sr,true);out.setUint32(28,sr*ch*2,true);out.setUint16(32,ch*2,true);out.setUint16(34,16,true);ws(36,'data');out.setUint32(40,n*ch*2,true);
  let o=44;for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const v=Math.max(-1,Math.min(1,data[c][i]));out.setInt16(o,v<0?v*0x8000:v*0x7fff,true);o+=2;}
  return {blob:new Blob([out.buffer],{type:'audio/wav'}),dur:buf.duration};}
-let SND_FOR=null;
+let SND_FOR=null,SND_AFTER=0;
 $('sndI').onchange=async e=>{const f=e.target.files[0];e.target.value='';const L=D.L.find(l=>l.id===SND_FOR)||L_();if(!f||!L)return;
  toast('소리를 뽑는 중…');let o;const nm=f.name.replace(/\.[^.]+$/,'');
  try{const r=await extractAudio(f);o={b:new File([r.blob],nm+'.wav',{type:'audio/wav'}),name:nm,dur:r.dur};}
  catch(x){/* 너무 길거나 못 읽는 파일 → 원본 그대로 소리만 재생 */o={b:f,name:nm,dur:0};}
- sndStop();L.snd=1;L.sndSt=0;L.sndLen=0;sndLoad(L,o);await sndSave(L);commit();panel();draw();showSel();toast('사진에 소리를 넣었어요 ♪');};
+ sndStop();L.snd=1;L.sndSt=0;L.sndLen=0;sndLoad(L,o);await sndSave(L);commit();panel();draw();showSel();toast('사진에 소리를 넣었어요 ♪');if(SND_AFTER){SND_AFTER=0;setTimeout(()=>sndRec(L),400);}};
 function sndPick(L){SND_FOR=L.id;$('sndI').click();}
 function sndStop(){sv_.pause();PLAYING=null;sndTag();}
 function sndPlay(L){const S=sndOf(L);if(!S)return;if(PLAYING===L.id&&!sv_.paused){sndStop();return;}if(sv_.src!==S.url)sv_.src=S.url;sv_.muted=false;const st=+L.sndSt||0,end=L.sndLen?st+(+L.sndLen):0;sv_.currentTime=st;PLAYING=L.id;sv_.ontimeupdate=()=>{if(end&&sv_.currentTime>=end)sndStop();};sv_.onended=sndStop;sv_.play().then(sndTag).catch(()=>{PLAYING=null;toast('재생이 안 돼요');});}
