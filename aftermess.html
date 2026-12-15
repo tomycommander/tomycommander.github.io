@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" spellcheck="false">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1515,7 +1515,7 @@ function decorate(){
 }
 function setEdit(on){
  editing=on;body.classList.toggle('editing',on);
- $$('[data-e]').forEach(function(el){if(on)el.setAttribute('contenteditable','true');else el.removeAttribute('contenteditable')});
+ $$('[data-e]').forEach(function(el){if(on){el.setAttribute('contenteditable','true');el.setAttribute('spellcheck','false');el.setAttribute('autocorrect','off');el.setAttribute('autocapitalize','off')}else el.removeAttribute('contenteditable')});
  $('#bEdit').textContent=on?'✔︎ 꾸미기 끝':'✏️ 꾸미기 시작';
  decorate();renderGal();
  if(on)toast('글씨를 누르면 고칠 수 있어요');else{buildTabs();save();toast('꾸미기를 마쳤어요. [파일 저장]을 눌러 깃허브에 올려 주세요')}
@@ -1542,7 +1542,7 @@ $('#addChar').onclick=function(){
  $$('.open,.playing',n).forEach(function(x){x.classList.remove('open','playing')});
  var nm=$('.cname',n);if(nm)nm.textContent='NEW';
  $('#charlist').appendChild(n);showChar(chars().length-1);decorate();
- $$('[data-e]',n).forEach(function(el){el.setAttribute('contenteditable','true')});
+ $$('[data-e]',n).forEach(function(el){el.setAttribute('contenteditable','true');el.setAttribute('spellcheck','false');el.setAttribute('autocorrect','off')});
  save();toast('새 캐릭터를 만들었어요. 지금 캐릭터를 복사해서 만들었으니 글씨만 바꾸면 돼요');
 };
 $('#delChar').onclick=function(){
