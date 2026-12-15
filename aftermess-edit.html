@@ -1317,6 +1317,7 @@ body.editing .figin.drag{cursor:grabbing}
  <button class="eo" id="bLine"><u style="border-color:#8fa6ff">밑줄</u></button>
  <button id="bTheme">🎨 색깔</button>
  <button id="bSave">⬇︎ 파일 저장</button>
+ <button id="bLoad">📂 불러오기</button>
  <button id="bTis">🧩 티스토리 코드</button>
  <button id="bCopy">코드 복사</button>
  <button id="bReset">처음으로</button>
@@ -1346,6 +1347,7 @@ body.editing .figin.drag{cursor:grabbing}
  <label class="fl">누르면 열릴 주소 (예: 티팟 채팅 주소)<input id="chatUrl" type="url" inputmode="url" placeholder="https://"></label>
  <p class="note">주소를 넣고 저장하면, 손님이 대화시작을 눌렀을 때 그 주소가 새 창으로 열려요. 비워 두면 "아직 채팅 주소가 없어요"라고 떠요.</p>
  <div class="row2"><button id="chatSave" class="pri2">저장</button><button id="chatClose">닫기</button></div></div>
+<input type="file" id="loadPick" accept=".html,.htm,text/html" style="display:none">
 <input type="file" id="picker" accept="image/*" style="display:none">
 
 <script>
@@ -1354,7 +1356,7 @@ var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){retu
 var site=$('#site'),body=document.body,editing=false;
 function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2400)}
 function hash(s){var h=0;for(var i=0;i<s.length;i+=7){h=(h*31+s.charCodeAt(i))|0}return h+'_'+s.length}
-var KEY='am-draft-'+hash(site.innerHTML);
+var KEY='am-draft-'+hash(site.innerHTML);window.AMKEY=KEY;
 var MAKER=document.documentElement.getAttribute('data-maker')==='1';
 var CANEDIT=MAKER||/[?&#]edit/.test(location.search+location.hash)||!/github\.io$/i.test(location.hostname);
 if(CANEDIT){
@@ -1649,6 +1651,28 @@ document.addEventListener('pointermove',function(e){if(!st||!P[e.pointerId])retu
 function end(e){if(!P[e.pointerId])return;delete P[e.pointerId];if(st){st.w.classList.remove('drag');var w=st.w,im=st.im;st=null;if(Object.keys(P).length){/* continue with remaining finger */var r=w.getBoundingClientRect();st={w:w,im:im,W:r.width,H:r.height,tx:parseFloat(im.dataset.tx||0),ty:parseFloat(im.dataset.ty||0),s:parseFloat(im.dataset.s||1),ids:Object.keys(P),pts:JSON.parse(JSON.stringify(P))}}else save()}}
 document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
 figWrap();$$('#site .fig .figin>img,#site .himg>img[data-img]').forEach(ap);
+})();
+</script>
+<script>
+(function(){var b=document.getElementById('bLoad'),inp=document.getElementById('loadPick');if(!b||!inp)return;
+function msg(s){var e=document.getElementById('toast');if(!e)return;e.textContent=s;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2600)}
+b.onclick=function(){inp.value='';inp.click()};
+inp.addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){try{
+  var doc=new DOMParser().parseFromString(r.result,'text/html'),ns=doc.querySelector('#site');
+  if(!ns||!ns.querySelector('.guide')){msg('이 파일은 애프터메스 사이트 파일이 아니에요');return}
+  if(!confirm('지금 고치던 내용을 "'+f.name+'" 파일 내용으로 바꿀까요?'))return;
+  var html=ns.innerHTML,th=doc.documentElement.getAttribute('style')||'';
+  var stored=false;try{var K=window.AMKEY;localStorage.setItem(K,html);localStorage.setItem(K+'-theme',th);stored=true}catch(e){}
+  if(stored){try{sessionStorage.setItem('am-loaded','1')}catch(e){}location.reload();return}
+  var site=document.getElementById('site');site.innerHTML=html;
+  if(th)document.documentElement.setAttribute('style',th);else document.documentElement.removeAttribute('style');
+  ['figWrap','renderGal'].forEach(function(n){try{window[n]&&window[n]()}catch(e){}});
+  try{showChar(0)}catch(e){}try{decorate()}catch(e){}
+  msg('불러왔어요. 사진이 커서 임시저장은 안 되니 꼭 [파일 저장]을 눌러 주세요');
+ }catch(e){msg('파일을 읽지 못했어요')}};
+ r.readAsText(f)});
+try{if(sessionStorage.getItem('am-loaded')){sessionStorage.removeItem('am-loaded');setTimeout(function(){msg('파일을 불러왔어요')},500)}}catch(e){}
 })();
 </script>
 </body>
