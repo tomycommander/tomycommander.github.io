@@ -48,7 +48,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
   <h1>사랑니 폭주</h1>
   <p>발치 예약을 들킨 사랑니가 진료 의자에서 뛰쳐나왔어요.<br>카트랑 침대를 피해서 병원 복도를 끝까지 달려요!</p>
   <button class="go" id="play" type="button">탈출 시작 ▶</button>
-  <div class="how"><span>👆 좌우로 밀기</span><span>⌨ ← → 키</span></div>
+  <div class="how"><span>👆 왼쪽·오른쪽 누르기 / 밀기</span><span>⌨ ← → 키</span></div>
  </div>
 </div>
 
@@ -88,15 +88,25 @@ build();
 var pos=0,px=0,speed=0,MAXS=SEG*55,state='title',dist=0,best=+(localStorage.getItem('lr-best')||0),cars=[],shake=0,bob=0,muted=localStorage.getItem('lr-mute')==='1';
 document.getElementById('best').textContent=best+'m';
 var KINDS=[{w:.34,h:.42,tag:'cart'},{w:.6,h:.28,tag:'bed'},{w:.34,h:.4,tag:'wheel'},{w:.42,h:.5,tag:'chair'},{w:.3,h:.62,tag:'iv'}];
-function resetCars(){cars=[];for(var i=0;i<26;i++){cars.push(mkCar((SEG*50)+i*SEG*(9+Math.random()*8)))}}
-function mkCar(z){var k=KINDS[Math.floor(Math.random()*KINDS.length)];return{z:z%TRACK,x:[-0.62,0,0.62][Math.floor(Math.random()*3)],k:k,sp:k.tag==='bed'?SEG*(6+Math.random()*6):SEG*(Math.random()*4)}}
+var farZ=0,pabs=0,LX=[-0.62,0,0.62],lane=0;
+var lastFree=[0,1,2];
+function addRow(){var ahead=dist+(farZ-pabs)/SEG*4.5,sp=Math.min(75,30+ahead/110),gap=sp*(0.95+Math.random()*.6);farZ+=SEG*gap;
+ var n=Math.random()<Math.min(.6,.25+dist/12000)?2:1,ls=[0,1,2].sort(function(){return Math.random()-.5}).slice(0,n);
+ /* 바로 앞 줄에서 빠져나갈 칸과 이어지는 칸이 반드시 하나는 남게 */
+ var free=[0,1,2].filter(function(l){return ls.indexOf(l)<0});
+ if(!free.some(function(f){return lastFree.some(function(q){return Math.abs(q-f)<=1})})){ls=[ls[0]];free=[0,1,2].filter(function(l){return ls.indexOf(l)<0})}
+ lastFree=free;
+ ls.forEach(function(l){var k=KINDS[Math.floor(Math.random()*KINDS.length)];cars.push({z:farZ%TRACK,abs:farZ,x:LX[l],k:k,sp:0})})}
+function resetCars(){cars=[];lastFree=[0,1,2];pabs=pos;farZ=pabs+SEG*40;while(farZ-pabs<SEG*170)addRow()}
 
 /* ---------- 조작 ---------- */
 var keys={},drag=null;
 addEventListener('keydown',function(e){keys[e.key]=1});addEventListener('keyup',function(e){keys[e.key]=0});
-cv.addEventListener('pointerdown',function(e){drag={x:e.clientX,px:px}});
-addEventListener('pointermove',function(e){if(drag&&state==='run'){px=Math.max(-1.05,Math.min(1.05,drag.px+(e.clientX-drag.x)/(W*.32)))}});
-addEventListener('pointerup',function(){drag=null});addEventListener('pointercancel',function(){drag=null});
+function mv(d){if(state!=='run')return;var n=Math.max(-1,Math.min(1,lane+d));if(n!==lane){lane=n;beep(520+d*60,.05,'triangle',.04)}}
+addEventListener('keydown',function(e){if(e.repeat)return;if(e.key==='ArrowLeft'||e.key==='a')mv(-1);if(e.key==='ArrowRight'||e.key==='d')mv(1)});
+cv.addEventListener('pointerdown',function(e){drag={x:e.clientX,t:Date.now(),u:0}});
+addEventListener('pointermove',function(e){if(drag&&!drag.u&&Math.abs(e.clientX-drag.x)>28){drag.u=1;mv(e.clientX>drag.x?1:-1)}});
+addEventListener('pointerup',function(e){if(drag&&!drag.u&&Date.now()-drag.t<350)mv(e.clientX<W/2?-1:1);drag=null});addEventListener('pointercancel',function(){drag=null});
 
 /* ---------- 소리 ---------- */
 var ac=null;function beep(f,d,tp,v){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=tp||'square';o.frequency.value=f;g.gain.value=v||.05;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
@@ -128,8 +138,7 @@ function render(){
   var bl1=P(L.x1-R,RW*.12,L.z1,camX,camY),bl2=P(L.x2-R,RW*.12,L.z2,camX,camY),br1=P(L.x1+R,RW*.12,L.z1,camX,camY),br2=P(L.x2+R,RW*.12,L.z2,camX,camY);
   quad(fl1,bl1,bl2,fl2,col('#e2364a'));quad(fr1,br1,br2,fr2,col('#e2364a'));
   quad(fl1,fr1,fr2,fl2,col(alt?'#dcdce0':'#d3d3d8'));
-  var g1=P(L.x1-RW*.03,0,L.z1,camX,camY),g2=P(L.x1+RW*.03,0,L.z1,camX,camY),g3=P(L.x2+RW*.03,0,L.z2,camX,camY),g4=P(L.x2-RW*.03,0,L.z2,camX,camY);
-  if(alt)quad(g1,g2,g3,g4,col('#e2364a'));
+  if(alt)[-0.31,0.31].forEach(function(o){var g1=P(L.x1+RW*(o-.025),0,L.z1,camX,camY),g2=P(L.x1+RW*(o+.025),0,L.z1,camX,camY),g3=P(L.x2+RW*(o+.025),0,L.z2,camX,camY),g4=P(L.x2+RW*(o-.025),0,L.z2,camX,camY);quad(g1,g2,g3,g4,col('#e2364a'))});
   if(s.deco)deco(s.deco,L,camX,camY);
   cars.forEach(function(cr){if(Math.floor(cr.z/SEG)%segs.length===s.i&&L.n>0){var p=P(L.x1+cr.x*RW,0,L.z1,camX,camY);drawObj(cr,p)}});
  }
@@ -174,18 +183,14 @@ var MSG=[[0,'진료실 문도 못 나갔어요… 미나진 선생님이 웃고 
 var last=performance.now(),dEl=document.getElementById('dist');
 function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;
  if(state==='run'){
-  var acc=MAXS/4,tgt=Math.min(MAXS,SEG*30+dist*0.45);speed+=(speed<tgt?acc:-acc)*dt;speed=Math.max(0,Math.min(tgt,speed));
-  if(keys.ArrowLeft||keys.a)px-=dt*2.2;if(keys.ArrowRight||keys.d)px+=dt*2.2;
-  var seg=segs[Math.floor(pos/SEG)%segs.length],sp=speed/MAXS;
-  if(!drag)px-=dt*2*sp*seg.curve*.32;else drag.px-=dt*2*sp*seg.curve*.32;
-  px=Math.max(-1.15,Math.min(1.15,px));
-  if(Math.abs(px)>1){speed-=speed*dt*1.5}
-  pos=(pos+speed*dt)%TRACK;dist+=speed*dt/SEG*4.5;bob+=dt*speed/SEG*.9;
-  cars.forEach(function(cr){cr.z=(cr.z+cr.sp*dt)%TRACK;
-   var rel=(cr.z-pos+TRACK)%TRACK;
-   if(rel<SEG*1.1&&rel>SEG*.2&&Math.abs(cr.x-px)<cr.k.w*.95)crash(cr);
-   if(rel>TRACK-SEG*3){var n=mkCar(pos+SEG*(120+Math.random()*60));cr.z=n.z;cr.x=n.x;cr.k=n.k;cr.sp=n.sp}
-  });
+  var tgt=Math.min(SEG*75,SEG*(30+dist/110)),acc=SEG*12;speed=Math.min(tgt,speed+acc*dt);
+  px+=(LX[lane+1]-px)*Math.min(1,dt*14);
+  pabs+=speed*dt;pos=pabs%TRACK;dist+=speed*dt/SEG*4.5;bob+=dt*speed/SEG*.9;
+  var hit=null;cars=cars.filter(function(cr){var rel=(cr.z-pos+TRACK)%TRACK;
+   if(rel<SEG*1.1&&rel>SEG*.15&&Math.abs(cr.x-px)<0.34)hit=cr;
+   return !(rel>TRACK-SEG*3)});
+  while(farZ-pabs<SEG*170)addRow();
+  if(hit)crash(hit);
   var d=Math.floor(dist);dEl.innerHTML=d+'<small>m</small>';if(d>0&&d%1000===0&&!frame['m'+d]){frame['m'+d]=1;beep(880,.12,'square',.04);setTimeout(function(){beep(1320,.15,'square',.04)},110)}
  }
  if(shake>0)shake-=dt;
@@ -200,7 +205,7 @@ function crash(cr){if(state!=='run')return;state='over';shake=.6;speed=0;beep(11
  setTimeout(function(){document.getElementById('over').hidden=false},900);
 }
 function start(){document.getElementById('start').hidden=true;document.getElementById('over').hidden=true;dEl.hidden=false;document.getElementById('camBox').hidden=false;
- pos=0;px=0;speed=0;dist=0;bob=0;for(var k in frame)if(k[0]==='m')delete frame[k];resetCars();state='run';beep(660,.1);setTimeout(function(){beep(990,.15)},120)}
+ pos=0;px=0;lane=0;speed=0;dist=0;bob=0;for(var k in frame)if(k[0]==='m')delete frame[k];resetCars();state='run';beep(660,.1);setTimeout(function(){beep(990,.15)},120)}
 (function(){var emb=/[?&]embed=1/.test(location.search)&&window.parent!==window;if(!emb)return;[].forEach.call(document.querySelectorAll('a[href="https://viper.kr/"]'),function(a){a.addEventListener('click',function(e){e.preventDefault();parent.postMessage('lr-close','*')})})})();
 document.getElementById('play').onclick=start;document.getElementById('again').onclick=start;
 addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&state!=='run'){start()}});
