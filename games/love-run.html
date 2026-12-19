@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>사랑니 폭주 · LOVE DENTAL</title>
+<meta name="theme-color" content="#111111">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#111;font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#111;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100vw;height:100vh;height:100dvh}
+.hud{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 12px) 14px 0;pointer-events:none}
+.btn{pointer-events:auto;border:2px solid #111;border-radius:30px;background:#fff;color:#111;font:900 13px inherit;padding:9px 14px;box-shadow:0 3px 0 rgba(0,0,0,.18);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.dist{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 54px);transform:translateX(-50%);font:900 34px/1 "Inter",system-ui,sans-serif;color:#111;text-shadow:0 2px 0 #fff;letter-spacing:-1px;pointer-events:none}
+.dist small{font-size:15px;margin-left:2px}
+.cam{position:fixed;right:14px;top:calc(env(safe-area-inset-top) + 56px);width:86px;height:66px;border:3px solid #111;border-radius:10px;overflow:hidden;box-shadow:0 3px 0 rgba(0,0,0,.2);pointer-events:none}
+.cam canvas{width:100%;height:100%}
+.cam i{position:absolute;left:6px;top:4px;font:900 9px sans-serif;color:#e2364a;font-style:normal;letter-spacing:1px}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(17,17,17,.35)}
+.ov[hidden]{display:none}
+.card{width:min(360px,100%);background:#fff;border-radius:22px;padding:22px 20px 18px;text-align:center;border:3px solid #111;box-shadow:0 6px 0 #111}
+.card .k{font-size:11px;font-weight:900;letter-spacing:2px;color:#e2364a}
+.card h1{font-size:30px;font-weight:900;letter-spacing:-1px;margin:6px 0 2px}
+.card p{font-size:13px;color:#666;font-weight:700;line-height:1.6;margin:8px 0 16px}
+.card .sc{font:900 58px/1 "Inter",system-ui,sans-serif;letter-spacing:-2px;margin:6px 0 2px}
+.card .sc small{font-size:22px;margin-left:2px}
+.card .best{font-size:12px;font-weight:800;color:#999;margin-bottom:6px}
+.card .best b{color:#e2364a}
+.card .msg{margin:12px 0 16px;padding:10px 12px;border:2px dashed #e2364a;border-radius:12px;font-size:13px;font-weight:800;color:#e2364a;line-height:1.5}
+.card .msg small{display:block;color:#999;font-size:11px;margin-top:2px}
+.row{display:flex;gap:8px;justify-content:center}
+.go{border:0;border-radius:30px;background:#e2364a;color:#fff;font:900 16px inherit;padding:13px 26px;box-shadow:0 4px 0 #a5182b;cursor:pointer}
+.sub{border:2.5px solid #111;border-radius:30px;background:#fff;color:#111;font:900 14px inherit;padding:11px 18px;cursor:pointer;text-decoration:none}
+.how{display:flex;justify-content:center;gap:14px;font-size:11.5px;font-weight:800;color:#999;margin-top:12px}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud"><a class="btn" href="https://viper.kr/" id="home">← 병원으로</a><button class="btn" id="mute" type="button">🔊</button></div>
+<div class="dist" id="dist" hidden>0<small>m</small></div>
+<div class="cam" id="camBox" hidden><canvas id="cam" width="172" height="132"></canvas><i>● REC</i></div>
+<div class="flash" id="flash"></div>
+
+<div class="ov" id="start">
+ <div class="card">
+  <div class="k">LOVE DENTAL · 탈출 기록</div>
+  <h1>사랑니 폭주</h1>
+  <p>발치 예약을 들킨 사랑니가 진료 의자에서 뛰쳐나왔어요.<br>카트랑 침대를 피해서 병원 복도를 끝까지 달려요!</p>
+  <button class="go" id="play" type="button">탈출 시작 ▶</button>
+  <div class="how"><span>👆 좌우로 밀기</span><span>⌨ ← → 키</span></div>
+ </div>
+</div>
+
+<div class="ov" id="over" hidden>
+ <div class="card">
+  <div class="k">진료 기록 · 다시 입원</div>
+  <div class="sc" id="score">0<small>m</small></div>
+  <div class="best">최고 기록 <b id="best">0m</b></div>
+  <div class="msg" id="msg"></div>
+  <div class="row"><a class="sub" href="https://viper.kr/">병원으로</a><button class="go" id="again" type="button">다시 도망 ▶</button></div>
+ </div>
+</div>
+
+<script>
+(function(){
+var cv=document.getElementById('cv'),c=cv.getContext('2d'),W,H,DPR=Math.min(2,window.devicePixelRatio||1);
+function size(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;c.setTransform(DPR,0,0,DPR,0,0)}
+size();addEventListener('resize',size);
+
+/* ---------- 복도 만들기 ---------- */
+var SEG=200,RW=2000,LANES=3,CAMH=900,DEPTH=0.84,DRAW=140,WALLH=2600,segs=[],TRACK;
+function addRoad(n,curve){for(var i=0;i<n;i++)segs.push({curve:curve,i:segs.length,deco:null})}
+var ROOMS=['진료실 1','진료실 2','발치실','X-RAY','소독실','상담실','진료실 3','수술실','처치실','대기실'];
+function build(){segs=[];
+ var plan=[[50,0],[60,1.5],[40,0],[70,-2],[40,0],[60,2.5],[50,0],[80,-1.5],[50,0],[60,2],[50,-2.5],[40,0],[70,1.5],[50,0]];
+ plan.forEach(function(p){addRoad(12,p[1]/2);addRoad(p[0],p[1]);addRoad(12,p[1]/2)});
+ segs.forEach(function(s,i){
+  if(i%22===0)s.deco={t:'door',side:(i/22)%2?1:-1,name:ROOMS[(i/22)%ROOMS.length]};
+  else if(i%22===11)s.deco={t:'poster',side:(i/11)%4<2?1:-1};
+  else if(i%140===70)s.deco={t:'exit'};
+ });
+ TRACK=segs.length*SEG;
+}
+build();
+
+/* ---------- 상태 ---------- */
+var pos=0,px=0,speed=0,MAXS=SEG*55,state='title',dist=0,best=+(localStorage.getItem('lr-best')||0),cars=[],shake=0,bob=0,muted=localStorage.getItem('lr-mute')==='1';
+document.getElementById('best').textContent=best+'m';
+var KINDS=[{w:.34,h:.42,tag:'cart'},{w:.6,h:.28,tag:'bed'},{w:.34,h:.4,tag:'wheel'},{w:.42,h:.5,tag:'chair'},{w:.3,h:.62,tag:'iv'}];
+function resetCars(){cars=[];for(var i=0;i<26;i++){cars.push(mkCar((SEG*50)+i*SEG*(9+Math.random()*8)))}}
+function mkCar(z){var k=KINDS[Math.floor(Math.random()*KINDS.length)];return{z:z%TRACK,x:[-0.62,0,0.62][Math.floor(Math.random()*3)],k:k,sp:k.tag==='bed'?SEG*(6+Math.random()*6):SEG*(Math.random()*4)}}
+
+/* ---------- 조작 ---------- */
+var keys={},drag=null;
+addEventListener('keydown',function(e){keys[e.key]=1});addEventListener('keyup',function(e){keys[e.key]=0});
+cv.addEventListener('pointerdown',function(e){drag={x:e.clientX,px:px}});
+addEventListener('pointermove',function(e){if(drag&&state==='run'){px=Math.max(-1.05,Math.min(1.05,drag.px+(e.clientX-drag.x)/(W*.32)))}});
+addEventListener('pointerup',function(){drag=null});addEventListener('pointercancel',function(){drag=null});
+
+/* ---------- 소리 ---------- */
+var ac=null;function beep(f,d,tp,v){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=tp||'square';o.frequency.value=f;g.gain.value=v||.05;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+var mb=document.getElementById('mute');mb.textContent=muted?'🔇':'🔊';mb.onclick=function(){muted=!muted;localStorage.setItem('lr-mute',muted?'1':'0');mb.textContent=muted?'🔇':'🔊'};
+
+/* ---------- 조명 (거리 따라 진료 시간 → 퇴근 후 → 비상등 → 정전) ---------- */
+function hex(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
+var LIGHT=[[0,1,0],[2500,1,0],[4500,.72,0],[6500,.55,.55],[9000,.32,1],[13000,.22,1]];
+function light(d){for(var i=0;i<LIGHT.length-1;i++){if(d<LIGHT[i+1][0]){var t=(d-LIGHT[i][0])/(LIGHT[i+1][0]-LIGHT[i][0]);return[LIGHT[i][1]+(LIGHT[i+1][1]-LIGHT[i][1])*t,LIGHT[i][2]+(LIGHT[i+1][2]-LIGHT[i][2])*t]}}var L=LIGHT[LIGHT.length-1];return[L[1],L[2]]}
+var LV=[1,0],FL=1;
+function col(h,dim){var a=hex(h),b=LV[0]*FL*(dim||1),r=LV[1];return'rgb('+Math.round(Math.min(255,a[0]*b+r*40*(1-b)))+','+Math.round(a[1]*b)+','+Math.round(a[2]*b)+')'}
+
+/* ---------- 그리기 ---------- */
+function quad(a,b,cc,d,f){c.fillStyle=f;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(cc[0],cc[1]);c.lineTo(d[0],d[1]);c.closePath();c.fill()}
+function P(x,y,z,camX,camY){var dz=Math.max(1,z-pos),sc=DEPTH/dz;return[W/2+sc*(x-camX)*W/2,H/2-sc*(y-camY)*H/2,sc]}
+function render(){
+ LV=light(dist);FL=(LV[1]>.3&&Math.random()<.03)?.55:1;
+ c.fillStyle=col('#e9e9ec');c.fillRect(0,0,W,H);
+ var base=Math.floor(pos/SEG)%segs.length,bs=segs[base],perc=(pos%SEG)/SEG,dx=-(bs.curve*perc),x=0,camX=px*RW,camY=CAMH,list=[];
+ for(var n=0;n<DRAW;n++){var s=segs[(base+n)%segs.length],loop=(base+n)>=segs.length?TRACK:0,z1=s.i*SEG+loop,z2=z1+SEG;
+  list.push({s:s,x1:-x,x2:-x-dx,z1:z1,z2:z2,n:n});x+=dx;dx+=s.curve}
+ for(var k=list.length-1;k>=0;k--){var L=list[k],s=L.s,alt=Math.floor(s.i/2)%2,R=RW*1.25,WR=RW*1.25;
+  var fl1=P(L.x1-R,0,L.z1,camX,camY),fr1=P(L.x1+R,0,L.z1,camX,camY),fl2=P(L.x2-R,0,L.z2,camX,camY),fr2=P(L.x2+R,0,L.z2,camX,camY);
+  var tl1=P(L.x1-WR,WALLH,L.z1,camX,camY),tr1=P(L.x1+WR,WALLH,L.z1,camX,camY),tl2=P(L.x2-WR,WALLH,L.z2,camX,camY),tr2=P(L.x2+WR,WALLH,L.z2,camX,camY);
+  if(L.z1-pos<1)continue;
+  quad(tl1,tr1,tr2,tl2,col(alt?'#f6f6f7':'#efeff1'));
+  if(s.i%6===0){var a1=P(L.x1-RW*.3,WALLH,L.z1,camX,camY),a2=P(L.x1+RW*.3,WALLH,L.z1,camX,camY),b1=P(L.x2-RW*.3,WALLH,L.z1+SEG*.6,camX,camY),b2=P(L.x2+RW*.3,WALLH,L.z1+SEG*.6,camX,camY);quad(a1,a2,b2,b1,LV[1]>.6?'rgba(226,54,74,'+(.5+.5*Math.sin(Date.now()/180))+')':'rgba(255,255,255,'+(.95*FL)+')')}
+  quad(fl1,tl1,tl2,fl2,col(alt?'#ffffff':'#f7f7f8',.97));quad(fr1,tr1,tr2,fr2,col(alt?'#ffffff':'#f7f7f8',.9));
+  var bl1=P(L.x1-R,RW*.12,L.z1,camX,camY),bl2=P(L.x2-R,RW*.12,L.z2,camX,camY),br1=P(L.x1+R,RW*.12,L.z1,camX,camY),br2=P(L.x2+R,RW*.12,L.z2,camX,camY);
+  quad(fl1,bl1,bl2,fl2,col('#e2364a'));quad(fr1,br1,br2,fr2,col('#e2364a'));
+  quad(fl1,fr1,fr2,fl2,col(alt?'#dcdce0':'#d3d3d8'));
+  var g1=P(L.x1-RW*.03,0,L.z1,camX,camY),g2=P(L.x1+RW*.03,0,L.z1,camX,camY),g3=P(L.x2+RW*.03,0,L.z2,camX,camY),g4=P(L.x2-RW*.03,0,L.z2,camX,camY);
+  if(alt)quad(g1,g2,g3,g4,col('#e2364a'));
+  if(s.deco)deco(s.deco,L,camX,camY);
+  cars.forEach(function(cr){if(Math.floor(cr.z/SEG)%segs.length===s.i&&L.n>0){var p=P(L.x1+cr.x*RW,0,L.z1,camX,camY);drawObj(cr,p)}});
+ }
+ if(LV[1]>0){c.fillStyle='rgba(226,54,74,'+(LV[1]*.12)+')';c.fillRect(0,0,W,H)}
+ drawTooth();
+}
+function deco(d,L,camX,camY){var R=RW*1.25;
+ if(d.t==='door'){var sx=d.side*R,a=P(L.x1+sx,0,L.z1,camX,camY),b=P(L.x2+sx,0,L.z1+SEG*.8,camX,camY),at=P(L.x1+sx,RW*1.1,L.z1,camX,camY),bt=P(L.x2+sx,RW*1.1,L.z1+SEG*.8,camX,camY);
+  quad(a,at,bt,b,col('#111111'));var m=P(L.x1+sx*.99,RW*.6,L.z1+SEG*.4,camX,camY);
+  var pa=P(L.x1+sx*.99,RW*1.35,L.z1,camX,camY),pb=P(L.x2+sx*.99,RW*1.35,L.z1+SEG*.8,camX,camY),pc=P(L.x2+sx*.99,RW*1.18,L.z1+SEG*.8,camX,camY),pd=P(L.x1+sx*.99,RW*1.18,L.z1,camX,camY);quad(pa,pb,pc,pd,col('#e2364a'));
+  var mid=P(L.x1+sx*.98,RW*1.265,L.z1+SEG*.4,camX,camY),fs=Math.max(4,mid[2]*RW*.12*W/2);if(fs>5){c.fillStyle='#fff';c.font='900 '+fs+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(d.name,mid[0],mid[1])}
+  var kn=P(L.x1+sx*.98,RW*.55,L.z1+SEG*(d.side<0?.7:.1),camX,camY);c.fillStyle='#ddd';c.beginPath();c.arc(kn[0],kn[1],Math.max(1,kn[2]*RW*.03*W/2),0,7);c.fill()}
+ else if(d.t==='poster'){var sx=d.side*R*.995,a=P(L.x1+sx,RW*.55,L.z1,camX,camY),b=P(L.x2+sx,RW*.55,L.z1+SEG*.7,camX,camY),at=P(L.x1+sx,RW*1.05,L.z1,camX,camY),bt=P(L.x2+sx,RW*1.05,L.z1+SEG*.7,camX,camY);
+  quad(a,at,bt,b,col('#ffffff'));c.strokeStyle='#111';c.lineWidth=Math.max(1,a[2]*RW*.01*W/2);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(at[0],at[1]);c.lineTo(bt[0],bt[1]);c.lineTo(b[0],b[1]);c.closePath();c.stroke();
+  var m=P(L.x1+sx*.99,RW*.8,L.z1+SEG*.35,camX,camY),r=m[2]*RW*.13*W/2;if(r>3){c.fillStyle=col('#e2364a');c.beginPath();c.moveTo(m[0]-r,m[1]-r*.5);c.quadraticCurveTo(m[0]-r,m[1]-r*1.2,m[0],m[1]-r*.9);c.quadraticCurveTo(m[0]+r,m[1]-r*1.2,m[0]+r,m[1]-r*.5);c.lineTo(m[0]+r*.5,m[1]+r);c.lineTo(m[0],m[1]+r*.3);c.lineTo(m[0]-r*.5,m[1]+r);c.fill()}}
+ else if(d.t==='exit'){var a=P(L.x1-RW*.45,WALLH*.88,L.z1,camX,camY),b=P(L.x1+RW*.45,WALLH*.72,L.z1,camX,camY),w=b[0]-a[0],h=b[1]-a[1];if(w>6){c.fillStyle=LV[1]>.5?'#e2364a':'#111';c.fillRect(a[0],a[1],w,h);c.fillStyle='#fff';c.font='900 '+h*.5+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('비상구 →  출구 없음',a[0]+w/2,a[1]+h/2)}}
+}
+function drawObj(cr,p){var sc=p[2]*W/2,k=cr.k,w=RW*k.w*sc,h=RW*k.h*sc,x=p[0],y=p[1],lw=Math.max(1,w*.03);if(w<2)return;
+ c.lineWidth=lw;c.strokeStyle='#111';c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(x,y,w*.55,h*.06,0,0,7);c.fill();
+ if(k.tag==='cart'){c.fillStyle=col('#ffffff');c.fillRect(x-w/2,y-h,w,h*.82);c.strokeRect(x-w/2,y-h,w,h*.82);for(var i=1;i<3;i++){c.beginPath();c.moveTo(x-w/2,y-h+h*.82*i/3);c.lineTo(x+w/2,y-h+h*.82*i/3);c.stroke()}c.fillStyle='#e2364a';c.fillRect(x-w*.08,y-h*.9,w*.16,h*.12);c.fillRect(x-w*.18,y-h*.86,w*.36,h*.04);c.fillStyle='#111';c.beginPath();c.arc(x-w*.36,y-h*.08,w*.07,0,7);c.arc(x+w*.36,y-h*.08,w*.07,0,7);c.fill();c.fillStyle='#bbb';c.fillRect(x-w*.3,y-h*1.08,w*.6,h*.08)}
+ else if(k.tag==='bed'){c.fillStyle='#111';c.fillRect(x-w*.45,y-h*.55,w*.04,h*.5);c.fillRect(x+w*.41,y-h*.55,w*.04,h*.5);c.fillStyle=col('#ffffff');c.fillRect(x-w/2,y-h,w,h*.45);c.strokeRect(x-w/2,y-h,w,h*.45);c.fillStyle='#e2364a';c.fillRect(x-w/2,y-h*.62,w,h*.07);c.fillStyle='#f3f3f3';c.beginPath();c.ellipse(x,y-h,w*.2,h*.12,0,0,7);c.fill();c.stroke()}
+ else if(k.tag==='wheel'){c.fillStyle='#111';c.fillRect(x-w*.32,y-h,w*.64,h*.5);c.fillStyle='#e2364a';c.fillRect(x-w*.28,y-h*.95,w*.56,h*.4);c.lineWidth=Math.max(1,w*.06);c.beginPath();c.arc(x-w*.4,y-h*.3,h*.3,0,7);c.stroke();c.beginPath();c.arc(x+w*.4,y-h*.3,h*.3,0,7);c.stroke()}
+ else if(k.tag==='chair'){c.fillStyle='#111';c.fillRect(x-w*.06,y-h*.4,w*.12,h*.4);c.fillRect(x-w*.3,y-h*.05,w*.6,h*.05);c.fillStyle=col('#e2364a');roundRect(x-w/2,y-h*.62,w,h*.26,w*.1);c.fill();c.stroke();roundRect(x-w*.38,y-h,w*.76,h*.42,w*.12);c.fill();c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(x+w*.42,y-h*1.02,w*.12,0,7);c.fill();c.stroke()}
+ else if(k.tag==='iv'){c.fillStyle='#999';c.fillRect(x-w*.04,y-h,w*.08,h);c.fillRect(x-w*.3,y-h*.98,w*.6,h*.03);c.fillStyle='rgba(226,54,74,.85)';roundRect(x-w*.28,y-h*.95,w*.22,h*.22,w*.05);c.fill();c.stroke();c.fillStyle='#111';c.fillRect(x-w*.35,y-h*.04,w*.7,h*.04)}
+}
+function roundRect(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function drawTooth(){if(state==='title')return;var by=H+Math.sin(bob)*6,r=Math.min(W*.36,H*.26);
+ c.fillStyle='#ffd3d8';c.beginPath();c.ellipse(W*.22,by-r*.15,r*.55,r*.5,0,0,7);c.fill();c.beginPath();c.ellipse(W*.78,by-r*.15,r*.55,r*.5,0,0,7);c.fill();
+ c.fillStyle='#ffffff';c.strokeStyle='#111';c.lineWidth=3;c.beginPath();c.moveTo(W*.12,by);c.quadraticCurveTo(W*.18,by-r*1.0,W*.36,by-r*.9);c.quadraticCurveTo(W*.5,by-r*.72,W*.64,by-r*.9);c.quadraticCurveTo(W*.82,by-r*1.0,W*.88,by);c.closePath();c.fill();c.stroke();
+ c.fillStyle='rgba(226,54,74,.35)';c.beginPath();c.ellipse(W*.27,by-r*.42,r*.12,r*.06,0,0,7);c.fill();c.beginPath();c.ellipse(W*.73,by-r*.42,r*.12,r*.06,0,0,7);c.fill()}
+var cam=document.getElementById('cam'),cc=cam.getContext('2d');
+function drawCam(){var w=cam.width,h=cam.height;cc.fillStyle=col('#f6f6f7');cc.fillRect(0,0,w,h);cc.fillStyle=col('#d3d3d8');cc.fillRect(0,h*.66,w,h);cc.fillStyle=col('#e2364a');cc.fillRect(0,h*.62,w,h*.05);
+ var x=w/2+px*14,y=h*.58+Math.sin(bob*2)*3,r=h*.3;cc.save();cc.translate(x,y);if(state==='over')cc.rotate(.4);
+ cc.fillStyle='#fff';cc.strokeStyle='#111';cc.lineWidth=3;cc.beginPath();cc.moveTo(-r,-r*.2);cc.quadraticCurveTo(-r,-r*1.1,-r*.3,-r*.95);cc.quadraticCurveTo(0,-r*.75,r*.3,-r*.95);cc.quadraticCurveTo(r,-r*1.1,r,-r*.2);cc.lineTo(r*.75,r*.9);cc.quadraticCurveTo(r*.5,r*1.1,r*.25,r*.5);cc.lineTo(-r*.25,r*.5);cc.quadraticCurveTo(-r*.5,r*1.1,-r*.75,r*.9);cc.closePath();cc.fill();cc.stroke();
+ cc.fillStyle='#111';if(state==='over'){cc.font='900 '+r*.5+'px sans-serif';cc.textAlign='center';cc.fillText('× ×',0,-r*.15)}else{cc.beginPath();cc.arc(-r*.35,-r*.3,r*.1,0,7);cc.arc(r*.35,-r*.3,r*.1,0,7);cc.fill()}
+ cc.fillStyle='#e2364a';cc.globalAlpha=.5;cc.beginPath();cc.arc(-r*.6,-r*.05,r*.15,0,7);cc.arc(r*.6,-r*.05,r*.15,0,7);cc.fill();cc.globalAlpha=1;
+ cc.strokeStyle='#e2364a';cc.lineWidth=2.5;cc.beginPath();cc.arc(0,-r*.1,r*.18,.2,Math.PI-.2);cc.stroke();cc.restore();
+ if(state==='over'){cc.fillStyle='#e2364a';cc.font='bold 15px sans-serif';cc.fillText('♥ ♥',w/2-18,h*.22)}}
+
+/* ---------- 진행 ---------- */
+var MSG=[[0,'진료실 문도 못 나갔어요… 미나진 선생님이 웃고 있었대요.'],[500,'복도에서 붙잡혔어요. "오빠, 어디 가요? ♥"'],[1500,'발치실 앞까지 도망쳤는데… 다시 의자에 앉혀졌어요.'],[3000,'진료 끝날 때까지 숨어 있었어요! 그래도 내일 또 예약이에요 ♥'],[5000,'비상등이 켜졌어요. 사랑니는 아직 복도 어딘가에…'],[8000,'불 꺼진 병원의 전설. 아무도 이 사랑니를 못 뽑아요.']];
+var last=performance.now(),dEl=document.getElementById('dist');
+function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;
+ if(state==='run'){
+  var acc=MAXS/4,tgt=Math.min(MAXS,SEG*30+dist*0.45);speed+=(speed<tgt?acc:-acc)*dt;speed=Math.max(0,Math.min(tgt,speed));
+  if(keys.ArrowLeft||keys.a)px-=dt*2.2;if(keys.ArrowRight||keys.d)px+=dt*2.2;
+  var seg=segs[Math.floor(pos/SEG)%segs.length],sp=speed/MAXS;
+  if(!drag)px-=dt*2*sp*seg.curve*.32;else drag.px-=dt*2*sp*seg.curve*.32;
+  px=Math.max(-1.15,Math.min(1.15,px));
+  if(Math.abs(px)>1){speed-=speed*dt*1.5}
+  pos=(pos+speed*dt)%TRACK;dist+=speed*dt/SEG*4.5;bob+=dt*speed/SEG*.9;
+  cars.forEach(function(cr){cr.z=(cr.z+cr.sp*dt)%TRACK;
+   var rel=(cr.z-pos+TRACK)%TRACK;
+   if(rel<SEG*1.1&&rel>SEG*.2&&Math.abs(cr.x-px)<cr.k.w*.95)crash(cr);
+   if(rel>TRACK-SEG*3){var n=mkCar(pos+SEG*(120+Math.random()*60));cr.z=n.z;cr.x=n.x;cr.k=n.k;cr.sp=n.sp}
+  });
+  var d=Math.floor(dist);dEl.innerHTML=d+'<small>m</small>';if(d>0&&d%1000===0&&!frame['m'+d]){frame['m'+d]=1;beep(880,.12,'square',.04);setTimeout(function(){beep(1320,.15,'square',.04)},110)}
+ }
+ if(shake>0)shake-=dt;
+ c.save();if(shake>0)c.translate((Math.random()-.5)*16*shake,(Math.random()-.5)*16*shake);render();c.restore();drawCam();
+ requestAnimationFrame(frame);
+}
+function crash(cr){if(state!=='run')return;state='over';shake=.6;speed=0;beep(110,.5,'sawtooth',.12);beep(70,.7,'square',.08);
+ var f=document.getElementById('flash');f.style.transition='none';f.style.opacity=.9;requestAnimationFrame(function(){f.style.transition='opacity .6s';f.style.opacity=0});
+ var d=Math.floor(dist),nb=d>best;if(nb){best=d;localStorage.setItem('lr-best',d)}
+ document.getElementById('score').innerHTML=d+'<small>m</small>';document.getElementById('best').textContent=best+'m'+(nb?' · 신기록!':'');
+ var m=MSG[0][1];MSG.forEach(function(x){if(d>=x[0])m=x[1]});document.getElementById('msg').innerHTML=m+'<small>담당 치위생사 MINAJIN</small>';
+ setTimeout(function(){document.getElementById('over').hidden=false},900);
+}
+function start(){document.getElementById('start').hidden=true;document.getElementById('over').hidden=true;dEl.hidden=false;document.getElementById('camBox').hidden=false;
+ pos=0;px=0;speed=0;dist=0;bob=0;for(var k in frame)if(k[0]==='m')delete frame[k];resetCars();state='run';beep(660,.1);setTimeout(function(){beep(990,.15)},120)}
+(function(){var emb=/[?&]embed=1/.test(location.search)&&window.parent!==window;if(!emb)return;[].forEach.call(document.querySelectorAll('a[href="https://viper.kr/"]'),function(a){a.addEventListener('click',function(e){e.preventDefault();parent.postMessage('lr-close','*')})})})();
+document.getElementById('play').onclick=start;document.getElementById('again').onclick=start;
+addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&state!=='run'){start()}});
+resetCars();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
