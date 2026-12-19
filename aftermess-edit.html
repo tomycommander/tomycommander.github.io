@@ -1560,17 +1560,17 @@ body.editing .xs-body p:empty:before{content:"여기에 내용을 적어 주세�
  <div class="os os-tm"><div class="os-h"><h3 data-e>Test Model</h3><span data-e>테스트 모델</span></div>
   <div class="tm" data-list>
    <div class="tg" data-item><div class="tn" data-e>Gemini</div><div class="tvs">
-    <div class="tvr"><b data-e>3.8</b><span data-e="rich">첫 턴 타 모델, 이후 3.8 스왑 가능. 단, 서버 상태에 따라 갑자기 아저씨가 될 수도 있습니다.</span></div>
-    <div class="tvr"><b data-e>4 etc</b><span data-e="rich">Carbon을 제외한 4.0 라인 전부 보통입니다. 다만 말이 좀 많아집니다.</span></div>
-    <div class="tvr"><b data-e>Carbon</b><span data-e="rich"><em class="mb">MAIN</em> 주 테스트 모델. 3.8과 스왑해 사용하면 좋습니다.</span></div></div></div>
+    <div class="tvr"><b data-e>3.8</b><span data-e="rich">첫 턴은 타 모델을 권장합니다. 이후 스왑하면 대사 톤은 좋지만, 장면이 길어지면 도끼를 쥔 12가 순해질 수 있습니다.</span></div>
+    <div class="tvr"><b data-e>4 etc</b><span data-e="rich">긴 대화에서도 설정 유지는 좋은 편입니다. 다만 행동과 감정 묘사를 가끔 엉뚱하게 받아들입니다.</span></div>
+    <div class="tvr"><b data-e>Carbon</b><span data-e="rich">3과의 관계를 길게 쌓기 좋습니다. 3.8과 스왑해 사용하면 좋습니다.</span></div></div></div>
    <div class="tg" data-item><div class="tn" data-e>GPT</div><div class="tvs">
-    <div class="tvr"><b data-e>5.4</b><span data-e="rich">과하게 착해집니다.</span></div>
-    <div class="tvr"><b data-e>5.5</b><span data-e="rich">과하게 착해집니다.</span></div></div></div>
+    <div class="tvr"><b data-e>5.4</b><span data-e="rich">더듬는 말투는 잘 살리지만 전투 장면이 순해집니다.</span></div>
+    <div class="tvr"><b data-e>5.5</b><span data-e="rich">짧은 장면은 자연스럽고 좋습니다. 50턴을 넘기면 힘이 빠지고, 필터가 들쭉날쭉합니다.</span></div></div></div>
    <div class="tg" data-item><div class="tn" data-e>GLM</div><div class="tvs">
-    <div class="tvr"><b data-e>5.3</b><span data-e="rich">누구세요 수준으로 이상한 대사가 나와 비추천합니다.</span></div></div></div>
+    <div class="tvr"><b data-e>5.3</b><span data-e="rich">설정에 없는 내용을 지어내는 편이라 비밀이 많은 12와는 맞지 않아 비추천합니다.</span></div></div></div>
    <div class="tg" data-item><div class="tn" data-e>Opus</div><div class="tvs">
-    <div class="tvr"><b data-e>4.6</b><span data-e="rich">무난하게 좋습니다.</span></div>
-    <div class="tvr"><b data-e>5.0</b><span data-e="rich">무난하게 좋습니다.</span></div></div></div>
+    <div class="tvr"><b data-e>4.6</b><span data-e="rich">사과하는 버릇과 신앙 묘사가 자연스럽습니다.</span></div>
+    <div class="tvr"><b data-e>5.0</b><span data-e="rich"><em class="mb">MAIN</em> 주 테스트 모델. 소심함과 잔혹함의 온도 차, 3 앞에서만 달라지는 모습을 오래 유지합니다.</span></div></div></div>
   </div>
   <div class="tgr"><div><span data-e>문체 지침</span><b data-e>O</b></div><div><span data-e>NSFW 지침</span><b data-e>O</b></div><div><span data-e>별도 지침</span><span data-e>출력량</span><b class="x" data-e>X</b></div></div>
  </div>
@@ -2074,6 +2074,7 @@ all();new MutationObserver(function(){all()}).observe(document.getElementById('s
 body.editing .xs-img{-webkit-mask-image:none;mask-image:none}
 .xs-img>.ed-img{right:auto;left:50%;top:auto;bottom:12px;transform:translateX(-50%);z-index:9;white-space:nowrap}
 .xs-img .figtools{right:auto;left:50%;top:10px;transform:translateX(-50%)}
+body.editing .tvr{position:relative}.ed-mb{font:inherit;font-size:10px;font-weight:700;letter-spacing:.05em;margin-left:6px;padding:2px 6px;border-radius:4px;border:1px dashed #c33;background:transparent;color:#e55;cursor:pointer;vertical-align:middle}.ed-mb.on{background:#c33;color:#fff;border-style:solid}
 body:not(.editing) img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 </style>
 <script id="noimgsave">(function(){
@@ -2085,7 +2086,11 @@ document.addEventListener('dragstart',function(e){if(!ed()&&isPic(e.target))e.pr
 function lock(){var on=ed();Array.prototype.forEach.call(document.images,function(i){if(on)i.removeAttribute('draggable');else i.setAttribute('draggable','false')})}
 function fixImg(){Array.prototype.forEach.call(document.querySelectorAll('#site .xs-img'),function(w){if(!w.hasAttribute('data-imgwrap'))w.setAttribute('data-imgwrap','');var im=w.querySelector(':scope>img');if(im&&!im.hasAttribute('data-img'))im.setAttribute('data-img','')});
  if(!ed())return;Array.prototype.forEach.call(document.querySelectorAll('#site [data-imgwrap]'),function(w){if(w.classList.contains('gi')||w.querySelector(':scope>.ed-img'))return;var b=document.createElement('button');b.className='ed-ui ed-ui-gen ed-img';b.type='button';b.textContent='📷 사진 바꾸기';w.appendChild(b)})}
-var busy=false;function run(){if(busy)return;busy=true;try{fixImg();lock()}finally{setTimeout(function(){busy=false},0)}}
+function mb(){if(!ed())return;Array.prototype.forEach.call(document.querySelectorAll('#site .tvr'),function(r){var b=r.querySelector(':scope>.ed-mb'),on=!!r.querySelector('em.mb');if(!b){b=document.createElement('button');b.type='button';b.className='ed-ui ed-ui-gen ed-mb';b.textContent='MAIN';r.appendChild(b)}b.classList.toggle('on',on)})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ed-mb');if(!b)return;e.preventDefault();e.stopPropagation();var r=b.parentNode,m=r.querySelector('em.mb');
+ if(m){var n=m.nextSibling;if(n&&n.nodeType===3)n.textContent=n.textContent.replace(/^\s/,'');m.remove()}else{var sp=r.querySelector('span[data-e]');if(!sp)return;var em=document.createElement('em');em.className='mb';em.textContent='MAIN';sp.insertBefore(document.createTextNode(' '),sp.firstChild);sp.insertBefore(em,sp.firstChild)}
+ mb();try{document.getElementById('site').dispatchEvent(new Event('input',{bubbles:true}))}catch(_){}},true);
+var busy=false;function run(){if(busy)return;busy=true;try{fixImg();mb();lock()}finally{setTimeout(function(){busy=false},0)}}
 run();setTimeout(run,300);setTimeout(run,1500);
 lock();new MutationObserver(run).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
 })();</script>
