@@ -2070,5 +2070,24 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 all();new MutationObserver(function(){all()}).observe(document.getElementById('site'),{childList:true,subtree:true});
 })();
 </script>
+<style id="xs-fix">
+body.editing .xs-img{-webkit-mask-image:none;mask-image:none}
+.xs-img>.ed-img{right:auto;left:50%;top:auto;bottom:12px;transform:translateX(-50%);z-index:9;white-space:nowrap}
+.xs-img .figtools{right:auto;left:50%;top:10px;transform:translateX(-50%)}
+body:not(.editing) img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+</style>
+<script id="noimgsave">(function(){
+function ed(){return document.body.classList.contains('editing')}
+function bg(t){for(var n=t;n&&n!==document;n=n.parentNode){if(n.nodeType===1&&n.tagName!=='BODY'&&n.tagName!=='HTML'){var b=getComputedStyle(n).backgroundImage;if(b&&b.indexOf('url(')>-1)return true}}return false}
+function isPic(t){return t&&t.closest&&(t.closest('img,picture,svg image,canvas,video,[data-imgwrap],.gi,.xs-img,.fig,.himg,#lightbox,#unlockM')||bg(t))}
+document.addEventListener('contextmenu',function(e){if(!ed()&&isPic(e.target))e.preventDefault()},true);
+document.addEventListener('dragstart',function(e){if(!ed()&&isPic(e.target))e.preventDefault()},true);
+function lock(){var on=ed();Array.prototype.forEach.call(document.images,function(i){if(on)i.removeAttribute('draggable');else i.setAttribute('draggable','false')})}
+function fixImg(){Array.prototype.forEach.call(document.querySelectorAll('#site .xs-img'),function(w){if(!w.hasAttribute('data-imgwrap'))w.setAttribute('data-imgwrap','');var im=w.querySelector(':scope>img');if(im&&!im.hasAttribute('data-img'))im.setAttribute('data-img','')});
+ if(!ed())return;Array.prototype.forEach.call(document.querySelectorAll('#site [data-imgwrap]'),function(w){if(w.classList.contains('gi')||w.querySelector(':scope>.ed-img'))return;var b=document.createElement('button');b.className='ed-ui ed-ui-gen ed-img';b.type='button';b.textContent='📷 사진 바꾸기';w.appendChild(b)})}
+var busy=false;function run(){if(busy)return;busy=true;try{fixImg();lock()}finally{setTimeout(function(){busy=false},0)}}
+run();setTimeout(run,300);setTimeout(run,1500);
+lock();new MutationObserver(run).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
+})();</script>
 </body>
 </html>
