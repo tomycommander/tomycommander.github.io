@@ -2472,6 +2472,44 @@ html[data-room="1"] #deck .kh{color:#d22f3c}
 #deck .bgpick{display:grid;grid-template-columns:96px auto;justify-content:start;align-items:center;gap:10px;margin:10px 0 0;font-size:13px;color:var(--fg)}
 #deck .bgpick>span{opacity:.85;white-space:nowrap}
 #deck .row{align-items:start}#deck .row>b{padding-top:9px;font-weight:600}#deck .slr>span,#deck .bgpick>span{font-weight:600}
+/* ===== 꾸미기 칸 테마: 0=altair 개인홈 · 1=LOVE DENTAL ===== */
+#deck input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:28px;margin:0;width:100%;--p:50%}
+#deck input[type=range]::-webkit-slider-runnable-track{height:var(--th,4px);border-radius:var(--tr,2px);background:linear-gradient(to right,var(--tf) var(--p),var(--tb) var(--p))}
+#deck input[type=range]::-moz-range-track{height:var(--th,4px);border-radius:var(--tr,2px);background:linear-gradient(to right,var(--tf) var(--p),var(--tb) var(--p))}
+#deck input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:calc((var(--th,4px) - 22px)/2);border:0;background:var(--thumb) center/contain no-repeat;border-radius:0}
+#deck input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;background:var(--thumb) center/contain no-repeat;border-radius:0}
+html[data-room="0"] #deck{--tf:#c9bfae;--tb:#3a3634;--th:2px;--tr:0;--thumb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='5' y='5' width='12' height='12' transform='rotate(45 11 11)' fill='%233d0a0f' stroke='%23c0392b' stroke-width='1.6'/%3E%3C/svg%3E")}
+html[data-room="0"] .dtabs2 button{border:1px solid #3a3634;border-radius:20px;background:transparent;color:#d9d2c6;font:500 14px "Pretendard",sans-serif;height:38px;padding:0 14px}
+html[data-room="0"] .dtabs2 button::before{content:"✠";color:#c0392b;margin-right:6px;font-size:12px}
+html[data-room="0"] .dtabs2 button[aria-pressed=true]{background:#3d0a0f;border-color:#6b1a22;color:#f3e9d8}
+html[data-room="0"] .dpanel{background:#0b0a0a;border:1px solid #2c2927;border-radius:4px;padding:6px 16px 18px}
+html[data-room="0"] #deck .dkh,html[data-room="0"] #deck .dk>b.dkh{font:400 24px/1.2 "Cormorant Garamond","Nanum Myeongjo",serif;color:#ece6da;margin:12px 0 4px;padding-bottom:10px;border-bottom:1px solid #2c2927;letter-spacing:0}
+html[data-room="0"] #deck .dkh::before{content:"#";color:#8a837a;margin-right:2px}
+html[data-room="0"] #deck .kh{font:600 14px "Pretendard",sans-serif;color:#ece6da;border-top:1px solid #2c2927}
+html[data-room="0"] #deck .kh::before{content:"✠";color:#c0392b;font-size:12px}
+html[data-room="0"] #deck .kh small{color:#8a837a}
+html[data-room="0"] #deck .row>b,html[data-room="0"] #deck .slr>span,html[data-room="0"] #deck .bgpick>span{color:#d9d2c6;opacity:1;font-size:14px}
+html[data-room="0"] #deck .slr>b{font:italic 500 16px "Cormorant Garamond",serif;color:#ece6da}
+html[data-room="0"] #deck .chip,html[data-room="0"] #deck .opt,html[data-room="0"] #deck .as-ch button{border:1px solid #3a3634;border-radius:20px;background:transparent;color:#d9d2c6;font-size:13.5px;min-height:36px;padding:0 13px}
+html[data-room="0"] #deck .chip.on,html[data-room="0"] #deck .opt.on,html[data-room="0"] #deck .as-ch button.on{background:#3d0a0f;border-color:#6b1a22;color:#f3e9d8}
+html[data-room="0"] #deck .tip{color:#8a837a;font-size:12.5px}
+html[data-room="0"] #deck .tip b{color:#d9d2c6}
+html[data-room="1"] #deck{--tf:#e2364a;--tb:#f4f4f4;--th:8px;--tr:4px;--thumb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='9' fill='%23fff' stroke='%23e2364a' stroke-width='3'/%3E%3C/svg%3E")}
+html[data-room="1"] .dpanel{background:#fff;border:1.5px solid #e2e2e2;border-radius:14px;box-shadow:0 3px 0 #e2e2e2;padding:6px 16px 18px;counter-reset:ch}
+html[data-room="1"] #deck .dkh{display:flex;justify-content:space-between;align-items:baseline;font:700 17px "Pretendard",sans-serif;letter-spacing:2px;color:#111;border-bottom:2px solid #111;padding-bottom:6px;margin:12px 0 6px;counter-increment:ch}
+html[data-room="1"] #deck .dkh::after{content:"CH · 0" counter(ch);font:900 9px sans-serif;letter-spacing:2px;color:#e2364a}
+html[data-room="1"] #deck .kh{font:800 14px "Pretendard",sans-serif;color:#111;border-top:1.5px dashed #e2e2e2;letter-spacing:1px}
+html[data-room="1"] #deck .kh::before{content:"✚";color:#e2364a;font-size:12px}
+html[data-room="1"] #deck .kh small{color:#888}
+html[data-room="1"] #deck .row>b,html[data-room="1"] #deck .slr>span,html[data-room="1"] #deck .bgpick>span{color:#111;opacity:1;font-size:14px}
+html[data-room="1"] #deck .slr>b{color:#e2364a;font-weight:800;font-size:13px}
+html[data-room="1"] #deck .chip,html[data-room="1"] #deck .opt,html[data-room="1"] #deck .as-ch button{border:1px solid #f0f0f0;border-radius:20px;background:#fff;color:#e2364a;font-weight:700;font-size:13.5px;min-height:36px;padding:0 13px;box-shadow:0 3px 0 #e2e2e2}
+html[data-room="1"] #deck .chip.on,html[data-room="1"] #deck .opt.on,html[data-room="1"] #deck .as-ch button.on{background:#e2364a;border-color:#e2364a;color:#fff;box-shadow:0 3px 0 #b8283a}
+html[data-room="1"] #deck .chip:active,html[data-room="1"] #deck .opt:active{transform:translateY(2px);box-shadow:0 1px 0 #e2e2e2}
+html[data-room="1"] #deck .tip{color:#888;font-size:12.5px}
+html[data-room="1"] #deck .tip b{color:#e2364a}
+#deck .chips{gap:8px}
+
 
 `;document.head.appendChild(st);}
 const vxDyn=document.createElement('style');vxDyn.id='vxDyn';document.head.appendChild(vxDyn);
@@ -2638,6 +2676,10 @@ $('vxSy').onclick=()=>{const b=vxBlockAt();if(!b){toast('알림으로 만들 줄
 $('vxTm').onclick=()=>{const t=prompt('시간 (예: 오후 3:20)','');if(t!=null&&t.trim())vxAddLine(`<[${t.trim()}]>`);};
 ed.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.altKey&&(e.code=='KeyM'||e.key.toLowerCase()=='m')){e.preventDefault();vxComment();}});
 window.VXH={pre:vxPre,post:vxPost};
+/* 막대 채움 표시 */
+{const rf=()=>document.querySelectorAll('#deck input[type=range]').forEach(r=>{const mn=+r.min||0,mx=+r.max||100;r.style.setProperty('--p',((r.value-mn)/(mx-mn)*100)+'%');});
+ ['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>requestAnimationFrame(rf),true));setTimeout(rf,300);}
+
 $('deck').addEventListener('click',e=>{const b=e.target.closest('[data-k="bf"]');if(b){S.bfSet=1;}},true);
 $('cpX').addEventListener('click',()=>{delete S['cp'+S.e];render();store();drawBar();});
 /* --- 더한 기능 2 (Chat2Img): 단어 바꾸기 옵션 · 내 폰트 · 카드 여백 · 배경 사진 위치/확대 · 제목 문법 · 확대 −/＋ --- */
