@@ -610,11 +610,11 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
-        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
+        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'imp') importNotice(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
     };
   }
   function categories() {
@@ -625,6 +625,28 @@
       if (!seen[c]) { seen[c] = 1; out.push(c); }
     });
     return out;
+  }
+
+  /* 티스토리 공지를 가져와서 새 개인홈 공지 글로 채워 두기 (발행은 직접) */
+  function importNotice() {
+    var w = alertBox('티스토리 공지를 가져오는 중이에요… ♡');
+    function grab(url) { return fetch(url, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (h) { return new DOMParser().parseFromString(h, 'text/html'); }); }
+    grab('/notice?lh=1').then(function (doc) {
+      var links = $$('a[href*="/notice/"]', doc).map(function (a) { return a.getAttribute('href'); }).filter(function (h) { return /\/notice\/\d+/.test(h); });
+      var art = $('article.notice', doc);
+      if (art && $('.notice-content', art)) return doc;
+      if (!links.length) throw new Error('none');
+      return grab(links[0].replace(/^https?:\/\/[^\/]+/, ''));
+    }).then(function (doc) {
+      var art = $('article.notice', doc), body = art && $('.notice-content', art);
+      if (!body) throw new Error('none');
+      var title = ((($('.notice-title', art) || {}).textContent) || '공지').replace(/\[잠금\]/g, '').trim();
+      w.remove(); openEditor(null);
+      var d = $$('.lh-dim').pop(); if (!d) return;
+      $('.e-title', d).value = title; $('.e-notice', d).checked = true;
+      var ed = $('.lh-ed', d); ed.innerHTML = body.innerHTML.trim(); ed.dispatchEvent(new Event('input'));
+      var m = $('.lh-msg', d); if (m) m.textContent = '티스토리 공지를 가져왔어요 · 확인하고 발행을 눌러 주세요';
+    }).catch(function () { w.remove(); alertBox('티스토리 공지를 찾지 못했어요. 공지 HTML을 직접 붙여 넣어 주세요.'); });
   }
   function openMine() {
     var d = modal('<div class="lh-bh"><b>내 진료 기록</b><span>MY CHARTS</span><button class="x" type="button">✕</button></div><div class="lh-bb"><div class="lh-ls">불러오는 중…</div></div>');
