@@ -2219,7 +2219,7 @@ function drawBar(){if(typeof applyBg=='function'){applyBg();drawBg();}const r=S.
  put('chaton',c([['끄기'],['켜기']],'chaton',a=>a[0],isChat()?1:0));put('cs',c(CHATS,'cs',a=>a[0]));put('cav',c([['스킨대로'],['넣기'],['빼기']],'cav',a=>a[0]));
  {const k=PGK();put('pm',c([['안 나눔'],['직접 ✂'],['자동']],'pm'+r,a=>a[0],k.m));put('pno',c([['없음'],['있음']],'pno'+r,a=>a[0],k.no?1:0));
   $('pnRow').hidden=k.m!=2;if(document.activeElement!==$('pnR'))$('pnR').value=k.n;$('pnO').textContent=k.n+'줄';}
- put('cw',c(CWS,'cw',a=>a[0],S.cw||0));put('rat',c(RATS,'rat',a=>a[0]));put('gsz',step('g',S['fs'+r]));if(document.activeElement!==$('gzR'))$('gzR').value=S['fs'+r];$('gzO').textContent=S['fs'+r];{const pv=S['pd'+r]??100;if(document.activeElement!==$('pdR'))$('pdR').value=pv;$('pdO').textContent=pv+'%';{const c=S['cp'+r];if(document.activeElement!==$('cpR'))$('cpR').value=c??100;$('cpO').textContent=c==null?'기본':c+'px';$('cpX').classList.toggle('on',c==null);}}
+ put('cw',c(CWS,'cw',a=>a[0],S.cw||0));put('rat',c(RATS,'rat',a=>a[0]));put('gsz',step('g',S['fs'+r]));if(document.activeElement!==$('gzR'))$('gzR').value=S['fs'+r];$('gzO').textContent=S['fs'+r];{if(S['pd'+r]>100)S['pd'+r]=100;const pv=S['pd'+r]??100;if(document.activeElement!==$('pdR'))$('pdR').value=pv;$('pdO').textContent=pv+'%';{const c=S['cp'+r];if(document.activeElement!==$('cpR'))$('cpR').value=c??100;$('cpO').textContent=c==null?'기본':c+'px';$('cpX').classList.toggle('on',c==null);}}
  const hx=HX(),on=isHX();put('hxon',c([['끄기'],['켜기']],'hxon',a=>a[0],on?1:0));drawHxLib();
  {put('hxc',c([['어두운 글자'],['밝은 글자']],'hxc',a=>a[0],hx.c||0));['t','b','s'].forEach(k=>{$('hxR_'+k).value=hx[k];$('hxO_'+k).textContent=hx[k];});
   if(document.activeElement!==$('hxT'))$('hxT').value=HXCODE[r]||'';}
