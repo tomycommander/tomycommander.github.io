@@ -255,6 +255,9 @@
     var rec = $('.rec', art); rec.parentNode.insertBefore(h, rec);
     $('.lh-body', art).classList.add('notice-content');
   }
+
+  /* ✝ 는 아이폰·아이패드에서 보라색 이모지로 바뀌어요 → † 로 */
+  function noEmojiCross(root) { var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), t; while ((t = tw.nextNode())) { if (/[\u271D\u271E\u2626]/.test(t.data)) t.data = t.data.replace(/[\u271D\u271E\u2626]\uFE0F?/g, '\u2020'); } }
   function fillPost(p, body) {
     POST = p;
     $('.lh-title', art).textContent = p.title || '(제목 없음)';
@@ -264,7 +267,7 @@
     if (p.category) cd.innerHTML = '<a href="' + catLink(p.category) + '">' + esc(p.category.split('/').pop()) + '</a>';
     else { cd.style.display = 'none'; $('.lh-cat-dt', art).style.display = 'none'; }
     var bd = $('.lh-body', art); bd.className = 'article-content lh-body' + (p.is_notice ? ' notice-content' : ''); delete bd.dataset.th; /* 빈 칸일 때 붙은 글 스킨 떼기 */
-    bd.innerHTML = body || ''; fonts(bd);
+    bd.innerHTML = body || ''; fonts(bd); noEmojiCross(bd);
     var tg = String(p.tags || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean), tw = $('.lh-tags', art);
     if (tg.length) { tw.innerHTML = tg.map(function (t) { return '<a href="/tag/' + encodeURIComponent(t) + '" rel="tag">' + esc(t) + '</a>'; }).join(', '); tw.style.display = ''; }
     /* 공지·프롬프트는 티스토리처럼 (댓글 없이) */
@@ -768,7 +771,7 @@
         var tp = $('.tp', ch), tc = tp ? tp.cloneNode(true) : null, em = tc ? $('i,em', tc) : null, emt = em ? em.textContent.trim() : ''; if (em) em.remove();
         var tpt = tc ? h2m(tc).trim() : '', sym = (tpt.match(/^([^\s\w가-힣*{(]+)\s*/) || ['', ''])[1]; if (sym) tpt = tpt.slice(tpt.indexOf(sym) + sym.length).trim();
         var go = $('a.go', ch);
-        sec.blocks.push({ type: 'tr', sym: sym || '✚', tp: tpt, em: emt, sm: $('.sm', ch) ? h2m($('.sm', ch)).trim() : '', href: go ? go.getAttribute('href') : '', x: go && $('.x', go) ? $('.x', go).textContent : '✝', t: go && $('.t', go) ? $('.t', go).textContent : '' });
+        sec.blocks.push({ type: 'tr', sym: sym || '✚', tp: tpt, em: emt, sm: $('.sm', ch) ? h2m($('.sm', ch)).trim() : '', href: go ? go.getAttribute('href') : '', x: go && $('.x', go) ? $('.x', go).textContent.replace(/[\u271D\u271E]\uFE0F?/g, '\u2020') : '\u2020', t: go && $('.t', go) ? $('.t', go).textContent : '' });
       } else sec.blocks.push({ type: 'raw', html: ch.outerHTML });
     });
     return sec;
