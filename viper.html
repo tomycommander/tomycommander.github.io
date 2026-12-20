@@ -1454,15 +1454,17 @@ span.kao{white-space:nowrap}
     <p class="tip"><b>직접</b>: 쓰기 화면 도구줄의 <b>✂ 나누기</b>를 누른 자리에서 다음 장으로 넘어가요. <b>자동</b>: 정한 줄 수만큼씩 저절로 나눠요 (번역 줄 <b>=</b> 은 위 대사와 같은 장에 붙어 있어요).</p>
    </section>
    <section class="dk" data-t="shape">
+    <div class="kh kh0">카드 크기</div>
     <div class="row only-s"><b>카드 폭</b><div class="chips" data-g="cw"></div></div>
-    <p class="tip only-s">넓게 하면 가로로 긴 책장이 돼요. 그만큼 글자는 작아 보이니 아래 <b>글자 크기</b>를 키워 주세요.</p>
     <div class="row"><b>모양</b><div class="chips" data-g="rat"></div></div>
-    <div class="slr"><span>카드 전체 여백</span><input type="range" id="cpR" min="30" max="250" step="10" aria-label="카드 전체 여백"><b id="cpO"></b></div><div class="chips" style="margin:2px 0 6px"><button type="button" class="chip" id="cpX">스킨 기본으로</button></div><p class="tip">카드 전체 여백을 늘리면 카드 폭은 그대로고 사방 흰 여백만 넓어져요. 글자 크기는 안 바뀌어요 — 글자는 아래 <b>글자 크기</b> 막대로 줄여요. 모양(1:1 · 4:5 등)을 고르면 글은 <b>세로 정렬</b>(기본 가운데)에 맞춰 놓이고 남는 곳은 흰 여백이 돼요.</p>
-    
+    <div class="kh">여백 <small>사방 흰 여백 넓이</small></div>
+    <div class="slr"><span>카드 전체 여백</span><input type="range" id="cpR" min="30" max="250" step="10" aria-label="카드 전체 여백"><b id="cpO"></b></div>
+    <div class="kx"><button type="button" class="chip" id="cpX">↺ 스킨 기본으로</button></div>
+    <p class="tip">늘려도 글자 크기는 그대로예요. 글자는 아래 <b>글자 크기</b>로 줄여요.</p>
+    <div class="kh">글자 크기</div>
     <div class="slr gzs"><span>글자 크기</span><input type="range" id="gzR" min="8" max="40" step="0.5" aria-label="글자 크기"><b id="gzO"></b></div>
     <div class="row only-s"><b>구절 크기</b><div class="chips" data-g="vsz"></div></div>
-    <p class="tip"><b>일부 글자만</b> 크게·작게 하려면 쓰기 화면에서 글자를 고른 뒤 위 도구줄의 <b>가− / 크기 / 가＋</b> 를 눌러요. 고른 글자는 ‘줄 글자의 몇 %’로 바뀌어서, 여기서 글자 크기를 바꾸면 같이 커지고 작아져요.</p>
-    <p class="tip">보기 화면은 저장되는 그림과 똑같은 비율로 화면 폭에 맞춰 저절로 줄었다 늘었다 해요. 글이 모양보다 길면 글자 크기는 그대로 두고 카드를 아래로 늘려요.</p>
+    <p class="tip">일부 글자만 바꾸려면 쓰기 화면에서 글자를 고르고 <b>가− / 가＋</b>를 눌러요. 글이 모양보다 길면 카드가 아래로 늘어나요.</p>
    </section>
    <section class="dk" data-t="ascii" id="ascSec">
     <div class="as-pv"><canvas id="ascCv"></canvas><img id="ascOrig" alt=""><div class="as-empty" id="ascEmpty">글에 사진을 넣으면 여기서 아스키로 바꿀 수 있어요</div></div>
@@ -2452,6 +2454,25 @@ const vxPat=(p,c,s)=>({dot:`radial-gradient(${c} 18%,transparent 21%) 0 0/${s}px
 .vxw>b{font:600 12.5px "Pretendard",sans-serif}
 .vxbar{margin:6px 0 0}
 .dk [data-vk]>.opt{white-space:nowrap;flex:none}
+/* 꾸미기 칸 읽기 쉽게 */
+#deck .kh{display:flex;align-items:baseline;gap:8px;font:700 12.5px "Pretendard",sans-serif;color:var(--fg);margin:18px 0 2px;padding-top:14px;border-top:1px dashed color-mix(in srgb,currentColor 22%,transparent)}
+#deck .kh small{font-weight:500;font-size:11px;color:var(--mu)}
+#deck .kh0{border-top:0;padding-top:0;margin-top:8px}
+html[data-room="1"] #deck .kh{color:#d22f3c}
+#deck .slr{grid-template-columns:96px minmax(0,1fr) 50px!important;gap:10px}
+#deck .slr>span{white-space:nowrap;font-size:13px;color:var(--fg);opacity:.85}
+#deck .slr>b{text-align:right;white-space:nowrap}
+#deck .row{grid-template-columns:96px minmax(0,1fr)}
+#deck .row>b{font-size:13px;color:var(--fg);opacity:.85;white-space:nowrap}
+#deck .kx{display:flex;justify-content:flex-end;margin:6px 0 0}
+#deck .kx .chip{font-size:12px;padding:6px 12px;min-height:0}
+#deck .dk .tip{font-size:12px;line-height:1.6;margin-top:6px}
+#deck .dk .dkh{font-size:14px;margin:4px 0 6px}
+#deck .chips[data-g=rat],#deck .chips[data-g=cw]{flex-wrap:wrap!important;overflow:visible!important}
+#deck .bgpick{display:grid;grid-template-columns:96px auto;justify-content:start;align-items:center;gap:10px;margin:10px 0 0;font-size:13px;color:var(--fg)}
+#deck .bgpick>span{opacity:.85;white-space:nowrap}
+#deck .row{align-items:start}#deck .row>b{padding-top:9px;font-weight:600}#deck .slr>span,#deck .bgpick>span{font-weight:600}
+
 `;document.head.appendChild(st);}
 const vxDyn=document.createElement('style');vxDyn.id='vxDyn';document.head.appendChild(vxDyn);
 function vxCssOf(v){let c=`#card{--vxcm:${v.cmc}}`;
@@ -2519,12 +2540,17 @@ const vF=(lab,k,ph)=>`<div class="fld"><span>${lab}</span><input type="text" dat
 const OF=[['0','끄기'],['1','켜기']];
 $('dpanel').insertAdjacentHTML('beforeend',`
 <section class="dk" data-t="vtypo"><b class="dkh">글자 간격 · 정렬</b>
+ <div class="kh kh0">간격</div>
  ${vS('자간','ls',-3,10,.1)}${vS('장평','sx',50,150,1)}${vS('행간','lh',.8,3,.05)}
- ${vC('양쪽 정렬','just',OF)}${vC('첫 줄 들여쓰기','ind',OF)}${vC('소설형','nov',OF)}
+ <div class="kh">정렬</div>
  ${vC('세로 정렬','va',[['t','상단'],['m','가운데'],['b','하단']])}
+ ${vC('양쪽 정렬','just',OF)}${vC('들여쓰기','ind',OF)}${vC('소설형','nov',OF)}
+ <div class="kh">코멘트 · 사진</div>
  ${vC('코멘트','cm',[['1','보이기'],['0','숨기기']])}${vP('코멘트 색','cmc')}
  ${vS('사진 모서리','prad',0,40,1)}
- <p class="tip">코멘트를 고치거나 지우려면 쓰기 화면에서 코멘트 달린 구절을 눌러요 (칸을 비우면 지워져요). 행간을 맨 왼쪽(기본)으로 두면 스킨 원래 줄 간격이에요. 세로 정렬은 <b>모양</b>이 ‘글 길이대로’가 아닐 때 써요. 줄 맨 앞에 <code># 제목</code> <code>## 부제목</code> <code>### 소제목</code> <code>-# 작은 글씨</code> 를 쓰면 제목 글씨가 돼요. 소설형은 2단일 때 단 사이 선·들여쓰기·양쪽 정렬을 한 번에 켜요.</p>
+ <div class="kh">내 폰트</div>
+ <div id="vxUfSlot"></div>
+ <p class="tip">줄 맨 앞에 <code>#</code> 제목 · <code>##</code> 부제목 · <code>###</code> 소제목 · <code>-#</code> 작은 글씨. 코멘트는 쓰기 화면에서 구절을 눌러 고쳐요.</p>
 </section>
 <section class="dk" data-t="vcred"><b class="dkh">부제목 · 크레딧 · 모서리 문자</b>
  ${vF('부제목','sub','제목 아래 작은 줄')}${vS('부제 크기','subSz',0,40,1)}
@@ -2678,8 +2704,8 @@ const vxUfCss=document.createElement('style');vxUfCss.id='vxUfCss';document.head
 function vxUfLoad(){[0,1].forEach(r=>{try{const o=JSON.parse(localStorage.getItem('excerpt-vxuf'+r)||'null');if(o&&o.d)VXUF[r]=o;}catch(e){}});vxUfApply();}
 function vxUfApply(){vxUfCss.textContent=Object.keys(VXUF).map(r=>`@font-face{font-family:"VXUF${r}";src:url(${VXUF[r].d}) format("${VXUF[r].f}");font-display:block}`).join('\n');const s=$('vxUfN');if(s)s.textContent=VXUF[S.e]?VXUF[S.e].n:'불러온 폰트 없음';}
 vxUfLoad();
-$('dpanel').querySelector('[data-t="vtypo"] .tip').insertAdjacentHTML('beforebegin',`<div class="row"><b>내 폰트</b><div class="chips"><label class="chip">＋ 폰트 추가<input type="file" id="vxUfF" accept=".ttf,.otf,.woff,.woff2,font/*" hidden></label><button type="button" class="chip" id="vxUfX">빼기</button></div></div>
-<p class="tip" style="margin-top:2px">지금 폰트: <b id="vxUfN"></b> · ttf · otf · woff · woff2 를 불러오면 이 방 글 전체에 써요.</p>${vC('내 폰트 쓰기','uf',[['0','안 쓰기'],['1','쓰기']])}`);
+$('vxUfSlot').insertAdjacentHTML('beforebegin',`<div class="row"><b>파일</b><div class="chips"><label class="chip">＋ 폰트 추가<input type="file" id="vxUfF" accept=".ttf,.otf,.woff,.woff2,font/*" hidden></label><button type="button" class="chip" id="vxUfX">빼기</button></div></div>
+<p class="tip" style="margin-top:4px">지금: <b id="vxUfN"></b> · ttf · otf · woff · woff2</p>${vC('쓰기','uf',[['0','끄기'],['1','켜기']])}`);
 $('vxUfF').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const ext=(f.name.split('.').pop()||'').toLowerCase();
  const fmt={ttf:'truetype',otf:'opentype',woff:'woff',woff2:'woff2'}[ext];if(!fmt){toast('ttf · otf · woff · woff2 파일만 돼요');return;}
  const fr=new FileReader();fr.onload=async()=>{const o={n:f.name.replace(/\.[^.]+$/,''),f:fmt,d:fr.result};
