@@ -405,7 +405,7 @@
     '.lh-bh{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:2.5px solid #111}.lh-bh b{font-size:16px;font-weight:900}.lh-bh span{font:900 9px Arial,sans-serif;letter-spacing:2px;color:#e2364a}.lh-bh .x{margin-left:auto;all:unset;cursor:pointer;font-size:18px;padding:0 4px;margin-left:auto}' +
     '.lh-bb{padding:14px 16px;display:flex;flex-direction:column;gap:10px}' +
     '.lh-bb label.f{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:900;letter-spacing:1px;color:#888}' +
-    '.lh-bb input[type=text],.lh-bb input[type=password],.lh-bb input[type=email],.lh-bb select{height:40px;padding:0 10px;border:2px solid #111;border-radius:10px;font:inherit;font-size:15px;color:#111;background:#fff;box-sizing:border-box;width:100%}' +
+    '.lh-bb input[type=text],.lh-bb input[type=password],.lh-bb input[type=email],.lh-bb input[type=tel],.lh-bb select{height:40px;padding:0 10px;border:2px solid #111;border-radius:10px;font:inherit;font-size:15px;color:#111;background:#fff;box-sizing:border-box;width:100%}' +
     '.lh-row{display:flex;gap:8px;flex-wrap:wrap}.lh-row > *{flex:1 1 140px}' +
     '.lh-seg{display:flex;border:2px solid #111;border-radius:10px;overflow:hidden}.lh-seg button{all:unset;flex:1;text-align:center;padding:9px 4px;font-weight:900;font-size:13px;cursor:pointer;border-left:2px solid #111}.lh-seg button:first-child{border-left:0}.lh-seg button.on{background:#111;color:#fff}' +
     '.lh-tools{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;background:#fff;padding:4px 0;z-index:1}.lh-tools button{all:unset;min-width:34px;height:34px;padding:0 8px;box-sizing:border-box;text-align:center;border:2px solid #111;border-radius:9px;font-weight:900;cursor:pointer;line-height:30px;font-size:14px}.lh-tools button:active{background:#f4f4f4}' +
@@ -445,6 +445,10 @@
     '.lh-guide p{margin:6px 0}.lh-guide table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.lh-guide th,.lh-guide td{border:1.5px solid #e2e2e2;padding:6px 8px;text-align:left;vertical-align:top}.lh-guide th{white-space:nowrap;background:#fff5f6;color:#111;font-weight:900;width:1%}' +
     '.lh-guide code{background:#f4f4f4;border-radius:5px;padding:1px 5px;font-size:12.5px}.lh-guide pre{margin:6px 0;padding:10px;background:#111;color:#fff;border-radius:10px;font-size:12.5px;white-space:pre-wrap}' +
     '.lh-gdim{z-index:2147483640!important}' +
+    '.lh-pinbb{align-items:center;text-align:center}.lh-pint{margin:0;font-weight:900}.lh-dots{display:flex;gap:12px;justify-content:center;margin:4px 0 6px}.lh-dots i{width:14px;height:14px;border-radius:50%;border:2.5px solid #111;box-sizing:border-box}.lh-dots i.on{background:#e2364a;border-color:#e2364a}' +
+    '.lh-dots.shake{animation:lhsh .4s}@keyframes lhsh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}' +
+    '.lh-keys{display:grid;grid-template-columns:repeat(3,64px);gap:10px;justify-content:center}.lh-keys button{all:unset;box-sizing:border-box;width:64px;height:64px;border-radius:50%;border:2.5px solid #111;font:900 24px/59px Arial,sans-serif;text-align:center;cursor:pointer;background:#fff;color:#111;-webkit-tap-highlight-color:transparent}.lh-keys button:active{background:#e2364a;color:#fff;border-color:#e2364a}' +
+    '.lh-pinmail{all:unset;cursor:pointer;font-size:12px;color:#888;text-decoration:underline;margin-top:4px}' +
     '.lh-gchips{display:flex;flex-wrap:wrap;gap:6px}.lh-gchips button{all:unset;box-sizing:border-box;padding:6px 10px;border:2px solid #111;border-radius:16px;font-size:13px;font-weight:800;cursor:pointer;background:#fff;color:#111}.lh-gchips button.on{background:#e2364a;border-color:#e2364a;color:#fff}' +
     '.lh-gdesc{font-size:12.5px;color:#555;margin:4px 0!important}.lh-gprev{margin:4px -4px 0;padding:10px 4px;background:#f4f4f4;border-radius:12px;overflow:hidden}.lh-gprev .lh-gsample{margin:0!important;max-width:none!important}.lh-gprev .lh-gsample .tags:empty{display:none}';
   var st = document.createElement('style'); st.textContent = CSS; (document.head || document.documentElement).appendChild(st);
@@ -464,18 +468,78 @@
     $('.lh-ok', d).onclick = function () { var v = i.value; d.remove(); ok(v); };
   }
 
-  function openLogin() {
+  /* 번호로 들어가기: 이 기기에 이메일·비밀번호를 번호로 잠가 저장 (번호를 알아도 다른 기기에선 못 씀) */
+  var PIN_KEY = 'lh_pin';
+  function b64(u) { var s2 = ''; u = new Uint8Array(u); for (var i = 0; i < u.length; i++) s2 += String.fromCharCode(u[i]); return btoa(s2); }
+  function unb64(t) { var r = atob(t), u = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; }
+  function pinRec() { try { var r = JSON.parse(localStorage.getItem(PIN_KEY) || 'null'); return r && r.c ? r : null; } catch (e) { return null; } }
+  function pinKey(pin, salt) {
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']).then(function (k) {
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 250000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    });
+  }
+  function pinSave(pin, email, pw) {
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    return pinKey(pin, salt).then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, new TextEncoder().encode(JSON.stringify({ e: email, p: pw }))); })
+      .then(function (c) { localStorage.setItem(PIN_KEY, JSON.stringify({ s: b64(salt), iv: b64(iv), c: b64(c), n: pin.length, f: 0 })); });
+  }
+  function pinOpen(pin) {
+    var r = pinRec(); if (!r) return Promise.reject(new Error('none'));
+    return pinKey(pin, unb64(r.s)).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(r.iv) }, k, unb64(r.c)); })
+      .then(function (pl) { return JSON.parse(new TextDecoder().decode(pl)); });
+  }
+  function pinOk() { return !!(window.crypto && crypto.subtle && window.TextEncoder); }
+  function openLogin(forceEmail) {
     if (isAdmin()) { fab(); return; }
+    if (!forceEmail && pinRec() && pinOk()) { openPin(); return; }
     var d = modal('<div class="lh-bh"><b>원장실 출입</b><span>ADMIN</span><button class="x" type="button">✕</button></div>' +
-      '<div class="lh-bb"><label class="f">이메일<input type="email" class="lh-em" autocomplete="username"></label><label class="f">비밀번호<input type="password" class="lh-pw2" autocomplete="current-password"></label><p class="lh-msg"></p></div>' +
+      '<div class="lh-bb"><label class="f">이메일<input type="email" class="lh-em" autocomplete="username"></label><label class="f">비밀번호<input type="password" class="lh-pw2" autocomplete="current-password"></label>' +
+      (pinOk() ? '<label class="lh-chk"><input type="checkbox" class="lh-usepin" checked> 이 기기에서는 다음부터 번호로 들어가기</label><label class="f lh-pinrow">들어갈 번호 (숫자 4~6자리)<input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="6" class="lh-newpin" autocomplete="off" placeholder="예: 0413"></label>' : '') +
+      '<p class="lh-msg"></p></div>' +
       '<div class="lh-bf"><button class="lh-btn r lh-go" type="button">들어가기</button></div>', 'sm');
-    var go = $('.lh-go', d), msg = $('.lh-msg', d);
+    var go = $('.lh-go', d), msg = $('.lh-msg', d), up = $('.lh-usepin', d), np = $('.lh-newpin', d);
+    if (up) up.onchange = function () { $('.lh-pinrow', d).style.display = up.checked ? '' : 'none'; };
+    if (np) np.oninput = function () { np.value = np.value.replace(/\D/g, '').slice(0, 6); };
     function doLogin() {
+      var em = $('.lh-em', d).value.trim(), pw = $('.lh-pw2', d).value, pin = np ? np.value : '';
+      if (up && up.checked && !/^\d{4,6}$/.test(pin)) { msg.textContent = '들어갈 번호를 숫자 4~6자리로 정해 주세요'; np.focus(); return; }
       go.disabled = true; msg.textContent = '';
-      login($('.lh-em', d).value.trim(), $('.lh-pw2', d).value).then(function () { d.remove(); location.reload(); })
+      login(em, pw).then(function () { return (up && up.checked) ? pinSave(pin, em, pw).catch(function () {}) : null; })
+        .then(function () { d.remove(); location.reload(); })
         .catch(function () { msg.textContent = '이메일이나 비밀번호가 달라요'; go.disabled = false; });
     }
     go.onclick = doLogin; $('.lh-pw2', d).onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
+  }
+  function openPin() {
+    var r = pinRec(), n = r.n || 4, val = '', busy = false;
+    var d = modal('<div class="lh-bh"><b>원장실 출입</b><span>PIN</span><button class="x" type="button">✕</button></div>' +
+      '<div class="lh-bb lh-pinbb"><p class="lh-pint">번호를 눌러 주세요</p><div class="lh-dots">' + new Array(n + 1).join('<i></i>') + '</div>' +
+      '<div class="lh-keys">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(function (k) { return k === '' ? '<span></span>' : '<button type="button" data-k="' + k + '">' + k + '</button>'; }).join('') + '</div>' +
+      '<p class="lh-msg"></p><button type="button" class="lh-pinmail">이메일로 들어가기</button></div>', 'sm');
+    var dots = $$('.lh-dots i', d), msg = $('.lh-msg', d);
+    function draw() { dots.forEach(function (x, i) { x.classList.toggle('on', i < val.length); }); }
+    function wrong(t) {
+      var rr = pinRec() || {}; rr.f = (rr.f || 0) + 1;
+      if (rr.f >= 5) { try { localStorage.removeItem(PIN_KEY); } catch (e) {} d.remove(); openLogin(true); setTimeout(function () { var m2 = $('.lh-dim:last-child .lh-msg'); if (m2) m2.textContent = '번호를 5번 틀려서 번호 로그인을 지웠어요. 이메일로 들어가 주세요'; }, 30); return; }
+      try { localStorage.setItem(PIN_KEY, JSON.stringify(rr)); } catch (e) {}
+      msg.textContent = t + ' (' + rr.f + '/5)'; d.querySelector('.lh-dots').classList.add('shake');
+      setTimeout(function () { d.querySelector('.lh-dots').classList.remove('shake'); val = ''; draw(); }, 450);
+    }
+    function tryPin() {
+      busy = true; msg.textContent = '확인 중… ♡';
+      pinOpen(val).then(function (c) {
+        return login(c.e, c.p).then(function () { var rr = pinRec(); if (rr) { rr.f = 0; localStorage.setItem(PIN_KEY, JSON.stringify(rr)); } d.remove(); location.reload(); },
+          function () { busy = false; try { localStorage.removeItem(PIN_KEY); } catch (e) {} d.remove(); openLogin(true); setTimeout(function () { var m2 = $('.lh-dim:last-child .lh-msg'); if (m2) m2.textContent = '비밀번호가 바뀐 것 같아요. 이메일로 한 번 들어가 주세요'; }, 30); });
+      }, function () { busy = false; wrong('번호가 달라요'); });
+    }
+    d.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-k]'); if (!b || busy) return; var k = b.getAttribute('data-k');
+      if (k === '⌫') val = val.slice(0, -1); else if (val.length < n) val += k;
+      draw(); msg.textContent = ''; if (val.length === n) tryPin();
+    });
+    d.addEventListener('keydown', function (e) { if (busy) return; if (/^\d$/.test(e.key) && val.length < n) { val += e.key; draw(); if (val.length === n) tryPin(); } else if (e.key === 'Backspace') { val = val.slice(0, -1); draw(); } });
+    $('.lh-pinmail', d).onclick = function () { d.remove(); openLogin(true); };
+    d.tabIndex = -1; d.focus();
   }
   function fab() {
     if (!isAdmin() || $('#lhFab')) return;
@@ -484,11 +548,11 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
-        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else { setSess(null); location.reload(); } };
+        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
     };
   }
   function categories() {
