@@ -1,0 +1,11 @@
+/* 絶対常数 · LOVE DENTAL 처방전 노래 목록
+   file = songs 폴더 안 파일 이름, title = 목록에 보이는 제목 (순서대로 1번, 2번 …) */
+window.MP_SONGS = [
+  { file: 'song1.mp3', title: '君色に染まる' },
+  { file: 'song2.mp3', title: 'おじゃま虫' },
+  { file: 'song3.mp3', title: 'メランコリック' },
+  { file: 'song4.mp3', title: '恋スル VOC@LOID' },
+  { file: 'song5.mp3', title: 'どりーみんチュチュ' },
+  { file: 'song6.mp3', title: '夜もすがら君想ふ' },
+  { file: 'song7.mp3', title: 'ハッピーシンセサイザー' }
+];
