@@ -1455,14 +1455,14 @@ span.kao{white-space:nowrap}
    </section>
    <section class="dk" data-t="shape">
     <div class="row only-s"><b>카드 폭</b><div class="chips" data-g="cw"></div></div>
-    <p class="tip only-s">넓게 하면 가로로 긴 책장이 돼요. 그만큼 글자는 작아 보이니 아래 <b>전체 크기</b>를 키워 주세요.</p>
+    <p class="tip only-s">넓게 하면 가로로 긴 책장이 돼요. 그만큼 글자는 작아 보이니 아래 <b>글자 크기</b>를 키워 주세요.</p>
     <div class="row"><b>모양</b><div class="chips" data-g="rat"></div></div>
-    <div class="slr"><span>카드 전체 여백</span><input type="range" id="cpR" min="30" max="250" step="10" aria-label="카드 전체 여백"><b id="cpO"></b></div><div class="chips" style="margin:2px 0 6px"><button type="button" class="chip" id="cpX">스킨 기본으로</button></div><p class="tip">카드 전체 여백을 늘리면 카드 폭은 그대로고 사방 흰 여백만 넓어져요. 모양(1:1 · 4:5 등)을 고른 상태면 글 전체가 그 안에 맞게 작아져요.</p>
+    <div class="slr"><span>카드 전체 여백</span><input type="range" id="cpR" min="30" max="250" step="10" aria-label="카드 전체 여백"><b id="cpO"></b></div><div class="chips" style="margin:2px 0 6px"><button type="button" class="chip" id="cpX">스킨 기본으로</button></div><p class="tip">카드 전체 여백을 늘리면 카드 폭은 그대로고 사방 흰 여백만 넓어져요. 글자 크기는 안 바뀌어요 — 글자는 아래 <b>글자 크기</b> 막대로 줄여요. 모양(1:1 · 4:5 등)을 고르면 글은 <b>세로 정렬</b>(기본 가운데)에 맞춰 놓이고 남는 곳은 흰 여백이 돼요.</p>
     
-    <div class="slr gzs"><span>전체 크기</span><input type="range" id="gzR" min="8" max="40" step="0.5" aria-label="글 전체 글자 크기"><b id="gzO"></b></div>
+    <div class="slr gzs"><span>글자 크기</span><input type="range" id="gzR" min="8" max="40" step="0.5" aria-label="글자 크기"><b id="gzO"></b></div>
     <div class="row only-s"><b>구절 크기</b><div class="chips" data-g="vsz"></div></div>
-    <p class="tip"><b>일부 글자만</b> 크게·작게 하려면 쓰기 화면에서 글자를 고른 뒤 위 도구줄의 <b>가− / 크기 / 가＋</b> 를 눌러요. 고른 글자는 ‘줄 글자의 몇 %’로 바뀌어서, 여기서 전체 크기를 바꾸면 같이 커지고 작아져요.</p>
-    <p class="tip">보기 화면은 저장되는 그림과 똑같은 비율로 화면 폭에 맞춰 저절로 줄었다 늘었다 해요. 글이 모양보다 길면 글자만 알아서 작게 맞춰요.</p>
+    <p class="tip"><b>일부 글자만</b> 크게·작게 하려면 쓰기 화면에서 글자를 고른 뒤 위 도구줄의 <b>가− / 크기 / 가＋</b> 를 눌러요. 고른 글자는 ‘줄 글자의 몇 %’로 바뀌어서, 여기서 글자 크기를 바꾸면 같이 커지고 작아져요.</p>
+    <p class="tip">보기 화면은 저장되는 그림과 똑같은 비율로 화면 폭에 맞춰 저절로 줄었다 늘었다 해요. 글이 모양보다 길면 글자 크기는 그대로 두고 카드를 아래로 늘려요.</p>
    </section>
    <section class="dk" data-t="ascii" id="ascSec">
     <div class="as-pv"><canvas id="ascCv"></canvas><img id="ascOrig" alt=""><div class="as-empty" id="ascEmpty">글에 사진을 넣으면 여기서 아스키로 바꿀 수 있어요</div></div>
@@ -1710,7 +1710,7 @@ function openPop(k,b){
   h=`<div class="szbox"><div class="gh">고른 글자만 크기 바꾸기 (줄 글자 = 100%)</div><div class="szrow"><button type="button" data-sd="-1" aria-label="작게">−</button><input type="range" id="szR" min="${SZMIN}" max="${SZMAX}" step="5" value="${cur}" aria-label="고른 글자 크기"><b id="szO">${cur}%</b><button type="button" data-sd="1" aria-label="크게">＋</button></div>
   <div class="szq">${[60,80,100,120,150,200,250,300].map(s=>`<button type="button" data-s="${s}">${s}%</button>`).join('')}</div>
   <div class="szq"><button type="button" data-s="100" class="szreset">↺ 원래 크기로</button></div>
-  <div class="szgo"><span>글 전체 크기는 따로 있어요</span><button type="button" data-gzgo>전체 크기 바꾸기 →</button></div></div>`;}
+  <div class="szgo"><span>글 전체 크기는 따로 있어요</span><button type="button" data-gzgo>글자 크기 바꾸기 →</button></div></div>`;}
  if(k=='color')h='<div class="sws">'+COLORS.map(c=>`<button type="button" class="sw" data-col="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')+'</div><div class="row">직접 고르기<input type="color" id="cusC" value="#8a1c1c"></div>';
  if(k=='hl')h='<div class="sws">'+HLS.map(c=>`<button type="button" class="sw ${c=='none'?'none':''}" data-hl="${c}" style="${c=='none'?'':'background:'+c}" aria-label="${c=='none'?'형광펜 지우기':c}"></button>`).join('')+'</div><div class="row">직접 고르기<input type="color" id="cusH" value="#f3d27a"></div>';
  if(k=='align')h='<div class="ls">'+[['justifyFull','양쪽 정렬'],['justifyLeft','왼쪽 정렬'],['justifyCenter','가운데 정렬'],['justifyRight','오른쪽 정렬']].map(a=>`<button type="button" data-al="${a[0]}">${a[1]}</button>`).join('')+'</div>';
@@ -1737,7 +1737,7 @@ const spansOk=()=>{if(!(lastSpans&&lastSpans.length&&lastSpans.every(s=>s.isConn
 function selPct(){restore();if(spansOk())return Math.round(relOf(lastSpans[0],rootOf(lastSpans[0]))*100);const s=getSelection();if(!s.rangeCount||!inEd(s.anchorNode))return 100;
  let a=s.anchorNode;if(a.nodeType==3){const r=s.getRangeAt(0);a=r.startContainer.nodeType==3?r.startContainer.parentElement:r.startContainer;}return Math.round(relOf(a,rootOf(a))*100);}
 function stepSz(d){const ok=restore()&&!getSelection().isCollapsed;
- if(!ok)return toast('크기를 바꿀 글자를 먼저 골라 주세요 (전체 크기는 꾸미기 › 모양·크기)');
+ if(!ok)return toast('크기를 바꿀 글자를 먼저 골라 주세요 (글 전체 글자 크기는 꾸미기 › 글꼴·크기)');
  if(!spansOk())lastSpans=null;const cur=selPct();setSz(Math.round((cur+d*10)/5)*5);}
 function setSz(v){v=Math.max(SZMIN,Math.min(SZMAX,Math.round(v)));
  if(!spansOk()){const ok=restore()&&!getSelection().isCollapsed;if(!ok)return toast('먼저 글자를 골라 주세요');wrap({});lastSpans=lastMade.slice();if(!lastSpans.length)return;}
@@ -2136,6 +2136,7 @@ let rt;
 /* 고른 모양(비율)에 딱 맞추기: 글이 길면 글자를 줄여서 넣고, 짧으면 책장을 늘려서 채움 */
 /* 고른 모양(비율)에 맞추기: 책장은 모양을 꽉 채우고, 글이 길면 글자만 작게 해서 책장 폭 그대로 다시 줄 바꿈 */
 function fitShape(){const out=card.firstChild,fn=$('fitN');card.style.minHeight='';if(!out)return;
+ if(out.classList&&out.classList.contains('bs-root')){const bb=out.querySelector('.bs-body');if(bb&&S['fs'+S.e])bb.style.fontSize=S['fs'+S.e]+'px';}
  if(out.classList&&out.classList.contains('bs-root')&&!(out.firstElementChild&&out.firstElementChild.classList.contains('bs-fit'))){const w=document.createElement('div'),wi=document.createElement('div');w.className='bs-fit';w.style.display='flow-root';wi.className='bs-fit-in';[...out.childNodes].filter(n=>!(n.nodeType==1&&n.classList.contains('asw-cover'))).forEach(n=>wi.appendChild(n));w.appendChild(wi);out.insertBefore(w,out.firstChild);}
  const page=out.firstElementChild;out.style.height='';out.style.display='';out.style.overflow='';out.style.flexDirection='';out.style.justifyContent='';
  if(!page){fn.hidden=true;return;}
@@ -2148,7 +2149,9 @@ function fitShape(){const out=card.firstChild,fn=$('fitN');card.style.minHeight=
  out.style.height=H+'px';out.style.overflow='hidden';
  
  const nat=page.offsetHeight;
- if(nat<=avail+1){if(!solo){page.style.minHeight=avail+'px';if(ctr)tg.style.setProperty('margin-top',Math.max(0,(avail-nat)/2)+'px','important');}else page.style.setProperty('margin-top',((avail-nat)/2)+'px','important');fn.hidden=true;return;}
+ const vaF=(()=>{try{const a=VX().va;return a=='t'?0:a=='b'?1:.5;}catch(_){return .5;}})();
+ if(nat<=avail+1){const fr=Math.max(0,avail-nat)*vaF;if(!solo){page.style.minHeight=avail+'px';tg.style.setProperty('margin-top',fr+'px','important');}else page.style.setProperty('margin-top',fr+'px','important');fn.hidden=true;return;}
+ {out.style.height='';out.style.overflow='';page.style.minHeight='';fn.hidden=false;fn.textContent=`글이 '${RATS[S.rat][0]}' 모양보다 길어서 글자 크기는 그대로 두고 카드를 아래로 늘렸어요 · 장 나누기를 쓰면 모양이 맞춰져요.`;return;}
  const fixed=tg===page?0:nat-tg.offsetHeight,baseW=tg.offsetWidth;
  const hAt=s=>{tg.style.setProperty('width',(baseW/s)+'px','important');tg.style.setProperty('max-width','none','important');return Math.max(tg.offsetHeight,tg.scrollHeight);};
  const okAt=m=>{const hh=hAt(m);tg.style.transformOrigin='top left';tg.style.setProperty('transform',`scale(${m})`,'important');tg.style.setProperty('margin-bottom',(-(hh*(1-m)))+'px','important');const ok=page.offsetHeight<=avail+1;tg.style.removeProperty('transform');tg.style.removeProperty('margin-bottom');return ok;};
@@ -2219,7 +2222,7 @@ function drawBar(){if(typeof applyBg=='function'){applyBg();drawBg();}const r=S.
  put('chaton',c([['끄기'],['켜기']],'chaton',a=>a[0],isChat()?1:0));put('cs',c(CHATS,'cs',a=>a[0]));put('cav',c([['스킨대로'],['넣기'],['빼기']],'cav',a=>a[0]));
  {const k=PGK();put('pm',c([['안 나눔'],['직접 ✂'],['자동']],'pm'+r,a=>a[0],k.m));put('pno',c([['없음'],['있음']],'pno'+r,a=>a[0],k.no?1:0));
   $('pnRow').hidden=k.m!=2;if(document.activeElement!==$('pnR'))$('pnR').value=k.n;$('pnO').textContent=k.n+'줄';}
- put('cw',c(CWS,'cw',a=>a[0],S.cw||0));put('rat',c(RATS,'rat',a=>a[0]));put('gsz',step('g',S['fs'+r]));if(document.activeElement!==$('gzR'))$('gzR').value=S['fs'+r];$('gzO').textContent=S['fs'+r];{const c=S['cp'+r];if(document.activeElement!==$('cpR'))$('cpR').value=c??100;$('cpO').textContent=c==null?'기본':c+'px';$('cpX').classList.toggle('on',c==null);}
+ put('cw',c(CWS,'cw',a=>a[0],S.cw||0));put('rat',c(RATS,'rat',a=>a[0]));put('gsz',step('g',S['fs'+r]));if(document.activeElement!==$('gzR'))$('gzR').value=S['fs'+r];$('gzO').textContent=S['fs'+r]+'px';{const c=S['cp'+r];if(document.activeElement!==$('cpR'))$('cpR').value=c??100;$('cpO').textContent=c==null?'기본':c+'px';$('cpX').classList.toggle('on',c==null);}
  const hx=HX(),on=isHX();put('hxon',c([['끄기'],['켜기']],'hxon',a=>a[0],on?1:0));drawHxLib();
  {put('hxc',c([['어두운 글자'],['밝은 글자']],'hxc',a=>a[0],hx.c||0));['t','b','s'].forEach(k=>{$('hxR_'+k).value=hx[k];$('hxO_'+k).textContent=hx[k];});
   if(document.activeElement!==$('hxT'))$('hxT').value=HXCODE[r]||'';}
@@ -2238,7 +2241,7 @@ $('deck').addEventListener('click',e=>{
  if(k=='colsI'){if(S.e==1)S.cols1=i?2:1;else S.cols=i?2:1;}else if(k=='chaton'){if(S.e==0)S.chat0=i;else{if(i){if(LOGS[S.lg][1]!=6)S.lgPrev=S.lg;S.lg=4;}else S.lg=S.lgPrev&&S.lgPrev!=4?S.lgPrev:0;}}else if(k=='cs'||k=='cav'){S[k]=i;if(i!=null&&k=='cs'){if(S.e==0)S.chat0=1;else if(LOGS[S.lg][1]!=6){S.lgPrev=S.lg;S.lg=4;}}}else if(k=='hxc'){HX().c=i;}else if(k=='hxon'){hxOn(i);}else if(k=='inim'){if(i==3){if((S.inis||0)!=6)S.inisPrev=S.inis||0;S.inis=6;}else{S.inim=i;if(S.inis==6)S.inis=S.inisPrev!=null&&S.inisPrev!=6?S.inisPrev:0;}}else if(k=='zinfo'){S.zinfo=i;}else if(k=='zdeco'){S.zdeco=i;}else if(k=='ornon'){S.ornOff=i;}else if(k=='rhm'){S.rhMode=i;}else if(k=='fton'){S.ftOff=i;}else S[k]=i;
  render();store();});
 /* HTML 코드 테두리 */
-$('deck').addEventListener('input',e=>{if(e.target.id=='gzR'){setGz(+e.target.value);return;}if(e.target.id=='cpR'){S['cp'+S.e]=+e.target.value;$('cpO').textContent=e.target.value+'px';$('cpX').classList.remove('on');render();store();return;}if(e.target.id=='pnR'){S['pn'+S.e]=+e.target.value;S['pg'+S.e]=0;render();store();return;}const k=e.target.dataset.hx;if(!k)return;HX()[k]=+e.target.value;$('hxO_'+k).textContent=e.target.value;render();store();});
+$('deck').addEventListener('input',e=>{if(e.target.id=='gzR'){setGz(+e.target.value);$('gzO').textContent=S['fs'+S.e]+'px';return;}if(e.target.id=='cpR'){S['cp'+S.e]=+e.target.value;$('cpO').textContent=e.target.value+'px';$('cpX').classList.remove('on');render();store();return;}if(e.target.id=='pnR'){S['pn'+S.e]=+e.target.value;S['pg'+S.e]=0;render();store();return;}const k=e.target.dataset.hx;if(!k)return;HX()[k]=+e.target.value;$('hxO_'+k).textContent=e.target.value;render();store();});
 let hxT;$('hxT').addEventListener('input',e=>{HXCODE[S.e]=e.target.value;clearTimeout(hxT);hxT=setTimeout(()=>{storeHX();if(HXCODE[S.e].trim()&&!isHX())hxOn(1);render();store();},350);});
 
 /* HTML 코드 보관함 */
@@ -2368,11 +2371,11 @@ $('stkBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 drawLib();
 
 /* ===== 더한 기능 — 원래 기능은 건드리지 않고 없는 것만 더해요 ===== */
-const VXD={ls:0,sx:100,lh:0,just:0,ind:0,va:'t',nov:0,cm:1,cmc:'#51aae1',prad:0,
+const VXD={ls:0,sx:100,lh:0,just:0,ind:0,va:'m',nov:0,cm:1,cmc:'#51aae1',prad:0,
  sub:'',subSz:0,cr:'',crPos:'b',crAl:'l',crSz:11,corner:'',
  pat:'',patC:'#d22f3c',patSz:16,patOp:35,blur:0,ovC:'#000000',ovOp:0,
  th:'',who:{},stkB:0,stkBC:'#ffffff',stkSh:0,hbM:'l',hbP:'#d22f3c',hbT:'LOVE WARD · NO.041',uf:0,bgX:50,bgY:50,bgZ:100};
-const VX=()=>{const k='vx'+S.e;if(!S[k]||typeof S[k]!='object')S[k]={};const o=S[k];for(const x in VXD)if(!(x in o))o[x]=typeof VXD[x]=='object'?JSON.parse(JSON.stringify(VXD[x])):VXD[x];return o;};
+const VX=()=>{const k='vx'+S.e;if(!S[k]||typeof S[k]!='object')S[k]={};const o=S[k];if(!o.vaM){o.vaM=1;if(o.va=='t')o.va='m';}for(const x in VXD)if(!(x in o))o[x]=typeof VXD[x]=='object'?JSON.parse(JSON.stringify(VXD[x])):VXD[x];return o;};
 const vxE=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VXBG={};const vxBg=()=>{if(!(S.e in VXBG)){try{VXBG[S.e]=localStorage.getItem('excerpt-vxbg'+S.e)||'';}catch(e){VXBG[S.e]='';}}return VXBG[S.e];};
 const vxPat=(p,c,s)=>({dot:`radial-gradient(${c} 18%,transparent 21%) 0 0/${s}px ${s}px`,check:`conic-gradient(${c} 25%,transparent 0 50%,${c} 0 75%,transparent 0) 0 0/${s}px ${s}px`,
@@ -2501,7 +2504,7 @@ function vxPost(out){if(!out)return;const v=VX(),bg=vxBg();
  if(v.corner.trim()){if(getComputedStyle(out).position=='static')out.style.position='relative';const W=out.offsetWidth||400,fs=Math.round(W*.055),p=Math.round(W*.03);
   [['left','top'],['right','top'],['left','bottom'],['right','bottom']].forEach(([x,y])=>{const s=document.createElement('span');s.className='vx-cn';s.style.cssText=`${x}:${p}px;${y}:${p}px;font-size:${fs}px`;s.textContent=v.corner.trim();out.appendChild(s);});}
  const tc=out.querySelector('.vx-t');
- if(tc&&v.va!='t'&&S.rat){const par=tc.parentElement;if(par){const k=(out.getBoundingClientRect().height/(out.offsetHeight||1))||1,pr=par.getBoundingClientRect();let mb=pr.top;
+ if(false&&tc&&v.va!='t'&&S.rat){const par=tc.parentElement;if(par){const k=(out.getBoundingClientRect().height/(out.offsetHeight||1))||1,pr=par.getBoundingClientRect();let mb=pr.top;
   [...par.children].forEach(c=>{const cs=getComputedStyle(c);if(cs.position=='absolute'||cs.position=='fixed')return;const r=c.getBoundingClientRect();if(r.height)mb=Math.max(mb,r.bottom);});
   const free=(pr.bottom-mb)/k-(parseFloat(getComputedStyle(par).paddingBottom)||0);if(free>2)tc.style.marginTop=(parseFloat(getComputedStyle(tc).marginTop)||0)+(v.va=='m'?free/2:free)+'px';}}
  const L=stkList();out.querySelectorAll('.stkr').forEach(d=>d.classList.toggle('vx-lock',!!(L[+d.dataset.i]||{}).lock));
