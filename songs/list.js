@@ -3,6 +3,7 @@
 window.MP_SONGS = [
   { file: 'song1.mp3', title: '君色に染まる' },
   { file: 'song2.mp3', title: 'おじゃま虫' },
+  { file: 'song11.mp3', title: 'おじゃま虫Ⅱ' },
   { file: 'song3.mp3', title: 'メランコリック' },
   { file: 'song4.mp3', title: '恋スル VOC@LOID' },
   { file: 'song5.mp3', title: 'どりーみんチュチュ' },
@@ -10,5 +11,6 @@ window.MP_SONGS = [
   { file: 'song7.mp3', title: 'ハッピーシンセサイザー' },
   { file: 'song8.mp3', title: '恋はきっと急上昇☆-Rock Buster- / のぼる↑' },
   { file: 'song9.mp3', title: 'トリノコシティ' },
-  { file: 'song10.mp3', title: 'キミペディア' }
+  { file: 'song10.mp3', title: 'キミペディア' },
+  { file: 'song12.mp3', title: '可愛くなりたい' }
 ];
