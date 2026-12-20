@@ -7,5 +7,8 @@ window.MP_SONGS = [
   { file: 'song4.mp3', title: '恋スル VOC@LOID' },
   { file: 'song5.mp3', title: 'どりーみんチュチュ' },
   { file: 'song6.mp3', title: '夜もすがら君想ふ' },
-  { file: 'song7.mp3', title: 'ハッピーシンセサイザー' }
+  { file: 'song7.mp3', title: 'ハッピーシンセサイザー' },
+  { file: 'song8.mp3', title: '恋はきっと急上昇☆-Rock Buster- / のぼる↑' },
+  { file: 'song9.mp3', title: 'トリノコシティ' },
+  { file: 'song10.mp3', title: 'キミペディア' }
 ];
