@@ -1594,17 +1594,17 @@ const roman=n=>{let o='';RM.forEach(p=>{while(n>=p[0]){o+=p[1];n-=p[0];}});retur
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 
 /* ---------- 글꼴 ---------- */
-const KO=[['나눔명조','"Nanum Myeongjo"'],['송명','"Song Myung"'],['본명조','"Noto Serif KR"'],['함렛','"Hahmlet"'],['고운바탕','"Gowun Batang"']];
+const KO=[['나눔명조','"Nanum Myeongjo"'],['송명','"Song Myung"'],['노토 세리프 (본명조)','"Noto Serif KR"'],['함렛','"Hahmlet"'],['고운바탕','"Gowun Batang"']];
 const MED=[['Unifraktur (프락투어)','"UnifrakturMaguntia"'],['Texturina (텍스투라)','"Texturina"'],['Grenze Gotisch (고딕)','"Grenze Gotisch"'],['Uncial Antiqua (언셜)','"Uncial Antiqua"'],['Pirata One','"Pirata One"'],['MedievalSharp','"MedievalSharp"'],['Cormorant Garamond','"Cormorant Garamond"']];
 const JP=[['WD-XL 滑油字','"WDXL Lubrifont JP N"'],['IBM Plex Sans JP','"IBM Plex Sans JP"'],['BIZ UDゴシック','"BIZ UDGothic"'],['BIZ UD明朝','"BIZ UDMincho"'],['ダルマドロップ','"Darumadrop One"'],['モッチーポップ','"Mochiy Pop One"'],['ひな明朝','"Hina Mincho"'],['解星オプティ','"Kaisei Opti"'],['解星デコール','"Kaisei Decol"'],['解星 春の海','"Kaisei HarunoUmi"'],['解星 特ミン','"Kaisei Tokumin"'],['M PLUS 1','"M PLUS 1"'],['M PLUS 2','"M PLUS 2"'],['M PLUS 1 Code','"M PLUS 1 Code"'],['しっぽり明朝','"Shippori Mincho"'],['しっぽり明朝 B1','"Shippori Mincho B1"'],['牟礼町','"Murecho"'],['佑字 肅','"Yuji Syuku"'],['佑字 朴','"Yuji Boku"'],['佑字 舞','"Yuji Mai"'],['ZEN丸ゴシック','"Zen Maru Gothic"'],['ZEN角ゴシック New','"Zen Kaku Gothic New"'],['ZEN角ゴシック Antique','"Zen Kaku Gothic Antique"'],['ZENオールド明朝','"Zen Old Mincho"'],['ZENアンチック','"Zen Antique"'],['ZENアンチックソフト','"Zen Antique Soft"'],['ZEN紅道','"Zen Kurenaido"'],['ニューテゴミン','"New Tegomin"'],['ステッキ','"Stick"'],['ロックンロール','"RocknRoll One"'],['レゲエ','"Reggae One"'],['クレー','"Klee One"'],['ランパート','"Rampart One"'],['トレイン','"Train One"'],['キウイ丸','"Kiwi Maru"'],['デラゴシック','"Dela Gothic One"'],['小杉ゴシック','"Kosugi"'],['小杉丸','"Kosugi Maru"'],['よもぎ','"Yomogi"'],['はちまるポップ','"Hachi Maru Pop"'],['ポッタ','"Potta One"'],['油性マジック','"Yusei Magic"'],['彫刻体','"Chokokutai"']];
 const BK=[['본고딕 (Noto Sans KR)','"Noto Sans KR"'],['나눔고딕','"Nanum Gothic"'],['IBM Plex Sans KR','"IBM Plex Sans KR"'],['Gothic A1','"Gothic A1"'],['해바라기','"Sunflower"'],['오르빗','"Orbit"'],['도현','"Do Hyeon"'],['검은고딕','"Black Han Sans"'],['나눔손글씨 붓','"Nanum Brush Script"']];window.JP_=JP;
 const GR=[['GFS Didot (그리스 디도)','"GFS Didot"'],['GFS Neohellenic','"GFS Neohellenic"'],['Cardo (고전 그리스)','"Cardo"'],['Caudex (중세 그리스)','"Caudex"'],['EB Garamond','"EB Garamond"'],['Literata','"Literata"'],['Alegreya','"Alegreya"'],['Noto Serif Display','"Noto Serif Display"'],['Didact Gothic','"Didact Gothic"'],['Advent Pro','"Advent Pro"']];window.GR_=GR;
 const EXT=[['Marus (영문)','"Marus demo"']];window.EXT_=EXT;
-const ETC=[['고딕','"Pretendard","Noto Sans KR"'],['손글씨','"Nanum Pen Script"']];
+const ETC=[['프리텐다드','"Pretendard","Noto Sans KR"'],['손글씨','"Nanum Pen Script"']];
 const stack=f=>f+',"Nanum Myeongjo","Noto Serif KR",serif';
 const zstack=f=>f+',"Pretendard","Noto Sans KR",sans-serif';
 const CUTE=[['기본 (프리텐다드)','"Pretendard"'],['주아','"Jua"'],['개구','"Gaegu"'],['하이멜로디','"Hi Melody"'],['감자꽃','"Gamja Flower"'],['푸어스토리','"Poor Story"'],['연성','"Yeon Sung"'],['동글','"Dongle"'],['큐트폰트','"Cute Font"'],['싱글데이','"Single Day"'],['고운돋움','"Gowun Dodum"'],['나눔손글씨 펜','"Nanum Pen Script"'],['도트 (DotGothic16)','"DotGothic16"']];
-CUTE.push(...JP,...BK,...GR,...EXT);
+CUTE.push(...JP,...BK,...GR,...EXT);CUTE.push(['노토 세리프','"Noto Serif KR"']);
 const SIZES=[11,12,13,14,15,16,18,20,24,28,34];
 const COLORS=['#1e1812','#4a3c2c','#8d887d','#f2f2f2','#8a1c1c','#7c1414','#b3141e','#6b1f4a','#2c3e6b','#1f5b5e','#3d5a2a','#b08d3c','#d22f3c','#e8768a','#2f5fa8','#5f3dc4','#2f9e44','#e8590c'];
 const HLS=['#f3d27a','#fff176','#ffd8a8','#f5b7b1','#fcc2d7','#fde3ea','#d0bfff','#a5d8ff','#b2f2bb','#e6dcc4','#c9a86866','none'];
@@ -1612,7 +1612,7 @@ const HLS=['#f3d27a','#fff176','#ffd8a8','#f5b7b1','#fcc2d7','#fde3ea','#d0bfff'
 /* ---------- 설정 ---------- */
 const EDS=[['성경 책장 (altair)','bible'],['러브 병동 (絶対常数)','love']];
 const PAPERS=[['크림 책장','cream','#f2ead8'],['회색 복사지','gray','#d8d8d4'],['흰 종이','white','#fbfaf6'],['검은 책장','black','#141210'],['기본','basic','#ffffff'],['HTML 코드','html','#f4ecd9']];
-const BFS=[...KO,['고딕','"Pretendard","Noto Sans KR"'],...JP,...BK,...GR,...EXT];
+const BFS=[...KO,['프리텐다드','"Pretendard","Noto Sans KR"'],...JP,...BK,...GR,...EXT];
 const LPAPERS=[['종이 없음',0,'#ffffff'],['차트지',1,'#fff'],['팔찌',4,'#fff8fa'],['일지',5,'#fffdf8'],['약봉투',6,'#fff'],['영수증',7,'#fffefa'],['처방전',8,'#fff'],['심박 모니터',9,'#1f1a1c'],['수액팩',10,'#f3f8fb'],['기본',11,'#ffffff'],['HTML 코드',12,'#fde9ef']];
 const LOGS=[['자동',0],['대본',2],['기록지',3],['소설',5],['채팅',6]];
 const CHATS=[['말풍선','basic','all'],['카카오톡','kakao','left'],['인스타 DM','insta','left'],['디스코드','discord','all'],['아이메시지','imsg','none'],['폴더폰 문자','flip','none'],['군용 무전','radio','none']];
@@ -2136,7 +2136,7 @@ let rt;
 /* 고른 모양(비율)에 딱 맞추기: 글이 길면 글자를 줄여서 넣고, 짧으면 책장을 늘려서 채움 */
 /* 고른 모양(비율)에 맞추기: 책장은 모양을 꽉 채우고, 글이 길면 글자만 작게 해서 책장 폭 그대로 다시 줄 바꿈 */
 function fitShape(){const out=card.firstChild,fn=$('fitN');card.style.minHeight='';if(!out)return;
- if(out.classList&&out.classList.contains('bs-root')){const bb=out.querySelector('.bs-body');if(bb&&S['fs'+S.e])bb.style.fontSize=S['fs'+S.e]+'px';}
+ if(out.classList&&out.classList.contains('bs-root')){const bb=out.querySelector('.bs-body');if(bb&&S['fs'+S.e])bb.style.fontSize=S['fs'+S.e]+'px';if(bb){if(S.e==1){if(CUTE[S.zf||0])bb.style.fontFamily=zstack(CUTE[S.zf||0][1]);}else if(S.bfSet&&BFS[S.bf])bb.style.fontFamily=BFS[S.bf][1]+',"Pretendard","Noto Sans KR",sans-serif';}}
  if(out.classList&&out.classList.contains('bs-root')&&!(out.firstElementChild&&out.firstElementChild.classList.contains('bs-fit'))){const w=document.createElement('div'),wi=document.createElement('div');w.className='bs-fit';w.style.display='flow-root';wi.className='bs-fit-in';[...out.childNodes].filter(n=>!(n.nodeType==1&&n.classList.contains('asw-cover'))).forEach(n=>wi.appendChild(n));w.appendChild(wi);out.insertBefore(w,out.firstChild);}
  const page=out.firstElementChild;out.style.height='';out.style.display='';out.style.overflow='';out.style.flexDirection='';out.style.justifyContent='';
  if(!page){fn.hidden=true;return;}
@@ -2612,6 +2612,7 @@ $('vxSy').onclick=()=>{const b=vxBlockAt();if(!b){toast('알림으로 만들 줄
 $('vxTm').onclick=()=>{const t=prompt('시간 (예: 오후 3:20)','');if(t!=null&&t.trim())vxAddLine(`<[${t.trim()}]>`);};
 ed.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.altKey&&(e.code=='KeyM'||e.key.toLowerCase()=='m')){e.preventDefault();vxComment();}});
 window.VXH={pre:vxPre,post:vxPost};
+$('deck').addEventListener('click',e=>{const b=e.target.closest('[data-k="bf"]');if(b){S.bfSet=1;}},true);
 $('cpX').addEventListener('click',()=>{delete S['cp'+S.e];render();store();drawBar();});
 /* --- 더한 기능 2 (Chat2Img): 단어 바꾸기 옵션 · 내 폰트 · 카드 여백 · 배경 사진 위치/확대 · 제목 문법 · 확대 −/＋ --- */
 /* 단어 바꾸기: 고르기 · 전체 뒤집기 · 조사 자동 맞춤 · 다른 단어 일부 제외 · 검열로 가리기 · Ctrl+H / Enter / Esc / Ctrl+Z */
