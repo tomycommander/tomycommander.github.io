@@ -22,6 +22,22 @@
   function q(name) { var m = location.search.match(new RegExp('[?&]' + name + '(?:=([^&]*))?(?:&|$)')); return m ? (m[1] == null ? '' : decodeURIComponent(m[1])) : null; }
   function parseDt(s) { var n = (s || '').match(/\d+/g); if (!n || n.length < 3) return 0; return new Date(+n[0], +n[1] - 1, +n[2], +(n[3] || 0), +(n[4] || 0)).getTime(); }
 
+
+  /* 글꼴: 글에 쓰인 것만 구글 폰트에서 불러오기 */
+  var GFONTS = ['Jua', 'Gaegu', 'Hi Melody', 'Gamja Flower', 'Poor Story', 'Yeon Sung', 'Dongle', 'Cute Font', 'Single Day', 'Gowun Dodum', 'Nanum Pen Script', 'DotGothic16', 'Noto Serif KR'], gfLoaded = {};
+  function loadFonts(list) {
+    var need = list.filter(function (f) { return f && GFONTS.indexOf(f) > -1 && !gfLoaded[f]; }); if (!need.length) return;
+    need.forEach(function (f) { gfLoaded[f] = 1; });
+    var l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?' + need.map(function (f) { return 'family=' + f.replace(/ /g, '+'); }).join('&') + '&display=swap';
+    (document.head || document.documentElement).appendChild(l);
+  }
+  function fonts(root) {
+    if (!root) return; var used = [];
+    $$('[style*="font-family"]', root).forEach(function (x) { var m = (x.style.fontFamily || '').match(/^["']?([^"',]+)/); if (m) used.push(m[1].trim()); });
+    loadFonts(used);
+  }
+
   /* ---------- 관리자 로그인 정보 ---------- */
   var SESS_KEY = 'lh_admin';
   function sess() { try { return JSON.parse(localStorage.getItem(SESS_KEY) || 'null'); } catch (e) { return null; } }
@@ -203,7 +219,7 @@
     if (p.category) cd.innerHTML = '<a href="' + catLink(p.category) + '">' + esc(p.category.split('/').pop()) + '</a>';
     else { cd.style.display = 'none'; $('.lh-cat-dt', art).style.display = 'none'; }
     var bd = $('.lh-body', art); bd.className = 'article-content lh-body'; delete bd.dataset.th; /* 빈 칸일 때 붙은 글 스킨 떼기 */
-    bd.innerHTML = body || '';
+    bd.innerHTML = body || ''; fonts(bd);
     var tg = String(p.tags || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean), tw = $('.lh-tags', art);
     if (tg.length) { tw.innerHTML = tg.map(function (t) { return '<a href="/tag/' + encodeURIComponent(t) + '" rel="tag">' + esc(t) + '</a>'; }).join(', '); tw.style.display = ''; }
     /* 공지·프롬프트는 티스토리처럼 (댓글 없이) */
@@ -403,7 +419,34 @@
     '.lh-bf{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:2.5px solid #111;flex-wrap:wrap}' +
     '.lh-btn{all:unset;box-sizing:border-box;height:42px;padding:0 18px;border:2.5px solid #111;border-radius:22px;font-weight:900;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;background:#fff;color:#111}.lh-btn.r{background:#e2364a;color:#fff}.lh-btn.k{background:#111;color:#fff}.lh-btn[disabled]{opacity:.5}' +
     '.lh-msg{font-size:13px;color:#e2364a;min-height:1em}' +
-    '.lh-ls{display:flex;flex-direction:column}.lh-ls a{display:flex;gap:8px;align-items:center;padding:10px 4px;border-bottom:1.5px dashed #e2e2e2;color:#111;text-decoration:none}.lh-ls a small{color:#888;font-size:11px;margin-left:auto;white-space:nowrap}.lh-ls a i{font-style:normal;font-size:10px;padding:1px 6px;border-radius:8px;background:#f4f4f4;color:#111}.lh-ls a i.r{background:#e2364a;color:#fff}';
+    '.lh-ls{display:flex;flex-direction:column}.lh-ls a{display:flex;gap:8px;align-items:center;padding:10px 4px;border-bottom:1.5px dashed #e2e2e2;color:#111;text-decoration:none}.lh-ls a small{color:#888;font-size:11px;margin-left:auto;white-space:nowrap}.lh-ls a i{font-style:normal;font-size:10px;padding:1px 6px;border-radius:8px;background:#f4f4f4;color:#111}.lh-ls a i.r{background:#e2364a;color:#fff}' +
+    /* 글쓰기 도구 (발췌 사이트에서 가져옴) */
+    '.lh-tools{align-items:center}.lh-tools button.on{background:#111;color:#fff}.lh-tr{top:44px}.lh-tr [data-tg]{display:none}.lh-tr[data-g=t] [data-tg=t],.lh-tr[data-g=p] [data-tg=p],.lh-tr[data-g=i] [data-tg=i]{display:inline-block}' +
+    '.lh-tg{display:flex;border:2px solid #111;border-radius:10px;overflow:hidden}.lh-tools .lh-tg button{border:0;border-radius:0;border-left:2px solid #111;height:30px;line-height:30px;font-size:13px}.lh-tools .lh-tg button:first-child{border-left:0}.lh-tsp{flex:1}' +
+    '.lh-tools .lh-srcb{font:900 12px/30px Menlo,monospace;letter-spacing:.5px}' +
+    '.lh-pop[hidden]{display:none!important}.lh-tools .lh-cvb{position:relative;padding-bottom:4px}.lh-cv{position:absolute;left:6px;right:6px;bottom:3px;height:4px;border-radius:2px}' +
+    '.lh-pop{border:2px solid #111;border-radius:12px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}' +
+    '.lh-ph{font-size:12px;font-weight:900}.lh-prow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;font-weight:700}.lh-prow input[type=text]{flex:1;min-width:0}' +
+    '.lh-sws{display:flex;flex-wrap:wrap;gap:6px}.lh-sw{all:unset;width:28px;height:28px;border-radius:50%;border:2px solid #111;cursor:pointer;box-sizing:border-box}.lh-sw.none{background:linear-gradient(135deg,#fff 45%,#e2364a 45% 55%,#fff 55%)}' +
+    '.lh-szq,.lh-fl{display:flex;flex-wrap:wrap;gap:6px}.lh-szq button,.lh-fl button,.lh-ktabs button,.lh-kg button,.lh-krec button,.lh-chips button{all:unset;box-sizing:border-box;padding:7px 10px;border:2px solid #111;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;background:#fff;color:#111}' +
+    '.lh-fl button{font-size:15px}.lh-ktabs{display:flex;flex-wrap:wrap;gap:4px}.lh-ktabs button{padding:5px 8px;font-size:12px}.lh-ktabs button.on{background:#111;color:#fff}' +
+    '.lh-kg,.lh-krec{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.lh-krec small{font-size:10px;color:#e2364a;font-weight:900}.lh-kg pre{margin:0;font-size:10px;line-height:1.1}.lh-kmi{display:inline-flex;align-items:center;gap:2px}.lh-kg .lh-kx{padding:4px 7px;border-color:#e2364a;color:#e2364a}' +
+    '.lh-kin{width:100%;box-sizing:border-box;padding:8px;border:2px solid #111;border-radius:10px;font:inherit}' +
+    '.lh-rr{display:grid;grid-template-columns:20px minmax(0,1fr) 14px minmax(0,1fr) 30px;gap:6px;align-items:center;margin-bottom:6px}.lh-rr i{font-style:normal;text-align:center;font-weight:900}.lh-rr small{grid-column:2/-1;font-size:11px;color:#888;margin-top:-3px}.lh-rr input[type=text]{height:36px!important;font-size:14px!important}.lh-rr button{all:unset;text-align:center;font-weight:900;cursor:pointer;color:#e2364a}.lh-rr input[type=checkbox],.lh-pop .lh-chk input{width:18px;height:18px;accent-color:#e2364a;margin:0}' +
+    '.lh-pop .lh-chk{flex-wrap:wrap}.lh-pop .lh-chk small{flex-basis:100%;padding-left:24px;font-size:11px;color:#888;font-weight:400}.lh-rc{margin:0;font-size:12px;color:#e2364a;font-weight:700;min-height:1em}.lh-rgo{justify-content:flex-end}' +
+    '.lh-src{width:100%;min-height:300px;max-height:60vh;box-sizing:border-box;padding:12px;border:2px solid #111;border-radius:12px;background:#111;color:#f4f4f4;font:13px/1.55 Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;resize:vertical}' +
+    '.lh-srcon .lh-tr,.lh-srcon .lh-tg{opacity:.35;pointer-events:none}' +
+    '.lh-ed [data-lh-html]{position:relative;margin:12px 0;padding:22px 8px 8px;border:2px dashed #e2364a;border-radius:10px;cursor:pointer}.lh-ed [data-lh-html]::before{content:"‹/› HTML 조각 · 눌러서 고치기";position:absolute;left:8px;top:3px;font:900 10px/1.4 Arial,sans-serif;color:#e2364a;letter-spacing:.5px}' +
+    '.lh-ed .cz{background:rgba(150,150,150,.28)!important;color:inherit!important;border-bottom:2px dashed #d0605a}' +
+    '.lh-ed u,.lh-ed s{text-decoration-thickness:1.5px}' +
+    '.lh-bh .lh-help{all:unset;margin-left:auto;padding:4px 10px;border:2px solid #111;border-radius:14px;font:900 12px/1.2 var(--font,sans-serif);cursor:pointer;color:#111;background:#fff}.lh-bh .lh-help + .x{margin-left:6px!important}' +
+    '.lh-guide{font-size:14px;line-height:1.65;gap:8px}.lh-guide .gi{margin:0;font-size:12px;color:#888}.lh-guide details{border:2px solid #111;border-radius:12px;padding:0 12px}.lh-guide details[open]{padding-bottom:10px}' +
+    '.lh-guide summary{list-style:none;cursor:pointer;padding:10px 0;font-weight:900;color:#e2364a}.lh-guide summary::-webkit-details-marker{display:none}.lh-guide summary::after{content:"＋";float:right;color:#111}.lh-guide details[open] summary::after{content:"－"}' +
+    '.lh-guide p{margin:6px 0}.lh-guide table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.lh-guide th,.lh-guide td{border:1.5px solid #e2e2e2;padding:6px 8px;text-align:left;vertical-align:top}.lh-guide th{white-space:nowrap;background:#fff5f6;color:#111;font-weight:900;width:1%}' +
+    '.lh-guide code{background:#f4f4f4;border-radius:5px;padding:1px 5px;font-size:12.5px}.lh-guide pre{margin:6px 0;padding:10px;background:#111;color:#fff;border-radius:10px;font-size:12.5px;white-space:pre-wrap}' +
+    '.lh-gdim{z-index:2147483640!important}' +
+    '.lh-gchips{display:flex;flex-wrap:wrap;gap:6px}.lh-gchips button{all:unset;box-sizing:border-box;padding:6px 10px;border:2px solid #111;border-radius:16px;font-size:13px;font-weight:800;cursor:pointer;background:#fff;color:#111}.lh-gchips button.on{background:#e2364a;border-color:#e2364a;color:#fff}' +
+    '.lh-gdesc{font-size:12.5px;color:#555;margin:4px 0!important}.lh-gprev{margin:4px -4px 0;padding:10px 4px;background:#f4f4f4;border-radius:12px;overflow:hidden}.lh-gprev .lh-gsample{margin:0!important;max-width:none!important}.lh-gprev .lh-gsample .tags:empty{display:none}';
   var st = document.createElement('style'); st.textContent = CSS; (document.head || document.documentElement).appendChild(st);
 
   function modal(html, cls) {
@@ -496,9 +539,43 @@
     });
   }
 
+
+  /* 글쓰기 설명서 */
+  var GUIDE = "<p class=\"gi\">헷갈릴 때 펼쳐 보기 ♡ 제목을 누르면 열리고 닫혀요.</p>\n<details><summary>✚ 1. 글쓰기 칸 버튼</summary>\n<p>도구 줄 왼쪽의 <b>글자 · 문단 · 넣기</b>를 눌러 버튼 묶음을 바꿔요. 먼저 <b>글자를 고르고</b> 버튼을 눌러요.</p>\n<table><tr><th>글자</th><td><b>B</b> 굵게 · <u>U</u> 밑줄 · <s>S</s> 취소선 · <b>A</b> 글자색 · <b>형광</b> 형광펜 · <b>가 크기</b> 고른 글자만 크게/작게 · <b>글꼴</b> · <b>지우개</b> 꾸밈 다 빼기</td></tr>\n<tr><th>문단</th><td><b>≡ 정렬</b> · <b>제목</b> 소제목 · <b>❝ 인용</b> · <b>▾ 접은글</b> · <b>— 구분선</b> · <b>*지문*</b> 고른 글자를 *지문*으로 · <b>⇄ 바꾸기</b></td></tr>\n<tr><th>넣기</th><td><b>📷 사진</b> · <b>( ˘ω˘ ) 얼굴문자</b> · <b>‹/› HTML 조각</b></td></tr>\n<tr><th>↶ ↷</th><td>되돌리기 · 다시하기 (바꾸기·HTML로 고친 것도 돼요)</td></tr>\n<tr><th>HTML</th><td>글 전체를 코드로 보기. 한 번 더 누르면 원래 화면으로 돌아와요. 코드 화면일 땐 다른 버튼은 잠겨요.</td></tr></table>\n</details>\n<details><summary>✚ 2. HTML 넣는 두 가지 방법</summary>\n<p><b>통째로</b> — 오른쪽 위 <b>HTML</b> 버튼 → 글 전체 코드가 나와요 → 고치거나 통째로 붙여 넣기 → 다시 <b>HTML</b> 눌러서 돌아오기.</p>\n<p><b>조각만</b> — 넣을 자리에 커서 두기 → <b>넣기</b> 탭 → <b>‹/› HTML 조각</b> → 코드 붙여 넣기 → <b>넣기</b>.</p>\n<p>조각은 빨간 점선 칸으로 보여요. 칸을 누르면 그 조각만 다시 고치거나 <b>조각 지우기</b>로 뺄 수 있어요. 올린 글에선 점선 없이 코드 모양 그대로 나와요.</p>\n</details>\n<details><summary>✚ 3. 단어 바꾸기 · 검열</summary>\n<p><b>문단</b> 탭 → <b>⇄ 바꾸기</b> → 왼쪽 칸에 찾을 말, 오른쪽 칸에 바꿀 말 → <b>모두 바꾸기</b>. 제목까지 같이 바뀌어요.</p>\n<p><b>＋ 바꿀 말 추가</b>로 여러 줄을 한꺼번에 바꿀 수 있어요. 줄 앞 체크를 빼면 그 줄은 건너뛰어요. <b>⇄ 전체 뒤집기</b>는 찾을 말과 바꿀 말 자리를 바꿔요.</p>\n<p><b>조사 자동 맞춤</b>: ‘당신이 → 미나진’이면 ‘미나진이’, ‘바이퍼’면 ‘바이퍼가’로 알아서 맞춰요.<br><b>다른 단어 일부 제외</b>: ‘하늘’을 바꿀 때 ‘하늘색’은 안 건드려요.</p>\n<p><b>▒ 검열로 가리기</b>: 찾은 말을 까만 줄로 가려요. 글쓰기 칸에선 회색 점선으로 보이고, 올린 글에서만 까맣게 가려져요.</p>\n<p>잘못 바꿨으면 <b>↶</b>. 적어 둔 목록은 이 기기에 남아요.</p>\n</details>\n<details open><summary>✚ 4. 태그로 글 모양 고르기 (실제 화면)</summary>\n<p>위쪽 <b>태그</b> 칸에 적으면 그 모양이 돼요. 아래 이름을 누르면 <b>지금 블로그 스킨 그대로</b> 예시 글이 그려져요.</p>\n<div class=\"lh-gchips\"></div>\n<p class=\"lh-gdesc\"></p>\n<div class=\"lh-gprev\"></div>\n<p>※ 종이 태그(차트지~수액팩)는 <b>하나만</b>. 로그 태그(대본·기록지·소설)랑은 같이 달아도 돼요. 예: <code>일지, 대본</code><br>※ 모니터는 심박모니터, 수액팩은 수액·링거라고 달아도 돼요.<br>※ 공지랑 프롬프트 글엔 꾸밈이 안 들어가요.</p>\n</details>\n<details><summary>✚ 5. 로그 쓰는 법</summary>\n<p>한 줄에 하나씩, 엔터로 줄을 나눠요.</p>\n<table><tr><th>*병실 문이 열렸다.*</th><td>지문 (별표로 감싼 줄)</td></tr>\n<tr><th>미나진: 환자분~</th><td>대사 (이름 + 쌍점 + 대사)</td></tr>\n<tr><th>미나진: 여기요. *생긋*</th><td>대사 안의 작은 행동</td></tr>\n<tr><th>\"오늘 어디 안 가?\"</th><td>바이퍼 대사 (태그 없는 글에서 따옴표로 시작)</td></tr>\n<tr><th>그냥 문장</th><td>태그 없는 글이면 ※ 관찰, 종이 태그 글이면 일반 글</td></tr></table>\n<pre>*새벽 세 시. 병실 문이 살짝 열렸다.*\n미나진: 환자분~ 아직 안 주무세요?\n바이퍼: …안 자.\n미나진: 그럼 업어줘! *생긋 웃는다*\n바이퍼: …이리 와.</pre>\n<p>· 이름 뒤엔 꼭 쌍점(:) · 이름은 12글자 이내 · 지문은 줄 맨 앞을 별표(*)로<br>· 이름 색: 바이퍼 군청, 미나진 빨강 (VIPER, Minajin도 같음)<br>· 태그 있는 글은 대사가 2줄 이상이고 같은 사람이 2번 이상 말해야 로그로 바뀌어요 (지문이 있으면 1줄도 OK)<br>· <b>*지문*</b> 버튼으로 고른 글자를 바로 *지문*으로 만들 수 있어요</p>\n</details>\n<details><summary>✚ 6. 프사 정하는 법</summary>\n<p>글마다 다르게 할 수 있어요.</p>\n<p>① 글 맨 앞에 <b>📷 사진</b>으로 프사 사진 넣기<br>② 사진 아래 설명 칸에 <code>프사: 미나진</code><br>③ 사람마다 사진 하나씩, 똑같이 (<code>프사: 바이퍼</code>)</p>\n<p>· 이름은 대사에 쓴 이름이랑 똑같이<br>· 프사로 쓴 사진은 글에서 자동으로 숨겨져요<br>· 프사를 안 달면 프사 없이 이름 · 대사만 나와요</p>\n</details>\n<details><summary>✚ 7. 접은글 · 사진</summary>\n<p><b>▾ 접은글</b>을 넣으면 첫 줄에 <code># 접은글 제목</code>이 있어요. # 뒤를 바꾸면 그게 접은글 버튼 이름이 돼요. 첫 줄을 지우면 버튼 이름은 ‘더보기’.</p>\n<p>사진은 여러 장 한꺼번에 골라도 돼요. 큰 사진은 알아서 줄여서 올려요. 사진 아래 칸은 사진 설명 (비워 두면 안 나와요).</p>\n</details>\n<details><summary>✚ 8. 공개 설정 · 공지 · 저장</summary>\n<table><tr><th>공개</th><td>누구나 볼 수 있어요</td></tr>\n<tr><th>보호</th><td>비밀번호를 넣어야 보여요 (“진료 기록 열람” 화면). 처음엔 비밀번호 꼭 적기 · 힌트는 선택. 고칠 땐 바꿀 때만 비밀번호 칸을 채워요</td></tr>\n<tr><th>비공개</th><td>나만 보여요</td></tr></table>\n<p><b>공지로 올리기</b>를 체크하면 공지 글이 돼요.<br><b>임시저장</b>은 나만 보이게 저장, <b>발행</b>을 눌러야 올라가요. 임시저장 글을 발행하면 날짜가 발행한 때로 바뀌어요.<br>쓴 글 다시 고치기: 왼쪽 아래 <b>✚</b> → <b>📋 내 진료 기록 목록</b> → 글 누르기.</p>\n<p>비밀번호는 여기에 적지 말고 따로 기억하기 ♡</p>\n</details>";
+
+  /* 설명서: 태그별 실제 스킨 예시 (블로그 스킨의 postTheme 로 그림) */
+  var GSKINS = [["", "기본 (태그 없음)", "진료 대화 기록지. 빨간 머리줄, 한 줄마다 프사 · 이름 · 대사가 칸칸이. 지문은 ※ 관찰. 줄글로 써도 자동으로 바뀌어요."], ["대본", "대본", "검은 테두리 상자, 맨 위 SCRIPT · LOVE WARD #0413. 왼쪽 이름, 점선 너머 대사. 지문은 분홍 세로줄 + 기울어진 글씨."], ["소설", "소설", "크림색 편지지. 이름은 대사 위 작은 글씨, 대사는 분홍 “ ” 안에. 지문은 들여쓴 소설 문장."], ["차트지", "차트지", "연분홍 줄 노트 + 빨간 여백선 + 클립. 사진은 폴라로이드, 인용은 노란 메모지, 굵은 글씨는 분홍 형광펜."], ["팔찌", "팔찌", "글 맨 위에 병상 카드(BED CARD) 자동. 사진에 환자 팔찌, 소제목은 빨간 알약 모양."], ["일지", "일지", "스프링 점 노트 간호 일지. 소제목·인용·사진 설명이 손글씨, 사진은 반창고로 붙어요."], ["약봉투", "약봉투", "톱니 모양 약봉투. 환자·조제·날짜 자동, 아침·점심·저녁·자기 전 칸, 글 제목이 복약 안내 줄에."], ["영수증", "영수증", "원무과 감열지 영수증. 글 제목이 ■ 품목, 맨 아래 TOTAL ♡ ∞ · 바코드."], ["처방전", "처방전", "処方箋 처방전. 큰 ℞ 옆에 글 제목, 아래 용법 · 서명 · 빨간 직인."], ["모니터", "모니터", "검정 화면 심박 모니터. 심전도 + HR · SpO₂ · NIBP, LOVE SICK 경보 옆에 글 제목."], ["수액팩", "수액팩", "링거에 매단 수액팩. 빨간 라벨에 글 제목, 오른쪽 눈금, 아래 분홍 수액."], ["일지, 대본", "일지 + 대본", "종이 태그 하나 + 로그 태그 하나를 같이 단 예시."]];
+  var GPHOTO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#fde3ea"/><path d="M270 160h60v30h30v60h-30v30h-60v-30h-30v-60h30z" fill="#e2364a"/><text x="300" y="350" font-size="28" text-anchor="middle" fill="#e2364a" font-family="sans-serif" font-weight="900">예시 사진</text></svg>');
+  function gSample(tag) {
+    var paper = tag && !/^(대본|소설|기록지)$/.test(tag);
+    var body = (paper ? '<h3>소제목은 이렇게</h3><p>그냥 쓰는 일반 문장이에요. <b>굵은 글씨</b>는 이렇게 보여요.</p><blockquote>인용은 이렇게 보여요.</blockquote><figure class="imageblock alignCenter"><span><img src="' + GPHOTO + '" alt=""></span><figcaption>사진 설명</figcaption></figure>' : '') +
+      '<p>*새벽 세 시. 병실 문이 살짝 열렸다.*</p><p>미나진: 환자분~ 아직 안 주무세요?</p><p>바이퍼: …안 자.</p><p>미나진: 그럼 업어줘! *생긋 웃는다*</p><p>바이퍼: …이리 와.</p>';
+    var tags = (tag || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+    return '<article class="card chart lh-post lh-gsample"><div class="h2"><span class="lh-h2">MEDICAL CHART</span></div>' +
+      '<dl class="rec"><dt>진료 기록</dt><dd class="t">사랑니가 났어요</dd><dt>입원일</dt><dd>2026년 12월 20일</dd></dl>' +
+      '<div class="article-content">' + body + '</div>' +
+      '<div class="tags">' + tags.map(function (t) { return '<a>' + esc(t) + '</a>'; }).join(', ') + '</div></article>';
+  }
+  function gBind(m) {
+    var ch = $('.lh-gchips', m), pv = $('.lh-gprev', m), ds = $('.lh-gdesc', m); if (!ch) return;
+    ch.innerHTML = GSKINS.map(function (k, i) { return '<button type="button" data-gi="' + i + '">' + esc(k[1]) + '</button>'; }).join('');
+    function show(i) {
+      var k = GSKINS[i]; $$('button', ch).forEach(function (b) { b.classList.toggle('on', +b.dataset.gi === i); });
+      ds.textContent = k[2]; pv.innerHTML = gSample(k[0]);
+      if (window.postTheme) { try { window.postTheme(); } catch (er) {} } else pv.insertAdjacentHTML('afterbegin', '<p class="lh-tip">블로그 화면에서 열면 스킨이 입혀져요.</p>');
+      fonts(pv);
+    }
+    ch.onclick = function (e) { var b = e.target.closest('[data-gi]'); if (b) show(+b.dataset.gi); };
+    show(0);
+  }
+  function openGuide() {
+    var m = modal('<div class="lh-bh"><b>글쓰기 설명서</b><span>MANUAL</span><button class="x" type="button">✕</button></div><div class="lh-bb lh-guide">' + GUIDE + '</div><div class="lh-bf"><button class="lh-btn r x" type="button">닫기</button></div>');
+    m.classList.add('lh-gdim');
+    gBind(m);
+  }
   function openEditor(id) {
     var cats = categories();
-    var d = modal('<div class="lh-bh"><b>' + (id ? '진료 기록 고치기' : '새 진료 기록') + '</b><span>NEW CHART</span><button class="x" type="button">✕</button></div>' +
+    var d = modal('<div class="lh-bh"><b>' + (id ? '진료 기록 고치기' : '새 진료 기록') + '</b><span>NEW CHART</span><button class="lh-help" type="button">? 설명서</button><button class="x" type="button">✕</button></div>' +
       '<div class="lh-bb">' +
       '<label class="f">제목<input type="text" class="e-title" maxlength="200"></label>' +
       '<div class="lh-row"><label class="f">진료과 (카테고리)<select class="e-cat"><option value="">없음</option>' + cats.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c.replace(/\//g, ' › ')) + '</option>'; }).join('') + '</select></label>' +
@@ -506,10 +583,19 @@
       '<div class="lh-row e-pwrow" style="display:none"><label class="f">글 비밀번호<input type="text" class="e-pw" placeholder="새 비밀번호" autocomplete="off"></label><label class="f">힌트<input type="text" class="e-hint" placeholder="예: 계정 생일"></label></div>' +
       '<label class="f">태그 <small style="font-weight:700;letter-spacing:0">쉼표로 나눠요 · 글 스킨: 차트지 팔찌 일지 약봉투 영수증 처방전 모니터 수액팩 / 대본 기록지 소설</small><input type="text" class="e-tags" placeholder="예: 일지, 대본"></label>' +
       '<label class="lh-chk"><input type="checkbox" class="e-notice"> 공지로 올리기</label>' +
-      '<div class="lh-tools"><button type="button" data-c="bold"><b>B</b></button><button type="button" data-c="red" style="color:#e2364a">A</button><button type="button" data-c="black">A</button><button type="button" data-c="gray" style="color:#888">A</button><button type="button" data-c="h3">제목</button><button type="button" data-c="quote">❝ 인용</button><button type="button" data-c="fold">▾ 접은글</button><button type="button" data-c="hr">— 구분선</button><button type="button" data-c="img">📷 사진</button><button type="button" data-c="clear">지우개</button></div><p class="lh-tip">사진 아래 칸에 설명을 쓸 수 있어요. 로그 글에서 설명을 <b>프사: 이름</b>으로 쓰면 그 사람 프사가 돼요.</p>' +
+      '<div class="lh-tools"><div class="lh-tg"><button type="button" data-g="t" class="on">글자</button><button type="button" data-g="p">문단</button><button type="button" data-g="i">넣기</button></div><span class="lh-tsp"></span><button type="button" data-c="undo" title="되돌리기">↶</button><button type="button" data-c="redo" title="다시하기">↷</button><button type="button" data-c="src" class="lh-srcb" title="HTML로 통째로 보기">HTML</button></div>' +
+      '<div class="lh-tools lh-tr">' +
+        '<button type="button" data-c="bold" data-tg="t"><b>B</b></button><button type="button" data-c="underline" data-tg="t"><u>U</u></button><button type="button" data-c="strikeThrough" data-tg="t"><s>S</s></button>' +
+        '<button type="button" data-pop="color" data-tg="t" class="lh-cvb"><span>A</span><i class="lh-cv" id="lhCvA" style="background:#e2364a"></i></button>' +
+        '<button type="button" data-pop="hl" data-tg="t" class="lh-cvb" title="형광펜"><span>형광</span><i class="lh-cv" id="lhCvH" style="background:#f3d27a"></i></button>' +
+        '<button type="button" data-pop="size" data-tg="t">가 크기</button><button type="button" data-pop="font" data-tg="t">글꼴</button><button type="button" data-c="clear" data-tg="t">지우개</button>' +
+        '<button type="button" data-pop="align" data-tg="p">≡ 정렬</button><button type="button" data-c="h3" data-tg="p">제목</button><button type="button" data-c="quote" data-tg="p">❝ 인용</button><button type="button" data-c="fold" data-tg="p">▾ 접은글</button><button type="button" data-c="hr" data-tg="p">— 구분선</button><button type="button" data-c="act" data-tg="p">*지문*</button><button type="button" data-pop="rep" data-tg="p">⇄ 바꾸기</button>' +
+        '<button type="button" data-c="img" data-tg="i">📷 사진</button><button type="button" data-pop="kao" data-tg="i">( ˘ω˘ ) 얼굴문자</button><button type="button" data-c="hb" data-tg="i">‹/› HTML 조각</button>' +
+      '</div><div class="lh-pop" hidden></div><p class="lh-tip">사진 아래 칸에 설명을 쓸 수 있어요. 로그 글에서 설명을 <b>프사: 이름</b>으로 쓰면 그 사람 프사가 돼요.</p>' +
       '<input type="file" accept="image/*" multiple class="e-file" hidden>' +
-      '<div class="lh-ed" contenteditable="true"></div><p class="lh-msg"></p></div>' +
+      '<div class="lh-ed" contenteditable="true"></div><textarea class="lh-src" hidden spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><p class="lh-msg"></p></div>' +
       '<div class="lh-bf">' + (id ? '<button type="button" class="lh-btn e-del" style="margin-right:auto">삭제</button>' : '') + '<button type="button" class="lh-btn e-draft">임시저장</button><button type="button" class="lh-btn r e-pub">발행</button></div>');
+    $('.lh-help', d).onclick = openGuide;
     var ed = $('.lh-ed', d), msg = $('.lh-msg', d), vis = 'public', hadPw = false, cur = null;
     function setVis(v) { vis = v; $$('.e-vis button', d).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); }); $('.e-pwrow', d).style.display = v === 'protected' ? '' : 'none'; }
     $('.e-vis', d).onclick = function (e) { var b = e.target.closest('[data-v]'); if (b) setVis(b.getAttribute('data-v')); };
@@ -524,40 +610,283 @@
     function addImgs(files) {
       msg.textContent = '사진 올리는 중… 📷';
       [].reduce.call(files, function (pr, f) { return pr.then(function () { return upload(f).then(function (url) { restore(); document.execCommand('insertHTML', false, '<figure class="imageblock alignCenter"><span><img src="' + url + '" alt=""></span><figcaption></figcaption></figure><p><br></p>'); }); }); }, Promise.resolve())
-        .then(function () { msg.textContent = ''; }).catch(function () { msg.textContent = '사진을 올리지 못했어요'; });
+        .then(function () { msg.textContent = ''; after(); }).catch(function () { msg.textContent = '사진을 올리지 못했어요'; });
     }
     $('.e-file', d).onchange = function () { if (this.files.length) addImgs(this.files); this.value = ''; };
-    $('.lh-tools', d).addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
-    $('.lh-tools', d).onclick = function (e) {
-      var b = e.target.closest('[data-c]'); if (!b) return; var c = b.getAttribute('data-c');
-      if (c === 'img') { $('.e-file', d).click(); return; }
+    /* ===== 글쓰기 도구 (발췌 사이트에서 가져옴) ===== */
+    var src = $('.lh-src', d), pop = $('.lh-pop', d), srcMode = false;
+    try { document.execCommand('styleWithCSS', false, true); } catch (er) {}
+    document.addEventListener('selectionchange', function selc() {
+      if (!d.isConnected) { document.removeEventListener('selectionchange', selc); return; }
+      var s2 = getSelection(); if (s2.rangeCount && ed.contains(s2.anchorNode)) sel = s2.getRangeAt(0).cloneRange();
+    });
+    /* 되돌리기 · 다시하기 */
+    var hist = [], hi = -1, recT = 0;
+    function record() { var h = ed.innerHTML; if (hist[hi] === h) return; hist = hist.slice(0, hi + 1); hist.push(h); if (hist.length > 80) hist.shift(); hi = hist.length - 1; }
+    function applyHist() { ed.innerHTML = hist[hi]; hbLock(); fonts(ed); }
+    ed.addEventListener('input', function () { clearTimeout(recT); recT = setTimeout(record, 400); });
+    function after() { clearTimeout(recT); record(); fonts(ed); }
+    /* HTML 조각: 편집기에서는 통째로 한 덩어리 */
+    function hbLock() { $$('[data-lh-html]', ed).forEach(function (x) { x.setAttribute('contenteditable', 'false'); }); }
+    function hbBox(blk) {
+      var m = modal('<div class="lh-bh"><b>‹/› HTML 조각</b><span>' + (blk ? 'EDIT' : 'NEW') + '</span><button class="x" type="button">✕</button></div><div class="lh-bb"><p class="lh-tip">이 칸에 쓴 HTML이 글의 이 자리에 그대로 들어가요. 나중에 편집기에서 조각을 누르면 다시 고칠 수 있어요.</p><textarea class="lh-src lh-hbt" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="&lt;div style=&quot;...&quot;&gt;...&lt;/div&gt;"></textarea></div><div class="lh-bf">' + (blk ? '<button class="lh-btn lh-hdel" type="button" style="margin-right:auto">조각 지우기</button>' : '') + '<button class="lh-btn x" type="button">취소</button><button class="lh-btn r lh-ok" type="button">' + (blk ? '고치기' : '넣기') + '</button></div>');
+      var ta = $('.lh-hbt', m); ta.value = blk ? blk.innerHTML : ''; setTimeout(function () { ta.focus(); }, 60);
+      $('.lh-ok', m).onclick = function () {
+        var code = ta.value.trim(); m.remove(); if (!code) return;
+        if (blk) { blk.innerHTML = code; after(); return; }
+        restore(); record();
+        var blk2 = document.createElement('div'); blk2.setAttribute('data-lh-html', '1'); blk2.innerHTML = code;
+        var np = document.createElement('p'); np.innerHTML = '<br>';
+        var s4 = getSelection(), top = s4.rangeCount && ed.contains(s4.anchorNode) ? s4.anchorNode : null;
+        while (top && top.parentNode !== ed) top = top.parentNode;
+        if (top && top.nodeType === 1 && !top.textContent.trim() && !top.querySelector('img')) top.replaceWith(blk2);
+        else if (top) top.after(blk2); else ed.appendChild(blk2);
+        blk2.after(np); var r4 = document.createRange(); r4.setStart(np, 0); r4.collapse(true); s4.removeAllRanges(); s4.addRange(r4);
+        hbLock(); after();
+      };
+      var dl = $('.lh-hdel', m); if (dl) dl.onclick = function () { m.remove(); blk.remove(); after(); };
+    }
+    ed.addEventListener('click', function (e) { var blk = e.target.closest('[data-lh-html]'); if (blk && ed.contains(blk)) { e.preventDefault(); hbBox(blk); } });
+    /* HTML 통째로 보기 */
+    function pretty(h) { return h.replace(/(<\/(p|div|h[1-6]|blockquote|figure|ul|ol|li|pre|table|tr)>|<br>|<hr>)(?!\n)/gi, '$1\n'); }
+    function setSrc(on) {
+      if (on === srcMode) return; srcMode = on; closePop();
+      if (on) { record(); src.value = pretty(ed.innerHTML).trim(); ed.hidden = true; src.hidden = false; src.focus(); }
+      else { ed.innerHTML = src.value; hbLock(); src.hidden = true; ed.hidden = false; after(); }
+      $('.lh-srcb', d).classList.toggle('on', on); d.querySelector('.lh-box').classList.toggle('lh-srcon', on);
+    }
+    /* 글꼴 (필요한 것만 불러오기) */
+    var FONTS = [['기본 글꼴', ''], ['주아', 'Jua'], ['개구', 'Gaegu'], ['하이멜로디', 'Hi Melody'], ['감자꽃', 'Gamja Flower'], ['푸어스토리', 'Poor Story'], ['연성', 'Yeon Sung'], ['동글', 'Dongle'], ['큐트폰트', 'Cute Font'], ['싱글데이', 'Single Day'], ['고운돋움', 'Gowun Dodum'], ['나눔손글씨 펜', 'Nanum Pen Script'], ['도트 (DotGothic16)', 'DotGothic16'], ['노토 세리프', 'Noto Serif KR']];
+    function wrapSel(cmd, val, fix) { /* fontSize / fontName 을 span 스타일로 */
+      restore(); try { document.execCommand('styleWithCSS', false, false); } catch (er) {}
+      document.execCommand(cmd, false, val);
+      try { document.execCommand('styleWithCSS', false, true); } catch (er) {}
+      $$('font', ed).forEach(function (f) {
+        var sp = document.createElement('span'); if (f.getAttribute('color')) sp.style.color = f.getAttribute('color');
+        var keep = fix(f, sp); while (f.firstChild) sp.appendChild(f.firstChild);
+        if (!keep && !sp.getAttribute('style')) { var fr = document.createDocumentFragment(); while (sp.firstChild) fr.appendChild(sp.firstChild); f.replaceWith(fr); } else f.replaceWith(sp);
+      });
+      after();
+    }
+    function setSize(pct) {
+      wrapSel('fontSize', '7', function (f, sp) {
+        if (f.getAttribute('size') !== '7') return false;
+        $$('[style]', f).forEach(function (x) { x.style.fontSize = ''; if (!x.getAttribute('style')) x.removeAttribute('style'); });
+        if (pct !== 100) sp.style.fontSize = pct + '%'; return false;
+      });
+    }
+    function setFont(fam) {
+      wrapSel('fontName', fam || 'lh-none', function (f, sp) {
+        if (!f.getAttribute('face')) return false;
+        $$('[style]', f).forEach(function (x) { x.style.fontFamily = ''; if (!x.getAttribute('style')) x.removeAttribute('style'); });
+        if (fam) sp.style.fontFamily = '"' + fam + '"'; return false;
+      });
+    }
+    /* 색 */
+    var COLORS = ['#111111', '#4a3c2c', '#8d887d', '#f2f2f2', '#e2364a', '#8a1c1c', '#7c1414', '#b3141e', '#6b1f4a', '#2c3e6b', '#1f5b5e', '#3d5a2a', '#b08d3c', '#d22f3c', '#e8768a', '#2f5fa8', '#5f3dc4', '#2f9e44', '#e8590c'];
+    var HLS = ['#f3d27a', '#fff176', '#ffd8a8', '#f5b7b1', '#fcc2d7', '#fde3ea', '#d0bfff', '#a5d8ff', '#b2f2bb', '#e6dcc4', '#c9a86866', 'none'];
+    function color(c) { restore(); document.execCommand('foreColor', false, c); $('#lhCvA', d).style.background = c; after(); }
+    function hilite(c) {
       restore();
-      if (c === 'bold') document.execCommand('bold');
-      else if (c === 'red') document.execCommand('foreColor', false, '#e2364a');
-      else if (c === 'black') document.execCommand('foreColor', false, '#111111');
-      else if (c === 'gray') document.execCommand('foreColor', false, '#888888');
+      if (c === 'none') { if (!document.execCommand('hiliteColor', false, 'transparent')) document.execCommand('backColor', false, 'transparent'); $$('[style]', ed).forEach(function (x) { if (/^(transparent|rgba\(0, 0, 0, 0\))$/.test(x.style.backgroundColor)) x.style.backgroundColor = ''; if (!x.getAttribute('style')) x.removeAttribute('style'); }); }
+      else { if (!document.execCommand('hiliteColor', false, c)) document.execCommand('backColor', false, c); $('#lhCvH', d).style.background = c; }
+      after();
+    }
+    /* 얼굴문자 */
+    var KAO = {
+      기분: ['(˶ᵔ ᵕ ᵔ˶)', '( ˘ω˘ )', '(｡•̀ᴗ-)✧', '( ･ᴗ･ )', '(ᐢ. ̫ .ᐢ)', '(ﾟ∀ﾟ)', '(´･ω･`)', '( ˙꒳˙ )', '(・_・;)', '(￣▽￣)', 'ヽ(・∀・)ﾉ', '(ㆆ_ㆆ)'],
+      사랑: ['(˶˃ ᵕ ˂˶)♡', '(っ˘з(˘⌣˘ )', '( ˘ ³˘)♥', '(灬º‿º灬)♡', '♡(ӦｖӦ｡)', '(づ｡◕‿‿◕｡)づ', '(*˘︶˘*).｡*♡', '(๑˃̵ᴗ˂̵)و♡', '( ´ ▽ ` )ﾉ♡', '(人´∀`)♡'],
+      '화남·슬픔': ['(｀へ´)', '(╬ಠ益ಠ)', '(ﾉಠ益ಠ)ﾉ彡┻━┻', '( ｰ̀εｰ́ )', '(｡•́︿•̀｡)', '(ಥ﹏ಥ)', '(´；ω；`)', '(;´༎ຶД༎ຶ`)', '(っ- ‸ – ς)', '( •̀ - •́ )'],
+      동물: ['ᓚᘏᗢ', '₍^. .^₎⟆', 'ʕ•ᴥ•ʔ', '(=^･ω･^=)', '(ᵔᴥᵔ)', '૮ ˶ᵔ ᵕ ᵔ˶ ა', '(•ㅅ•)', '/ᐠ｡ꞈ｡ᐟ\\', '(・θ・)', 'ᘛ⁐̤ᕐᐷ', '(ᐡ•ﻌ•ᐡ)', '(=ↀωↀ=)'],
+      '고양이 ᓚᘏᗢ': ['ᓚᘏᗢ', '₍^. .^₎⟆', '₍^. ̫.^₎⟆', 'ᓚ₍ ^. .^₎', '≽^•⩊•^≼', 'ᯠ˶ ᯄ', '>^. .^<', '>^•-•^<', '/ᐠ - ˕ -マ', '/ᐠ - ˕ -マ Ⳋ', 'ฅ^•ﻌ•^ฅ', 'ᘓ︵ᯠ ⑅ ᯄ', 'ฅ(ᵔ꒳ ᵔマ.ᐟ', 'へ （• ˕ •マ', '⚞^. .^⚟', '/\\_/\\ = • . • =', '∧,,,∧ ( ̳• · • ̳)'],
+      '병동 ✚': ['(✚_✚)', '(-ω-)zzZ', '(＿ ＿*) Z z z', '( ˘ᗜ˘ )💉', '(×_×)', '(ᗒᗣᗕ)՞', '( ꈍᴗꈍ)♡✚', '(・∀・)つ💊', 'ヾ(｡>﹏<｡)ﾉﾞ✚', '(∗ ･‿･)ﾉ゛✚']
+    };
+    var kTab = '기분';
+    function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (er) { return null; } }
+    function kaoIns(t) {
+      var r = (ls('lh-kao-rec') || []).filter(function (x) { return x !== t; }); r.unshift(t); ls('lh-kao-rec', r.slice(0, 12));
+      restore();
+      if (/\n/.test(t)) document.execCommand('insertHTML', false, '<pre style="white-space:pre;line-height:1.15;overflow-x:auto">' + esc(t) + '</pre><p><br></p>');
+      else document.execCommand('insertText', false, t);
+      after(); closePop();
+    }
+    function kaoHtml() {
+      var tabs = Object.keys(KAO).concat(['★ 내 것']), h = '<div class="lh-ktabs">' + tabs.map(function (t) { return '<button type="button" data-kt="' + esc(t) + '" class="' + (t === kTab ? 'on' : '') + '">' + esc(t) + '</button>'; }).join('') + '</div>';
+      if (kTab === '★ 내 것') {
+        var my = ls('lh-kao-my') || [];
+        h += '<div class="lh-kg">' + (my.map(function (t, i) { return '<span class="lh-kmi"><button type="button" data-k="' + esc(t) + '">' + (/\n/.test(t) ? '<pre>' + esc(t) + '</pre>' : esc(t)) + '</button><button type="button" class="lh-kx" data-kdel="' + i + '">×</button></span>'; }).join('') || '<small class="lh-tip">아직 없어요. 아래에 붙여 넣고 추가해 보세요.</small>') + '</div>' +
+          '<textarea class="lh-kin" rows="3" placeholder="얼굴문자나 AA를 붙여 넣기 (여러 줄 가능)"></textarea><div class="lh-prow"><button type="button" class="lh-btn r" data-kadd="1">＋ 추가</button></div><small class="lh-tip">이 기기에만 저장돼요.</small>';
+      } else {
+        var rc = ls('lh-kao-rec') || [];
+        if (rc.length) h += '<div class="lh-krec"><small>최근</small>' + rc.map(function (t) { return '<button type="button" data-k="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
+        h += '<div class="lh-kg">' + KAO[kTab].map(function (t) { return '<button type="button" data-k="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>' +
+          '<div class="lh-prow"><input type="text" class="lh-kin1" placeholder="직접 쓰기: (｀へ´)"><button type="button" class="lh-btn r" data-kgo="1">＋ 넣기</button></div>';
+      }
+      return h;
+    }
+    /* 단어 모두 바꾸기 (조사 자동 맞춤 · 다른 단어 일부 제외 · 검열로 가리기) */
+    var REPS = ls('lh-rep') || [['', '']], RO = ls('lh-repopt') || { j: 1, w: 0 };
+    var VXJ = [['이에요', '예요'], ['이었', '였'], ['이랑', '랑'], ['으로', '로'], ['이나', '나'], ['이라', '라'], ['이며', '며'], ['이든', '든'], ['이여', '여'], ['이다', '다'], ['은', '는'], ['이', '가'], ['을', '를'], ['과', '와']];
+    var VXJF = []; VXJ.forEach(function (p) { p.forEach(function (f) { VXJF.push([f, p]); }); }); VXJF.sort(function (x, y) { return y[0].length - x[0].length; });
+    var VXJW = ['에게서', '에서', '에게', '한테', '부터', '까지', '처럼', '보다', '하고', '의', '에', '도', '만', '께'];
+    function jong(w) { var c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 ? c % 28 : -1; }
+    function isL(ch) { return !!ch && /[가-힣A-Za-z0-9]/.test(ch); }
+    function vxFind(dd, f, t) {
+      var out = []; if (!f) return out; var i = 0;
+      while ((i = dd.indexOf(f, i)) > -1) {
+        var e = i + f.length, rest = dd.slice(e), pj = null;
+        for (var k = 0; k < VXJF.length; k++) if (rest.indexOf(VXJF[k][0]) === 0) { pj = VXJF[k]; break; }
+        if (RO.w) { var ok = !isL(dd[i - 1]); if (ok && isL(rest[0])) { var pl = pj ? pj[0].length : ((VXJW.filter(function (w) { return rest.indexOf(w) === 0; })[0]) || '').length; ok = pl > 0 && !/[가-힣]/.test(rest[pl] || ''); } if (!ok) { i = e; continue; } }
+        var pb = e, pv = '';
+        if (RO.j && pj && t) { var jn = jong(t); if (jn >= 0) { var pp = pj[1]; pv = (pp[0] === '으로') ? (jn === 0 || jn === 8 ? '로' : '으로') : (jn ? pp[0] : pp[1]); pb = e + pj[0].length; } }
+        out.push({ a: i, b: e, pb: pb, pv: pv }); i = pb > e ? pb : e;
+      }
+      return out;
+    }
+    function textNodes() { var out = [], tw = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), t; while ((t = tw.nextNode())) { if (t.parentElement && t.parentElement.closest('[data-lh-html]')) continue; out.push(t); } return out; }
+    function repCount(f, t) { var n = vxFind($('.e-title', d).value, f, t).length; textNodes().forEach(function (x) { n += vxFind(x.data, f, t).length; }); return n; }
+    function repRows() { return REPS.map(function (r, i) { return [r, i]; }).filter(function (x) { return x[0][0] && !x[0][2]; }); }
+    function repHtml() {
+      return '<b class="lh-ph">⇄ 글자 바꾸기</b><p class="lh-tip">제목과 글 전체에서 찾은 말을 모두 바꿔요. 적어 둔 목록은 이 기기에 남아요.</p>' +
+        '<div class="lh-rl">' + REPS.map(function (r, i) { return '<div class="lh-rr" data-i="' + i + '"><input type="checkbox" class="lh-rk"' + (r[2] ? '' : ' checked') + '><input type="text" data-f="0" value="' + esc(r[0]) + '" placeholder="예: 당신이" autocomplete="off"><i>→</i><input type="text" data-f="1" value="' + esc(r[1]) + '" placeholder="예: 그녀가" autocomplete="off"><button type="button" data-rdel="1">✕</button><small></small></div>'; }).join('') + '</div>' +
+        '<div class="lh-prow lh-chips"><button type="button" data-rq="add">＋ 바꿀 말 추가</button><button type="button" data-rq="flip">⇄ 전체 뒤집기</button><button type="button" data-rq="all">전체 선택</button><button type="button" data-rq="none">전체 해제</button></div>' +
+        '<label class="lh-chk"><input type="checkbox" data-ro="j"' + (RO.j ? ' checked' : '') + '> 조사 자동 맞춤 <small>은/는 · 이/가 · 을/를 · 과/와 · 으로/로…</small></label>' +
+        '<label class="lh-chk"><input type="checkbox" data-ro="w"' + (RO.w ? ' checked' : '') + '> 다른 단어 일부 제외 <small>‘하늘’을 바꿀 때 ‘하늘색’은 그대로</small></label>' +
+        '<p class="lh-rc"></p><div class="lh-prow lh-rgo"><button type="button" class="lh-btn" data-rq="cz">▒ 검열로 가리기</button><button type="button" class="lh-btn k" data-rq="go">모두 바꾸기</button></div>';
+    }
+    function repShow() {
+      var tot = 0; $$('.lh-rr', pop).forEach(function (row) { var r = REPS[+row.dataset.i], n = repCount(r[0], r[1]); if (!r[2]) tot += n; $('small', row).textContent = r[0] ? (r[2] ? '고르지 않음' : (n ? n + '개 있어요' : '글 안에 없어요')) : ''; });
+      var rc = $('.lh-rc', pop); if (rc) rc.textContent = tot ? '모두 ' + tot + '개를 바꿀 수 있어요' : '';
+    }
+    function repRun(cz) {
+      var list = repRows(), rc = $('.lh-rc', pop);
+      if (!list.length) { rc.textContent = REPS.some(function (r) { return r[0]; }) ? '고른 줄이 없어요' : '찾을 말을 먼저 써 주세요'; return; }
+      var tot = 0; list.forEach(function (x) { tot += repCount(x[0][0], x[0][1]); });
+      if (!tot) { rc.textContent = '바꿀 말을 글 안에서 못 찾았어요'; return; }
+      record(); tot = 0; var ti = $('.e-title', d);
+      list.forEach(function (x) {
+        var f = x[0][0], t = x[0][1];
+        if (!cz) { var hs0 = vxFind(ti.value, f, t); if (hs0.length) { var s0 = '', p0 = 0, dv = ti.value; hs0.forEach(function (h) { s0 += dv.slice(p0, h.a) + t + (h.pv || dv.slice(h.b, h.pb)); p0 = h.pb; }); ti.value = s0 + dv.slice(p0); tot += hs0.length; } }
+        textNodes().forEach(function (n) {
+          if (cz && n.parentElement && n.parentElement.closest('span.cz')) return;
+          var hs = vxFind(n.data, f, t); if (!hs.length) return; tot += hs.length; var dd = n.data;
+          if (!cz) { var s1 = '', p1 = 0; hs.forEach(function (h) { s1 += dd.slice(p1, h.a) + t + (h.pv || dd.slice(h.b, h.pb)); p1 = h.pb; }); n.data = s1 + dd.slice(p1); return; }
+          var fr = document.createDocumentFragment(), p2_ = 0;
+          hs.forEach(function (h) { fr.append(dd.slice(p2_, h.a)); var sp = document.createElement('span'); sp.className = 'cz'; sp.dataset.cz = 'bar'; sp.style.background = '#111'; sp.style.color = '#111'; sp.textContent = dd.slice(h.a, h.b); fr.append(sp); p2_ = h.b; });
+          fr.append(dd.slice(p2_)); n.replaceWith(fr);
+        });
+      });
+      after(); repShow(); rc.textContent = (cz ? tot + '개를 가렸어요' : tot + '개 바꿨어요') + ' · 되돌리려면 ↶';
+    }
+    /* 팝업 */
+    function closePop() { pop.hidden = true; pop.innerHTML = ''; delete pop.dataset.k; $$('.lh-tr [data-pop]', d).forEach(function (b) { b.classList.remove('on'); }); }
+    function openPop(k) {
+      if (pop.dataset.k === k) { closePop(); return; }
+      var h = '';
+      if (k === 'color') h = '<div class="lh-sws">' + COLORS.map(function (c) { return '<button type="button" class="lh-sw" data-col="' + c + '" style="background:' + c + '"></button>'; }).join('') + '</div><label class="lh-prow">직접 고르기 <input type="color" class="lh-cus" value="#e2364a"></label>';
+      if (k === 'hl') h = '<div class="lh-sws">' + HLS.map(function (c) { return '<button type="button" class="lh-sw' + (c === 'none' ? ' none' : '') + '" data-hl="' + c + '"' + (c === 'none' ? ' title="형광펜 지우기"' : ' style="background:' + c + '"') + '></button>'; }).join('') + '</div><label class="lh-prow">직접 고르기 <input type="color" class="lh-cush" value="#f3d27a"></label>';
+      if (k === 'size') h = '<b class="lh-ph">고른 글자만 크기 바꾸기 (줄 글자 = 100%)</b><div class="lh-szq">' + [60, 80, 100, 120, 150, 200, 250, 300].map(function (v) { return '<button type="button" data-s="' + v + '">' + v + '%</button>'; }).join('') + '</div><div class="lh-szq"><button type="button" data-s="100">↺ 원래 크기로</button></div>';
+      if (k === 'font') h = '<b class="lh-ph">고른 글자 글꼴</b><div class="lh-fl">' + FONTS.map(function (f) { return '<button type="button" data-ff="' + esc(f[1]) + '" style="font-family:' + (f[1] ? '\'' + f[1] + '\',' : '') + 'inherit">' + esc(f[0]) + '</button>'; }).join('') + '</div>';
+      if (k === 'align') h = '<div class="lh-fl">' + [['justifyFull', '양쪽 정렬'], ['justifyLeft', '왼쪽 정렬'], ['justifyCenter', '가운데 정렬'], ['justifyRight', '오른쪽 정렬']].map(function (a) { return '<button type="button" data-al="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>';
+      if (k === 'kao') h = kaoHtml();
+      if (k === 'rep') h = repHtml();
+      if (k === 'font') loadFonts(FONTS.map(function (f) { return f[1]; }));
+      pop.innerHTML = h; pop.dataset.k = k; pop.hidden = false;
+      $$('.lh-tr [data-pop]', d).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-pop') === k); });
+      if (k === 'rep') repShow();
+    }
+    pop.addEventListener('mousedown', function (e) { if (e.target.closest('button') && !e.target.closest('input,textarea')) e.preventDefault(); });
+    pop.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; var k = pop.dataset.k;
+      if (b.dataset.col) { color(b.dataset.col); return; }
+      if (b.dataset.hl) { hilite(b.dataset.hl); return; }
+      if (b.dataset.s) { setSize(+b.dataset.s); return; }
+      if (b.hasAttribute('data-ff')) { setFont(b.getAttribute('data-ff')); return; }
+      if (b.dataset.al) { restore(); document.execCommand(b.dataset.al); after(); return; }
+      if (k === 'kao') {
+        if (b.dataset.kt) { kTab = b.dataset.kt; pop.innerHTML = kaoHtml(); return; }
+        if (b.hasAttribute('data-k')) { kaoIns(b.getAttribute('data-k')); return; }
+        if (b.dataset.kgo) { var v1 = $('.lh-kin1', pop).value; if (v1) kaoIns(v1); return; }
+        if (b.dataset.kadd) { var v2 = $('.lh-kin', pop).value.replace(/\s+$/, ''); if (!v2) return; var my = ls('lh-kao-my') || []; my.unshift(v2); ls('lh-kao-my', my); pop.innerHTML = kaoHtml(); return; }
+        if (b.dataset.kdel) { var my2 = ls('lh-kao-my') || []; my2.splice(+b.dataset.kdel, 1); ls('lh-kao-my', my2); pop.innerHTML = kaoHtml(); return; }
+      }
+      if (k === 'rep') {
+        var q = b.dataset.rq;
+        if (b.dataset.rdel) { REPS.splice(+b.closest('.lh-rr').dataset.i, 1); if (!REPS.length) REPS.push(['', '']); }
+        else if (q === 'add') REPS.push(['', '']);
+        else if (q === 'flip') REPS.forEach(function (r) { var a = r[0]; r[0] = r[1]; r[1] = a; });
+        else if (q === 'all') REPS.forEach(function (r) { r.length = 2; });
+        else if (q === 'none') REPS.forEach(function (r) { r[2] = 1; });
+        else if (q === 'go' || q === 'cz') { repRun(q === 'cz'); return; }
+        ls('lh-rep', REPS); pop.innerHTML = repHtml(); repShow(); if (q === 'add') { var ins = $$('.lh-rr input[data-f="0"]', pop); ins[ins.length - 1].focus(); }
+      }
+    });
+    pop.addEventListener('input', function (e) {
+      var x = e.target;
+      if (x.closest('.lh-rr') && x.dataset.f != null) { REPS[+x.closest('.lh-rr').dataset.i][+x.dataset.f] = x.value; ls('lh-rep', REPS); repShow(); }
+    });
+    pop.addEventListener('change', function (e) {
+      var x = e.target;
+      if (x.classList.contains('lh-cus')) color(x.value);
+      else if (x.classList.contains('lh-cush')) hilite(x.value);
+      else if (x.classList.contains('lh-rk')) { var r = REPS[+x.closest('.lh-rr').dataset.i]; if (x.checked) r.length = 2; else r[2] = 1; ls('lh-rep', REPS); repShow(); }
+      else if (x.dataset.ro) { RO[x.dataset.ro] = x.checked ? 1 : 0; ls('lh-repopt', RO); repShow(); }
+    });
+    pop.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.closest('.lh-rr') && !e.isComposing) { e.preventDefault(); repRun(false); } });
+    /* 도구 줄 */
+    $$('.lh-tools', d).forEach(function (tb) {
+      tb.addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
+    });
+    $('.lh-tg', d).onclick = function (e) {
+      var b = e.target.closest('[data-g]'); if (!b) return; closePop();
+      $$('.lh-tg button', d).forEach(function (x) { x.classList.toggle('on', x === b); }); $('.lh-tr', d).dataset.g = b.dataset.g;
+    };
+    $('.lh-tr', d).dataset.g = 't';
+    $$('.lh-tools', d).forEach(function (tb) { tb.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-c],[data-pop]'); if (!b) return;
+      if (b.dataset.pop) { if (!srcMode) openPop(b.dataset.pop); return; }
+      var c = b.getAttribute('data-c');
+      if (c === 'src') { setSrc(!srcMode); return; }
+      if (c === 'undo' || c === 'redo') {
+        if (srcMode) { src.focus(); document.execCommand(c); return; }
+        clearTimeout(recT); record();
+        if (c === 'undo') { if (hi > 0) { hi--; applyHist(); } else msg.textContent = '되돌릴 게 없어요'; }
+        else { if (hi < hist.length - 1) { hi++; applyHist(); } else msg.textContent = '다시 할 게 없어요'; }
+        if (pop.dataset.k === 'rep') repShow(); return;
+      }
+      if (srcMode) return;
+      closePop();
+      if (c === 'img') { $('.e-file', d).click(); return; }
+      if (c === 'hb') { hbBox(null); return; }
+      restore();
+      if (c === 'bold' || c === 'underline' || c === 'strikeThrough') document.execCommand(c);
+      else if (c === 'act') { var s3 = getSelection(); if (!s3.rangeCount || s3.isCollapsed) { msg.textContent = '지문 글자를 골라 주세요'; return; } var t3 = s3.toString(); document.execCommand('insertText', false, '*' + t3.replace(/^\*|\*$/g, '') + '*'); }
       else if (c === 'hr') document.execCommand('insertHTML', false, '<hr><p><br></p>');
       else if (c === 'clear') { document.execCommand('removeFormat'); document.execCommand('formatBlock', false, 'p'); }
       else if (c === 'h3') document.execCommand('formatBlock', false, 'h3');
       else if (c === 'quote') document.execCommand('formatBlock', false, 'blockquote');
       else if (c === 'fold') document.execCommand('insertHTML', false, '<div data-ke-type="moreLess" data-text-more="더보기" data-text-less="닫기"><a class="btn-toggle-moreless">더보기</a><div class="moreless-content"><p># 접은글 제목</p><p>접힌 내용을 써요</p></div></div><p><br></p>');
-    };
+      after();
+    }); });
     if (id) {
       msg.textContent = '불러오는 중…';
       call('/rest/v1/posts?select=*&id=eq.' + id).then(function (r) {
         cur = r && r[0]; if (!cur) { msg.textContent = '기록을 찾지 못했어요'; return; }
         $('.e-title', d).value = cur.title; $('.e-cat', d).value = cur.category;
         if (cur.category && $('.e-cat', d).value !== cur.category) { $('.e-cat', d).insertAdjacentHTML('beforeend', '<option value="' + esc(cur.category) + '">' + esc(cur.category) + '</option>'); $('.e-cat', d).value = cur.category; }
-        setVis(cur.visibility); $('.e-hint', d).value = cur.hint || ''; $('.e-tags', d).value = cur.tags || ''; $('.e-notice', d).checked = cur.is_notice; ed.innerHTML = cur.body; hadPw = !!cur.pw_hash;
+        setVis(cur.visibility); $('.e-hint', d).value = cur.hint || ''; $('.e-tags', d).value = cur.tags || ''; $('.e-notice', d).checked = cur.is_notice; ed.innerHTML = cur.body; hbLock(); fonts(ed); hist = []; hi = -1; record(); hadPw = !!cur.pw_hash;
         $('.e-pw', d).placeholder = hadPw ? '바꿀 때만 적기' : '새 비밀번호';
         msg.textContent = cur.is_draft ? '임시저장된 기록이에요' : '';
       }).catch(function () { msg.textContent = '불러오지 못했어요'; });
-    } else { $('.e-pw', d).placeholder = '새 비밀번호'; }
+    } else { $('.e-pw', d).placeholder = '새 비밀번호'; record(); }
     function save(draft) {
       var title = $('.e-title', d).value.trim(), pw = $('.e-pw', d).value;
       if (!title) { msg.textContent = '제목을 적어 주세요'; return; }
       if (!draft && vis === 'protected' && !pw && !hadPw) { msg.textContent = '보호글은 비밀번호가 필요해요'; return; }
+      if (srcMode) setSrc(false);
       var tmp = document.createElement('div'); tmp.innerHTML = ed.innerHTML;
+      $$('[data-lh-html]', tmp).forEach(function (x) { x.removeAttribute('contenteditable'); });
+      $$('[style=""]', tmp).forEach(function (x) { x.removeAttribute('style'); });
       $$('figcaption', tmp).forEach(function (f) { if (!f.textContent.trim()) f.remove(); });
       $$("div[data-ke-type='moreLess']", tmp).forEach(function (x) { x.classList.remove('open'); x.removeAttribute('data-lh'); });
       var tags = $('.e-tags', d).value.split(/[,，]/).map(function (t) { return t.replace(/^#/, '').trim(); }).filter(Boolean).join(', ');
