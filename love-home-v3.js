@@ -170,6 +170,40 @@
   }
 
   /* ================================================================
+     1-b) 공지 버튼 → 개인홈 공지 (공개로 발행된 공지 중 가장 최근 것)
+          개인홈 공지가 아직 없으면 원래대로 티스토리 공지로 가요
+     ================================================================ */
+  var NID_KEY = 'lh_notice_id';
+  function findNotice() {
+    return getList().then(function (v) {
+      v = (v || []).filter(function (p) { return p.visibility !== 'private' && !p.is_draft; });
+      if (v.some(function (p) { return 'is_notice' in p; })) {
+        var n = v.filter(function (p) { return p.is_notice; }).sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); })[0];
+        return n ? n.id : null;
+      }
+      /* 목록에 공지 표시가 없으면 최근 글 몇 개를 직접 열어 봐요 */
+      var ids = v.slice().sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); }).slice(0, 12).map(function (p) { return p.id; });
+      return Promise.all(ids.map(function (id) { return rpc('get_post', { p_id: +id }).then(function (r) { return r && r[0]; }, function () { return null; }); }))
+        .then(function (rs) { var n = rs.filter(function (p) { return p && p.is_notice; }).sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); })[0]; return n ? n.id : null; });
+    }).then(function (id) { try { if (id) localStorage.setItem(NID_KEY, String(id)); else localStorage.removeItem(NID_KEY); } catch (e) {} return id; });
+  }
+  function goNotice(replace) {
+    var cached = null; try { cached = localStorage.getItem(NID_KEY); } catch (e) {}
+    var done = false, go = function (id) { if (done) return; done = true; if (!id) { if (!replace) location.href = '/notice?lh=1'; return; } var u = noteLink(id); if (replace) location.replace(u); else location.href = u; };
+    if (cached) { go(cached); findNotice(); return; }
+    findNotice().then(go, function () { go(null); });
+    setTimeout(function () { go(null); }, 4000);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var h = a.getAttribute('href') || ''; if (!/^(https?:\/\/[^\/]+)?\/notice\/?$/i.test(h)) return;
+    e.preventDefault(); goNotice(false);
+  }, true);
+  if (/^\/notice\/?$/i.test(location.pathname) && q('lh') == null) goNotice(true);
+  /* 개인홈 공지를 보고 있을 땐 메뉴의 '공지'에 불 켜기 */
+  function markNoticeNav() { $$('a[href="/notice"]').forEach(function (a) { a.classList.add('on'); a.setAttribute('aria-current', 'page'); }); }
+
+  /* ================================================================
      2) 개인 홈 글 보기 (/?note=번호)
      ================================================================ */
   var main = $('main.main'), art = null, prot = null, POSTPW = null, POST = null;
@@ -225,7 +259,7 @@
     POST = p;
     $('.lh-title', art).textContent = p.title || '(제목 없음)';
     var d = new Date(p.created_at); $('.lh-date', art).textContent = d.getFullYear() + '년 ' + p2(d.getMonth() + 1) + '월 ' + p2(d.getDate()) + '일';
-    if (p.is_notice) { $('.lh-h2', art).textContent = 'NOTICE'; art.classList.add('notice'); noticeHead(p); }
+    if (p.is_notice) { $('.lh-h2', art).textContent = 'NOTICE'; art.classList.add('notice'); noticeHead(p); markNoticeNav(); try { localStorage.setItem(NID_KEY, String(p.id)); } catch (e) {} }
     var cd = $('.lh-cat', art);
     if (p.category) cd.innerHTML = '<a href="' + catLink(p.category) + '">' + esc(p.category.split('/').pop()) + '</a>';
     else { cd.style.display = 'none'; $('.lh-cat-dt', art).style.display = 'none'; }
