@@ -1,0 +1,177 @@
+/* 絶対常数 · 방명록 "수납" 줄 + 진료비 영수증(배너) 창
+   배너 목록은 banners/list.js 에서 읽어요. */
+(function () {
+  if (window.__lhReceipt) return; window.__lhReceipt = 1;
+  var BASE = 'https://tomycommander.github.io/';
+  var R = '#e2364a';
+  var TEETH = [37, 36, 35, 34, 33, 32, 31, 47, 46, 45, 44, 43, 42, 41, 27, 26, 25, 24, 23, 22, 21, 17, 16, 15, 14, 13, 12, 11];
+
+  function abs(u) { return /^https?:/.test(u) ? u : BASE + String(u).replace(/^\.?\//, ''); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  var css = ''
+    + '.lhr-row{cursor:pointer;-webkit-tap-highlight-color:transparent}'
+    + '.lhr-row dd a{display:inline-flex;align-items:center;gap:8px;color:inherit!important;text-decoration:none!important;font-weight:900}'
+    + '.lhr-row dd a i{font-style:normal;color:' + R + '}'
+    + '.lhr-dim{position:fixed;inset:0;z-index:10000;background:rgba(17,17,17,.55);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(14px + env(safe-area-inset-top)) 12px calc(40px + env(safe-area-inset-bottom));opacity:0;transition:opacity .25s}'
+    + '.lhr-dim.on{opacity:1}'
+    + '.lhr-wrap{position:relative;max-width:380px;margin:0 auto;padding-top:46px}'
+    + '.lhr-slot{position:relative;z-index:2;height:22px;margin:0 -6px;background:#111;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,.35)}'
+    + '.lhr-slot:after{content:"";position:absolute;left:14px;right:14px;top:9px;height:4px;border-radius:4px;background:#000}'
+    + '.lhr-slot i{position:absolute;right:12px;top:7px;width:8px;height:8px;border-radius:50%;background:' + R + ';box-shadow:0 0 6px ' + R + '}'
+    + '.lhr-cut{position:relative;z-index:1;margin-top:-11px;overflow:hidden}'
+    + '.lhr-x{position:absolute;z-index:3;right:-2px;top:0;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:#111;color:#fff;font:900 16px/30px sans-serif;text-align:center;cursor:pointer;padding:0}'
+    + '.lhr-rc{position:relative;background:#fff;color:#111;padding:26px 18px 30px;font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;transform:translateY(-100%);transition:transform 1.1s steps(18,end);'
+    + '-webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 9px) no-repeat,radial-gradient(circle 6px at 8px 0,transparent 5.5px,#000 6px) bottom/16px 9px repeat-x;'
+    + 'mask:linear-gradient(#000,#000) top/100% calc(100% - 9px) no-repeat,radial-gradient(circle 6px at 8px 0,transparent 5.5px,#000 6px) bottom/16px 9px repeat-x}'
+    + '.lhr-dim.on .lhr-rc{transform:none}'
+    + '.lhr-rc *{box-sizing:border-box}'
+    + '.lhr-lg{display:flex;justify-content:center;margin-bottom:8px}'
+    + '.lhr-lg span{width:36px;height:36px;border-radius:10px;background:' + R + ';display:flex;align-items:center;justify-content:center}'
+    + '.lhr-lg svg{width:21px;height:23px}'
+    + '.lhr-t{text-align:center;font-size:16px;font-weight:900;letter-spacing:1px;margin:0}'
+    + '.lhr-t small{display:block;font-size:9.5px;color:#999;letter-spacing:3px;font-weight:700;margin-top:3px}'
+    + '.lhr-stamp{position:absolute;right:14px;top:18px;width:58px;height:58px;border:2.5px solid ' + R + ';border-radius:50%;color:' + R + ';display:flex;align-items:center;justify-content:center;text-align:center;font:900 11px/1.15 "Noto Sans KR",sans-serif;transform:rotate(12deg);opacity:.85;pointer-events:none}'
+    + '.lhr-info{width:100%;border-collapse:collapse;margin-top:14px;font-size:11px;table-layout:fixed}'
+    + '.lhr-info td{border:1.2px solid #111;padding:6px 7px;word-break:keep-all}'
+    + '.lhr-info td.h{background:#fbe5e8;color:' + R + ';font-weight:900;width:58px}'
+    + '.lhr-cap{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 6px;font-size:13.5px;font-weight:900}'
+    + '.lhr-cap span{font:700 10px ui-monospace,Menlo,monospace;color:#999}'
+    + '.lhr-tb{width:100%;border-collapse:collapse;font-size:11.5px}'
+    + '.lhr-tb th{background:#111;color:#fff;font-weight:900;padding:6px 7px;text-align:left}'
+    + '.lhr-tb th:last-child{text-align:right}'
+    + '.lhr-tb td{border-bottom:1px dashed #bbb;padding:8px 7px;vertical-align:middle}'
+    + '.lhr-tb .tn{font:900 12px ui-monospace,Menlo,monospace;color:' + R + ';width:42px}'
+    + '.lhr-tb .rt{text-align:right;white-space:nowrap;color:#999;font-weight:700}'
+    + '.lhr-tb .rt a{color:' + R + '!important;font-weight:900;text-decoration:none!important}'
+    + '.lhr-tb .bn td{padding:6px 0 12px;border-bottom:1.5px solid #111}'
+    + '.lhr-tb .bn img{display:block;width:100%;height:auto}'
+    + '.lhr-tb .bn a{display:block;-webkit-tap-highlight-color:transparent}'
+    + '.lhr-acts{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}'
+    + '.lhr-acts button{font:900 12px "Noto Sans KR",sans-serif;border:2px solid #111;border-radius:99px;padding:7px 14px;background:#fff;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent}'
+    + '.lhr-acts button.r{background:' + R + ';border-color:' + R + ';color:#fff}'
+    + '.lhr-acts button.ok{background:#111;border-color:#111;color:#fff}'
+    + '.lhr-empty td{text-align:center;color:#999;font-weight:700;padding:14px 0!important}'
+    + '.lhr-sum{margin-top:16px;border:2px solid #111}'
+    + '.lhr-sum div{display:flex;justify-content:space-between;padding:7px 10px;font-size:11.5px;font-weight:700;border-bottom:1px solid #111}'
+    + '.lhr-sum div:last-child{border:none;background:' + R + ';color:#fff;font-size:14px;font-weight:900}'
+    + '.lhr-bar{height:36px;margin:16px 10px 4px;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 8px,#111 8px 11px,transparent 11px 13px)}'
+    + '.lhr-bc{text-align:center;font:400 9.5px ui-monospace,Menlo,monospace;letter-spacing:4px;color:#777}'
+    + '.lhr-note{font-size:10px;color:#999;margin:10px 0 0;line-height:1.6}'
+    + '@media(prefers-reduced-motion:reduce){.lhr-rc{transition:none}}';
+
+  var TOOTH = '<svg viewBox="0 0 22 24"><path d="M3 3c2-2 5-1 8 0 3-1 6-2 8 0 2 3 0 8-1 11-1 4-1 8-3 8s-2-6-4-6-2 6-4 6-2-4-3-8C3 11 1 6 3 3z" fill="#fff"/></svg>';
+
+  function addStyle() {
+    if (document.getElementById('lhrCss')) return;
+    var st = document.createElement('style'); st.id = 'lhrCss'; st.textContent = css; document.head.appendChild(st);
+  }
+
+  var listP = null;
+  function loadList() {
+    if (listP) return listP;
+    listP = new Promise(function (ok) {
+      if (window.MY_BANNERS) return ok();
+      var s = document.createElement('script');
+      s.src = BASE + 'banners/list.js?v=' + Math.floor(Date.now() / 60000);
+      s.onload = function () { ok(); }; s.onerror = function () { ok(); };
+      document.head.appendChild(s);
+    });
+    return listP;
+  }
+
+  function copy(text, btn, label) {
+    function ok() { btn.textContent = '복사 완료 ✓'; btn.classList.add('ok'); setTimeout(function () { btn.textContent = label; btn.classList.remove('ok'); }, 1600); }
+    function old() {
+      var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', '');
+      t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(t); t.focus(); t.select(); try { t.setSelectionRange(0, text.length); } catch (e) {}
+      var done = false; try { done = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t);
+      if (done) ok(); else window.prompt('길게 눌러서 복사해 주세요', text);
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, old); else old();
+  }
+
+  function build() {
+    var my = window.MY_BANNERS || [], fr = window.FRIEND_BANNERS || [];
+    var d = new Date(), ds = d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate());
+    var h = '<div class="lhr-stamp">LOVE<br>치과<br>수납</div>'
+      + '<div class="lhr-lg"><span>' + TOOTH + '</span></div>'
+      + '<p class="lhr-t">진료비 계산서 · 영수증<small>LOVE DENTAL CLINIC</small></p>'
+      + '<table class="lhr-info"><tr><td class="h">환자명</td><td>絶対常数</td><td class="h">등록번호</td><td>0413</td></tr>'
+      + '<tr><td class="h">진료과</td><td>구강외과</td><td class="h">담당</td><td>Minajin</td></tr>'
+      + '<tr><td class="h">발행일</td><td colspan="3">' + ds + '</td></tr></table>';
+
+    h += '<div class="lhr-cap">✚ 내 배너 <span>사랑니 발치</span></div><table class="lhr-tb"><tr><th>치아</th><th>항목</th><th>크기</th></tr>';
+    if (!my.length) h += '<tr class="lhr-empty"><td colspan="3">— 준비 중 —</td></tr>';
+    my.forEach(function (b, i) {
+      var src = abs(b.img), wh = (b.w && b.h) ? b.w + '×' + b.h : '';
+      h += '<tr><td class="tn">#' + (i ? 48 - i + 1 : 38) + '</td><td><b>' + esc(b.name) + '</b>' + (i ? '' : ' · 사랑니') + '</td><td class="rt">' + wh + '</td></tr>'
+        + '<tr class="bn"><td colspan="3"><img src="' + esc(src) + '" alt=""><div class="lhr-acts"><button type="button" data-cp="src" data-i="' + i + '">주소 복사</button><button type="button" class="r" data-cp="code" data-i="' + i + '">코드 복사</button></div></td></tr>';
+    });
+    h += '</table>';
+
+    h += '<div class="lhr-cap">♡ 친구 배너 <span>정기 검진</span></div><table class="lhr-tb"><tr><th>치아</th><th>항목</th><th></th></tr>';
+    if (!fr.length) h += '<tr class="lhr-empty"><td colspan="3">— 아직 접수된 배너가 없어요 —</td></tr>';
+    fr.forEach(function (b, i) {
+      var lk = esc(b.link);
+      h += '<tr><td class="tn">#' + (TEETH[i] || (i + 1)) + '</td><td><b>' + esc(b.name) + '</b></td><td class="rt"><a href="' + lk + '" target="_blank" rel="noopener">방문 →</a></td></tr>'
+        + '<tr class="bn"><td colspan="3"><a href="' + lk + '" target="_blank" rel="noopener"><img src="' + esc(abs(b.img)) + '" alt=""></a></td></tr>';
+    });
+    h += '</table>';
+
+    h += '<div class="lhr-sum"><div><span>본인부담금</span><span>사랑 1회</span></div><div><span>비급여</span><span>♡ 무한</span></div><div><span>합계</span><span>♥ ' + (my.length + fr.length) + '</span></div></div>'
+      + '<div class="lhr-bar"></div><div class="lhr-bc">0413 ' + d.getFullYear() + ' ' + pad(d.getMonth() + 1) + pad(d.getDate()) + '</div>'
+      + '<p class="lhr-note">※ 이 영수증은 경과 관찰용이에요. 사랑니가 다시 아프면 내원해 주세요.</p>';
+    return h;
+  }
+
+  var dim = null;
+  function close() {
+    if (!dim) return; var d0 = dim; dim = null;
+    d0.classList.remove('on'); document.documentElement.style.overflow = '';
+    setTimeout(function () { d0.remove(); }, 260);
+  }
+  function open() {
+    addStyle();
+    if (dim) return;
+    dim = document.createElement('div'); dim.className = 'lhr-dim';
+    dim.innerHTML = '<div class="lhr-wrap"><button type="button" class="lhr-x" aria-label="닫기">✕</button><div class="lhr-slot"><i></i></div><div class="lhr-cut"><div class="lhr-rc"><p class="lhr-t" style="padding:40px 0">수납 중…</p></div></div></div>';
+    document.body.appendChild(dim);
+    document.documentElement.style.overflow = 'hidden';
+    dim.addEventListener('click', function (e) { if (e.target === dim || e.target.closest('.lhr-x')) close(); });
+    var d0 = dim;
+    loadList().then(function () {
+      if (dim !== d0) return;
+      var rc = d0.querySelector('.lhr-rc'); rc.innerHTML = build();
+      var my = window.MY_BANNERS || [];
+      rc.querySelectorAll('[data-cp]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var it = my[+b.getAttribute('data-i')]; if (!it) return;
+          var src = abs(it.img);
+          if (b.getAttribute('data-cp') === 'src') return copy(src, b, '주소 복사');
+          var code = '<a href="' + it.link + '" target="_blank"><img src="' + src + '"' + (it.w ? ' width="' + it.w + '" height="' + it.h + '"' : '') + ' alt="' + esc(it.name) + '"></a>';
+          copy(code, b, '코드 복사');
+        });
+      });
+      requestAnimationFrame(function () { requestAnimationFrame(function () { d0.classList.add('on'); }); });
+    });
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  window.lhReceipt = open;
+
+  function mount() {
+    var rec = document.querySelector('#visitor .rec');
+    if (!rec || rec.querySelector('.lhr-row')) return;
+    addStyle();
+    var dt = document.createElement('dt'); dt.textContent = '수납'; dt.className = 'lhr-row';
+    var dd = document.createElement('dd'); dd.className = 'lhr-row';
+    dd.innerHTML = '<a href="#receipt">진료비 영수증 · 배너 <i>→</i></a>';
+    [dt, dd].forEach(function (el) { el.addEventListener('click', function (e) { e.preventDefault(); open(); }); });
+    rec.appendChild(dt); rec.appendChild(dd);
+    if (location.hash === '#receipt') open();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
