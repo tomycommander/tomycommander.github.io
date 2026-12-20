@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BANNER · 絶対常数</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Noto+Sans+JP:wght@900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:#fff;color:#111;font-family:"Noto Sans KR",sans-serif;padding:calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto}
+header{text-align:center;padding:10px 0 22px;border-bottom:2.5px solid #111;margin-bottom:26px}
+header h1{font:900 30px "Noto Sans JP",sans-serif;letter-spacing:12px;color:#e2364a;padding-left:12px}
+header p{margin-top:6px;font-weight:700;font-size:11px;letter-spacing:4px;color:#999}
+.tabs{display:flex;gap:8px;margin-bottom:22px}
+.tabs button{flex:1;font:800 15px "Noto Sans KR",sans-serif;padding:13px 0;border:2px solid #111;border-radius:999px;background:#fff;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tabs button.on{background:#e2364a;border-color:#e2364a;color:#fff}
+section[hidden]{display:none}
+.hd{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.hd b{color:#e2364a;font-weight:900;font-size:15px}
+.hd h2{font-size:20px;font-weight:900}
+.hd span{font-size:12px;color:#999;font-weight:700}
+.tip{font-size:13px;color:#777;margin-bottom:16px;line-height:1.6}
+.card{border:2px solid #111;border-radius:16px;padding:18px 16px;margin-bottom:16px}
+.pv{display:flex;justify-content:center;align-items:center;padding:20px 10px;background:#f4f4f4;border-radius:10px;margin-bottom:12px}
+.pv img{max-width:100%;height:auto;display:block}
+.meta{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#999;margin-bottom:10px}
+.meta b{color:#111}
+textarea{width:100%;height:84px;resize:none;border:1.5px dashed #ccc;border-radius:10px;padding:10px;font:400 12px/1.5 ui-monospace,Menlo,monospace;color:#444;background:#fff;-webkit-user-select:text;user-select:text}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btns button{flex:1;font:800 14px "Noto Sans KR",sans-serif;padding:12px 0;border-radius:999px;border:2px solid #111;background:#fff;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btns button.r{background:#111;color:#fff}
+.btns button.done{background:#e2364a;border-color:#e2364a;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.grid a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border:2px solid #111;border-radius:14px;text-decoration:none;color:#111;-webkit-tap-highlight-color:transparent}
+.grid a:active{background:#fdeef0}
+.grid img{max-width:100%;height:auto;display:block}
+.grid small{font-size:12px;font-weight:700;color:#777;text-align:center;word-break:keep-all}
+.empty{border:2px dashed #ccc;border-radius:14px;padding:34px 16px;text-align:center;color:#999;font-size:14px;font-weight:700;line-height:1.7}
+.empty i{display:block;font-style:normal;font-size:26px;color:#e2364a;margin-bottom:6px}
+footer{margin-top:34px;padding-top:14px;border-top:2.5px solid #111;display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#999}
+footer a{color:#e2364a;text-decoration:none}
+@media(min-width:768px){body{padding-top:40px}header h1{font-size:38px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>配布台</h1><p>BANNER · 絶対常数</p></header>
+<div class="tabs"><button type="button" class="on" data-t="my">✚ 내 배너</button><button type="button" data-t="fr">♡ 친구 배너</button></div>
+
+<section id="my">
+<div class="hd"><b>01</b><h2>내 배너</h2><span>퍼 가세요</span></div>
+<p class="tip">코드 복사를 눌러서 블로그 사이드바나 링크 칸에 붙여 넣으면 돼요.</p>
+<div id="myList"></div>
+</section>
+
+<section id="fr" hidden>
+<div class="hd"><b>02</b><h2>친구 배너</h2><span>누르면 이동해요</span></div>
+<p class="tip">배너를 누르면 그 블로그가 새 창으로 열려요.</p>
+<div id="frList"></div>
+</section>
+
+<footer><a href="https://viper.kr">← 絶対常数로 돌아가기</a><span>© LOVE DENTAL</span></footer>
+</div>
+
+<script src="banners/list.js"></script>
+<script>
+(function(){
+  var BASE = 'https://tomycommander.github.io/';
+  function abs(u){ return /^https?:/.test(u) ? u : BASE + u.replace(/^\.?\//,''); }
+  function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  function copy(text, btn, label){
+    function ok(){ btn.textContent='복사했어요 ✓'; btn.classList.add('done'); setTimeout(function(){ btn.textContent=label; btn.classList.remove('done'); },1600); }
+    function old(){
+      var t=document.createElement('textarea'); t.value=text; t.setAttribute('readonly','');
+      t.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(t); t.focus(); t.select(); t.setSelectionRange(0, text.length);
+      try{ document.execCommand('copy'); ok(); }catch(e){ alert('길게 눌러서 복사해 주세요'); }
+      document.body.removeChild(t);
+    }
+    if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(ok, old); } else old();
+  }
+
+  var my = window.MY_BANNERS || [], ml = document.getElementById('myList');
+  my.forEach(function(b){
+    var src = abs(b.img), code = '<a href="'+b.link+'" target="_blank"><img src="'+src+'" width="'+b.w+'" height="'+b.h+'" alt="'+esc(b.name)+'"></a>';
+    var c = document.createElement('div'); c.className='card';
+    c.innerHTML = '<div class="pv"><img src="'+esc(src)+'" width="'+b.w+'" height="'+b.h+'" alt=""></div>'
+      + '<div class="meta"><b>'+esc(b.name)+'</b><span>'+b.w+' × '+b.h+'</span></div>'
+      + '<textarea readonly></textarea>'
+      + '<div class="btns"><button type="button" class="r" data-k="code">코드 복사</button><button type="button" data-k="img">이미지 주소 복사</button></div>';
+    c.querySelector('textarea').value = code;
+    c.querySelector('[data-k=code]').onclick = function(){ copy(code, this, '코드 복사'); };
+    c.querySelector('[data-k=img]').onclick = function(){ copy(src, this, '이미지 주소 복사'); };
+    ml.appendChild(c);
+  });
+
+  var fr = window.FRIEND_BANNERS || [], fl = document.getElementById('frList');
+  if(!fr.length){ fl.innerHTML = '<div class="empty"><i>✚</i>아직 걸린 배너가 없어요<br>곧 채워질 예정이에요</div>'; }
+  else {
+    var g = document.createElement('div'); g.className='grid';
+    fr.forEach(function(b){
+      var a = document.createElement('a'); a.href=b.link; a.target='_blank'; a.rel='noopener';
+      a.innerHTML = '<img src="'+esc(abs(b.img))+'"'+(b.w?' width="'+b.w+'" height="'+b.h+'"':'')+' alt=""><small>'+esc(b.name)+'</small>';
+      g.appendChild(a);
+    });
+    fl.appendChild(g);
+  }
+
+  var tabs = document.querySelectorAll('.tabs button');
+  function show(t){
+    tabs.forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-t')===t); });
+    document.getElementById('my').hidden = t!=='my';
+    document.getElementById('fr').hidden = t!=='fr';
+  }
+  tabs.forEach(function(x){ x.onclick=function(){ show(x.getAttribute('data-t')); try{history.replaceState(null,'','#'+x.getAttribute('data-t'));}catch(e){} }; });
+  if(location.hash==='#fr') show('fr');
+})();
+</script>
+</body>
+</html>
