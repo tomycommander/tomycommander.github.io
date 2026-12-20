@@ -2136,6 +2136,7 @@ let rt;
 /* 고른 모양(비율)에 딱 맞추기: 글이 길면 글자를 줄여서 넣고, 짧으면 책장을 늘려서 채움 */
 /* 고른 모양(비율)에 맞추기: 책장은 모양을 꽉 채우고, 글이 길면 글자만 작게 해서 책장 폭 그대로 다시 줄 바꿈 */
 function fitShape(){const out=card.firstChild,fn=$('fitN');card.style.minHeight='';if(!out)return;
+ if(out.classList&&out.classList.contains('bs-root')&&!(out.firstElementChild&&out.firstElementChild.classList.contains('bs-fit'))){const w=document.createElement('div');w.className='bs-fit';[...out.childNodes].filter(n=>!(n.nodeType==1&&n.classList.contains('asw-cover'))).forEach(n=>w.appendChild(n));out.insertBefore(w,out.firstChild);}
  const page=out.firstElementChild;out.style.height='';out.style.display='';out.style.overflow='';out.style.flexDirection='';out.style.justifyContent='';
  if(!page){fn.hidden=true;return;}
  page.style.minHeight='';page.style.zoom='';page.style.transform='';page.style.marginBottom='';
@@ -3500,7 +3501,7 @@ function spreadFit(root){const W=720,H=540;root.style.width=W+'px';root.style.he
  run();imgs.forEach(i=>{if(!i.complete)i.addEventListener('load',run,{once:true});});if(document.fonts)document.fonts.ready.then(()=>{if(root.isConnected)run();});}
 window.__spreadFit=spreadFit;
 let busy=0;function swap(){const sp=mode()=='folk'&&cfg().sp;if(!sp&&card.style.width){card.style.width='';if(typeof fitCard=='function')setTimeout(fitCard,0);}
- if(busy||!mode())return;const o=card.firstElementChild;if(o&&o.classList.contains('bs-root'))return;busy=1;try{const r=build();if(sp){card.style.width='720px';r.style.width='720px';}card.replaceChildren(r);if(sp)spreadFit(r);}finally{busy=0;}}
+ if(busy||!mode())return;const o=card.firstElementChild;if(o&&o.classList.contains('bs-root'))return;busy=1;try{const r=build();if(sp){card.style.width='720px';r.style.width='720px';}card.replaceChildren(r);if(sp)spreadFit(r);else{try{if(window.VXH)VXH.pre(r);if(typeof fitShape=='function')fitShape();if(window.VXH)VXH.post(card.firstChild);if(typeof fitCard=='function')fitCard();}catch(_){}}}finally{busy=0;}}
 new MutationObserver(swap).observe(card,{childList:true});
 function chips(){const m=mode(),el=document.getElementById('bsCh');if(!el)return;const C=cfg();
  el.innerHTML=(room()==1?'<button type="button" data-md="1" class="md">🩸 혈액팩 (MEDEVAC)</button>':'')+[['','끄기 (지금 스킨)'],['light','화이트'],['dark','블랙'],['custom','🎨 직접 색'],['term','⌨ 터미널'],['folk','📖 folklore 책'],['dict','📚 사전'],['rec','✚ 진료 대화 기록지']].map(a=>`<button type="button" data-bs="${a[0]}" class="${m==a[0]?'on':''}">${a[1]}</button>`).join('')
