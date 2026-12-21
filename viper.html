@@ -2990,7 +2990,8 @@ const XIDB=(()=>{let P;const open=()=>P||(P=new Promise((res,rej)=>{const r=inde
  return{push:(to,src,kind)=>tx('inbox','readwrite',s=>s.put({id:Date.now()+'-'+Math.random().toString(36).slice(2),to,src,kind:kind||'img',t:Date.now()})),
   take:to=>tx('inbox','readwrite',(s,o)=>{const q=s.getAll();q.onsuccess=()=>{const r=(q.result||[]).filter(x=>x.to===to);r.forEach(x=>s.delete(x.id));o(r);};})};})();
 window.XIDB=XIDB;
-$('abCl').addEventListener('click',()=>{location.href='collage.html';});
+function openCl(){let w=null;try{w=window.open('collage.html','excerpt-collage');}catch(e){}if(!w)location.href='collage.html';else try{w.focus();}catch(e){}}
+$('abCl').addEventListener('click',openCl);
 let CLQ=[];
 function clPic(src){const d=document.createElement('div');d.className='pic';d.contentEditable='false';d.dataset.w='100';const im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);const nx=document.createElement('div');nx.innerHTML='<br>';ed.appendChild(d);d.after(nx);after();}
 function clStk(src){STKLIB.unshift(src);if(!storeLib())STKLIB.shift();setMode('v');setTimeout(()=>{try{stkAdd('i',src);}catch(e){}},500);}
@@ -3041,7 +3042,7 @@ pop.addEventListener('click',e=>{const p=pop._pic;if(!p||pop.dataset.k!='pic')re
    const oc=document.createElement('canvas');oc.width=OW;oc.height=OH;const og=oc.getContext('2d');og.drawImage(im,0,0,OW,OH);og.globalCompositeOperation='destination-in';og.imageSmoothingEnabled=true;og.drawImage(mb,0,0,OW,OH);
    const bk=im.cloneNode();bk.className='pn';p.appendChild(bk);im.src=oc.toDataURL('image/png');p.dataset.nk='1';picShow(p);setTimeout(()=>{picMenu(p);picHand();},0);after();toast('배경을 지웠어요 · 흰색·단색 배경 사진에 잘 돼요');}
   catch(e){toast('이 사진은 배경을 못 지웠어요');}return;}
- if(d.pcl!=null){const im=p.querySelector('img:not(.po):not(.pn)');if(!im)return;closePop();picHand();XIDB.push('collage',im.src).then(()=>{toast('콜라주로 보내요');setTimeout(()=>location.href='collage.html',400);}).catch(()=>toast('보내지 못했어요'));return;}
+ if(d.pcl!=null){const im=p.querySelector('img:not(.po):not(.pn)');if(!im)return;closePop();picHand();(()=>{let w=null;try{w=window.open('','excerpt-collage');}catch(e){}XIDB.push('collage',im.src).then(()=>{toast('콜라주로 보내요');if(w&&!w.closed){try{w.location.href='collage.html?in='+Date.now();w.focus();}catch(e){location.href='collage.html';}}else setTimeout(()=>location.href='collage.html',400);}).catch(()=>{if(w)try{w.close();}catch(e){}toast('보내지 못했어요');});})();return;}
  if(d.pasc!=null){closePop();picHand();window.ascOpen&&ascOpen(p);return;}
  if(d.pq){closePop();picHand();window.ascOpen&&ascOpen(p,d.pq=='shape'?{mode:'shape',shape:'photo',shade:'color',stext:'body'}:Object.assign({where:d.pq},d.pq=='wrap'||d.pq=='sticker'?{bg:'none'}:{}));return;}
  if(d.pw=='auto'){p.dataset.w=100;delete p.dataset.fix;}else if(d.pw){p.dataset.w=d.pw;p.dataset.fix='1';}if(d.pal)p.dataset.al=d.pal;if(d.pcr!=null){if(d.pcr)p.dataset.cr=d.pcr;else{delete p.dataset.cr;delete p.dataset.cx;delete p.dataset.cy;}}
