@@ -652,13 +652,18 @@
       var m = $('.lh-msg', d); if (m) m.textContent = '티스토리 공지를 가져왔어요 · 확인하고 발행을 눌러 주세요';
     }).catch(function () { w.remove(); alertBox('티스토리 공지를 찾지 못했어요. 공지 HTML을 직접 붙여 넣어 주세요.'); });
   }
+  /* ---------- 예약 발행: 임시저장 글 + post_schedule 표. 시간이 되면 Supabase가 1분마다 확인해서 발행 ---------- */
+  function schedAll() { return call('/rest/v1/post_schedule?select=post_id,publish_at').then(function (v) { var m = {}; (v || []).forEach(function (x) { m[x.post_id] = x.publish_at; }); return m; }); }
+  function schedSet(id, iso) { return call('/rest/v1/post_schedule?on_conflict=post_id', { method: 'POST', body: { post_id: +id, publish_at: iso }, prefer: 'resolution=merge-duplicates,return=minimal' }); }
+  function schedDel(id) { return call('/rest/v1/post_schedule?post_id=eq.' + (+id), { method: 'DELETE' }); }
+  function schedFmt(iso) { var t = new Date(iso); return (t.getMonth() + 1) + '/' + t.getDate() + ' ' + p2(t.getHours()) + ':' + p2(t.getMinutes()); }
   function openMine() {
     var d = modal('<div class="lh-bh"><b>내 진료 기록</b><span>MY CHARTS</span><button class="x" type="button">✕</button></div><div class="lh-bb"><div class="lh-ls">불러오는 중…</div></div>');
-    call('/rest/v1/posts?select=id,title,visibility,is_draft,is_notice,created_at&order=created_at.desc').then(function (v) {
+    Promise.all([call('/rest/v1/posts?select=id,title,visibility,is_draft,is_notice,created_at&order=created_at.desc'), schedAll().catch(function () { return {}; })]).then(function (rr) { var v = rr[0], sc = rr[1];
       var ls = $('.lh-ls', d);
       if (!v || !v.length) { ls.textContent = '아직 쓴 기록이 없어요'; return; }
       ls.innerHTML = v.map(function (p) {
-        var tg = p.is_draft ? '<i class="r">임시저장</i>' : p.visibility === 'private' ? '<i>비공개</i>' : p.visibility === 'protected' ? '<i>보호</i>' : '';
+        var tg = p.is_draft && sc[p.id] ? '<i class="r">예약 ' + schedFmt(sc[p.id]) + '</i>' : p.is_draft ? '<i class="r">임시저장</i>' : p.visibility === 'private' ? '<i>비공개</i>' : p.visibility === 'protected' ? '<i>보호</i>' : '';
         return '<a href="#" data-id="' + p.id + '">' + (p.is_notice ? '<i class="r">공지</i>' : '') + tg + '<span>' + esc(p.title || '(제목 없음)') + '</span><small>' + fmt(p.created_at) + '</small></a>';
       }).join('');
       ls.onclick = function (e) { var a = e.target.closest('a[data-id]'); if (!a) return; e.preventDefault(); d.remove(); openEditor(+a.getAttribute('data-id')); };
@@ -927,7 +932,7 @@
       '</div><div class="lh-pop" hidden></div><button type="button" class="lh-nbbar" hidden>📋 <b>공지 칸 편집</b><small>항목 추가 · 삭제 · 순서 바꾸기</small><i>→</i></button><p class="lh-tip">사진 아래 칸에 설명을 쓸 수 있어요. 로그 글에서 설명을 <b>프사: 이름</b>으로 쓰면 그 사람 프사가 돼요.</p>' +
       '<input type="file" accept="image/*" multiple class="e-file" hidden><input type="file" accept="video/*" class="e-vfile" hidden>' +
       '<div class="lh-ed" contenteditable="true"></div><textarea class="lh-src" hidden spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><p class="lh-msg"></p></div>' +
-      '<div class="lh-bf">' + (id ? '<button type="button" class="lh-btn e-del" style="margin-right:auto">삭제</button>' : '') + '<button type="button" class="lh-btn e-draft">임시저장</button><button type="button" class="lh-btn r e-pub">발행</button></div>');
+      '<div class="lh-bf">' + (id ? '<button type="button" class="lh-btn e-del" style="margin-right:auto">삭제</button>' : '') + '<button type="button" class="lh-btn e-draft">임시저장</button><button type="button" class="lh-btn e-sch">예약</button><button type="button" class="lh-btn r e-pub">발행</button></div>');
     $('.lh-help', d).onclick = openGuide;
     var ed = $('.lh-ed', d), msg = $('.lh-msg', d), vis = 'public', hadPw = false, cur = null;
     function setVis(v) { vis = v; $$('.e-vis button', d).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); }); $('.e-pwrow', d).style.display = v === 'protected' ? '' : 'none'; }
@@ -1301,13 +1306,35 @@
         setVis(cur.visibility); $('.e-hint', d).value = cur.hint || ''; $('.e-tags', d).value = cur.tags || ''; $('.e-notice', d).checked = cur.is_notice; ed.innerHTML = cur.body; hbLock(); fonts(ed); hist = []; hi = -1; record(); nbSync(); hadPw = !!cur.pw_hash;
         $('.e-pw', d).placeholder = hadPw ? '바꿀 때만 적기' : '새 비밀번호';
         msg.textContent = cur.is_draft ? '임시저장된 기록이에요' : '';
+        if (cur.is_draft) schedAll().then(function (m) { schAt = m[cur.id] || null; schShow(); }).catch(function () {}); else $('.e-sch', d).style.display = 'none';
       }).catch(function () { msg.textContent = '불러오지 못했어요'; });
     } else { $('.e-pw', d).placeholder = '새 비밀번호'; record(); }
-    function save(draft) {
+    /* 예약 */
+    var schAt = null;
+    function schShow() { $('.e-sch', d).textContent = schAt ? '예약 ' + schedFmt(schAt) : '예약'; $('.e-sch', d).classList.toggle('k', !!schAt); if (schAt) msg.textContent = schedFmt(schAt) + '에 발행돼요'; }
+    function schBox() {
+      var m = modal('<div class="lh-bh"><b>예약 발행</b><button class="x" type="button">✕</button></div><div class="lh-bb"><div class="lh-gchips lh-schq"></div><label class="f">발행할 날짜와 시간<input type="datetime-local" class="lh-scht" style="height:44px;padding:0 10px;border:2px solid #111;border-radius:10px;font:inherit;font-size:16px;color:#111;background:#fff;box-sizing:border-box;width:100%;-webkit-appearance:none"></label><p class="lh-msg"></p></div><div class="lh-bf">' + (schAt ? '<button class="lh-btn lh-scx" type="button" style="margin-right:auto">예약 취소</button>' : '') + '<button class="lh-btn r lh-ok" type="button">예약하기</button></div>', 'sm');
+      var inp = $('.lh-scht', m), mm = $('.lh-msg', m), ok = $('.lh-ok', m);
+      function put(t) { inp.value = t.getFullYear() + '-' + p2(t.getMonth() + 1) + '-' + p2(t.getDate()) + 'T' + p2(t.getHours()) + ':' + p2(t.getMinutes()); }
+      function at(add, h) { var t = new Date(); t.setDate(t.getDate() + add); t.setHours(h, 0, 0, 0); return t; }
+      var Q = [['1시간 뒤', new Date(Date.now() + 36e5)], ['오늘 밤 12시', at(1, 0)], ['내일 아침 9시', at(1, 9)], ['내일 밤 9시', at(1, 21)]];
+      Q.forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.onclick = function () { put(x[1]); mm.textContent = ''; }; $('.lh-schq', m).appendChild(b); });
+      put(schAt ? new Date(schAt) : Q[2][1]);
+      ok.disabled = true;
+      schedAll().then(function () { ok.disabled = false; }).catch(function (er) { mm.textContent = er.status === 404 ? '예약 준비가 아직 안 됐어요. Supabase에서 예약 발행 SQL을 한 번 실행해 주세요' : '예약을 불러오지 못했어요. 잠시 뒤에 다시 해 주세요'; });
+      ok.onclick = function () {
+        var t = new Date(inp.value); if (!inp.value || isNaN(t)) { mm.textContent = '날짜와 시간을 골라 주세요'; return; }
+        if (t.getTime() < Date.now() + 30000) { mm.textContent = '지금보다 뒤로 골라 주세요'; return; }
+        m.remove(); save(true, t.toISOString());
+      };
+      var cx = $('.lh-scx', m); if (cx) cx.onclick = function () { schedDel(cur.id).then(function () { schAt = null; m.remove(); schShow(); msg.textContent = '예약을 취소했어요. 임시저장으로 남아 있어요'; }).catch(function () { mm.textContent = '취소하지 못했어요. 다시 해 주세요'; }); };
+    }
+    $('.e-sch', d).onclick = schBox;
+    function save(draft, when) {
       var title = $('.e-title', d).value.trim(), pw = $('.e-pw', d).value;
       if (vup) { msg.textContent = '영상이 다 올라갈 때까지 기다려 주세요'; return; }
       if (!title) { msg.textContent = '제목을 적어 주세요'; return; }
-      if (!draft && vis === 'protected' && !pw && !hadPw) { msg.textContent = '보호글은 비밀번호가 필요해요'; return; }
+      if ((!draft || when || schAt) && vis === 'protected' && !pw && !hadPw) { msg.textContent = '보호글은 비밀번호가 필요해요'; return; }
       if (srcMode) setSrc(false);
       var tmp = document.createElement('div'); tmp.innerHTML = ed.innerHTML;
       $$('[data-lh-html]', tmp).forEach(function (x) { x.removeAttribute('contenteditable'); x.classList.remove('lh-hbsel', 'lh-hbflash'); if (!x.className) x.removeAttribute('class'); });
@@ -1317,7 +1344,7 @@
       var tags = $('.e-tags', d).value.split(/[,，]/).map(function (t) { return t.replace(/^#/, '').trim(); }).filter(Boolean).join(', ');
       var row = { title: title, category: $('.e-cat', d).value, body: tmp.innerHTML, tags: tags, visibility: vis, is_notice: $('.e-notice', d).checked, is_draft: !!draft, hint: $('.e-hint', d).value.trim() || null, updated_at: new Date().toISOString() };
       if (!draft && cur && cur.is_draft) row.created_at = new Date().toISOString(); /* 임시저장 글을 발행하면 발행한 때로 */
-      $$('.lh-bf .lh-btn', d).forEach(function (b) { b.disabled = true; }); msg.textContent = draft ? '임시저장 중…' : '발행 중…';
+      $$('.lh-bf .lh-btn', d).forEach(function (b) { b.disabled = true; }); msg.textContent = when ? '예약하는 중…' : draft ? '임시저장 중…' : '발행 중…';
       var pr = cur ? call('/rest/v1/posts?id=eq.' + cur.id, { method: 'PATCH', body: row, prefer: 'return=representation' }) : call('/rest/v1/posts', { method: 'POST', body: row, prefer: 'return=representation' });
       pr.then(function (r) {
         var p = r && r[0]; if (!p) throw new Error('save'); cur = p;
@@ -1325,7 +1352,10 @@
         return p;
       }).then(function (p) {
         try { localStorage.removeItem(LIST_KEY); } catch (e) {}
-        if (draft) { msg.textContent = '임시저장했어요 ✓'; $('.e-pw', d).value = ''; $$('.lh-bf .lh-btn', d).forEach(function (b) { b.disabled = false; }); return; }
+        if (when) return schedSet(p.id, when).then(function () { schAt = when; $('.e-pw', d).value = ''; $$('.lh-bf .lh-btn', d).forEach(function (b) { b.disabled = false; }); schShow(); msg.textContent = schedFmt(when) + '에 발행되게 예약했어요 ✓'; },
+          function () { $$('.lh-bf .lh-btn', d).forEach(function (b) { b.disabled = false; }); msg.textContent = '글은 임시저장했는데 예약은 못 걸었어요. 다시 해 주세요'; });
+        if (!draft && schAt) schedDel(p.id).catch(function () {});
+        if (draft) { msg.textContent = schAt ? '저장했어요 ✓ ' + schedFmt(schAt) + ' 예약은 그대로예요' : '임시저장했어요 ✓'; $('.e-pw', d).value = ''; $$('.lh-bf .lh-btn', d).forEach(function (b) { b.disabled = false; }); return; }
         location.href = noteLink(p.id);
       }).catch(function () { msg.textContent = '저장하지 못했어요. 다시 해 주세요'; $$('.lh-bf .lh-btn', d).forEach(function (b) { b.disabled = false; }); });
     }
