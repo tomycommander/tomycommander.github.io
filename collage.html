@@ -207,7 +207,54 @@ async function subjectMaskImg(im){if(!BGR)BGR=import('https://cdn.jsdelivr.net/n
  const W0=im.naturalWidth||im.width,H0=im.naturalHeight||im.height,k=Math.min(1,1024/Math.max(W0,H0)),c=mk(Math.round(W0*k),Math.round(H0*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const out=await rb(blob,{output:{format:'image/png',type:'foreground'}});const url=URL.createObjectURL(out);
  const ci=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url;});const o=mk(c.width,c.height),og=o.getContext('2d');og.drawImage(ci,0,0,o.width,o.height);const d=og.getImageData(0,0,o.width,o.height);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=0;}og.putImageData(d,0,0);URL.revokeObjectURL(url);return o;}
-async function personMaskImg(im){try{return await subjectMaskImg(im);}catch(e){console.warn('subject seg',e);}return await personMaskImg0(im);}
+async function personMaskImg(im){let o;try{o=await subjectMaskImg(im);}catch(e){console.warn('subject seg',e);o=await personMaskImg0(im);}try{return gfRefine(im,o);}catch(e){console.warn('refine',e);return o;}}
+/* ---------- 누끼 가장자리 다듬기 (원본 사진 결을 따라 머리카락·윤곽을 맞춰요) ---------- */
+function gfBox(a,w,h,r){const W1=w+1,I=new Float64Array(W1*(h+1));for(let y=0;y<h;y++){let s=0;const o=(y+1)*W1,p=y*W1;for(let x=0;x<w;x++){s+=a[y*w+x];I[o+x+1]=I[p+x+1]+s;}}
+ const out=new Float32Array(w*h);for(let y=0;y<h;y++){const y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-r),x1=Math.min(w,x+r+1);out[y*w+x]=(I[y1*W1+x1]-I[y0*W1+x1]-I[y1*W1+x0]+I[y0*W1+x0])/((y1-y0)*(x1-x0));}}return out;}
+function gfRefine(im,m){const W0=im.naturalWidth||im.width,H0=im.naturalHeight||im.height,k=Math.min(1,1400/Math.max(W0,H0)),w=Math.round(W0*k),h=Math.round(H0*k),n=w*h;
+ const c=mk(w,h),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,w,h);const id=g.getImageData(0,0,w,h).data;
+ const mc=mk(w,h),mg=mc.getContext('2d',{willReadFrequently:true});mg.imageSmoothingQuality='high';mg.drawImage(m,0,0,w,h);const md=mg.getImageData(0,0,w,h).data;
+ const I=new Float32Array(n),P=new Float32Array(n);for(let i=0;i<n;i++){I[i]=(id[i*4]*.299+id[i*4+1]*.587+id[i*4+2]*.114)/255;P[i]=md[i*4+3]/255;}
+ const r=Math.max(2,Math.round(Math.max(w,h)/240)),eps=2e-4;let mI=gfBox(I,w,h,r),mP=gfBox(P,w,h,r),T=new Float32Array(n);
+ for(let i=0;i<n;i++)T[i]=I[i]*I[i];const mII=gfBox(T,w,h,r);for(let i=0;i<n;i++)T[i]=I[i]*P[i];const mIP=gfBox(T,w,h,r);
+ const A=T,B=new Float32Array(n);for(let i=0;i<n;i++){const v=mII[i]-mI[i]*mI[i];A[i]=(mIP[i]-mI[i]*mP[i])/(v+eps);B[i]=mP[i]-A[i]*mI[i];}
+ const mA=gfBox(A,w,h,r),mB=gfBox(B,w,h,r);mI=mP=null;const o=mk(w,h),og=o.getContext('2d'),od=og.createImageData(w,h),q=od.data;
+ for(let i=0;i<n;i++){let a=mA[i]*I[i]+mB[i];const p=P[i];if(p>.96)a=Math.max(a,.995);else if(p<.04)a=Math.min(a,p);a=a<0?0:a>1?1:a;a=a<.06?0:a>.94?1:(a-.06)/.88;q[i*4]=q[i*4+1]=q[i*4+2]=255;q[i*4+3]=Math.round(a*255);}
+ og.putImageData(od,0,0);return o;}
+
+/* ---------- 빠른 영상 저장 (소리 길이만큼 기다리지 않고 바로 만들어요) ---------- */
+let MP4M=null;
+async function sndRecFast(L,force,S){if(!(window.VideoEncoder&&window.AudioEncoder&&window.VideoFrame&&window.AudioData))return false;
+ try{
+  const img=exportCanvas(),k=Math.min(1,1080/Math.max(img.width,img.height)),W=Math.round(img.width*k/2)*2,H=Math.round(img.height*k/2)*2,c=mk(W,H),g=c.getContext('2d');g.drawImage(img,0,0,W,H);
+  const AC=new (window.AudioContext||window.webkitAudioContext)();let buf;try{const ab=await (await fetch(S.url)).arrayBuffer();buf=await new Promise((ok,no)=>{const p=AC.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no);});}finally{try{AC.close();}catch(x){}}
+  const sr=buf.sampleRate,ch=Math.min(2,buf.numberOfChannels),t0=+L.sndSt||0,end=Math.min(buf.duration,L.sndLen?t0+(+L.sndLen):buf.duration),total=end-t0;if(!(total>0))return false;
+  const vcs=[{codec:'avc1.640028',width:W,height:H,bitrate:2500000,framerate:30},{codec:'avc1.4d0028',width:W,height:H,bitrate:2500000,framerate:30},{codec:'avc1.42001f',width:W,height:H,bitrate:2000000,framerate:30}];
+  let vc=null;for(const x of vcs){try{const s=await VideoEncoder.isConfigSupported(x);if(s.supported){vc=x;break;}}catch(e){}}
+  let acf=null,acod='aac';for(const x of[{codec:'mp4a.40.2',sampleRate:sr,numberOfChannels:ch,bitrate:160000},{codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:ch,bitrate:160000},{codec:'opus',sampleRate:48000,numberOfChannels:ch,bitrate:128000}]){try{const s=await AudioEncoder.isConfigSupported(x);if(s.supported){acf=x;acod=x.codec=='opus'?'opus':'aac';break;}}catch(e){}}
+  if(!vc||!acf)return false;
+  let FR=null;const FX=(force||L.sndFx)&&AFX().length;
+  sheet(`<h3>🎬 영상 만드는 중…</h3><p style="font-size:13px;opacity:.75">소리 길이만큼 기다리지 않고 빠르게 만들어요. 화면을 켜 둔 채로 잠깐만 기다려 주세요.</p><p style="font-size:22px;font-weight:700;text-align:center" id="recO">0%</p>`);
+  if(FX){try{FR=await vhsFrames(Math.max(AN,Math.min(36,AFPS*3)),Math.min(force?720:900,Math.max(W,H)));}catch(x){FR=null;}}
+  let pcm=buf;if(acf.sampleRate!==sr){const oc=new OfflineAudioContext(ch,Math.ceil(total*acf.sampleRate),acf.sampleRate),s=oc.createBufferSource();s.buffer=buf;s.connect(oc.destination);s.start(0,t0,total);pcm=await oc.startRendering();}
+  const off=acf.sampleRate!==sr?0:Math.floor(t0*sr),len=Math.floor(total*acf.sampleRate),asr=acf.sampleRate;
+  if(!MP4M)MP4M=import('https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm');const MM=await MP4M;
+  const mux=new MM.Muxer({target:new MM.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H},audio:{codec:acod,numberOfChannels:ch,sampleRate:asr},fastStart:'in-memory',firstTimestampBehavior:'offset'});
+  let err=null;const ve=new VideoEncoder({output:(c2,m)=>mux.addVideoChunk(c2,m),error:e=>err=e}),ae=new AudioEncoder({output:(c2,m)=>mux.addAudioChunk(c2,m),error:e=>err=e});
+  ve.configure(vc);ae.configure(acf);
+  const fps=FR&&FR.length?Math.max(1,AFPS):2,nf=Math.max(1,Math.ceil(total*fps)),step=1e6/fps,pr=$('recO');let last=0;
+  const total2=nf+Math.ceil(len/(asr*.5));let done=0;const tick=async()=>{done++;const now=performance.now();if(now-last>200){last=now;if(pr)pr.textContent=Math.min(99,Math.round(done/total2*100))+'%';await new Promise(r=>setTimeout(r,0));}};
+  for(let i=0;i<nf;i++){if(err)throw err;if(FR&&FR.length)g.drawImage(FR[i%FR.length],0,0,W,H);else if(i==0)g.drawImage(img,0,0,W,H);const vf=new VideoFrame(c,{timestamp:Math.round(i*step),duration:Math.round(step)});ve.encode(vf,{keyFrame:i%(fps*2)==0});vf.close();
+   while(ve.encodeQueueSize>8)await new Promise(r=>setTimeout(r,5));await tick();}
+  const CH=Math.round(asr*.5);for(let s=0;s<len;s+=CH){if(err)throw err;const nfr=Math.min(CH,len-s),d=new Float32Array(nfr*ch);for(let cI=0;cI<ch;cI++){const src=pcm.getChannelData(Math.min(cI,pcm.numberOfChannels-1));d.set(src.subarray(off+s,off+s+nfr),cI*nfr);}
+   const ad=new AudioData({format:'f32-planar',sampleRate:asr,numberOfFrames:nfr,numberOfChannels:ch,timestamp:Math.round(s/asr*1e6),data:d});ae.encode(ad);ad.close();while(ae.encodeQueueSize>8)await new Promise(r=>setTimeout(r,5));await tick();}
+  await ve.flush();await ae.flush();if(err)throw err;mux.finalize();ve.close();ae.close();
+  const blob=new Blob([mux.target.buffer],{type:'video/mp4'}),f=new File([blob],'collage-'+Date.now()+'.mp4',{type:'video/mp4'}),u=URL.createObjectURL(blob);
+  sheet(`<h3>🎬 영상이 만들어졌어요</h3><video src="${u}" controls playsinline style="width:100%;max-height:50vh;background:#000;border-radius:8px"></video><button type="button" class="on" id="recShare">📤 저장 · 공유하기</button><a id="recDl" download="${f.name}" href="${u}" style="display:block;text-align:center;padding:10px">⬇ 파일로 내려받기 (mp4)</a><button type="button" data-sv="x" style="text-align:center">닫기</button>`);
+  $('recShare').onclick=async()=>{try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else $('recDl').click();}catch(x){}};
+  return true;
+ }catch(e){console.warn('fast rec',e);toast('빠른 저장이 안 돼서 원래 방식(소리 길이만큼)으로 저장할게요');return false;}}
+
 async function personMaskImg0(im){if(!im||!(im.naturalWidth||im.width))throw Error('no img');const k=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=mk(w,h);c.getContext('2d').drawImage(im,0,0,w,h);const sg=await getSeg(),r=sg.segment(c),m=r.confidenceMasks[0],mw=m.width,mh=m.height,f=m.getAsFloat32Array(),o=mk(mw,mh),og=o.getContext('2d'),id=og.createImageData(mw,mh);for(let i=0;i<mw*mh;i++){id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=0;id.data[i*4+3]=Math.round((1-f[i])*255);}og.putImageData(id,0,0);try{r.close();}catch(e){}return o;}
 async function doSeg(L,top){if(!L||L.t!='img')return;toast('인물 찾는 중… (처음엔 조금 걸려요)');try{if(!L.pma||!D.A[L.pma])L.pma=await personMask(L.a);}catch(e){console.warn(e);toast('인물 누끼 실패 — 인터넷 연결을 확인하거나 아래 "✂ 누끼(배경 지우기)"를 써 보세요');return;}
  if(top){const c=JSON.parse(JSON.stringify(L));c.id='L'+(seq++);c.pm=1;c.mode='sil';c.ink=c.ink&&c.ink!='#111111'?c.ink:'#e3a6c4';c.sl=0;c.wf=0;const i=D.L.indexOf(L);D.L.splice(i+1,0,c);SEL=c.id;}else L.pm=1;
@@ -1489,7 +1536,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(
  else if(a=='rec')sndRec(L);});
 $('sndB').onclick=()=>{const L=L_();if(!L||L.t!='img'){toast('먼저 판에서 사진을 골라 주세요');return;}if(sndOf(L))sndPlay(L);else sndPick(L);};
 async function sndRec(L,force){const S=sndOf(L);if(!S)return;if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('이 브라우저는 영상 저장을 못 해요');return;}
- sndStop();const img=exportCanvas(),k=Math.min(1,1080/Math.max(img.width,img.height)),W=Math.round(img.width*k/2)*2,H=Math.round(img.height*k/2)*2,c=mk(W,H),g=c.getContext('2d');g.drawImage(img,0,0,W,H);
+ sndStop();if(!L._slowRec&&await sndRecFast(L,force,S))return;const img=exportCanvas(),k=Math.min(1,1080/Math.max(img.width,img.height)),W=Math.round(img.width*k/2)*2,H=Math.round(img.height*k/2)*2,c=mk(W,H),g=c.getContext('2d');g.drawImage(img,0,0,W,H);
  let FR=null;const FX=(force||L.sndFx)&&AFX().length;if(FX){try{if(!sv_._src){const AC0=new (window.AudioContext||window.webkitAudioContext)();sv_._src=AC0.createMediaElementSource(sv_);sv_._ac=AC0;sv_._src.connect(AC0.destination);}sv_._ac.resume&&sv_._ac.resume();sv_.src=S.url;sv_.muted=true;const pp=sv_.play();if(pp&&pp.then)pp.then(()=>{sv_.pause();sv_.muted=false;}).catch(()=>{sv_.muted=false;});}catch(x){}sheet(`<h3>🎞 움짤 효과 만드는 중…</h3><p style="font-size:13px;opacity:.75">잠깐만 기다려 주세요</p>`);try{FR=await vhsFrames(Math.max(AN,Math.min(36,AFPS*3)),Math.min(force?720:900,Math.max(W,H)));}catch(x){FR=null;}if(FR&&FR.length)g.drawImage(FR[0],0,0,W,H);}let fi=0;
  const vs=c.captureStream(FR?Math.max(15,AFPS):15);if(!sv_._src){const AC=new (window.AudioContext||window.webkitAudioContext)();sv_._src=AC.createMediaElementSource(sv_);sv_._ac=AC;}const ac=sv_._ac,dst=ac.createMediaStreamDestination();try{sv_._src.disconnect();}catch(x){}sv_._src.connect(dst);sv_._src.connect(ac.destination);
  const st=new MediaStream([...vs.getVideoTracks(),...dst.stream.getAudioTracks()]);
