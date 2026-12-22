@@ -15,6 +15,20 @@ window.MP_SONGS = [
   { file: 'song12.mp3', title: '可愛くなりたい' }
 ];
 
+/* 크리스마스 플리: 여기 적은 노래가 12월 31일까지 맨 앞에 나와요. 1월 1일(한국 시간)부터는 저절로 빠지고 원래 목록만 나와요.
+   비어 있으면 아무 일도 없어요.  예) { file: 'xmas1.mp3', title: '제목' }, */
+window.MP_XMAS = [
+];
+(function () {
+  var k = new Date(Date.now() + 324e5), on = window.MP_XMAS.length && k.getUTCMonth() === 11 && k.getUTCDate() >= 20;
+  if (on) window.MP_SONGS = window.MP_XMAS.concat(window.MP_SONGS);
+  /* 듣던 곡 번호가 밀리지 않게: 크리스마스 플리가 켜지거나 꺼질 때 한 번만 첫 곡부터 */
+  try {
+    var key = on ? window.MP_XMAS.map(function (x) { return x.file; }).join() : '', old = localStorage.getItem('mpXmas') || '';
+    if (key !== old) { localStorage.setItem('mpXmas', key); localStorage.setItem('mpSaved', JSON.stringify({ i: 0, t: 0, r: 'all', s: false })); localStorage.removeItem('mpMode'); }
+  } catch (e) {}
+})();
+
 /* 크리스마스 오븐 버튼 불러오기 (블로그에서만, 1월 1일부터는 저절로 꺼짐) — 지워도 노래에는 영향 없음 */
 if (/(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) {
   (function () { var s = document.createElement('script'); s.src = 'https://tomycommander.github.io/xmas.js?v=2'; document.head.appendChild(s); })();
