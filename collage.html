@@ -224,7 +224,14 @@ function gfRefine(im,m){const W0=im.naturalWidth||im.width,H0=im.naturalHeight||
 
 /* ---------- 빠른 영상 저장 (소리 길이만큼 기다리지 않고 바로 만들어요) ---------- */
 let MP4M=null;
-async function sndRecFast(L,force,S){if(!(window.VideoEncoder&&window.AudioEncoder&&window.VideoFrame&&window.AudioData))return false;
+async function animMp4Fast(fr){if(!(window.VideoEncoder&&window.VideoFrame)||!fr||!fr.length)return false;try{
+ const W=Math.round(fr[0].width/2)*2,H=Math.round(fr[0].height/2)*2,fps=Math.max(1,AFPS),nf=Math.max(1,Math.round(fps*(ALEN||4)));let vc=null;
+ for(const x of[{codec:'avc1.640028',width:W,height:H,bitrate:4000000,framerate:fps},{codec:'avc1.4d0028',width:W,height:H,bitrate:4000000,framerate:fps},{codec:'avc1.42001f',width:W,height:H,bitrate:3000000,framerate:fps}]){try{if((await VideoEncoder.isConfigSupported(x)).supported){vc=x;break;}}catch(e){}}if(!vc)return false;
+ if(!MP4M)MP4M=import('https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm');const MM=await MP4M;const mux=new MM.Muxer({target:new MM.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H},fastStart:'in-memory',firstTimestampBehavior:'offset'});
+ let err=null;const ve=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});ve.configure(vc);const c=mk(W,H),g=c.getContext('2d'),step=1e6/fps;
+ for(let i=0;i<nf;i++){if(err)throw err;g.drawImage(fr[i%fr.length],0,0,W,H);const vf=new VideoFrame(c,{timestamp:Math.round(i*step),duration:Math.round(step)});ve.encode(vf,{keyFrame:i%(fps*2)==0});vf.close();while(ve.encodeQueueSize>8)await new Promise(r=>setTimeout(r,5));}
+ await ve.flush();if(err)throw err;mux.finalize();ve.close();saveBlob(new Blob([mux.target.buffer],{type:'video/mp4'}),'collage-vhs-'+Date.now()+'.mp4');return true;}catch(e){console.warn('fast mp4',e);return false;}}
+async function sndRecFast(L,force,S){if(!(window.VideoEncoder&&window.AudioEncoder&&window.VideoFrame&&window.AudioData)){toast(window.VideoEncoder?'이 기기는 소리 빠른 저장을 아직 지원 안 해요 (iOS 업데이트 필요) · 소리 길이만큼 녹화할게요':'이 브라우저는 빠른 저장을 지원 안 해요 · 소리 길이만큼 녹화할게요');return false;}
  try{
   const img=exportCanvas(),k=Math.min(1,1080/Math.max(img.width,img.height)),W=Math.round(img.width*k/2)*2,H=Math.round(img.height*k/2)*2,c=mk(W,H),g=c.getContext('2d');g.drawImage(img,0,0,W,H);
   const AC=new (window.AudioContext||window.webkitAudioContext)();let buf;try{const ab=await (await fetch(S.url)).arrayBuffer();buf=await new Promise((ok,no)=>{const p=AC.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no);});}finally{try{AC.close();}catch(x){}}
@@ -1021,7 +1028,7 @@ async function animAct(a){if(a=='pv'){if(ANIM){animStop();panelRe();}else animPl
  toast(a=='gif'?'GIF 만드는 중… (조금 걸려요)':'영상 만드는 중…');const Q=AQW[AQ]||AQW.b,NF=(a=='zpng'||a=='zjpg')?Math.max(AN,AFPS*2):AN;const fr=await vhsFrames(NF,a=='gif'?Q[0]:Q[1]);
  if(a=='zpng'||a=='zjpg'){const files=[];for(let i=0;i<fr.length;i++){const bl=await new Promise(r=>fr[i].toBlob(r,a=='zpng'?'image/png':'image/jpeg',.92));files.push(['frame_'+String(i+1).padStart(3,'0')+(a=='zpng'?'.png':'.jpg'),new Uint8Array(await bl.arrayBuffer())]);}saveFile(new Blob([zipStore(files)],{type:'application/zip'}),'collage-frames-'+Date.now()+'.zip');return;}
  if(a=='gif'){const bytes=gifEnc(fr,Math.round(100/AFPS));saveBlob(new Blob([bytes],{type:'image/gif'}),'collage-vhs-'+Date.now()+'.gif');return;}
- if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('이 브라우저는 영상 저장을 못 해요 · GIF로 저장해 보세요');return;}
+ if(await animMp4Fast(fr))return;if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('이 브라우저는 영상 저장을 못 해요 · GIF로 저장해 보세요');return;}
  const c=mk(fr[0].width,fr[0].height),g=c.getContext('2d');g.drawImage(fr[0],0,0);const st=c.captureStream(AFPS);const types=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'];const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';let mr;try{mr=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:Q[2]}:{});}catch(x){toast('영상 저장을 시작하지 못했어요');return;}
  const ch=[];mr.ondataavailable=ev=>{if(ev.data&&ev.data.size)ch.push(ev.data);};let i=0;const total=AFPS*(ALEN||4);mr.start(500);const tm=setInterval(()=>{g.drawImage(fr[i%fr.length],0,0);i++;if(i>=total){clearInterval(tm);mr.stop();}},1000/AFPS);
  mr.onstop=()=>{const ty=(mr.mimeType||mt||'video/webm').split(';')[0];saveBlob(new Blob(ch,{type:ty}),'collage-vhs-'+Date.now()+'.'+(ty.includes('mp4')?'mp4':'webm'));};}
