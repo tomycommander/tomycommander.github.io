@@ -462,7 +462,7 @@
     '.lh-tip{margin:0;font-size:11.5px;color:#888}.lh-tip b{color:#e2364a}' +
     '.lh-door{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 14px;border:2px dashed #111;border-radius:14px;background:#fff;color:#111;cursor:pointer;-webkit-appearance:none;font-family:inherit;text-align:left}.lh-door b{font:800 13.5px "Noto Sans KR",sans-serif}.lh-door small{font:600 11px "Noto Sans KR",sans-serif;color:#888}.lh-door i{margin-left:auto;font-style:normal;font-weight:900;color:#e2364a}' +
     '.lh-ed h3{font-size:17px;font-weight:900;margin:10px 0 4px}.lh-ed blockquote{margin:8px 0;padding:8px 12px;border-left:4px solid #e2364a;background:#f4f4f4}.lh-ed hr{border:0;border-top:2px dashed #e2e2e2;margin:14px 0}' +
-    '.lh-ed figure{margin:10px 0;text-align:center}.lh-ed figure img{max-width:100%}.lh-ed figcaption{min-height:1.4em;margin-top:4px;padding:2px 6px;border:1.5px dashed #e2e2e2;border-radius:8px;font-size:12px;color:#888}.lh-ed figcaption:empty::before{content:"사진 설명 (없으면 비워 두기)";color:#bbb}' +
+    '.lh-ed figure{margin:10px 0;text-align:center}.lh-ed figure img{max-width:100%}.lh-ed figcaption{min-height:1.4em;margin-top:4px;padding:2px 6px;border:1.5px dashed #e2e2e2;border-radius:8px;font-size:12px;color:#888}.lh-ed .lh-vid{cursor:pointer}.lh-ed .lh-vid video,.lh-ed .lh-vid iframe{pointer-events:none}.lh-vbar{height:10px;border:2px solid #111;border-radius:8px;overflow:hidden;background:#fff}.lh-vbar i{display:block;height:100%;width:0;background:#e2364a}.lh-ed .lh-vid figcaption:empty::before{content:"영상 설명 (없으면 비워 두기)"!important}.lh-ed figcaption:empty::before{content:"사진 설명 (없으면 비워 두기)";color:#bbb}' +
     '.lh-ed div[data-ke-type=moreLess]{margin:10px 0;padding:8px 10px;border:2px dashed #111;border-radius:10px}.lh-ed .btn-toggle-moreless{display:block;font-weight:900;color:#e2364a;font-size:12px}.lh-ed .moreless-content{display:block!important}' +
     '.lh-bf{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:2.5px solid #111;flex-wrap:wrap}' +
     '.lh-btn{all:unset;box-sizing:border-box;height:42px;padding:0 18px;border:2.5px solid #111;border-radius:22px;font-weight:900;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;background:#fff;color:#111}.lh-btn.r{background:#e2364a;color:#fff}.lh-btn.k{background:#111;color:#fff}.lh-btn[disabled]{opacity:.5}' +
@@ -681,6 +681,44 @@
       img.src = u;
     });
   }
+  /* 영상: 그대로 올리기 (Supabase 무료는 한 개 50MB까지) */
+  var VMAX = 50 * 1024 * 1024;
+  function uploadVideo(file, prog) {
+    var mov = /\.(mov|qt)$/i.test(file.name) || file.type === 'video/quicktime', type = mov ? 'video/mp4' : (file.type || 'video/mp4');
+    var ext = mov ? 'mp4' : (file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
+    var d = new Date(), path = d.getFullYear() + p2(d.getMonth() + 1) + '/v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.' + ext;
+    return token().then(function (t) {
+      return new Promise(function (ok, no) {
+        var x = new XMLHttpRequest(); x.open('POST', SB + '/storage/v1/object/images/' + path);
+        x.setRequestHeader('apikey', KEY); x.setRequestHeader('Authorization', 'Bearer ' + t); x.setRequestHeader('Content-Type', type); x.setRequestHeader('cache-control', 'max-age=31536000');
+        x.upload.onprogress = function (e) { if (e.lengthComputable) prog(e.loaded / e.total); };
+        x.onload = function () {
+          if (x.status >= 200 && x.status < 300) return ok(SB + '/storage/v1/object/public/images/' + path);
+          var r = x.responseText || ''; no(new Error(/mime/i.test(r) ? 'mime' : x.status === 413 || /size|large/i.test(r) ? 'size' : 'up'));
+        };
+        x.onerror = function () { no(new Error('net')); }; x.send(file);
+      });
+    });
+  }
+  /* 영상 첫 장면을 표지 사진으로 (못 만들면 그냥 넘어감) */
+  function videoPoster(file) {
+    return new Promise(function (res) {
+      var v = document.createElement('video'), u = URL.createObjectURL(file), done = false;
+      function end(b) { if (done) return; done = true; clearTimeout(tm); v.removeAttribute('src'); URL.revokeObjectURL(u); res(b || null); }
+      var tm = setTimeout(end, 6000);
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.onloadeddata = function () { try { v.currentTime = Math.min(0.3, (v.duration || 1) / 3); } catch (e) { end(); } };
+      v.onseeked = function () {
+        try { var s = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * s); c.height = Math.round(v.videoHeight * s); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); c.toBlob(end, 'image/jpeg', 0.82); } catch (e) { end(); }
+      };
+      v.onerror = function () { end(); }; v.src = u; v.load();
+    }).then(function (b) { if (!b) return ''; b.name = 'poster.jpg'; return upload(b).catch(function () { return ''; }); });
+  }
+  /* 글 속 영상을 켜면 블로그 노래는 잠깐 멈춤 */
+  document.addEventListener('play', function (e) {
+    var v = e.target; if (!v || v.tagName !== 'VIDEO' || v.muted || !v.closest('.lh-vid')) return;
+    [window, window.parent].forEach(function (w) { try { if (w.mpAudio && !w.mpAudio.paused) w.mpAudio.pause(); } catch (er) {} });
+  }, true);
   function upload(file) {
     return shrink(file).then(function (b) {
       var ext = b.type === 'image/jpeg' ? 'jpg' : (file.name.split('.').pop() || 'png').toLowerCase();
@@ -885,9 +923,9 @@
         '<button type="button" data-pop="hl" data-tg="t" class="lh-cvb" title="형광펜"><span>형광</span><i class="lh-cv" id="lhCvH" style="background:#f3d27a"></i></button>' +
         '<button type="button" data-pop="size" data-tg="t">가 크기</button><button type="button" data-pop="font" data-tg="t">글꼴</button><button type="button" data-c="clear" data-tg="t">지우개</button>' +
         '<button type="button" data-pop="align" data-tg="p">≡ 정렬</button><button type="button" data-c="h3" data-tg="p">제목</button><button type="button" data-c="quote" data-tg="p">❝ 인용</button><button type="button" data-c="fold" data-tg="p">▾ 접은글</button><button type="button" data-c="hr" data-tg="p">— 구분선</button><button type="button" data-c="act" data-tg="p">*지문*</button><button type="button" data-pop="rep" data-tg="p">⇄ 바꾸기</button>' +
-        '<button type="button" data-c="img" data-tg="i">📷 사진</button><button type="button" data-pop="kao" data-tg="i">( ˘ω˘ ) 얼굴문자</button><button type="button" data-c="hb" data-tg="i">‹/› HTML 조각</button><button type="button" data-c="nb" data-tg="i">📋 공지 칸</button>' +
+        '<button type="button" data-c="img" data-tg="i">📷 사진</button><button type="button" data-c="vid" data-tg="i">▶ 영상</button><button type="button" data-pop="kao" data-tg="i">( ˘ω˘ ) 얼굴문자</button><button type="button" data-c="hb" data-tg="i">‹/› HTML 조각</button><button type="button" data-c="nb" data-tg="i">📋 공지 칸</button>' +
       '</div><div class="lh-pop" hidden></div><button type="button" class="lh-nbbar" hidden>📋 <b>공지 칸 편집</b><small>항목 추가 · 삭제 · 순서 바꾸기</small><i>→</i></button><p class="lh-tip">사진 아래 칸에 설명을 쓸 수 있어요. 로그 글에서 설명을 <b>프사: 이름</b>으로 쓰면 그 사람 프사가 돼요.</p>' +
-      '<input type="file" accept="image/*" multiple class="e-file" hidden>' +
+      '<input type="file" accept="image/*" multiple class="e-file" hidden><input type="file" accept="video/*" class="e-vfile" hidden>' +
       '<div class="lh-ed" contenteditable="true"></div><textarea class="lh-src" hidden spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><p class="lh-msg"></p></div>' +
       '<div class="lh-bf">' + (id ? '<button type="button" class="lh-btn e-del" style="margin-right:auto">삭제</button>' : '') + '<button type="button" class="lh-btn e-draft">임시저장</button><button type="button" class="lh-btn r e-pub">발행</button></div>');
     $('.lh-help', d).onclick = openGuide;
@@ -907,6 +945,42 @@
       [].reduce.call(files, function (pr, f) { return pr.then(function () { return upload(f).then(function (url) { restore(); document.execCommand('insertHTML', false, '<figure class="imageblock alignCenter"><span><img src="' + url + '" alt=""></span><figcaption></figcaption></figure><p><br></p>'); }); }); }, Promise.resolve())
         .then(function () { msg.textContent = ''; after(); }).catch(function () { msg.textContent = '사진을 올리지 못했어요'; });
     }
+    /* 영상 넣기: 파일 또는 유튜브 링크 */
+    function putFig(inner) {
+      var f = document.createElement('figure'); f.className = 'imageblock alignCenter lh-vid'; f.setAttribute('style', 'margin:16px auto;text-align:center'); f.innerHTML = inner + '<figcaption></figcaption>';
+      var np = document.createElement('p'); np.innerHTML = '<br>';
+      restore(); record();
+      var s4 = getSelection(), top = s4.rangeCount && ed.contains(s4.anchorNode) ? s4.anchorNode : null;
+      while (top && top.parentNode !== ed) top = top.parentNode;
+      if (top && top.nodeType === 1 && blank(top)) top.replaceWith(f); else if (top) top.after(f); else ed.appendChild(f);
+      f.after(np); var r4 = document.createRange(); r4.setStart(np, 0); r4.collapse(true); s4.removeAllRanges(); s4.addRange(r4); after();
+    }
+    function ytId(t) { var m = String(t).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/); return m && m[1]; }
+    var vup = false;
+    function vidBox() {
+      var m = modal('<div class="lh-bh"><b>▶ 영상 넣기</b><button class="x" type="button">✕</button></div><div class="lh-bb"><button class="lh-btn r lh-vpick" type="button" style="justify-content:center">내 영상 고르기</button><div class="lh-vbar" hidden><i></i></div><p class="lh-tip">한 개에 <b>50MB</b>까지 올라가요. 보통 1분 안쪽이에요.</p><label class="f">긴 영상은 유튜브 링크로<input type="text" class="lh-yt" inputmode="url" placeholder="https://youtu.be/..."></label><p class="lh-msg"></p></div><div class="lh-bf"><button class="lh-btn x" type="button">취소</button><button class="lh-btn k lh-ok" type="button">링크 넣기</button></div>', 'sm');
+      var mm = $('.lh-msg', m), vf = $('.e-vfile', d), bar = $('.lh-vbar', m), pick = $('.lh-vpick', m);
+      $('.lh-ok', m).onclick = function () {
+        var t = $('.lh-yt', m).value.trim(), id2 = ytId(t); if (!id2) { mm.textContent = '유튜브 링크를 붙여 넣어 주세요'; return; }
+        var sh = /shorts\//.test(t); m.remove();
+        putFig('<iframe src="https://www.youtube-nocookie.com/embed/' + id2 + '?playsinline=1&rel=0" title="영상" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="display:block;border:0;border-radius:12px;margin:0 auto;width:100%;max-width:' + (sh ? '340px;aspect-ratio:9/16' : '100%;aspect-ratio:16/9') + '"></iframe>');
+      };
+      pick.onclick = function () { if (!vup) vf.click(); };
+      vf.onchange = function () {
+        var f = this.files[0]; this.value = ''; if (!f) return;
+        if (f.size > VMAX) { mm.textContent = '영상이 ' + Math.round(f.size / 1048576) + 'MB예요. 50MB보다 작게 잘라 주세요'; return; }
+        vup = true; pick.disabled = true; bar.hidden = false; mm.textContent = '올리는 중… 0%';
+        videoPoster(f).then(function (ps) {
+          return uploadVideo(f, function (r) { var n = Math.floor(r * 100); $('i', bar).style.width = n + '%'; mm.textContent = n < 100 ? '올리는 중… ' + n + '%' : '마무리 중…'; msg.textContent = '영상 ' + mm.textContent; }).then(function (url) {
+            putFig('<video src="' + url + '"' + (ps ? ' poster="' + ps + '"' : '') + ' controls playsinline preload="' + (ps ? 'none' : 'metadata') + '" style="display:block;max-width:100%;max-height:80vh;margin:0 auto;border-radius:12px;background:#111"></video>'); m.remove(); msg.textContent = '';
+          });
+        }).catch(function (er) {
+          var t = er.message === 'size' ? '영상이 너무 커요. 더 짧게 잘라 주세요' : er.message === 'mime' ? '저장소가 영상 형식을 막아 뒀어요 (Supabase images 버킷 설정)' : '영상을 올리지 못했어요. 다시 해 주세요';
+          mm.textContent = t; msg.textContent = t; bar.hidden = true;
+        }).then(function () { vup = false; pick.disabled = false; });
+      };
+    }
+    ed.addEventListener('click', function (e) { var f = e.target.closest('.lh-vid'); if (!f || e.target.closest('figcaption')) return; confirmBox('이 영상을 글에서 뺄까요?', function () { record(); f.remove(); after(); }); });
     $('.e-file', d).onchange = function () { if (this.files.length) addImgs(this.files); this.value = ''; };
     /* ===== 글쓰기 도구 (발췌 사이트에서 가져옴) ===== */
     var src = $('.lh-src', d), pop = $('.lh-pop', d), srcMode = false;
@@ -1204,6 +1278,7 @@
       if (srcMode) return;
       closePop();
       if (c === 'img') { $('.e-file', d).click(); return; }
+      if (c === 'vid') { vidBox(); return; }
       if (c === 'part') { partBox(); return; }
       if (c === 'hb') { hbBox(null); return; }
       if (c === 'nb') { nbOpen(); return; }
@@ -1230,6 +1305,7 @@
     } else { $('.e-pw', d).placeholder = '새 비밀번호'; record(); }
     function save(draft) {
       var title = $('.e-title', d).value.trim(), pw = $('.e-pw', d).value;
+      if (vup) { msg.textContent = '영상이 다 올라갈 때까지 기다려 주세요'; return; }
       if (!title) { msg.textContent = '제목을 적어 주세요'; return; }
       if (!draft && vis === 'protected' && !pw && !hadPw) { msg.textContent = '보호글은 비밀번호가 필요해요'; return; }
       if (srcMode) setSrc(false);
