@@ -283,7 +283,7 @@ function dither(p,w,h,L){const dm=L.dm||'fs',col=!!L.dcol,b=Math.max(1,Math.roun
  });
  sg.putImageData(d,0,0);const big=mk(w,h),bg=big.getContext('2d');bg.imageSmoothingEnabled=false;bg.drawImage(sc,0,0,w,h);const bd=bg.getImageData(0,0,w,h).data;for(let i=0;i<w*h;i++){p[i*4]=bd[i*4];p[i*4+1]=bd[i*4+1];p[i*4+2]=bd[i*4+2];}}
 /* 사진 뒤처리: 흐림 · 빛 번짐(글로우) · 스티커 테두리 · 옛날 창 틀 */
-function post(c,L){if(L.t=='img'&&L.lp)c=lpP(c,L);if(+L.blr>0){const w=c.width,h=c.height,g=c.getContext('2d'),d=g.getImageData(0,0,w,h),p=d.data,n=w*h,r=Math.max(1,Math.round(+L.blr*Math.max(w,h)/800));const ch=[0,1,2,3].map(o=>{const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=o==3?p[i*4+3]:p[i*4+o]*p[i*4+3]/255;return blur1(a,w,h,r);});for(let i=0;i<n;i++){const al=ch[3][i];p[i*4+3]=al;if(al>0){p[i*4]=ch[0][i]*255/al;p[i*4+1]=ch[1][i]*255/al;p[i*4+2]=ch[2][i]*255/al;}}g.putImageData(d,0,0);}
+function post(c,L){if(+L.blr>0){const w=c.width,h=c.height,g=c.getContext('2d'),d=g.getImageData(0,0,w,h),p=d.data,n=w*h,r=Math.max(1,Math.round(+L.blr*Math.max(w,h)/800));const ch=[0,1,2,3].map(o=>{const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=o==3?p[i*4+3]:p[i*4+o]*p[i*4+3]/255;return blur1(a,w,h,r);});for(let i=0;i<n;i++){const al=ch[3][i];p[i*4+3]=al;if(al>0){p[i*4]=ch[0][i]*255/al;p[i*4+1]=ch[1][i]*255/al;p[i*4+2]=ch[2][i]*255/al;}}g.putImageData(d,0,0);}
  c=glowP(c,L);c=outline(c,L);if(L.wf)c=winP(c,L);if(+L.sl>1)c=sliceP(c,L);return c;}
 function sliceP(c,L){const n=Math.round(+L.sl),gp=(+L.sg||4)/100,o=mk(c.width,c.height),g=o.getContext('2d');o._bw=c._bw||c.width;const vert=L.sdir=='v',T=vert?c.width:c.height,gap=T*gp,band=(T-gap*(n-1))/n;for(let i=0;i<n;i++){const a=i*(band+gap);if(vert)g.drawImage(c,a,0,band,c.height,a,0,band,c.height);else g.drawImage(c,0,a,c.width,band,0,a,c.width,band);}return o;}
 function glowP(c,L){const gl=+L.glow||0;if(!gl)return c;const S=Math.max(c.width,c.height),P=Math.round(gl*S/400)+2,o=mk(c.width+P*2,c.height+P*2),g=o.getContext('2d');o._bw=(c._bw||c.width);o._ix=(c._ix||0)+P;
@@ -636,130 +636,7 @@ pn.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[dat
  if(v=='again'){if(!confirm('손으로 다듬은 것을 버리고 처음부터 다시 딸까요?'))return;NKPAINT='';L.pma='';NKC.delete(L.id);window.PMLIVE&&PMLIVE.delete(L.id);doSeg(L,false);return;}
  NKPAINT=v=='off'||NKPAINT==v?'':v;if(NKPAINT){GLPAINT=0;GLPICK=0;if(!nkMaskCv(L)){toast('누끼를 먼저 따 주세요');NKPAINT='';}else toast(NKPAINT=='cut'?'지울 곳을 칠해요':'살릴 곳을 칠해요');}draw();panel();},true);
 
-/* ---------- 🧊 로우폴리 · 옛날 게임 사진 효과 ---------- */
-function lpDelaunay(P){const n=P.length;let mx=-1e9,my=-1e9,nx=1e9,ny=1e9;for(const p of P){mx=Math.max(mx,p[0]);my=Math.max(my,p[1]);nx=Math.min(nx,p[0]);ny=Math.min(ny,p[1]);}
- const d=Math.max(mx-nx,my-ny)*20,cx=(mx+nx)/2,cy=(my+ny)/2,V=P.concat([[cx-d,cy-d],[cx+d,cy-d],[cx,cy+d]]);
- const cc=(a,b,c)=>{const A=V[a],B=V[b],C=V[c],D2=2*(A[0]*(B[1]-C[1])+B[0]*(C[1]-A[1])+C[0]*(A[1]-B[1]));if(Math.abs(D2)<1e-9)return[0,0,Infinity];const a2=A[0]*A[0]+A[1]*A[1],b2=B[0]*B[0]+B[1]*B[1],c2=C[0]*C[0]+C[1]*C[1],x=(a2*(B[1]-C[1])+b2*(C[1]-A[1])+c2*(A[1]-B[1]))/D2,y=(a2*(C[0]-B[0])+b2*(A[0]-C[0])+c2*(B[0]-A[0]))/D2;return[x,y,(x-A[0])**2+(y-A[1])**2];};
- let T=[[n,n+1,n+2,...cc(n,n+1,n+2)]];
- for(let i=0;i<n;i++){const[px,py]=V[i],bad=[],keep=[];for(const t of T)((px-t[3])**2+(py-t[4])**2<t[5]?bad:keep).push(t);
-  const E=new Map();for(const t of bad)for(const[a,b]of[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]]){const k=a<b?a+','+b:b+','+a;E.set(k,E.has(k)?null:[a,b]);}
-  T=keep;for(const e of E.values())if(e)T.push([e[0],e[1],i,...cc(e[0],e[1],i)]);}
- return T.filter(t=>t[0]<n&&t[1]<n&&t[2]<n).map(t=>[t[0],t[1],t[2]]);}
-function lpTri(c,L){const w=c.width,h=c.height,src=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,N=Math.round(+L.lpn||900),R=rng((L.seed||3)*17+5);
- const k=Math.min(1,320/Math.max(w,h)),sw=Math.max(8,Math.round(w*k)),sh=Math.max(8,Math.round(h*k)),s=mk(sw,sh),sg=s.getContext('2d',{willReadFrequently:true});sg.drawImage(c,0,0,sw,sh);const sd=sg.getImageData(0,0,sw,sh).data,G=new Float32Array(sw*sh);
- for(let i=0;i<sw*sh;i++)G[i]=sd[i*4]*.3+sd[i*4+1]*.59+sd[i*4+2]*.11;const Ed=new Float32Array(sw*sh);let em=1;
- for(let y=1;y<sh-1;y++)for(let x=1;x<sw-1;x++){const i=y*sw+x,gx=G[i+1]-G[i-1]+(G[i-sw+1]-G[i-sw-1]+G[i+sw+1]-G[i+sw-1])/2,gy=G[i+sw]-G[i-sw]+(G[i+sw-1]-G[i-sw-1]+G[i+sw+1]-G[i-sw+1])/2,e=Math.hypot(gx,gy)+(sd[i*4+3]!==sd[(i+1)*4+3]?200:0);Ed[i]=e;if(e>em)em=e;}
- const P=[[0,0],[w-1,0],[0,h-1],[w-1,h-1]],ef=(L.lpe===undefined||L.lpe===''?60:+L.lpe)/100;for(let j=1;j<8;j++){P.push([w*j/8,0],[w*j/8,h-1],[0,h*j/8],[w-1,h*j/8]);}
- let tries=0;while(P.length<N&&tries<N*40){tries++;const x=R()*(sw-1),y=R()*(sh-1),e=Ed[Math.floor(y)*sw+Math.floor(x)]/em;if(R()<(1-ef)*.35+ef*Math.pow(e,.6))P.push([x/k,y/k]);}
- const T=lpDelaunay(P),o=mk(w,h),og=o.getContext('2d'),sh3=(+L.lps||40)/100;og.lineJoin='round';
- const at=(x,y)=>{x=Math.max(0,Math.min(w-1,Math.round(x)));y=Math.max(0,Math.min(h-1,Math.round(y)));const i=(y*w+x)*4;return[src[i],src[i+1],src[i+2],src[i+3]];};
- for(const t of T){const A=P[t[0]],B=P[t[1]],C=P[t[2]],cx=(A[0]+B[0]+C[0])/3,cy=(A[1]+B[1]+C[1])/3,q=[at(cx,cy),at((A[0]+cx)/2,(A[1]+cy)/2),at((B[0]+cx)/2,(B[1]+cy)/2),at((C[0]+cx)/2,(C[1]+cy)/2)];
-  const al=q.reduce((s,v)=>s+v[3],0)/4;if(al<110)continue;let r=0,g=0,b=0;for(const v of q){r+=v[0];g+=v[1];b+=v[2];}r/=4;g/=4;b/=4;
-  if(sh3){const la=at(A[0],A[1]),lb=at(B[0],B[1]),lc=at(C[0],C[1]),Y=v=>v[0]*.3+v[1]*.59+v[2]*.11,ux=B[0]-A[0],uy=B[1]-A[1],vx=C[0]-A[0],vy=C[1]-A[1],dy1=Y(lb)-Y(la),dy2=Y(lc)-Y(la),det=ux*vy-uy*vx||1,gx=(dy1*vy-dy2*uy)/det,gy=(dy2*ux-dy1*vx)/det,f=1+Math.max(-.35,Math.min(.35,(-gx*.7-gy*.7)*sh3*2.2));r*=f;g*=f;b*=f;}
-  const col=`rgb(${Math.min(255,r|0)},${Math.min(255,g|0)},${Math.min(255,b|0)})`;og.fillStyle=og.strokeStyle=col;og.lineWidth=1.2;og.beginPath();og.moveTo(A[0],A[1]);og.lineTo(B[0],B[1]);og.lineTo(C[0],C[1]);og.closePath();og.fill();og.stroke();}
- if(+L.lpl){og.strokeStyle=`rgba(255,255,255,${(+L.lpl)/100*.6})`;og.lineWidth=Math.max(.6,w/900);for(const t of T){const A=P[t[0]],B=P[t[1]],C=P[t[2]];if(at((A[0]+B[0]+C[0])/3,(A[1]+B[1]+C[1])/3)[3]<110)continue;og.beginPath();og.moveTo(A[0],A[1]);og.lineTo(B[0],B[1]);og.lineTo(C[0],C[1]);og.closePath();og.stroke();}}
- return o;}
-const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-function lpRetro(c,L,n64){const w=c.width,h=c.height,rw=Math.max(32,Math.round(+L.lpr||(n64?150:120))),k=rw/Math.max(w,h),sw=Math.max(8,Math.round(w*k)),sh=Math.max(8,Math.round(h*k));
- const s=mk(sw,sh),g=s.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='low';g.drawImage(c,0,0,sw,sh);const d=g.getImageData(0,0,sw,sh),p=d.data,bits=Math.round(+L.lpb||5),lv=(1<<bits)-1,dz=L.lpd===undefined||L.lpd===''?1:+L.lpd;
- for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const i=(y*sw+x)*4,b=dz?(BAYER[(y&3)*4+(x&3)]/16-.5)*(255/lv)*1.0:0;for(let ch=0;ch<3;ch++){const v=p[i+ch]+b;p[i+ch]=Math.round(Math.max(0,Math.min(255,v))/255*lv)*255/lv;}p[i+3]=p[i+3]<128?0:255;}
- g.putImageData(d,0,0);const o=mk(w,h),og=o.getContext('2d');og.imageSmoothingEnabled=!!n64;if(n64){og.filter='blur('+(w/rw*.35).toFixed(2)+'px) saturate(1.1)';}og.drawImage(s,0,0,w,h);og.filter='none';
- if(+L.lpw){const st=Math.max(2,Math.round(w/rw*(n64?1:2))),t=mk(w,h),tg=t.getContext('2d');tg.drawImage(o,0,0);og.clearRect(0,0,w,h);const R=rng((L.seed||3)*7+(VFR||0));for(let y=0;y<h;y+=st){const dx=Math.round((R()-.5)*(+L.lpw)/100*st*2);og.drawImage(t,0,y,w,st,dx,y,w,st);}}
- return o;}
-function lpToy(c,L){const w=c.width,h=c.height,k=Math.max(.12,1-(+L.lpt||55)/100*.88),sw=Math.max(8,Math.round(w*k)),sh=Math.max(8,Math.round(h*k)),s=mk(sw,sh),sg=s.getContext('2d');sg.imageSmoothingQuality='high';sg.drawImage(c,0,0,sw,sh);
- const o=mk(w,h),og=o.getContext('2d',{willReadFrequently:true});og.imageSmoothingQuality='high';og.drawImage(s,0,0,w,h);const d=og.getImageData(0,0,w,h),p=d.data,lv=Math.round(+L.lpk||6);
- for(let i=0;i<p.length;i+=4){let r=p[i],g=p[i+1],b=p[i+2];const Y=r*.3+g*.59+b*.11;r=Y+(r-Y)*1.35;g=Y+(g-Y)*1.35;b=Y+(b-Y)*1.35;const q=v=>Math.round(Math.max(0,Math.min(255,v))/255*(lv-1))*255/(lv-1);p[i]=q(r);p[i+1]=q(g);p[i+2]=q(b);}
- og.putImageData(d,0,0);og.globalCompositeOperation='source-atop';const gr=og.createLinearGradient(0,0,w*.35,h*.6);gr.addColorStop(0,'rgba(255,255,255,.28)');gr.addColorStop(.5,'rgba(255,255,255,0)');og.fillStyle=gr;og.fillRect(0,0,w,h);og.globalCompositeOperation='source-over';return o;}
-function lpP(c,L){try{return L.lp=='tri'?lpTri(c,L):L.lp=='ps1'?lpRetro(c,L,0):L.lp=='n64'?lpRetro(c,L,1):L.lp=='toy'?lpToy(c,L):c;}catch(e){console.warn('lowpoly',e);return c;}}
-function lpPanel(L){const v=L.lp||'';let h=`<div class="gh">🧊 로우폴리 · 옛날 게임 <small>사진을 각진 면이나 옛날 3D 게임 화면처럼</small></div><div class="ch">${[['','끄기'],['tri','◭ 삼각형 면'],['ps1','PS1 게임'],['n64','N64 게임'],['toy','장난감 플라스틱']].map(a=>chip('lp',a[0],a[1],v==a[0])).join('')}</div>`;
- if(v=='tri')h+=sl('lpn','면 개수',80,4000,20,+L.lpn||900)+sl('lpe','윤곽 따라가기',0,100,1,L.lpe===undefined||L.lpe===''?60:+L.lpe,x=>x+'%')+sl('lps','입체감',0,100,1,+L.lps||40,x=>x?x+'%':'평평하게')+sl('lpl','면 선',0,100,1,+L.lpl||0,x=>x?x+'%':'없음')+`<div class="ch"><button type="button" data-k="seed" data-v="${((+L.seed||3)%97)+1}">🎲 면 다시 나누기</button></div>`;
- if(v=='ps1'||v=='n64')h+=sl('lpr','화면 해상도',48,480,4,+L.lpr||(v=='n64'?150:120),x=>x+'px')+sl('lpb','색 수',2,8,1,+L.lpb||5,x=>({2:'아주 적게',3:'적게',4:'조금',5:'옛날 게임',6:'보통',7:'많이',8:'최대'})[x])+`<div class="ch">${(()=>{const on=L.lpd===undefined||L.lpd===''?1:+L.lpd;return chip('lpd',on?0:1,on?'✓ 점무늬 섞기 (디더링)':'점무늬 섞기 (디더링)',on);})()}</div>`+sl('lpw','화면 흔들림',0,100,1,+L.lpw||0,x=>x?x+'%':'없음');
- if(v=='toy')h+=sl('lpt','매끈하게',0,100,1,+L.lpt||55,x=>x+'%')+sl('lpk','색 단계',3,12,1,+L.lpk||6);
- return h;}
 
-/* ---------- 🧊 3D 로우폴리 소품 만들기 ---------- */
-const P3={};const NEWELL=p=>{let x=0,y=0,z=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];x+=(a[1]-b[1])*(a[2]+b[2]);y+=(a[2]-b[2])*(a[0]+b[0]);z+=(a[0]-b[0])*(a[1]+b[1]);}return[-x,-y,-z];};
-(()=>{const V3=(x,y,z)=>[x,y,z];
- const mesh=()=>({v:[],f:[]});
- const fixOut=m=>{const n=m.v.length,c=[0,1,2].map(k=>m.v.reduce((s,v)=>s+v[k],0)/n);for(const f of m.f){const p=f.i.map(i=>m.v[i]);const[nx,ny,nz]=NEWELL(p),fc=[0,1,2].map(k=>p.reduce((s,v)=>s+v[k],0)/p.length);if(nx*(fc[0]-c[0])+ny*(fc[1]-c[1])+nz*(fc[2]-c[2])<0)f.i.reverse();}return m;};
- const add=(M,m)=>{const o=M.v.length;M.v.push(...m.v);for(const f of m.f)M.f.push({i:f.i.map(i=>i+o),c:f.c,e:f.e,b:f.b});return M;};
- const xf=(m,o)=>{const[tx,ty,tz]=o.t||[0,0,0],[sx,sy,sz]=o.s||[1,1,1],[rx,ry,rz]=(o.r||[0,0,0]).map(a=>a*Math.PI/180);
-  m.v=m.v.map(([x,y,z])=>{x*=sx;y*=sy;z*=sz;let c=Math.cos(rx),s=Math.sin(rx);[y,z]=[y*c-z*s,y*s+z*c];c=Math.cos(ry);s=Math.sin(ry);[x,z]=[x*c+z*s,-x*s+z*c];c=Math.cos(rz);s=Math.sin(rz);[x,y]=[x*c-y*s,x*s+y*c];return[x+tx,y+ty,z+tz];});return m;};
- const col=(m,c,e)=>{m.f.forEach((f,i)=>{f.c=typeof c=='function'?c(i,f):c;if(e)f.e=1;});return m;};
- const cyl=(n,r1,r2,h,cap=1)=>{const m=mesh();for(let i=0;i<n;i++){const a=i/n*6.2832;m.v.push([Math.cos(a)*r1,0,Math.sin(a)*r1],[Math.cos(a)*r2,h,Math.sin(a)*r2]);}
-  for(let i=0;i<n;i++){const j=(i+1)%n;m.f.push({i:[i*2,j*2,j*2+1,i*2+1]});}if(cap){m.f.push({i:[...Array(n).keys()].map(i=>i*2).reverse()});if(r2>0)m.f.push({i:[...Array(n).keys()].map(i=>i*2+1)});}return fixOut(m);};
- const box=(w,h,d)=>{const m=mesh(),x=w/2,z=d/2;m.v=[[-x,0,-z],[x,0,-z],[x,0,z],[-x,0,z],[-x,h,-z],[x,h,-z],[x,h,z],[-x,h,z]];m.f=[[0,1,2,3],[7,6,5,4],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]].map(i=>({i}));return fixOut(m);};
- const sph=(seg,ring,r,jit=0,R)=>{const m=mesh();for(let j=0;j<=ring;j++){const ph=j/ring*Math.PI;for(let i=0;i<seg;i++){const th=i/seg*6.2832,k=1+(jit&&j>0&&j<ring?(R()-.5)*jit:0);m.v.push([Math.sin(ph)*Math.cos(th)*r*k,Math.cos(ph)*r*k,Math.sin(ph)*Math.sin(th)*r*k]);}}
-  for(let j=0;j<ring;j++)for(let i=0;i<seg;i++){const a=j*seg+i,b=j*seg+(i+1)%seg,c=(j+1)*seg+(i+1)%seg,d=(j+1)*seg+i;m.f.push({i:j==0?[a,c,d]:j==ring-1?[a,b,c]:[a,b,c,d]});}
-  return fixOut(m);};
- const star=(n,r1,r2,t)=>{const m=mesh();for(let i=0;i<n*2;i++){const a=i/(n*2)*6.2832-Math.PI/2,r=i%2?r2:r1;m.v.push([Math.cos(a)*r,-Math.sin(a)*r,-t/2],[Math.cos(a)*r,-Math.sin(a)*r,t/2]);}
-  const N=n*2;for(let i=0;i<N;i++){const j=(i+1)%N;m.f.push({i:[i*2,j*2,j*2+1,i*2+1].reverse()});}m.v.push([0,0,-t],[0,0,t]);const cA=N*2,cB=N*2+1;for(let i=0;i<N;i++){const j=(i+1)%N;m.f.push({i:[cA,j*2,i*2]},{i:[cB,i*2+1,j*2+1]});}return fixOut(m);};
- const shade=(R,base,v)=>()=>{const[r,g,b]=base;const k=1+(R()-.5)*v;return[r*k,g*k,b*k];};
- const C=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
- const plate=(r)=>{const m=col(cyl(12,r,r*1.02,.06),[245,245,248]);m.f.forEach(f=>f.b=1);return m;};
- P3.cake=(o,R)=>{const M=mesh(),b=C(o.c||'#c8102e'),n=o.n;add(M,plate(1.55));add(M,col(cyl(n,1.15,1.15,1.1),shade(R,b,.12)));add(M,xf(col(cyl(n,1.15,1.15,.06),shade(R,b.map(v=>v*.8),.1)),{t:[0,1.08,0]}));
-  for(let i=0;i<n*2;i++){const a=i/(n*2)*6.2832;add(M,xf(col(sph(6,4,.12),[250,247,240]),{t:[Math.cos(a)*1.12,1.12,Math.sin(a)*1.12]}));add(M,xf(col(sph(6,4,.1),[250,247,240]),{t:[Math.cos(a)*1.16,.08,Math.sin(a)*1.16]}));}
-  add(M,xf(col(sph(8,6,.2),[190,10,25]),{t:[0,1.35,0]}));add(M,xf(col(cyl(4,.015,.015,.22),[60,90,30]),{t:[0,1.5,0],r:[0,0,15]}));
-  for(let i=0;i<10;i++){const a=i/10*6.2832,x=Math.cos(a)*.8,z=Math.sin(a)*.8;for(let s=0;s<4;s++)add(M,xf(col(cyl(5,.035,.035,.1),s%2?[255,255,255]:[220,40,60]),{t:[x,1.14+s*.1,z]}));add(M,xf(col(cyl(5,.045,0,.14),[255,214,90],1),{t:[x,1.56,z]}));}return M;};
- P3.cookie=(o,R)=>{const M=mesh(),b=C(o.c||'#d9a25a');add(M,plate(1.6));for(const[x,z,y,r]of[[-.72,.25,.1,0],[.72,.2,.1,0],[0,-.62,.1,0]]){const c=sph(o.n,4,.58,.12,R);c.v=c.v.map(([a,bb,cc])=>[a,bb*.28,cc]);col(c,()=>R()<.12?[85,45,20]:shade(R,b,.18)());add(M,xf(c,{t:[x,y,z],r:[r,R()*40,0]}));}return M;};
- P3.muffin=(o,R)=>{const M=mesh(),b=C(o.c||'#d4934a');add(M,plate(1.7));for(const[x,z]of[[-.55,-.3],[.55,-.3],[0,.5],[0,-.75],[-.6,.55],[.6,.55]]){const cup=col(cyl(o.n,.32,.42,.42,0),(i)=>i%2?[220,215,205]:[200,195,185]);add(M,xf(cup,{t:[x,.06,z]}));const top=sph(o.n,5,.47,.22,R);top.f=top.f.filter(f=>f.i.reduce((s,i)=>s+top.v[i][1],0)/f.i.length>-.02);top.v=top.v.map(([a,bb,cc])=>[a,Math.max(0,bb)*.75,cc]);col(top,()=>R()<.15?[55,45,90]:shade(R,b,.2)());add(M,xf(top,{t:[x,.44,z],s:[1.02,1,1.02]}));}return M;};
- P3.tree=(o,R)=>{const M=mesh(),g=C(o.c||'#2f7d32');add(M,col(cyl(6,.16,.16,.35),[110,70,40]));for(let k=0;k<4;k++){const y=.3+k*.45,r=1.1-k*.24;add(M,xf(col(cyl(o.n,r,0,.85),shade(R,g,.25)),{t:[0,y,0],r:[0,k*20,0]}));}
-  for(let i=0;i<22;i++){const k=Math.floor(R()*4),y=.35+k*.45+R()*.25,r=(1.1-k*.24)*(1-(y-.3-k*.45)/.85)*.95,a=R()*6.2832;add(M,xf(col(sph(6,4,.07),R()<.5?[210,30,40]:[240,190,60]),{t:[Math.cos(a)*r,y,Math.sin(a)*r]}));}
-  add(M,xf(col(star(5,.28,.12,.1),[255,220,90],1),{t:[0,2.25,0]}));return M;};
- P3.snowman=(o,R)=>{const M=mesh(),s=C('#f4f7ff');{const bs=col(cyl(9,1.2,1.15,.08),[230,236,250]);bs.f.forEach(f=>f.b=1);add(M,bs);}const n=Math.max(5,Math.round(o.n*.6));
-  add(M,xf(col(sph(n,Math.max(3,n-2),.62,.12,R),shade(R,s,.06)),{t:[0,.62,0]}));add(M,xf(col(sph(n,Math.max(3,n-2),.45,.12,R),shade(R,s,.06)),{t:[0,1.55,0]}));add(M,xf(col(sph(n,Math.max(3,n-2),.33,.12,R),shade(R,s,.06)),{t:[0,2.2,0]}));
-  add(M,xf(col(cyl(5,.07,0,.4),[240,120,30]),{t:[0,2.22,.3],r:[90,0,0]}));for(const x of[-.12,.12])add(M,xf(col(box(.07,.07,.05),[30,30,40]),{t:[x,2.3,.3]}));for(const y of[1.45,1.62,1.79])add(M,xf(col(box(.07,.07,.05),[30,30,40]),{t:[0,y,.44]}));
-  add(M,xf(col(cyl(6,.3,.05,.45),C(o.c||'#e8731e')),{t:[0,2.45,0],r:[0,0,-12]}));add(M,xf(col(cyl(6,.31,.31,.08),[250,250,250]),{t:[0,2.45,0],r:[0,0,-12]}));
-  for(const sg of[-1,1])add(M,xf(col(box(.8,.05,.05),[90,60,40]),{t:[sg*.75,1.7,0],r:[0,0,sg*25]}));return M;};
- P3.gift=(o,R)=>{const M=mesh(),b=C(o.c||'#c8102e'),rb=[245,205,70];add(M,col(box(1.4,1.1,1.4),shade(R,b,.06)));add(M,xf(col(box(1.5,.25,1.5),shade(R,b.map(v=>v*.9),.06)),{t:[0,1.05,0]}));
-  for(const[w,d,x,z]of[[.24,.03,0,.715],[.24,.03,0,-.715],[.03,.24,.715,0],[.03,.24,-.715,0]])add(M,xf(col(box(w,1.05,d),rb),{t:[x,0,z]}));for(const[w,d,x,z]of[[.26,.03,0,.765],[.26,.03,0,-.765],[.03,.26,.765,0],[.03,.26,-.765,0]])add(M,xf(col(box(w,.25,d),rb),{t:[x,1.05,z]}));add(M,xf(col(box(.26,.03,1.52),rb),{t:[0,1.3,0]}));add(M,xf(col(box(1.52,.03,.26),rb),{t:[0,1.302,0]}));for(const a of[-1,1])add(M,xf(col(box(.55,.3,.14),rb),{t:[a*.28,1.32,0],r:[0,0,a*-25]}));return M;};
- P3.deer=(o,R)=>{const M=mesh(),b=C(o.c||'#b9784a'),V=(w,h,d,t,c)=>add(M,xf(col(box(w,h,d),c||shade(R,b,.15)),{t}));
-  V(.9,.6,1.5,[0,.9,0]);for(const x of[-.3,.3])for(const z of[-.5,.5]){V(.22,.9,.22,[x,0,z]);V(.24,.12,.24,[x,0,z],[50,40,35]);}V(.55,.6,.5,[0,1.4,.6]);V(.7,.6,.7,[0,1.85,.85]);V(.4,.3,.35,[0,1.88,1.3],[235,215,170]);V(.18,.16,.1,[0,2.05,1.48],[210,40,40]);
-  V(.1,.12,.05,[-.15,2.15,1.21],[30,25,25]);V(.1,.12,.05,[.15,2.15,1.21],[30,25,25]);for(const x of[-.4,.4]){V(.25,.15,.12,[x*1.1,2.35,.85]);V(.1,.55,.1,[x*.55,2.4,.75],[240,220,170]);V(.3,.1,.1,[x*.75,2.75,.75],[240,220,170]);V(.1,.3,.1,[x*.95,2.8,.75],[240,220,170]);}
-  for(const x of[-.3,-.1,.1,.3])V(.16,.16,.16,[x,1.35,.88],[240,195,40]);V(.92,.12,.12,[0,1.3,.35],[200,40,40]);V(.2,.3,.2,[0,1.2,-.85]);return M;};
- P3.cane=(o,R)=>{const M=mesh(),b=C(o.c||'#d8152b'),n=Math.max(5,Math.round(o.n*.7));let k=0;const seg=(p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],L2=Math.hypot(dx,dy),an=Math.atan2(dx,dy)*180/Math.PI;add(M,xf(col(cyl(n,.14,.14,L2,1),k++%2?[250,250,250]:b),{t:[p[0],p[1],0],r:[0,0,-an]}));};
-  let pr=[0,0];for(let y=.35;y<=2.1;y+=.35){seg(pr,[0,y]);pr=[0,y];}for(let i=1;i<=8;i++){const a=i/8*Math.PI,p=[.45-Math.cos(a)*.45,2.1+Math.sin(a)*.45];seg(pr,p);pr=p;}return M;};
- P3.heart=(o,R)=>{const M=mesh(),b=C(o.c||'#e8336b');const pts=[];const n=Math.max(10,o.n*2);for(let i=0;i<n;i++){const t=i/n*6.2832;pts.push([16*Math.sin(t)**3/16,(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16]);}
-  const m=mesh();for(const[x,y]of pts)m.v.push([x,y,-.25],[x,y,.25]);for(let i=0;i<n;i++){const j=(i+1)%n;m.f.push({i:[i*2,j*2,j*2+1,i*2+1]});}m.v.push([0,0,-.42],[0,0,.42]);const A=n*2,B=A+1;for(let i=0;i<n;i++){const j=(i+1)%n;m.f.push({i:[A,i*2,j*2]},{i:[B,j*2+1,i*2+1]});}
-  add(M,xf(col(fixOut(m),shade(R,b,.12)),{t:[0,1.1,0]}));return M;};
-})();
-const P3L=[['cake','🎂 케이크'],['cookie','🍪 쿠키'],['muffin','🧁 머핀'],['tree','🎄 트리'],['snowman','⛄ 눈사람'],['gift','🎁 선물 상자'],['deer','🦌 순록'],['cane','🍭 사탕 지팡이'],['heart','💗 하트']];
-let P3S={k:'cake',yaw:-30,pit:22,n:10,c:'',ps:1,res:200,ol:0,shd:1,seed:5};
-function p3Render(cvs,W,H,big){const R=rng(P3S.seed*101+7),M=P3[P3S.k]({n:P3S.n,c:P3S.c},R);
- let mn=[1e9,1e9,1e9],mxv=[-1e9,-1e9,-1e9];for(const v of M.v)for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],v[i]);mxv[i]=Math.max(mxv[i],v[i]);}
- const ce=[0,1,2].map(i=>(mn[i]+mxv[i])/2),rad=Math.max(...M.v.map(v=>Math.hypot(v[0]-ce[0],v[1]-ce[1],v[2]-ce[2])));
- const ya=P3S.yaw*Math.PI/180,pa=P3S.pit*Math.PI/180,cy=Math.cos(ya),sy=Math.sin(ya),cp=Math.cos(pa),sp=Math.sin(pa),dist=rad*3.2,f=Math.min(W,H)*.5*dist/(rad*1.25);
- const tv=M.v.map(([x,y,z])=>{x-=ce[0];y-=ce[1];z-=ce[2];let X=x*cy-z*sy,Z=x*sy+z*cy;let Y=y*cp-Z*sp;Z=y*sp+Z*cp;return[X,Y,Z+dist];});
- const pv=tv.map(([x,y,z])=>[W/2+x*f/z,H/2-y*f/z]);const Ld=(()=>{const l=[-.45,.75,-.5],n=Math.hypot(...l);return l.map(v=>v/n);})();
- const F=[];for(const fc of M.f){const p=fc.i.map(i=>tv[i]);let[nx,ny,nz]=NEWELL(p);const nl=-(Math.hypot(nx,ny,nz)||1);nx/=nl;ny/=nl;nz/=nl;
-  const cx=p.reduce((s,q)=>s+q[0],0)/p.length,cyy=p.reduce((s,q)=>s+q[1],0)/p.length,cz=p.reduce((s,q)=>s+q[2],0)/p.length;if(nx*cx+ny*cyy+nz*cz>=0)continue;
-  const di=Math.max(0,-(nx*Ld[0]+ny*Ld[1]+nz*Ld[2])),k=fc.e?1.15:.42+.72*di,c3=fc.c||[200,200,200];F.push({b:fc.b?1:0,z:cz,pts:fc.i.map(i=>pv[i]),c:`rgb(${Math.min(255,c3[0]*k)|0},${Math.min(255,c3[1]*k)|0},${Math.min(255,c3[2]*k)|0})`});}
- F.sort((a,b)=>(b.b-a.b)||(b.z-a.z));
- const lowW=P3S.ps?Math.max(48,Math.round(P3S.res*(big?1:1))):W,sc=lowW/W,lw=Math.round(W*sc),lh=Math.round(H*sc),t=mk(lw,lh),g=t.getContext('2d');
- if(P3S.shd){const by=tv.reduce((m,v,i)=>v[1]<tv[m][1]?i:m,0);g.save();g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(lw/2,(pv[by][1]+4)*sc,lw*.32,lw*.07,0,0,6.2832);g.fill();g.restore();}
- g.lineJoin='round';for(const fc of F){g.fillStyle=g.strokeStyle=fc.c;g.lineWidth=Math.max(.6,.9*sc*2);g.beginPath();fc.pts.forEach(([x,y],i)=>i?g.lineTo(x*sc,y*sc):g.moveTo(x*sc,y*sc));g.closePath();g.fill();g.stroke();if(P3S.ol){g.strokeStyle='rgba(20,10,15,.55)';g.lineWidth=Math.max(.5,sc*1.4);g.stroke();}}
- if(P3S.ps){const d=g.getImageData(0,0,lw,lh),p=d.data;for(let y=0;y<lh;y++)for(let x=0;x<lw;x++){const i=(y*lw+x)*4,b=(BAYER[(y&3)*4+(x&3)]/16-.5)*8;for(let c=0;c<3;c++)p[i+c]=Math.round(Math.max(0,Math.min(255,p[i+c]+b))/8)*8;p[i+3]=p[i+3]<100?0:p[i+3]<200&&P3S.shd?p[i+3]:255;}g.putImageData(d,0,0);}
- const cg=cvs.getContext('2d');cvs.width=W;cvs.height=H;cg.clearRect(0,0,W,H);cg.imageSmoothingEnabled=!P3S.ps;cg.drawImage(t,0,0,W,H);}
-function p3Open(){const ch=(k,v,t,on)=>`<button type="button" data-p3="${k}" data-v="${v}" class="${on?'on':''}">${t}</button>`;
- const draw3=()=>{const c=$('p3cv');if(c)p3Render(c,c.clientWidth*2||600,c.clientWidth*2||600);};
- const ui=()=>{sheet(`<h3>🧊 3D 로우폴리 소품</h3><canvas id="p3cv" style="width:100%;aspect-ratio:1;border-radius:12px;touch-action:none;background:repeating-conic-gradient(#2a2a2a 0 25%,#333 0 50%) 0 0/20px 20px"></canvas><p class="note" style="margin:4px 0">손가락으로 끌어서 돌려 봐요.</p>
-  <div class="ch">${P3L.map(a=>ch('k',a[0],a[1],P3S.k==a[0])).join('')}</div>
-  <div class="ch">${[['','기본 색'],['#c8102e','빨강'],['#ff8fc8','분홍'],['#7a4cc2','보라'],['#2f7d32','초록'],['#3a6fd8','파랑'],['#f4c430','노랑'],['#ffffff','흰색'],['#222222','검정']].map(a=>ch('c',a[0],a[1],P3S.c==a[0])).join('')}<input type="color" id="p3col" value="${P3S.c||'#c8102e'}" style="width:40px;height:34px"></div>
-  <div class="ch">${ch('n',6,'아주 각지게',P3S.n==6)}${ch('n',10,'각지게',P3S.n==10)}${ch('n',16,'조금 둥글게',P3S.n==16)}</div>
-  <div class="ch">${ch('ps',P3S.ps?0:1,P3S.ps?'✓ PS1 거친 화질':'PS1 거친 화질',P3S.ps)}${ch('ol',P3S.ol?0:1,P3S.ol?'✓ 테두리 선':'테두리 선',P3S.ol)}${ch('shd',P3S.shd?0:1,P3S.shd?'✓ 바닥 그림자':'바닥 그림자',P3S.shd)}${ch('seed',(P3S.seed%50)+1,'🎲 모양 살짝 바꾸기',0)}</div>
-  ${P3S.ps?`<div class="ch">${[[96,'아주 거칠게'],[160,'거칠게'],[240,'조금']].map(a=>ch('res',a[0],a[1],P3S.res==a[0])).join('')}</div>`:''}
-  <div class="ch"><button type="button" class="on" id="p3add">✦ 판에 스티커로 올리기</button><button type="button" id="p3save">⬇ 사진으로 저장</button><button type="button" data-sv="x">닫기</button></div>`);
-  draw3();const c=$('p3cv');let dr=null;
-  c.onpointerdown=e=>{dr={x:e.clientX,y:e.clientY,yaw:P3S.yaw,pit:P3S.pit};c.setPointerCapture(e.pointerId);};
-  c.onpointermove=e=>{if(!dr)return;P3S.yaw=dr.yaw+(e.clientX-dr.x)*.6;P3S.pit=Math.max(-10,Math.min(80,dr.pit+(e.clientY-dr.y)*.4));draw3();};
-  c.onpointerup=c.onpointercancel=()=>{dr=null;};
-  $('sheetIn').querySelectorAll('[data-p3]').forEach(b=>b.onclick=()=>{const k=b.dataset.p3,v=b.dataset.v;P3S[k]=k=='c'||k=='k'?v:+v;ui();});
-  $('p3col').oninput=e=>{P3S.c=e.target.value;draw3();};$('p3col').onchange=()=>ui();
-  const big=()=>{const o=mk(900,900);p3Render(o,900,900,1);return o;};
-  $('p3add').onclick=()=>{const o=big();addImg(o.toDataURL('image/png'),{});$('sheet').classList.remove('on');toast('판에 올렸어요');};
-  $('p3save').onclick=()=>{big().toBlob(b=>saveBlob(b,'lowpoly-'+P3S.k+'-'+Date.now()+'.png'),'image/png');};};
- ui();}
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-p3open]')){e.stopPropagation();p3Open();}},true);
 
 function compose(g,W,H,opt={}){const k=W/BW;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);if(!opt.trans&&D.bg!='none'){g.fillStyle=D.bg;g.fillRect(0,0,W,H);}
  g.setTransform(k,0,0,k,0,0);
@@ -1036,8 +913,8 @@ function toolUI(L){const m=L.mode;if(!TMODES.some(a=>a[0]==m))return'';let h='<d
  return h+'</div>';}
 function preUI(L){return `<details class="vdet" ${PREOPEN?'open':''} data-pre="1"><summary>🎚 사진 다듬기 <small style="color:#777">밝기 · 대비 · 채도 · 어둡게 · 흐림 · 거칠기 · 감마</small></summary>${sl('pbl','흐림',0,10,1,+L.pbl||0)+sl('pgr','거칠기 (그레인)',0,100,1,+L.pgr||0)+sl('pgm','감마',30,300,1,+L.pgm||100,v=>(v/100).toFixed(2))+sl('pbk','검정점',0,200,1,+L.pbk||0)+sl('pwt','흰점',55,255,1,+L.pwt||255)+sl('pbr','밝기',-80,80,1,+L.pbr||0)+sl('pct','대비',-80,150,1,+L.pct||0)+sl('psat','채도',-100,150,1,+L.psat||0)+sl('pdim','어둡게',0,90,1,+L.pdim||0,v=>v+'%')}</details>`;}
 let PREOPEN=0;const GOPEN={look:1};
-const GRP=[['look','🎨 모습 (필터)','흑백 · 디더링 · 망점 · 아스키…'],['tool','🧰 효과 도구','점묘 · 패턴 · 윤곽 · 왜곡 · CRT · 블러'],['pixel','👾 도트 그림','팔레트 19종 · 8비트'],['vhs','📼 VHS · 움짤','비디오 효과 · GIF · 영상'],['lowp','🧊 로우폴리 · 옛날 게임','삼각형 면 · PS1 · N64 · 장난감'],['glit','✨ 반짝이 (블링기)','반짝 가루 · 별 · 눈 · 글리터 · 부분만'],['pre','🎚 사진 다듬기','밝기 · 대비 · 채도 · 흐림'],['cut','✂ 누끼 · 인물','배경 자동 지우기'],['win','🪟 창 콜라주','옛날 컴퓨터 창 자동 배치'],['punch','🕳 펀칭','구멍 뚫고 조각 늘어놓기'],['edge','🖌 배경 · 테두리 · 빛','누끼 · 스티커 테두리 · 띠 · 창 틀'],['size','📐 크기 · 자르기','판 맞추기 · 비율 자르기'],['snd','🎵 소리','영상·음원에서 소리 넣기']];
-const GMAPH=[['⭐','look'],['✨','glit'],['🧊','lowp'],['📐','size'],['🎵','snd'],['👤','cut'],['인물 속','cut'],['🪟','win'],['🕳','punch'],['👾','pixel'],['🧰','tool'],['📼','vhs'],['모습','look'],['디더링 방식','look'],['어두운 색','look'],['글자 종류','look'],['글자 뒤','look'],['실루엣 색','look'],['글자 색','look'],['선 색','look'],['배경','edge'],['스티커 테두리','edge'],['사진 띠','edge'],['빛 번짐','edge'],['옛날 창 틀','edge']];
+const GRP=[['look','🎨 모습 (필터)','흑백 · 디더링 · 망점 · 아스키…'],['tool','🧰 효과 도구','점묘 · 패턴 · 윤곽 · 왜곡 · CRT · 블러'],['pixel','👾 도트 그림','팔레트 19종 · 8비트'],['vhs','📼 VHS · 움짤','비디오 효과 · GIF · 영상'],['glit','✨ 반짝이 (블링기)','반짝 가루 · 별 · 눈 · 글리터 · 부분만'],['pre','🎚 사진 다듬기','밝기 · 대비 · 채도 · 흐림'],['cut','✂ 누끼 · 인물','배경 자동 지우기'],['win','🪟 창 콜라주','옛날 컴퓨터 창 자동 배치'],['punch','🕳 펀칭','구멍 뚫고 조각 늘어놓기'],['edge','🖌 배경 · 테두리 · 빛','누끼 · 스티커 테두리 · 띠 · 창 틀'],['size','📐 크기 · 자르기','판 맞추기 · 비율 자르기'],['snd','🎵 소리','영상·음원에서 소리 넣기']];
+const GMAPH=[['⭐','look'],['✨','glit'],['📐','size'],['🎵','snd'],['👤','cut'],['인물 속','cut'],['🪟','win'],['🕳','punch'],['👾','pixel'],['🧰','tool'],['📼','vhs'],['모습','look'],['디더링 방식','look'],['어두운 색','look'],['글자 종류','look'],['글자 뒤','look'],['실루엣 색','look'],['글자 색','look'],['선 색','look'],['배경','edge'],['스티커 테두리','edge'],['사진 띠','edge'],['빛 번짐','edge'],['옛날 창 틀','edge']];
 function groupImg(){const mark=$('cmnMark');if(!mark)return;const kids=[...pn.children];const buckets={};GRP.forEach(g=>buckets[g[0]]=[]);let cur='look',first=true;
  for(const el of kids){if(el===mark)break;if(first){first=false;continue;}
   let head=null;if(el.classList.contains('gh'))head=el.textContent.trim();else if(el.classList.contains('vbox')){const gh=el.querySelector('.gh');if(gh&&el.firstElementChild===gh)head=gh.textContent.trim();}
@@ -1206,7 +1083,7 @@ let pt=0,LOADED=0,BKT=0;const ASAVED=new Set();function persist(){if(!LOADED)ret
 
 /* ---------- 🗂 자동 백업 · 되살리기 · 작업 파일 ---------- */
 /* ---------- 💾 작업 보관함 (임시 저장 · 다시 불러오기) ---------- */
-async function slotUI(anchor){let box=$('slotBox');if(!box){const p3=document.createElement('div');p3.innerHTML='<div class="gh">🧊 3D 로우폴리 소품 <small>케이크·쿠키·트리·순록… 돌려 보고 스티커로</small></div><div class="ch"><button type="button" data-p3open="1" class="on">🧊 3D 소품 만들기</button></div>';anchor.before(p3);box=document.createElement('div');box.id='slotBox';anchor.before(box);}let S=[];try{S=(await idb.get('slots'))||[];}catch(e){}
+async function slotUI(anchor){let box=$('slotBox');if(!box){box=document.createElement('div');box.id='slotBox';anchor.before(box);}let S=[];try{S=(await idb.get('slots'))||[];}catch(e){}
  const f=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
  box.innerHTML=`<div class="gh">💾 작업 보관함 <small>보정하던 걸 잠깐 넣어 두고, 다른 사진 하다가 다시 꺼내요</small></div>
  <div class="ch"><button type="button" data-slot="save" class="on">＋ 지금 작업 넣어 두기</button><button type="button" data-slot="new">🆕 빈 판으로 새로 시작</button></div>
@@ -1450,7 +1327,7 @@ function panel(){const L=L_();document.querySelectorAll('#addBar button').forEac
   +sl('w','가로',40,1200,1,Math.round(L.w))+sl('h','세로',40,2200,1,Math.round(L.h))+`<p class="note">투명도를 낮추면 반투명 상자가 돼요 (예: 검정 + 색으로 덮기 + 투명도 40%). 상자 아래 그림만 바뀌어요.</p>`;}
  else if(L.t=='punch'){const T=D.L.find(t=>t.id===L.a);h+=sl('pr','조각 크기',15,250,1,+L.pr||60,v=>v+'px')+sl('prw','흰 테두리',0,16,1,+L.prw||0)+`<div class="ch">${chip('pshd',L.pshd?0:1,'그림자',!!L.pshd)}${chip('hole',L.hole===0?1:0,L.hole===0?'구멍 안 남김':'✓ 사진에 구멍 남김',L.hole!==0)}</div><div class="vsub">구멍 색</div><div class="ch">${[['bg','판 바탕색'],['#ffffff','흰색'],['#111111','검정'],['clear','투명']].map(a=>chip('hc',a[0],a[1],(L.hc||'bg')==a[0])).join('')}</div>`+(T?`<div class="vsub">정렬 · 더 뚫기</div>`+punchUI(T):'')+`<p class="note">사진 위의 파란 동그라미를 끌면 뚫는 자리가 바뀌어요.</p>`;}
  else if(L.t=='glitch'){h+=sl('n','줄 수',2,30,1,L.n||8)+sl('sh','밀림',0,200,1,L.sh||40)+`<div class="ch">${chip('line',L.line?0:1,'가는 선 긋기',L.line)}${chip('act','seed','🎲 다시 섞기')}</div>`+sl('w','가로',40,1200,1,Math.round(L.w))+sl('h','세로',40,2200,1,Math.round(L.h))+`<p class="note">상자 아래 그림을 가로 줄로 잘라 옆으로 밀어요.</p>`;}
- if(L.t=='img')h+=lpPanel(L)+glitPanel(L)+'<i id="cmnMark"></i>';h+=common(L);pn.innerHTML=h;if(L.t=='img'){groupImg();if(pn.firstElementChild){if(L.cf)pn.firstElementChild.insertAdjacentHTML('afterend','<div class="cutbox">'+cutSec(L)+'</div>');else pn.firstElementChild.insertAdjacentHTML('afterend','<div class="cutbox">'+edgeSec(L)+'</div>');}}
+ if(L.t=='img')h+=glitPanel(L)+'<i id="cmnMark"></i>';h+=common(L);pn.innerHTML=h;if(L.t=='img'){groupImg();if(pn.firstElementChild){if(L.cf)pn.firstElementChild.insertAdjacentHTML('afterend','<div class="cutbox">'+cutSec(L)+'</div>');else pn.firstElementChild.insertAdjacentHTML('afterend','<div class="cutbox">'+edgeSec(L)+'</div>');}}
  const ta=$('txt');if(ta)ta.oninput=()=>{L.txt=ta.value;draw();clearTimeout(ta._t);ta._t=setTimeout(commit,500);};}
 function syncSl(){const L=L_();if(!L)return;pn.querySelectorAll('input[data-s]').forEach(i=>{const k=i.dataset.s;if(['s','r','kx','ky','w','h'].includes(k)){const v=k=='r'?Math.round(L.r):L[k];i.value=v;const b=i.nextElementSibling;b.textContent=k=='r'?v+'°':(k=='w'||k=='h')?Math.round(v):pct(v);}});}
 pn.addEventListener('input',e=>{const t=e.target,L=L_();if(t.dataset.f&&L){L[t.dataset.f]=t.value;draw();clearTimeout(t._t);t._t=setTimeout(commit,400);return;}if(t.dataset.sc!=null)return;if(t.dataset.s&&L){const k=t.dataset.s,v=+t.value,old=L[k];L[k]=v;const b=t.nextElementSibling;if(k=='sndSt'||k=='sndLen'){b.textContent=k=='sndLen'&&!v?'끝까지':fmtT(v);sndTag();clearTimeout(t._t);t._t=setTimeout(commit,400);return;}b.textContent=['s','kx','ky','op'].includes(k)?pct(v):k=='r'?v+'°':(k=='sw'&&!v)||(k=='mos'&&!v)?(k=='sw'?'없음':'끔'):v;if(k=='sw'&&L.t=='text'&&(!old)!==(!v))setTimeout(panel,0);draw();clearTimeout(t._t);t._t=setTimeout(commit,350);}
