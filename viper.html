@@ -1258,6 +1258,8 @@ html[data-noav="1"] .bs-rec .bs-ini{display:none}html[data-noav="1"] .bs-rec .bs
 .bs-rec .bs-body>p.bs-tr{background:#fff;color:#8a6b73;margin-top:0!important;border-top:0}
 /* 2단 (기본 스킨) */
 .bs-cols2 .bs-body{column-count:2;column-gap:28px;column-rule:1px solid color-mix(in srgb,currentColor 14%,transparent)}.bs-cols2 .bs-fig{break-inside:avoid}
+/* 번역 줄은 대사와 같은 단에 · 제목을 껐을 때 머리글과 줄 사이 띄우기 */
+.bs-tr,.bp-tr{break-before:avoid;break-inside:avoid}.bs-body p:has(+.bs-tr),p:has(+.bp-tr){break-after:avoid;break-inside:avoid}.bs-root:not(.bs-folk):not(.bs-dict) .bs-info+.bs-hr{margin-top:14px}
 /* ===== 사전 스킨 ===== */
 .bs-dict{background:var(--dbg,#fff)!important;color:var(--dfg,#111)!important;padding:16% 12% 12%!important;font:17px/1.55 "Libre Caslon Text","GFS Didot","Nanum Myeongjo",serif!important;display:flex;flex-direction:column;justify-content:center}
 .bs-dict .bs-hr{display:none}.bs-dict .bs-info{opacity:.45;margin-bottom:14px}
