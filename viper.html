@@ -1860,7 +1860,7 @@ function halfPages(bl){bl=trimPages([bl])[0];const W=bl.map(hfW),tw=window.__bsT
  const put=(c)=>{if(!best||c.v<best.v)best=c;};
  bl.forEach((b,i)=>{const t=b.textContent,nx=bl[i+1];
   /* 긴 문단은 문장이 끝나는 자리에서 나눠도 돼요 (대사·따옴표·강조 표시 가운데는 피하기) */
-  if(!b.classList.contains('pic')&&t.trim().length>70&&!/^\s*([=＝>]|<<)/.test(t)&&!/^\s*[^:：*\n]{1,12}\s*[:：]/.test(t)&&!/[(（][^()（）]{1,400}[)）]\s*$/.test(t)&&!(nx&&/^\s*[=＝(（]/.test(nx.textContent))){
+  if(!b.classList.contains('pic')&&t.trim().length>70&&!/^\s*([=＝>]|<<)/.test(t)&&!/^\s*[^:：|｜*\n]{1,12}\s*[:：|｜]/.test(t)&&!/[(（][^()（）]{1,400}[)）]\s*$/.test(t)&&!(nx&&/^\s*[=＝(（]/.test(nx.textContent))){
    const re=/[.!?。！？…]+["'”’」』)）]*\s+|\n+/g;let m;while(m=re.exec(t)){const n=m.index+m[0].length,h=t.slice(0,n);if(n<25||t.trim().length-n<25)continue;
     if([['**'],['*'],['=='],['||'],['"'],['~~']].some(q=>h.split(q[0]).length%2==0)||[['“','”'],['‘','’'],['((','))'],['(',')'],['「','」'],['『','』']].some(q=>h.split(q[0]).length>h.split(q[1]).length))continue;
     put({v:Math.abs(acc+hfT(h)-T/2)/T+.05,i,n});}}
