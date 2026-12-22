@@ -14,3 +14,8 @@ window.MP_SONGS = [
   { file: 'song10.mp3', title: 'キミペディア' },
   { file: 'song12.mp3', title: '可愛くなりたい' }
 ];
+
+/* 성탄절 야간 진료 불러오기 (블로그에서만, 1월 1일부터는 저절로 꺼짐) — 지워도 노래에는 영향 없음 */
+if (/(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) {
+  (function () { var s = document.createElement('script'); s.src = 'https://tomycommander.github.io/xmas.js?v=1'; document.head.appendChild(s); })();
+}
