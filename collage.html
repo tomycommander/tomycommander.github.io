@@ -224,8 +224,28 @@ function gfRefine(im,m){const W0=im.naturalWidth||im.width,H0=im.naturalHeight||
 
 /* ---------- 빠른 영상 저장 (소리 길이만큼 기다리지 않고 바로 만들어요) ---------- */
 let MP4M=null;
+/* ---------- 🔤 움직이는 글자 ---------- */
+const TAN=[['type','⌨ 타자 치듯'],['blink','💡 깜빡이기'],['flow','➡ 옆으로 흐르기'],['wave','🌊 물결'],['shake','⚡ 떨림'],['fade','🌫 한 글자씩 스르륵']],TAND={type:3,blink:1,flow:4,wave:1.5,shake:1,fade:3};
+const taSec=L=>+L.tas||TAND[L.ta]||2,taOn=()=>D.L.some(l=>l.t=='text'&&l.ta&&!l.hid);
+let TANN=0;/* 움짤 전체 장수 */
+function taFrames(N){let m=N;D.L.forEach(l=>{if(l.t=='text'&&l.ta&&!l.hid)m=Math.max(m,taSec(l)*AFPS);});return Math.min(60,Math.ceil(m/N)*N);}
+function taPh(L){if(!VFR||!TANN)return null;const n=Math.max(1,Math.round(TANN/(taSec(L)*AFPS)));return((VFR-1)/TANN*n)%1;}
+/* 글자 하나하나를 지금 장면에 맞게: 안 보이면 null */
+function taOp(L,o,i,n,fs,p){const T=L.ta;let dx=0,dy=0,al=1;
+ if(T=='type'){if(i>=Math.ceil(Math.min(1,p/.7)*n))return null;}
+ else if(T=='blink'){if(p>=.6)return null;}
+ else if(T=='wave')dy=Math.sin(6.2832*(p-i*.09))*fs*.13;
+ else if(T=='shake'){const r=rng((VFR||1)*131+i*17+(L.seed||3));dx=(r()-.5)*fs*.09;dy=(r()-.5)*fs*.09;}
+ else if(T=='fade'){const s=i/Math.max(1,n)*.5;al=Math.max(0,Math.min(1,(p-s)/.15));if(p>.88)al*=Math.max(0,1-(p-.88)/.12);if(al<=0)return null;}
+ return{dx,dy,al};}
+function tanUI(L){const T=L.ta||'';return `<div class="gh">🔤 움직이는 글자 <small>GIF·영상으로 저장하면 움직여요</small></div><div class="ch"><button type="button" data-tan="" class="${T?'':'on'}">끄기</button>${TAN.map(a=>`<button type="button" data-tan="${a[0]}" class="${T==a[0]?'on':''}">${a[1]}</button>`).join('')}</div>`
+ +(!T?'':(L.into?'<p class="note">‘모양 안에 채우기’를 켠 글자는 움직이지 않아요.</p>':'')
+ +(T=='type'?`<div class="ch">${chip('tcu',L.tcu?0:1,L.tcu?'✓ 깜빡이는 커서':'깜빡이는 커서',L.tcu)}</div>`:'')+(T=='flow'?`<div class="ch">${chip('tdir',0,L.vert?'↑ 위로':'← 왼쪽으로',!+L.tdir)}${chip('tdir',1,L.vert?'↓ 아래로':'→ 오른쪽으로',+L.tdir)}</div>`:'')
+ +sl('tas','한 번 움직이는 시간',.5,6,.5,taSec(L),v=>v+'초')
+ +`<div class="ch"><button type="button" data-anim="pv" class="${ANIM?'on':''}">${ANIM?'■ 멈추기':'▶ 움직임 보기'}</button><button type="button" data-anim="gif">🎞 GIF로 저장</button><button type="button" data-anim="mp4">🎬 영상으로 저장</button></div>`);}
+pn.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tan]');if(!b)return;e.stopPropagation();const L=L_();if(!L||L.t!='text')return;if(ANIM)animStop();L.ta=b.dataset.tan;L.tas=0;draw();commit();panel();if(L.ta)animPlay();},true);
 async function animMp4Fast(fr){if(!(window.VideoEncoder&&window.VideoFrame)||!fr||!fr.length)return false;try{
- const W=Math.round(fr[0].width/2)*2,H=Math.round(fr[0].height/2)*2,fps=Math.max(1,AFPS),nf=Math.max(1,Math.round(fps*(ALEN||4)));let vc=null;
+ const W=Math.round(fr[0].width/2)*2,H=Math.round(fr[0].height/2)*2,fps=Math.max(1,AFPS),nf0=Math.max(1,Math.round(fps*(ALEN||4))),nf=taOn()?Math.ceil(nf0/fr.length)*fr.length:nf0;let vc=null;
  for(const x of[{codec:'avc1.640028',width:W,height:H,bitrate:4000000,framerate:fps},{codec:'avc1.4d0028',width:W,height:H,bitrate:4000000,framerate:fps},{codec:'avc1.42001f',width:W,height:H,bitrate:3000000,framerate:fps}]){try{if((await VideoEncoder.isConfigSupported(x)).supported){vc=x;break;}}catch(e){}}if(!vc)return false;
  if(!MP4M)MP4M=import('https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm');const MM=await MP4M;const mux=new MM.Muxer({target:new MM.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H},fastStart:'in-memory',firstTimestampBehavior:'offset'});
  let err=null;const ve=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});ve.configure(vc);const c=mk(W,H),g=c.getContext('2d'),step=1e6/fps;
@@ -325,10 +345,13 @@ function artText(L,q){const fs=(+L.fs||140)*q,f=fontStr(L.font,fs);if(document.f
   cols.forEach((col,ci)=>{const cx=W-pad-cw*(ci+.5);col.toks.forEach(k=>{if(k.lat)ops.push({ch:k.t,x:cx,y:pad+k.y+k.len/2,rot:1,c:1});else{const r=ROTC.includes(k.t);let x=cx,y=pad+k.y+fs/2;if('、。，．'.includes(k.t)){x+=fs*.32;y-=fs*.32;}ops.push({ch:k.t,x,y,rot:r?1:0,c:1});}});});}
  if(W*H>1.2e7&&q>.2)return artText(L,q*Math.sqrt(1.2e7/(W*H))*.95);
  const c=mk(W,H),g=c.getContext('2d');c._q=q;g.font=f;g.textBaseline='middle';g.lineJoin='round';g.miterLimit=2;
- const draw=(m)=>ops.forEach(o=>{g.save();g.translate(o.x,o.y);if(o.rot)g.rotate(Math.PI/2);g.textAlign=o.c||o.rot?'center':'left';if(m)g.strokeText(o.ch,0,0);else g.fillText(o.ch,0,0);g.restore();});
+ const TP=L.ta?taPh(L):null;if(TP!=null&&L.ta=='flow'){const v=L.vert,P=(v?H:W),d=(+L.tdir?TP:-TP)*P,src=ops;ops=[];for(const m of[-1,0,1])src.forEach(o=>ops.push(Object.assign({},o,v?{y:o.y+d+m*P}:{x:o.x+d+m*P})));}
+ const TOP=TP!=null&&L.ta!='flow'?ops.map((o,i)=>taOp(L,o,i,ops.length,fs,TP)):null;
+ const draw=(m)=>ops.forEach((o,oi)=>{const ta=TOP?TOP[oi]:0;if(ta===null)return;g.save();if(ta){g.globalAlpha=ta.al;g.translate(ta.dx,ta.dy);}g.translate(o.x,o.y);if(o.rot)g.rotate(Math.PI/2);g.textAlign=o.c||o.rot?'center':'left';if(m)g.strokeText(o.ch,0,0);else g.fillText(o.ch,0,0);g.restore();});
  if(L.bgc){const m=Math.max(2,fs*.06);g.fillStyle=L.bgc;g.fillRect(m,m,W-2*m,H-2*m);if(L.bbd){g.strokeStyle=L.bbd;g.lineWidth=Math.max(2,fs*.05);g.strokeRect(m+g.lineWidth/2,m+g.lineWidth/2,W-2*m-g.lineWidth,H-2*m-g.lineWidth);}if(L.bsh){const o=fs*.09;g.globalCompositeOperation='destination-over';g.fillStyle='rgba(0,0,0,.28)';g.fillRect(m+o,m+o,W-2*m,H-2*m);g.globalCompositeOperation='source-over';}}
  if(sw>0){g.strokeStyle=L.scol||'#ffffff';g.lineWidth=sw*2;draw(1);}
  g.fillStyle=L.col||'#111111';draw(0);
+ if(TOP&&L.ta=='type'&&L.tcu&&ops.length&&(TP<.7||Math.floor((VFR-1)/3)%2==0)){const k=TOP.filter(Boolean).length,o=ops[Math.max(0,k-1)],th=Math.max(2,fs*.07);if(L.vert)g.fillRect(o.x-fs*.45,k?o.y+fs*.55:o.y-fs*.5,fs*.9,th);else g.fillRect(o.x+(k?g.measureText(o.ch).width+fs*.05:0),o.y-fs*.48,th,fs*.96);}
  return fx(c,L);}
 
 /* ---------- 스티커 ---------- */
@@ -536,7 +559,7 @@ function artFrm0(L,q){const v=L.fv||'solid',def=FRM.find(f=>f[0]==v)||FRM[0],col
 function frmPanel(){pn.innerHTML=`<div class="gh">프레임 <small>안이 투명한 틀 · 누르면 판에 붙어요</small></div><div class="stk">${FRM.map((f,i)=>`<button type="button" data-frm="${f[0]}" style="position:relative;${/^#(f|e|d)/i.test(f[2])?'background:#cfcfcf':''}"><canvas data-fpv="${f[0]}"></canvas><span style="position:absolute;top:4px;right:6px;background:#3740d6;color:#fff;border-radius:9px;padding:0 6px;font-size:10px">${String(i+1).padStart(2,'0')}</span></button>`).join('')}</div>`;
  pn.querySelectorAll('canvas[data-fpv]').forEach(c=>{const a=artFrm({fv:c.dataset.fpv},.22);c.width=a.width;c.height=a.height;c.getContext('2d').drawImage(a,0,0);});}
 /* ---------- 겹 그리기 ---------- */
-const keyOf=L=>{const o={...L};['x','y','s','r','kx','ky','fx','fy','op','bl','hid','lock','id'].forEach(k=>delete o[k]);if(L.vhs||(L.k=='dlg'))o._vf=VFR;if(L.t=='punch'){const T=D.L.find(t=>t.id===L.a);if(T){const t2={...T};delete t2.x;delete t2.y;o._T=keyOf(T)+'|'+T.s+'|'+T.kx;}}return JSON.stringify(o);};
+const keyOf=L=>{const o={...L};['x','y','s','r','kx','ky','fx','fy','op','bl','hid','lock','id'].forEach(k=>delete o[k]);if(L.vhs||(L.k=='dlg')||(L.t=='text'&&L.ta))o._vf=VFR;if(L.t=='punch'){const T=D.L.find(t=>t.id===L.a);if(T){const t2={...T};delete t2.x;delete t2.y;o._T=keyOf(T)+'|'+T.s+'|'+T.kx;}}return JSON.stringify(o);};
 const qOf=L=>L.t=='img'?1:Math.min(3,Math.max(1,Math.ceil(L.s*Math.max(L.kx,L.ky)*2)/2));
 let LIVE=false,SLIDING=0,SLT=0;
 function art(L){if((L.t=='mosaic'||L.t=='glitch'||L.t=='tint'||L.t=='zoom'))return null;const k=keyOf(L),c=ART.get(L.id);let q=qOf(L);
@@ -1006,8 +1029,8 @@ function vhsOSD(c,O){const w=c.width,h=c.height,g=c.getContext('2d'),fs=Math.max
  const put=(t,x,y,al)=>{g.textAlign=al||'left';g.fillStyle='rgba(0,0,0,.55)';g.fillText(t,x+fs*.07,y+fs*.07);g.fillStyle='rgba(255,0,80,.5)';g.fillText(t,x-fs*.05,y);g.fillStyle='#fff';g.fillText(t,x,y);};
  O=O||{};const on=k=>O[k]==null||+O[k];if(on('vop'))put((VFR&&(VFR%4==0)?'PLAY  ':'PLAY ▶'),fs*.8,fs*.6);if(on('vsp'))put('SP',w-fs*.8,fs*.6,'right');const dt=(O.vdtx||'').trim()||`${M[d.getMonth()]} ${String(d.getDate()).padStart(2,'0')} 1998`;if(on('vdt'))put(dt,fs*.8,h-fs*(on('vtm')?2.4:1.4));if(on('vtm'))put(`AM ${d.getHours()%12||12}:${String(d.getMinutes()).padStart(2,'0')}`,fs*.8,h-fs*1.4);g.restore();}
 /* ---------- 🎞 움짤 (VHS 치지직) ---------- */
-let ANIM=0,AFPS=10,AFR=[],ATM=null,ALEN=4,AQ='b';const AN=10;const AQW={g:[640,720,2500000],b:[640,1080,5000000],x:[800,1600,10000000]};const AFX=()=>String(D.afx??(D.L.some(l=>l.t=='img'&&(l.gl==1||l.gl=='1'))?'':'vhs')).split(',').filter(Boolean);
-async function vhsFrames(N,maxW){GLN=N;const out=[];const fx=AFX(),hasV=D.vhs||D.L.some(l=>l.vhs);let prev=null;const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+let ANIM=0,AFPS=10,AFR=[],ATM=null,ALEN=4,AQ='b';const AN=10;const AQW={g:[640,720,2500000],b:[640,1080,5000000],x:[800,1600,10000000]};const AFX=()=>String(D.afx??(D.L.some(l=>l.t=='img'&&(l.gl==1||l.gl=='1')||taOn())?'':'vhs')).split(',').filter(Boolean);
+async function vhsFrames(N,maxW){GLN=N;if(taOn()){N=taFrames(N);TANN=N;const ar=BH()/BW,mx=Math.sqrt(4.2e7/N);maxW=Math.round(Math.min(maxW,mx/Math.sqrt(ar)));}else TANN=0;const out=[];const fx=AFX(),hasV=D.vhs||D.L.some(l=>l.vhs);let prev=null;const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
  const vis=D.L.filter(l=>!l.hid),nv=vis.length,ox=vis.map(l=>l.x);
  for(let f=0;f<N;f++){VFR=f+1;const tt=N>1?f/(N-1):1;if(fx.includes('stack')){const m=Math.max(1,Math.ceil(Math.min(1,tt/.7)*nv));vis.forEach((l,i)=>l.hid=i>=m?1:0);}if(fx.includes('slide')){vis.forEach((l,i)=>{const t0=i/nv*.7,t1=t0+.7/nv*1.6,u=Math.max(0,Math.min(1,(tt-t0)/(t1-t0))),e2=1-Math.pow(1-u,3);l.x=ox[i]-(1-e2)*BW*1.2;});}
   let c;try{c=exportCanvas();}finally{vis.forEach((l,i)=>{l.hid=0;l.x=ox[i];});}const k=Math.min(1,maxW/c.width),o=mk(Math.round(c.width*k),Math.round(c.height*k)),og=o.getContext('2d');og.drawImage(c,0,0,o.width,o.height);
@@ -1309,7 +1332,7 @@ function panel(){const L=L_();document.querySelectorAll('#addBar button').forEac
   +`<div class="gh">방향</div><div class="ch">${chip('vert',0,'가로쓰기',!L.vert)}${chip('vert',1,'세로쓰기',L.vert)}${L.vert?chip('lat',L.lat===false?1:0,L.lat===false?'영문 그대로 세우기':'영문 눕히기',L.lat!==false):[['l','왼쪽'],['c','가운데'],['r','오른쪽'],['j','양쪽 맞춤']].map(a=>chip('al',a[0],a[1],(L.al||'l')==a[0])).join('')}</div>`
   +(L.vert?'':sl('ww','자동 줄바꿈 너비',0,1200,10,+L.ww||0,v=>+v?v:'끔'))+sl('fs','글자 크기',8,400,1,+L.fs||120)+sl('ls','자간',-.4,1,.01,L.ls||0)+sl('lh','줄 간격',.6,2.4,.01,L.lh||1.15)
   +`<div class="gh">글자 색</div>`+inks('col',L.col||'#111111')+`<div class="gh">테두리</div>`+sl('sw','두께',0,30,1,L.sw||0,v=>v?v:'없음')+(+L.sw?inks('scol',L.scol||'#ffffff'):'')
-  +`<div class="gh">배경 상자 <small>OH WOW · !!! 같은 라벨</small></div><div class="ch" style="align-items:center">${chip('bgc','','없음',!L.bgc)}${['#1f1fff','#111111','#ffffff','#d0021b','#ffe600'].map(c=>`<button type="button" class="sw ${L.bgc==c?'on':''}" data-k="bgc" data-v="${c}" style="background:${c}"></button>`).join('')}<input type="color" class="colI" data-c="bgc" value="${L.bgc||'#1f1fff'}"></div>`+(L.bgc?sl('bp','상자 여백',0,1,.01,+L.bp||.25)+`<div class="ch" style="margin-top:6px">${chip('bbd',L.bbd?'':'#ffffff',L.bbd?'✓ 상자 테두리':'상자 테두리',!!L.bbd)}${chip('bsh',L.bsh?0:1,L.bsh?'✓ 그림자':'그림자',L.bsh)}</div>`:'')+fxUI(L);}
+  +`<div class="gh">배경 상자 <small>OH WOW · !!! 같은 라벨</small></div><div class="ch" style="align-items:center">${chip('bgc','','없음',!L.bgc)}${['#1f1fff','#111111','#ffffff','#d0021b','#ffe600'].map(c=>`<button type="button" class="sw ${L.bgc==c?'on':''}" data-k="bgc" data-v="${c}" style="background:${c}"></button>`).join('')}<input type="color" class="colI" data-c="bgc" value="${L.bgc||'#1f1fff'}"></div>`+(L.bgc?sl('bp','상자 여백',0,1,.01,+L.bp||.25)+`<div class="ch" style="margin-top:6px">${chip('bbd',L.bbd?'':'#ffffff',L.bbd?'✓ 상자 테두리':'상자 테두리',!!L.bbd)}${chip('bsh',L.bsh?0:1,L.bsh?'✓ 그림자':'그림자',L.bsh)}</div>`:'')+tanUI(L)+fxUI(L);}
  else if(L.t=='shape'&&L.k=='music'){h+=`<div class="gh">모양</div><div class="ch">${MUS.map(m=>chip('mv',m[0],m[1],(L.mv||'wave')==m[0])).join('')}</div><div class="gh">색</div>`+inks('col',L.col||'#3a3a3a')+sl('mn','음표 개수',0,40,1,+L.mn||18)+sl('msp','오선 간격',5,30,1,+L.msp||14)+sl('mlw','선 굵기',.5,4,.1,+L.mlw||1)+`<div class="ch" style="margin-top:6px">${chip('clef',L.clef===0?1:0,L.clef===0?'높은음자리표 넣기':'✓ 높은음자리표',L.clef!==0)}${chip('act','seed','🎲 음표 다시 섞기')}</div>`+fxUI(L);}
  else if(L.t=='shape'&&L.k=='dlg'){h+=`<div class="gh">대화창 모양</div><div class="ch">${DLG.map(d=>chip('ds',d[0],d[1],(L.ds||'rpg')==d[0])).join('')}</div><div class="gh">이름</div><input data-f="dname" value="${String(L.dname??'').replace(/"/g,'&quot;')}" placeholder="말하는 사람 (비우면 없음)" style="width:100%;height:40px;background:#161616;color:#fff;border:1px solid #444;border-radius:8px;padding:0 10px;font-size:16px"><div class="gh">대사</div><textarea id="txt" rows="3" style="width:100%">${String(L.txt??'').replace(/</g,'&lt;')}</textarea><p class="note">움짤로 저장할 때 '⌨ 대화 글자 타이핑'을 켜면 한 글자씩 나와요.</p>`+fxUI(L);}
  else if(L.t=='shape'&&L.k=='frm'){const d=FRM.find(f=>f[0]==L.fv)||FRM[0];h+=`<div class="gh">🔳 틀 안에 아래 사진 보이기 <small>틀을 사진 위에 놓으면 그 자리만 원본(또는 필터)으로 보여요</small></div><div class="ch">${[['','끔'],['orig','원본 (색 그대로)'],['gray','흑백'],['duo','두 색'],['dots','망점'],['inv','반전']].map(a=>chip('rv',a[0],a[1],(L.rv||'')==a[0])).join('')}</div>`+(L.rv=='duo'?`<div class="ch">${[['#1d2d8a','#f5c400','파랑 · 노랑'],['#1d2d4f','#f3c6d9','남색 · 분홍'],['#c2185b','#ffe3ee','진분홍 · 연분홍'],['#111111','#f2f2f2','검정 · 흰']].map(a=>`<button type="button" data-k="rvd" data-v="${a[0]}" data-v2="${a[1]}" class="${(L.rd1||'#1d2d8a')==a[0]?'on':''}">${a[2]}</button>`).join('')}</div>`:'')
