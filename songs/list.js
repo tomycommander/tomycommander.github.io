@@ -27,11 +27,14 @@ window.MP_XMAS = [
 (function () {
   var k = new Date(Date.now() + 324e5), on = window.MP_XMAS.length && k.getUTCMonth() === 11 && k.getUTCDate() >= 20;
   if (on) window.MP_SONGS = window.MP_XMAS.concat(window.MP_SONGS);
-  if (on && /(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) { var s = document.createElement('script'); s.src = 'https://tomycommander.github.io/songs/xmas-rx.js?v=2'; document.head.appendChild(s); }   /* 초록 처방전 */
+  if (on && /(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) { var s = document.createElement('script'); s.src = 'https://tomycommander.github.io/songs/xmas-rx.js?v=3'; document.head.appendChild(s); }   /* 초록 처방전 */
   /* 듣던 곡 번호가 밀리지 않게: 크리스마스 플리가 켜지거나 꺼질 때 한 번만 첫 곡부터 */
   try {
     var key = on ? window.MP_XMAS.map(function (x) { return x.file; }).join() : '', old = localStorage.getItem('mpXmas') || '';
     if (key !== old) { localStorage.setItem('mpXmas', key); localStorage.setItem('mpSaved', JSON.stringify({ i: 0, t: 0, r: 'all', s: false })); localStorage.removeItem('mpMode'); }
+    /* 크리스마스 기간엔 새로 들어올 때마다 성탄 플리부터 (평소 노래는 직접 눌렀을 때만) */
+    var sv = JSON.parse(localStorage.getItem('mpSaved') || 'null');
+    if (on && sv && sv.i >= window.MP_XMAS.length && sessionStorage.getItem('mpXg') !== 'o') { sv.i = 0; sv.t = 0; localStorage.setItem('mpSaved', JSON.stringify(sv)); }
   } catch (e) {}
 })();
 

@@ -22,4 +22,22 @@ function dress(p){if(p.xm)return;p.xm=1;var h=p.querySelector('h3');h.dataset.o=
  title();rows(p);new MutationObserver(function(){rows(p)}).observe(p.querySelector('#rxRows'),{childList:true});}
 function go(){new MutationObserver(function(){var p=document.querySelector('.rx-dim .rx-paper');if(p)dress(p)}).observe(document.body,{childList:true})}
 if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
+/* 성탄 플리만 돌기: 다음 곡·이전 곡·셔플이 평소 노래로 넘어가면 성탄 노래로 되돌림.
+   평소 노래를 직접 누르면 그때부터는 평소 노래끼리 돌고, 다시 성탄 노래를 누르면 돌아옴 */
+var S=window.MP_SONGS||[],L=S.length,want=null,last=-1,fix=false;
+function at(){var f=window.mpNow&&window.mpNow.file;for(var i=0;i<L;i++)if(S[i].file===f)return i;return -1}
+function G(){try{return sessionStorage.getItem('mpXg')==='o'?'o':'x'}catch(e){return 'x'}}
+function setG(g){try{sessionStorage.setItem('mpXg',g)}catch(e){}}
+['click','dblclick'].forEach(function(ev){document.addEventListener(ev,function(e){
+ if(!e.isTrusted||!e.target.closest)return;var r=e.target.closest('#rxRows tr[data-i]'),l=r?null:e.target.closest('#mpList li');
+ var i=r?+r.getAttribute('data-i'):l?[].indexOf.call(l.parentNode.children,l):-1;if(i>=0)want={i:i,t:Date.now()};},true)});
+document.addEventListener('mp:track',function(){
+ if(fix)return;var j=at();if(j<0||(j===last&&!want))return;var g=j<N?'x':'o';
+ if(want&&want.i===j&&Date.now()-want.t<900){want=null;setG(g);last=j;return}
+ var w=G(),a=w==='x'?0:N,b=w==='x'?N-1:L-1;if(g===w||L===N){last=j;return}
+ var sh=false;try{sh=!!(JSON.parse(localStorage.getItem('mpMode')||'null')||{}).s}catch(e){}
+ var n;if(!sh&&last===b)n=a;else if(!sh&&last===a)n=b;else{do{n=a+Math.floor(Math.random()*(b-a+1))}while(n===last&&b>a)}
+ var li=document.querySelectorAll('#mpList li')[n];if(!li)return;last=n;fix=true;try{li.dispatchEvent(new MouseEvent('dblclick',{bubbles:false}))}finally{fix=false}
+});
+last=at();if(last>=0)setG(last<N?'x':'o'); /* 지금 나오는 노래 쪽에 맞춰 시작 */
 })();

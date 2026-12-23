@@ -187,9 +187,14 @@
         .then(function (rs) { var n = rs.filter(function (p) { return p && p.is_notice; }).sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); })[0]; return n ? n.id : null; });
     }).then(function (id) { try { if (id) localStorage.setItem(NID_KEY, String(id)); else localStorage.removeItem(NID_KEY); } catch (e) {} return id; });
   }
+  /* 노래가 나오는 중이면 새로 불러오지 않고 안쪽 창으로 열기 (노래 안 끊기게) */
+  function move(u) { u = new URL(u, location.href).href; if (window.__rqGo) window.__rqGo(u); else location.href = u; }
+  /* 공지 칸은 처음엔 전부 닫아 두기 */
+  function shutNotice(root) { $$('.nb-fd[open]', root).forEach(function (x) { x.removeAttribute('open'); }); }
+  if ($('main.main')) shutNotice($('main.main'));
   function goNotice(replace) {
     var cached = null; try { cached = localStorage.getItem(NID_KEY); } catch (e) {}
-    var done = false, go = function (id) { if (done) return; done = true; if (!id) { if (!replace) location.href = '/notice?lh=1'; return; } var u = noteLink(id); if (replace) location.replace(u); else location.href = u; };
+    var done = false, go = function (id) { if (done) return; done = true; if (!id) { if (!replace) move('/notice?lh=1'); return; } var u = noteLink(id); if (replace) location.replace(u); else move(u); };
     if (cached) { go(cached); findNotice(); return; }
     findNotice().then(go, function () { go(null); });
     setTimeout(function () { go(null); }, 4000);
@@ -291,7 +296,7 @@
     if (p.category) cd.innerHTML = '<a href="' + catLink(p.category) + '">' + esc(p.category.split('/').pop()) + '</a>';
     else { cd.style.display = 'none'; $('.lh-cat-dt', art).style.display = 'none'; }
     var bd = $('.lh-body', art); bd.className = 'article-content lh-body' + (p.is_notice ? ' notice-content' : ''); delete bd.dataset.th; /* 빈 칸일 때 붙은 글 스킨 떼기 */
-    bd.innerHTML = body || ''; if (!p.is_notice && !/prompt|프롬프트/i.test(p.category || '')) toLines(bd); fonts(bd); noEmojiCross(bd);
+    bd.innerHTML = body || ''; if (!p.is_notice && !/prompt|프롬프트/i.test(p.category || '')) toLines(bd); shutNotice(bd); fonts(bd); noEmojiCross(bd);
     var tg = String(p.tags || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean), tw = $('.lh-tags', art);
     if (tg.length) { tw.innerHTML = tg.map(function (t) { return '<a href="/tag/' + encodeURIComponent(t) + '" rel="tag">' + esc(t) + '</a>'; }).join(', '); tw.style.display = ''; }
     /* 공지·프롬프트는 티스토리처럼 (댓글 없이) */
