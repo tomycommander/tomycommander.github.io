@@ -1853,7 +1853,7 @@ const isBlank=b=>!b.classList.contains('pic')&&!b.textContent.trim();
 let FLW=0,FLOWP=null,FLOWC=null;
 const isNt=c=>/[\p{L}\p{N}]/u.test(c),flN=()=>Math.max(2,Math.min(12,+S['pk'+S.e]||2));
 const flOK=()=>{const m=window.__bsM?window.__bsM():'';return !!RATS[S.rat][1]&&(m?!window.__bsSp():S.e==0&&!S.chat0)&&!(!m&&(PAPERS[S.p]||[])[1]=='html');};
-function flKey(bl){const o={};for(const k in S)if(!/^pg\d|^stk|^fl_/.test(k))o[k]=S[k];return [bl.map(b=>b.classList.contains('pic')?'pic'+JSON.stringify(b.dataset):b.childElementCount?b.innerHTML:b.textContent).join('\n'),ttl.textContent,JSON.stringify(o,(k,v)=>typeof v=='string'&&v.length>2000?v.length:v),window.__bsKey?window.__bsKey():'',FLV].join('\u0001');}
+function flKey(bl){const o={};for(const k in S)if(!/^pg\d|^stk|^fl_/.test(k))o[k]=S[k];return [bl.map(b=>b.classList.contains('pic')?'pic'+JSON.stringify(b.dataset):b.childElementCount?b.innerHTML:b.textContent).join('\n'),ttl.textContent,JSON.stringify(o,(k,v)=>typeof v=='string'&&v.length>2000?v.length:v),window.__bsKey?window.__bsKey():'',window.__dlgKey?window.__dlgKey():'',FLV].join('\u0001');}
 /* 지금 그려진 장에서 넘친 자리 찾기 */
 function flCut(rest){const b=card.querySelector('[data-colh]');if(!b)return null;const R=b.getBoundingClientRect(),lim=R.right-2,out=r=>r.left>lim;
  const sup=n=>n.parentElement&&n.parentElement.closest('sup.bp-n');
@@ -2298,7 +2298,7 @@ function render(){const e=EDS[S.e][1];if(!FLOWP)drawBar();card.style.width=cardW
   const o=card.firstChild;if(o&&N>1&&PGK().no){
    if(e=='bible'){const m=o.querySelector('.bp-main')||o.querySelector('.bible')||o;m.appendChild(pgMark('b-'+((PAPERS[S.p]||[])[1]||'cream'),PGI+1,N));}
    else{const ac=o.querySelector('.article-content')||o;ac.appendChild(pgMark('l-'+((LPAPERS[S.lp]||[])[1]||0),PGI+1,N));}}}
- whoFix();if(window.VXH)VXH.pre(card.firstChild); if(!(window.__bsM&&window.__bsM()))fitShape();/* 화이트 같은 스킨은 바로 뒤에 다시 그리니 두 번 맞추지 않기 */if(!FLOWP&&card.firstChild)stkLayer(card.firstChild);if(window.VXH)VXH.post(card.firstChild);if(FLOWP)return;fitCard();
+ if(window.__dlgRun)window.__dlgRun();/* 대사·지문을 먼저 바꿔야 장·단 길이가 맞아요 */whoFix();if(window.VXH)VXH.pre(card.firstChild); if(!(window.__bsM&&window.__bsM()))fitShape();/* 화이트 같은 스킨은 바로 뒤에 다시 그리니 두 번 맞추지 않기 */if(!FLOWP&&card.firstChild)stkLayer(card.firstChild);if(window.VXH)VXH.post(card.firstChild);if(FLOWP)return;fitCard();
  $('rollB').style.display=e=='bible'&&!S.chat0&&/^(구절|시)/m.test(ed.innerText)?'':'none';
  $('tipB').style.display=e=='bible'?'':'none';$('tipL').style.display=e=='love'?'':'none';
  const t=ed.innerText.replace(/\n+$/,'');$('cnt').textContent=`${t.length}자 · 자동 저장`;}
@@ -3007,11 +3007,11 @@ ed.addEventListener('click',e=>{const c=e.target.closest('.pgcut');if(!c)return;
 function freezeCols(node){const b=node.querySelector('[data-colh]')||colBody(node);if(!b)return()=>{};const bk=b.cloneNode(true);
  try{const cs=getComputedStyle(b),n=+cs.columnCount||1,R=b.getBoundingClientRect(),k=R.width/b.offsetWidth||1,pl=parseFloat(cs.paddingLeft)*k,gp=(parseFloat(cs.columnGap)||0)*k,step=(R.width-pl-parseFloat(cs.paddingRight)*k+gp)/n,col=r=>Math.max(0,Math.floor((r.left-R.left-pl+2)/step)),H=b.offsetHeight;
   /* 1) 먼저 다 재기 */
-  const jobs=[];let pc=0;for(const el of[...b.children]){const r0=el.getClientRects()[0];if(!r0)continue;const J={el,c0:0,top:0,br:[],plain:el.matches('p,blockquote')};
+  const jobs=[];let pc=0;for(const el of[...b.children]){const r0=el.getClientRects()[0];if(!r0)continue;const J={el,c0:0,top:0,br:[],plain:el.matches('p,blockquote')||(!!b.classList.contains('bdl')&&(el.matches('.lg-n')&&!document.documentElement.dataset.nar||el.matches('.lg-d')&&!document.documentElement.dataset.dlg))};
    if(J.plain){const st=getComputedStyle(el);J.st=st;J.ws=st.whiteSpace;J.just=st.textAlign=='justify';J.be=(getComputedStyle(el,'::before').content||'none')!='none'||/grid|flex/.test(st.display);J.last=st.textAlign;
     const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t,pv=null;const rg=document.createRange();while(t=w.nextNode()){if(t.parentElement.closest('svg'))continue;const s=t.data;for(let i=0;i<s.length;i++){if(/\s/.test(s[i])||(s.charCodeAt(i)>>10)==55)continue;rg.setStart(t,i);rg.setEnd(t,i+1);const q=rg.getClientRects(),r=q[q.length-1];if(!r||!r.width)continue;const y=(r.top+r.bottom)/2,c=col(r);
       if(!pv){J.c0=c;J.y0=y;}else if(c!=pv.c||(r.left<pv.x&&Math.abs(y-pv.y)>4*k))J.br.push([t,i,c!=pv.c]);pv={x:r.left,y,c};}}
-    if(!pv)J.c0=col(r0);J.c1=pv?pv.c:J.c0;}else{J.c0=J.c1=col(r0);}
+    if(!pv)J.c0=col(r0);J.c1=pv?pv.c:J.c0;}else{J.c0=J.c1=col(r0);const q=document.createRange();q.selectNodeContents(el);for(const x of q.getClientRects())if(x.width)J.c1=Math.max(J.c1,Math.min(n-1,col(x)));}
    J.nc=J.c0>pc;pc=J.c1;jobs.push(J);}
   /* 2) 굳히기 */
   const imp=(e,p,v)=>e.style.setProperty(p,v,'important'),brk=e=>{imp(e,'break-before','column');imp(e,'-webkit-column-break-before','always');imp(e,'margin-top','0');};
@@ -3618,13 +3618,14 @@ function bibleDlg(root){const body=root.querySelector('.bp-body');if(!body||body
  const one=p=>{const t=p.textContent.replace(/^\d+/,'').trim();if(/^\*.*\*$/.test(t))return{k:'n',t:t.replace(/^\*|\*$/g,'')};const m=t.match(/^([^:：*\n]{1,12})\s*[:：]\s*([\s\S]+)$/);return m?{k:'d',n:m[1].trim(),t:m[2]}:null;};
  const L=ps.map(one);hit=L.filter(Boolean).length;if(hit<2)return;body.classList.add('lg','bdl');
  ps.forEach((p,i)=>{const x=L[i];if(!x)return;const d=document.createElement('div');const esc=s=>s.replace(/[<&]/g,c=>c=='<'?'&lt;':'&amp;').replace(/\*([^*]+)\*/g,'<em class="lg-act">$1</em>');
-  if(x.k=='n'){d.className='lg-n';d.innerHTML='<span>'+esc(x.t)+'</span>';}else{let j=order.indexOf(x.n);if(j<0){order.push(x.n);j=order.length-1;}d.className='lg-d lg-'+(j%2?'r':'l')+' lg-c'+(j%4);d.innerHTML='<div class="lg-b"><b class="lg-nm">'+esc(x.n)+'</b><div class="lg-tx">'+esc(x.t)+'</div></div>';}
+  if(x.k=='n'){d.className='lg-n';d.innerHTML='<span>'+esc(x.t)+'</span>';}else{let j=order.indexOf(x.n);if(j<0){order.push(x.n);j=order.length-1;}d.className='lg-d lg-'+(j%2?'r':'l')+' lg-c'+(j%4);d.dataset.who=x.n.toLowerCase();d.innerHTML='<div class="lg-b"><b class="lg-nm">'+esc(x.n)+'</b><div class="lg-tx">'+esc(x.t)+'</div></div>';}
   p.replaceWith(d);});}
 function run(){const root=card.firstElementChild;if(!root||root.dataset.dlgDone)return;root.dataset.dlgDone=1;if(C.b&&S_().e==0)bibleDlg(root);
  let sec=7,mn=41;const ts=()=>{sec+=4+(sec*7%5);if(sec>=60){sec-=60;mn++;}return '22:'+String(mn).padStart(2,'0')+':'+String(sec).padStart(2,'0');};
  root.querySelectorAll('.lg:not(.chat) .lg-nm').forEach(n=>{n.dataset.ini=(n.textContent||'').trim().charAt(0);});
  if(C.d=='log')root.querySelectorAll('.lg:not(.chat) .lg-d .lg-b').forEach(b=>{if(b.querySelector('.ts'))return;const i=document.createElement('i');i.className='ts';i.textContent=ts();b.prepend(i);});
  if(C.n=='nurse'){let m=40;root.querySelectorAll('.lg .lg-n').forEach(n=>{if(n.querySelector('.ts'))return;const i=document.createElement('i');i.className='ts';i.textContent='22:'+String(m++).padStart(2,'0')+' ※ 관찰';n.prepend(i);});}}
+window.__dlgRun=run;window.__dlgKey=()=>JSON.stringify(C);
 new MutationObserver(()=>setTimeout(run,0)).observe(card,{childList:true});})();
 
 
