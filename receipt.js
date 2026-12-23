@@ -47,7 +47,7 @@
     + '.lhr-tb .bn td{padding:6px 0 12px;border-bottom:1.5px solid #111}'
     + '.lhr-tb .bn img{display:block;width:100%;height:auto}'
     + '.lhr-tb .bn a{display:block;-webkit-tap-highlight-color:transparent}'
-    + '.lhr-acts{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:10px}.lhr-acts .ad{font:900 14px "Noto Sans KR",sans-serif;color:#111}'
+    + '.lhr-acts{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:10px}'
     + '.lhr-acts button{font:900 12px "Noto Sans KR",sans-serif;border:2px solid #111;border-radius:99px;padding:7px 14px;background:#fff;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent}'
     + '.lhr-acts button.r{background:' + R + ';border-color:' + R + ';color:#fff}'
     + '.lhr-acts button.ok{background:#111;border-color:#111;color:#fff}'
@@ -99,7 +99,7 @@
       DB = { my: [], friend: [] }; (v || []).forEach(function (b) { if (DB[b.kind]) DB[b.kind].push(b); });
     }), new Promise(function (ok) { setTimeout(ok, 5000); })]).catch(function () {});
   }
-  function addBtn(kind) { return admin() ? '<button type="button" class="lhr-add" data-add="' + kind + '">＋ ' + (kind === 'my' ? '내' : '친구') + ' 배너 추가</button>' : ''; }
+  function addBtn(kind) { return admin() ? '<button type="button" class="lhr-add" data-add="' + kind + '">＋ ' + (kind === 'my' ? '내 배너' : '협진 병원') + ' 추가</button>' : ''; }
   function delBtn(b) { return admin() && b.id ? '<button type="button" class="lhr-del" data-del="' + b.id + '">지우기</button>' : ''; }
   function openForm(btn, redo) {
     var kind = btn.getAttribute('data-add'), fr = kind === 'friend', f = document.createElement('div'), file = null, size = null, busy = false;
@@ -160,12 +160,12 @@
     my.forEach(function (b, i) {
       var src = abs(b.img), wh = (b.w && b.h) ? b.w + '×' + b.h : '';
       h += '<tr><td class="tn">#' + (i ? 48 - i + 1 : 38) + '</td><td><b>' + esc(b.name) + '</b>' + (i ? '' : ' · 사랑니') + '</td><td class="rt">' + wh + '</td></tr>'
-        + '<tr class="bn"><td colspan="3"><img src="' + esc(src) + '" alt="">' + delBtn(b) + '<div class="lhr-acts"><span class="ad">viper.kr</span><button type="button" class="r" data-cp="src">주소 복사</button></div></td></tr>';
+        + '<tr class="bn"><td colspan="3"><img src="' + esc(src) + '" alt="">' + delBtn(b) + '<div class="lhr-acts"><button type="button" class="r" data-cp="src">주소 복사</button></div></td></tr>';
     });
     h += '</table>' + addBtn('my');
 
-    h += '<div class="lhr-cap">♡ 친구 배너 <span>정기 검진</span></div><table class="lhr-tb">';
-    if (!fr.length) h += '<tr class="lhr-empty"><td colspan="3">— 아직 접수된 배너가 없어요 —</td></tr>';
+    h += '<div class="lhr-cap">♡ 협진 병원 <span>진료 의뢰서</span></div><table class="lhr-tb">';
+    if (!fr.length) h += '<tr class="lhr-empty"><td colspan="3">— 아직 협진 병원이 없어요 —</td></tr>';
     fr.forEach(function (b, i) {
       var lk = esc(b.link);
       h += '<tr class="bn"><td colspan="3"><a href="' + lk + '" target="_blank" rel="noopener"><img src="' + esc(abs(b.img)) + '" alt=""></a><div class="lhr-pt"><span>' + esc(b.name) + '<em>님</em></span>' + delBtn(b) + '</div></td></tr>';
