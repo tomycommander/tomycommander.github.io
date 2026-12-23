@@ -48,7 +48,7 @@
     + '.lhr-tb .bn td{padding:6px 0 12px;border-bottom:1.5px solid #111}'
     + '.lhr-tb .bn img{display:block;width:100%;height:auto}'
     + '.lhr-tb .bn a{display:block;-webkit-tap-highlight-color:transparent}'
-    + '.lhr-acts{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}'
+    + '.lhr-acts{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:10px}.lhr-acts .ad{font:900 14px "Noto Sans KR",sans-serif;color:#111}'
     + '.lhr-acts button{font:900 12px "Noto Sans KR",sans-serif;border:2px solid #111;border-radius:99px;padding:7px 14px;background:#fff;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent}'
     + '.lhr-acts button.r{background:' + R + ';border-color:' + R + ';color:#fff}'
     + '.lhr-acts button.ok{background:#111;border-color:#111;color:#fff}'
@@ -110,7 +110,7 @@
     my.forEach(function (b, i) {
       var src = abs(b.img), wh = (b.w && b.h) ? b.w + '×' + b.h : '';
       h += '<tr><td class="tn">#' + (i ? 48 - i + 1 : 38) + '</td><td><b>' + esc(b.name) + '</b>' + (i ? '' : ' · 사랑니') + '</td><td class="rt">' + wh + '</td></tr>'
-        + '<tr class="bn"><td colspan="3"><img src="' + esc(src) + '" alt=""><div class="lhr-acts"><button type="button" data-cp="src" data-i="' + i + '">주소 복사</button><button type="button" class="r" data-cp="code" data-i="' + i + '">코드 복사</button></div></td></tr>';
+        + '<tr class="bn"><td colspan="3"><img src="' + esc(src) + '" alt=""><div class="lhr-acts"><span class="ad">viper.kr</span><button type="button" class="r" data-cp="src">주소 복사</button></div></td></tr>';
     });
     h += '</table>';
 
@@ -147,14 +147,9 @@
     loadList().then(function () {
       if (dim !== d0) return;
       var rc = d0.querySelector('.lhr-rc'); rc.innerHTML = build();
-      var my = window.MY_BANNERS || [];
       rc.querySelectorAll('[data-cp]').forEach(function (b) {
         b.addEventListener('click', function () {
-          var it = my[+b.getAttribute('data-i')]; if (!it) return;
-          var src = abs(it.img);
-          if (b.getAttribute('data-cp') === 'src') return copy(src, b, '주소 복사');
-          var code = '<a href="' + it.link + '" target="_blank"><img src="' + src + '"' + (it.w ? ' width="' + it.w + '" height="' + it.h + '"' : '') + ' alt="' + esc(it.name) + '"></a>';
-          copy(code, b, '코드 복사');
+          copy('https://viper.kr', b, '주소 복사');
         });
       });
       requestAnimationFrame(function () { requestAnimationFrame(function () { d0.classList.add('on'); }); });
