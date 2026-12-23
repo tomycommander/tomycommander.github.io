@@ -644,11 +644,11 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1223-5</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1223-6</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
-        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'imp') importNotice(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
+        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'imp') importNotice(); else if (k === 'meta') cleanAll(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
     };
   }
   function categories() {
@@ -776,6 +776,54 @@
     });
   }
 
+  /* JPEG: 화질 그대로 두고 정보 칸만 떼어 내기. 뗄 게 없으면 null, 돌려 찍은 사진·이상한 파일이면 'redo' */
+  function stripJpeg(a) {
+    if (a[0] !== 0xff || a[1] !== 0xd8) return 'redo';
+    var v = new DataView(a.buffer, a.byteOffset, a.length), out = [a.subarray(0, 2)], i = 2, cut = false, m, L, st;
+    while (i < a.length) {
+      if (a[i] !== 0xff) return 'redo'; while (a[i + 1] === 0xff) i++; m = a[i + 1];
+      if (m === 0xd9) { out.push(a.subarray(i, i + 2)); if (i + 2 < a.length) cut = true; return cut ? new Blob(out, { type: 'image/jpeg' }) : null; }
+      if (i + 4 > a.length) return 'redo'; L = v.getUint16(i + 2); st = i; i += 2 + L; if (i > a.length) return 'redo';
+      if (m === 0xda) { while (i < a.length - 1 && !(a[i] === 0xff && a[i + 1] !== 0 && a[i + 1] !== 0xff && !(a[i + 1] >= 0xd0 && a[i + 1] <= 0xd7))) i++; if (i >= a.length - 1) return 'redo'; out.push(a.subarray(st, i)); continue; }
+      if (m === 0xfe || (m >= 0xe1 && m <= 0xef && m !== 0xe2 && m !== 0xee) || (m === 0xe2 && String.fromCharCode.apply(null, a.subarray(st + 4, st + 15)) !== 'ICC_PROFILE')) {
+        if (m === 0xe1 && a[st + 4] === 0x45 && a[st + 5] === 0x78) { /* 회전 정보가 있으면 다시 그려야 안 눕는다 */
+          try { var t = st + 10, le = a[t] === 0x49, o = t + v.getUint32(t + 4, le), n = v.getUint16(o, le), j; for (j = 0; j < n; j++) if (v.getUint16(o + 2 + j * 12, le) === 0x112 && v.getUint16(o + 10 + j * 12, le) > 1) return 'redo'; } catch (e) { return 'redo'; }
+        }
+        cut = true; continue;
+      }
+      out.push(a.subarray(st, i));
+    }
+    return 'redo';
+  }
+  /* 이미 올린 사진 전부 (images 보관함): 주소는 그대로, 내용만 정보 없는 그림으로 바꿔 넣기 */
+  function cleanAll() {
+    var d = modal('<div class="lh-bh"><b>올린 사진 메타데이터 지우기</b><button class="x" type="button">✕</button></div><div class="lh-bb"><p class="mc" style="margin:0">사진을 찾는 중이에요…</p></div><div class="lh-bf"><button class="lh-btn r x" type="button">닫기</button></div>', 'sm'), out = $('.mc', d);
+    var files = [], did = 0, ok0 = 0, gif = 0, bad = 0;
+    function list(pre, off) {
+      return call('/storage/v1/object/list/images', { method: 'POST', body: { prefix: pre, limit: 500, offset: off || 0, sortBy: { column: 'name', order: 'asc' } } }).then(function (v) {
+        v = v || []; var dirs = [];
+        v.forEach(function (x) { var nm = pre + x.name; if (!x.id) dirs.push(nm + '/'); else if (/^image\//.test((x.metadata || {}).mimetype || '') && !/svg/.test(x.metadata.mimetype)) files.push(nm); });
+        return dirs.reduce(function (p, k) { return p.then(function () { return list(k); }); }, Promise.resolve()).then(function () { if (v.length === 500) return list(pre, (off || 0) + 500); });
+      });
+    }
+    function one(path) {
+      return fetch(SB + '/storage/v1/object/public/images/' + path + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('get'); return r.blob(); }).then(function (b) {
+        return b.arrayBuffer().then(function (ab) {
+          var a = new Uint8Array(ab), h = String.fromCharCode.apply(null, a.subarray(0, 64));
+          if (/^GIF8/.test(h) || (/^RIFF/.test(h) && /ANIM/.test(h))) { gif++; return null; }
+          var s = stripJpeg(a); return s === 'redo' ? clean(new File([b], 'a', { type: b.type || 'image/png' }), 8000) : s;
+        });
+      }).then(function (nb) {
+        if (!nb) { ok0++; return; }
+        return token().then(function (t) { if (!t) throw new Error('login'); return fetch(SB + '/storage/v1/object/images/' + path, { method: 'PUT', headers: { apikey: KEY, Authorization: 'Bearer ' + t, 'Content-Type': nb.type, 'x-upsert': 'true' }, body: nb }); }).then(function (r) { if (!r.ok) throw new Error('put'); did++; });
+      }).catch(function () { bad++; });
+    }
+    list('').then(function () {
+      return files.reduce(function (p, f, i) { return p.then(function () { out.textContent = '지우는 중… ' + (i + 1) + ' / ' + files.length; return one(f); }); }, Promise.resolve());
+    }).then(function () {
+      out.innerHTML = !files.length ? '올린 사진이 없어요.' : '다 했어요! 사진 ' + files.length + '장을 확인했어요.<br>지운 사진 <b>' + did + '장</b> · 원래 깨끗한 사진 ' + (ok0 - gif) + '장' + (gif ? '<br>움직이는 그림 ' + gif + '장은 그대로 뒀어요.' : '') + (bad ? '<br><b style="color:#e2364a">' + bad + '장은 못 지웠어요. 한 번 더 눌러 주세요.</b>' : '');
+    }).catch(function () { out.textContent = isAdmin() ? '사진 목록을 못 불러왔어요. 잠시 후 다시 해 주세요.' : '로그인이 풀렸어요. 다시 로그인하고 눌러 주세요.'; });
+  }
   function upload(file, max, done) { /* done: 이미 지운 그림 */
     return (done ? shrink(file, max) : clean(file, max)).then(function (b) {
       var ext = b.type === 'image/jpeg' ? 'jpg' : (file.name.split('.').pop() || 'png').toLowerCase();
