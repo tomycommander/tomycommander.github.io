@@ -1160,10 +1160,10 @@ function animStop(){ANIM=0;ALV++;nzStop();clearInterval(ATM);$('anim').style.dis
 /* ---------- 📺 치지직 소리 ----------
    소리 파일 없이 폰에서 바로 만들어요. 노래가 있으면 밑에 깔리고, 없으면 잡음만 나와요 */
 const NZS=[['','🔇 없음'],['tv','📺 치지직'],['tape','📼 비디오테이프'],['radio','📻 라디오 잡음'],['lp','💿 LP 지직']],NZW=new Map();let NZC=null,NZN=null;
-const nzG=()=>Math.pow((+D.nzv||5)/10,1.2)*1.25;
+const nzG=()=>Math.pow((+D.nzv||5)/10,2)*.5;
 function nzWave(k,sr){const id=k+sr;if(NZW.has(id))return NZW.get(id);const X=Math.round(sr*.25),N=sr*8,M=N+X,a=new Float32Array(M),R=rng(k.length*977+k.charCodeAt(0)),TA=6.283185307;
  const lp=f=>{const c=1-Math.exp(-TA*f/sr);let y=0;return x=>y+=c*(x-y);},hp=f=>{const l=lp(f);return x=>x-l(x);};
- if(k=='tv'){const h=hp(500),l=lp(7000),h2=hp(1500);let amp=.1,to=.1,left=0,cr=0;for(let i=0;i<M;i++){if(left--<=0){if(R()<.52){to=.45+R()*.55;left=sr*(.03+R()*.3);}else{to=.05+R()*.12;left=sr*(.08+R()*.55);}}amp+=(to-amp)*.004;const w=R()*2-1;if(R()<26/sr)cr=(R()*2-1)*1.1;a[i]=l(h(w))*amp+h2(cr)*.6;cr*=.93;}}
+ if(k=='tv'){const h=hp(400),l=lp(4200),h2=hp(1200);const l2=lp(5000);let amp=.2,to=.2,left=0,cr=0;for(let i=0;i<M;i++){if(left--<=0){if(R()<.52){to=.28+R()*.2;left=sr*(.05+R()*.35);}else{to=.14+R()*.08;left=sr*(.08+R()*.55);}}amp+=(to-amp)*.0009;const w=R()*2-1;if(R()<12/sr)cr=(R()*2-1)*.5;a[i]=l(h(w))*amp+l2(h2(cr))*.5;cr*=.93;}}
  else if(k=='tape'){const l=lp(5200),h=hp(900),b=lp(2600);let dr=1,dt=1,left=sr;for(let i=0;i<M;i++){const t=i/sr;if(left--<=0){if(dt==1){dt=.2+R()*.3;left=sr*(.05+R()*.18);}else{dt=1;left=sr*(.7+R()*2);}}dr+=(dt-dr)*.003;const w=R()*2-1,hs=(t*30)%1<.045?b(w)*1.6:b(0);a[i]=(l(h(w))*.34+hs*.5+Math.sin(TA*60*t)*.1+Math.sin(TA*120*t)*.05)*dr+(1-dr)*l(w)*.75;}}
  else if(k=='radio'){const l=lp(2800),h=hp(350),l2=lp(3200);let ph=0,g=.4,to=.4,left=0;for(let i=0;i<M;i++){const t=i/sr;if(left--<=0){to=.25+R()*.6;left=sr*(.15+R()*.8);}g+=(to-g)*.0006;ph+=TA*(900+620*Math.sin(TA*t/4)+180*Math.sin(TA*t*.75))/sr;a[i]=l2(l(h(R()*2-1)))*g*1.5+Math.sin(ph)*.045*(1.1-g);}}
  else{const l=lp(4500);let p=0,s=1,d=.9;for(let i=0;i<M;i++){const t=i/sr;if(R()<13/sr){p=(.25+R()*R()*.9);s=R()<.5?-1:1;d=.8+R()*.17;}const th=(t%2)/.05;a[i]=l(R()*2-1)*.05+s*p*(.6+.4*(R()*2-1))+(th<1?Math.sin(th*3.1416)*Math.sin(TA*55*t)*.12:0);p*=d;}}
@@ -1171,7 +1171,7 @@ function nzWave(k,sr){const id=k+sr;if(NZW.has(id))return NZW.get(id);const X=Ma
  let e=0,m=0;for(let i=0;i<N;i++)e+=o[i]*o[i];const g=Math.min(4,.2/Math.sqrt(e/N));for(let i=0;i<N;i++){o[i]=Math.tanh(o[i]*g*1.1);m=Math.max(m,Math.abs(o[i]));}
  NZW.set(id,o);return o;}
 /* 노래에 섞기 (노래가 살짝 작아지고 밑에 깔려요) */
-function nzMix(buf,t0,end){if(!D.nz)return;const sr=buf.sampleRate,w=nzWave(D.nz,sr),g=nzG(),i0=Math.floor(t0*sr),i1=Math.min(buf.length,Math.ceil(end*sr));for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=i0;i<i1;i++){const x=d[i]*.88+w[(i-i0)%w.length]*g;d[i]=x>1?1:x<-1?-1:x;}}}
+function nzMix(buf,t0,end){if(!D.nz)return;const sr=buf.sampleRate,w=nzWave(D.nz,sr),g=nzG(),i0=Math.floor(t0*sr),i1=Math.min(buf.length,Math.ceil(end*sr));for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=i0;i<i1;i++){const x=d[i]*.97+w[(i-i0)%w.length]*g;d[i]=x>1?1:x<-1?-1:x;}}}
 function nzWav(sec){const sr=44100,w=nzWave(D.nz,sr),n=Math.round(sr*sec),g=nzG(),b=new ArrayBuffer(44+n*2),v=new DataView(b),st=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));st(0,'RIFF');v.setUint32(4,36+n*2,true);st(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);st(36,'data');v.setUint32(40,n*2,true);
  for(let i=0;i<n;i++){const f=Math.min(1,i/400,(n-i)/400);v.setInt16(44+i*2,Math.max(-1,Math.min(1,w[i%w.length]*g*f))*32767,true);}return new Blob([b],{type:'audio/wav'});}
 function nzCtx(){try{if(!NZC)NZC=new (window.AudioContext||window.webkitAudioContext)();if(NZC.state!='running')NZC.resume();}catch(e){}return NZC;}
