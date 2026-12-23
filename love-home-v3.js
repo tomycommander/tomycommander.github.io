@@ -1520,5 +1520,5 @@
   if (isAdmin()) setTimeout(function () {
     $$('script[src*="tomycommander.github.io/"]').forEach(function (x) { try { fetch(x.src, { mode: 'no-cors', cache: 'no-cache' }).catch(function () {}); } catch (e) {} });
   }, 2500);
-  window.LH = { openEditor: openEditor, openLogin: openLogin, accMerge: accMerge };
+  window.LH = { openEditor: openEditor, openLogin: openLogin, accMerge: accMerge, call: call, upload: upload, isAdmin: isAdmin };
 })();
