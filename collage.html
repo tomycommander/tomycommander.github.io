@@ -291,7 +291,7 @@ function tanUI(L){const T=L.ta||'';return `<div class="gh">🔤 움직이는 글
  +movBtns('▶ 움직임 보기'));}
 pn.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tan]');if(!b)return;e.stopPropagation();const L=L_();if(!L||L.t!='text')return;if(ANIM)animStop();L.ta=b.dataset.tan;L.tas=0;draw();commit();panel();if(L.ta)animPlay();},true);
 async function animMp4Fast(fr){if(!(window.VideoEncoder&&window.VideoFrame)||!fr||!fr.length)return false;try{
- const W=Math.round(fr[0].width/2)*2,H=Math.round(fr[0].height/2)*2,fps=FP(),nf0=Math.max(1,Math.round(fps*(ALEN||4))),nf=taOn()||snowOn()?Math.ceil(nf0/fr.length)*fr.length:nf0;let vc=null;
+ const W=Math.round(fr[0].width/2)*2,H=Math.round(fr[0].height/2)*2,fps=FP(),nf0=Math.max(1,Math.round(fps*(ALEN||4))),nf=taOn()||snowOn()||glPure()?Math.ceil(nf0/fr.length)*fr.length:nf0;let vc=null;
  for(const x of[{codec:'avc1.640028',width:W,height:H,bitrate:4000000,framerate:fps},{codec:'avc1.4d0028',width:W,height:H,bitrate:4000000,framerate:fps},{codec:'avc1.42001f',width:W,height:H,bitrate:3000000,framerate:fps}]){try{if((await VideoEncoder.isConfigSupported(x)).supported){vc=x;break;}}catch(e){}}if(!vc)return false;
  if(!MP4M)MP4M=import('https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm');const MM=await MP4M;const mux=new MM.Muxer({target:new MM.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H},fastStart:'in-memory',firstTimestampBehavior:'offset'});
  let err=null;const ve=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});ve.configure(vc);const c=mk(W,H),g=c.getContext('2d'),step=1e6/fps;
@@ -689,8 +689,8 @@ function glStar(g,x,y,r,col,b){g.save();g.globalAlpha=b;const gr=g.createRadialG
  const s=r*.42;g.globalAlpha=b*.8;g.beginPath();g.moveTo(x-s,y-s);g.lineTo(x,y-t*.6);g.lineTo(x+s,y-s);g.lineTo(x+t*.6,y);g.lineTo(x+s,y+s);g.lineTo(x,y+t*.6);g.lineTo(x-s,y+s);g.lineTo(x-t*.6,y);g.closePath();g.fill();
  g.globalAlpha=b;g.fillStyle='#fff';g.beginPath();g.arc(x,y,Math.max(.8,t*1.3),0,6.284);g.fill();g.restore();}
 function glFlake(g,x,y,r,b){g.save();g.globalAlpha=b;g.strokeStyle='#fff';g.lineWidth=Math.max(1,r*.16);g.lineCap='round';g.beginPath();for(let k=0;k<6;k++){const an=k*Math.PI/3,cx=Math.cos(an),cy=Math.sin(an);g.moveTo(x,y);g.lineTo(x+cx*r,y+cy*r);const bx=x+cx*r*.55,by=y+cy*r*.55;for(const s of[-1,1]){const a2=an+s*.7;g.moveTo(bx,by);g.lineTo(bx+Math.cos(a2)*r*.32,by+Math.sin(a2)*r*.32);}}g.stroke();g.restore();}
-function glitDraw(g,L,a){const M=glMask(L,a);const w=a.cv.width,h=a.cv.height;const o=glBuf(L.id,w,h),og=o.getContext('2d');og.setTransform(1,0,0,1,0,0);og.globalCompositeOperation='source-over';og.globalAlpha=1;og.clearRect(0,0,w,h);
- if(M){const T=(L.glt||'dust,star').split(','),cols=glCols(L),dn=(+L.gld||50)/50,sz=(+L.glz||5)/5,sp=Math.max(1,Math.round(+L.glv||1)),u=Math.max(w,h)/400,A=w*h/(u*u),R=rng((L.seed||7)*31+11);
+function glitDraw(g,L,a,k0){const M=glMask(L,a);const gq=GLCAP&&k0?Math.min(1,a.w*L.s*Math.max(L.kx,L.ky)*k0*1.05/a.cv.width):1,w=Math.max(8,Math.round(a.cv.width*gq)),h=Math.max(8,Math.round(a.cv.height*gq));const o=glBuf(L.id,w,h),og=o.getContext('2d');og.setTransform(1,0,0,1,0,0);og.globalCompositeOperation='source-over';og.globalAlpha=1;og.clearRect(0,0,w,h);
+ if(M){const T=(L.glt||'dust,star').split(','),cols=glCols(L),dn=(+L.gld||50)/50,sz=(+L.glz||5)/5,sp=Math.max(1,Math.round(+L.glv||1)),u=Math.max(w,h)/400,A=a.cv.width*a.cv.height/Math.pow(Math.max(a.cv.width,a.cv.height)/400,2),R=rng((L.seed||7)*31+11);
   const f=VFR?VFR-1:0,pl=VFR?GLF/Math.max(1,GLN):0,ph=(pl*GLCY)%1,tw=p=>Math.sin(6.2832*(ph*sp*(1+Math.floor(p*2))+p));
   if(T.includes('fill')){const k=Math.max(2,Math.round(2*u*sz)),gw=Math.ceil(w/k),gh=Math.ceil(h/k),t=glBuf(L.id+'f',gw,gh),tg=t.getContext('2d'),d=tg.createImageData(gw,gh),q=d.data,r2=rng((L.seed||7)*97+f*13+1),cc=(cols||['#ff6ec7','#ffe86b','#7af7ff','#b5ff7a','#ffffff','#c49bff']).map(c=>c[0]=='#'?[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)):[255,255,255]);
    for(let i=0;i<gw*gh;i++){const v=r2();if(v<.55*Math.min(1.6,dn)){const c=cc[Math.floor(r2()*cc.length)],br=.55+r2()*.45;q[i*4]=c[0]*br;q[i*4+1]=c[1]*br;q[i*4+2]=c[2]*br;q[i*4+3]=v<.08?255:120+r2()*100;}}tg.putImageData(d,0,0);og.imageSmoothingEnabled=false;og.globalAlpha=.62;og.drawImage(t,0,0,w,h);og.globalAlpha=1;og.imageSmoothingEnabled=true;}
@@ -702,7 +702,7 @@ function glitDraw(g,L,a){const M=glMask(L,a);const w=a.cv.width,h=a.cv.height;co
    const n=Math.round(A*.0016*dn),st=pl*GLQ*sp;for(let c=0,cn=0;cn<n;c++){const p=R(),x0=R(),t0=R(),wv=1+Math.floor(R()*2),am=(6+R()*16)*u,big=R()<.18,sz0=R(),s=(big?6+sz0*5:1.2+sz0*2.2)*u*sz,m=big?3:sz0>.5?4:5;
     for(let j=0;j<m&&cn<n;j++,cn++){let t=(t0+(j+st)/m)%1;const y=t*(h+s*4)-s*2,x=x0*w+Math.sin(6.2832*(t*wv+p))*am+(t-.5)*(p-.5)*w*.12;
      if(big){og.save();og.translate(x,y);og.rotate(p*6+t*3*(p>.5?1:-1));glFlake(og,0,0,s,.95);og.restore();}else{og.globalAlpha=.9;og.fillStyle='#fff';og.beginPath();og.arc(x,y,s,0,6.284);og.fill();og.globalAlpha=.35;og.beginPath();og.arc(x,y,s*2,0,6.284);og.fill();}}}og.globalAlpha=1;}
-  og.globalAlpha=1;og.globalCompositeOperation='destination-in';og.drawImage(M,0,0);og.globalCompositeOperation='source-over';}
+  og.globalAlpha=1;og.globalCompositeOperation='destination-in';og.drawImage(M,0,0,w,h);og.globalCompositeOperation='source-over';}
  if(GLPAINT&&L.id===SEL&&(L.glw||'all')=='paint'){const pe=glPaintCv(L,w,h);og.save();og.globalAlpha=.38;og.drawImage(pe.c,0,0,w,h);og.globalCompositeOperation='source-in';og.fillStyle='#ff3d8b';og.fillRect(0,0,w,h);og.restore();}
  g.drawImage(o,-a.w/2,-a.h/2,a.w,a.h);}
 function glitPanel(L){const on=glOn(L),T=(L.glt||'dust,star').split(','),W=L.glw||'all';
@@ -765,14 +765,15 @@ pn.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[dat
 
 
 
-function compose(g,W,H,opt={}){const k=W/BW;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);if(!opt.trans&&D.bg!='none'){g.fillStyle=D.bg;g.fillRect(0,0,W,H);}
+function compose(g,W,H,opt={}){const k=W/BW;g.setTransform(1,0,0,1,0,0);if(!opt.gl)g.clearRect(0,0,W,H);if(!opt.gl&&!opt.trans&&D.bg!='none'){g.fillStyle=D.bg;g.fillRect(0,0,W,H);}
  g.setTransform(k,0,0,k,0,0);
  for(const L of D.L){if(L.hid)continue;if(opt.only&&L.id!==opt.only)continue;
   if((L.t=='mosaic'||L.t=='glitch'||L.t=='tint'||L.t=='zoom')){if(opt.only)continue;regionFx(g,L,k);continue;}
   if(L.t=='text'&&L.knock){const T=D.L.find(l=>l.id===L.knock&&l.t=='img');if(T){knockFx(g,L,T,k);continue;}}
   if(L.t=='text'&&L.into){const T=D.L.find(l=>l.id===L.into&&l.t=='img');if(T){L.x=T.x;L.y=T.y;tfill(g,L,T,k);continue;}}
   if(L.t=='shape'&&L.k=='frm'&&L.rv)revealFx(g,L,k);
-  const a=art(L);if(!a)continue;const CR=L.cf&&cutR(L);if(CR){cutClamp(L,a,CR);drawCell(g,L,a,CR,k);continue;}g.save();g.globalAlpha=L.op??1;g.globalCompositeOperation=L.bl||'source-over';g.translate(L.x,L.y);g.rotate(L.r*Math.PI/180);if(L.skx||L.sky)g.transform(1,Math.tan((+L.sky||0)*Math.PI/180),Math.tan((+L.skx||0)*Math.PI/180),1,0,0);g.scale(L.s*L.kx*(L.fx?-1:1),L.s*L.ky*(L.fy?-1:1));const EP=L.t=='img'&&L.cedge?edgePath([-a.w/2,-a.h/2,a.w,a.h],L.cedge,L.seed):null;if(EP){g.save();g.clip(EP);}if(NKPAINT&&L.id===SEL&&L.pm)nkGhost(g,L,a);g.drawImage(a.cv,-a.w/2,-a.h/2,a.w,a.h);if(L.t=='img')punchHoles(g,L,a);if(glOn(L))glitDraw(g,L,a);if(EP){g.restore();const rc=rimCol(L);if(rc){g.strokeStyle=rc;g.lineJoin='round';g.lineWidth=(L.cedge=='torn'?9:6)/(L.s*Math.max(L.kx,L.ky));g.stroke(EP);}}g.restore();}
+  const a=art(L);if(!a)continue;const CR=L.cf&&cutR(L);if(CR){cutClamp(L,a,CR);drawCell(g,L,a,CR,k);continue;}g.save();g.globalAlpha=L.op??1;g.globalCompositeOperation=L.bl||'source-over';g.translate(L.x,L.y);g.rotate(L.r*Math.PI/180);if(L.skx||L.sky)g.transform(1,Math.tan((+L.sky||0)*Math.PI/180),Math.tan((+L.skx||0)*Math.PI/180),1,0,0);g.scale(L.s*L.kx*(L.fx?-1:1),L.s*L.ky*(L.fy?-1:1));const EP=L.t=='img'&&L.cedge?edgePath([-a.w/2,-a.h/2,a.w,a.h],L.cedge,L.seed):null;if(EP){g.save();g.clip(EP);}if(NKPAINT&&L.id===SEL&&L.pm)nkGhost(g,L,a);if(!opt.gl){g.drawImage(a.cv,-a.w/2,-a.h/2,a.w,a.h);if(L.t=='img')punchHoles(g,L,a);}if(glOn(L)&&!GLSK)glitDraw(g,L,a,k);if(EP){g.restore();const rc=rimCol(L);if(rc){g.strokeStyle=rc;g.lineJoin='round';g.lineWidth=(L.cedge=='torn'?9:6)/(L.s*Math.max(L.kx,L.ky));g.stroke(EP);}}g.restore();}
+ if(opt.gl)return;
  if(!opt.only)boardTint(g,W,H);
  cutPh(g);
  if(D.vhs&&VPRE[D.vhs]&&!opt.only&&!opt.trans&&!LIVE){g.setTransform(1,0,0,1,0,0);vhsFx(g.canvas,Object.assign({},VPRE[D.vhs]),11);}if(D.vosd&&!opt.only&&!opt.trans){g.setTransform(1,0,0,1,0,0);vhsOSD(g.canvas,D);}
@@ -1139,8 +1140,11 @@ function vhsOSD(c,O){const w=c.width,h=c.height,g=c.getContext('2d'),fs=Math.max
  O=O||{};const on=k=>O[k]==null||+O[k];if(on('vop'))put((VFR&&(VFR%4==0)?'PLAY  ':'PLAY ▶'),fs*.8,fs*.6);if(on('vsp'))put('SP',w-fs*.8,fs*.6,'right');const dt=(O.vdtx||'').trim()||`${M[d.getMonth()]} ${String(d.getDate()).padStart(2,'0')} 1998`;if(on('vdt'))put(dt,fs*.8,h-fs*(on('vtm')?2.4:1.4));if(on('vtm'))put(`AM ${d.getHours()%12||12}:${String(d.getMinutes()).padStart(2,'0')}`,fs*.8,h-fs*1.4);g.restore();}
 /* ---------- 🎞 움짤 (VHS 치지직) ---------- */
 let ANIM=0,AFPS=10,AFR=[],ATM=null,ALEN=4,AQ='b';const AN=10;const AQW={g:[640,720,2500000],b:[640,1080,5000000],x:[800,1600,10000000]};const AFX=()=>String(D.afx??(D.L.some(l=>l.t=='img'&&(l.gl==1||l.gl=='1')||taOn())?'':'vhs')).split(',').filter(Boolean);
-const snowOn=()=>D.L.some(l=>!l.hid&&glOn(l)&&(l.glt||'').split(',').includes('snow')),FP=()=>snowOn()?Math.max(20,AFPS):Math.max(1,AFPS);
-async function vhsFrames(N,maxW){const sn=snowOn(),hold=FP()/AFPS;if(taOn())N=taFrames(N);if(sn)N=Math.min(Math.max(N,AFPS*2),Math.floor(72/hold));TANN=taOn()?N:0;GLCY=Math.max(1,Math.round(N/10));GLQ=Math.max(1,Math.round(N/AFPS/2));N=Math.round(N*hold);GLN=N;if(sn||TANN){const ar=BH()/BW,mx=Math.sqrt(4.2e7/N);maxW=Math.round(Math.min(maxW,mx/Math.sqrt(ar)));}const out=[];const fx=AFX(),hasV=D.vhs||D.L.some(l=>l.vhs);let prev=null;const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const snowOn=()=>D.L.some(l=>!l.hid&&glOn(l)&&(l.glt||'').split(',').includes('snow')),FP=()=>glPure()?(GIFM?25:30):snowOn()?Math.max(20,AFPS):Math.max(1,AFPS);let GIFM=0;
+/* 반짝이만 있을 때: 한 바퀴를 촘촘하게 */
+async function glFrames(maxW){const P=glSec(),N=Math.max(2,Math.round(P*FP())),r=BH()/BW;let W=Math.min(BW,maxW,Math.sqrt(5e7/N/r));W=Math.round(W);const H=Math.round(W*r),out=[],st=glStage(W,H);
+ for(let f=0;f<N;f++){if(f%10==0)toast(`움직임 만드는 중… ${Math.round(f/N*100)}%`);const o=mk(W,H);glAt(f/N*P,()=>st(o.getContext('2d')));out.push(o);if(f%4==3)await new Promise(q=>setTimeout(q,0));}draw();return out;}
+async function vhsFrames(N,maxW){if(glPure())return glFrames(maxW);const sn=snowOn(),hold=FP()/AFPS;if(taOn())N=taFrames(N);if(sn)N=Math.min(Math.max(N,AFPS*2),Math.floor(72/hold));TANN=taOn()?N:0;GLCY=Math.max(1,Math.round(N/10));GLQ=Math.max(1,Math.round(N/AFPS/2));N=Math.round(N*hold);GLN=N;if(sn||TANN){const ar=BH()/BW,mx=Math.sqrt(4.2e7/N);maxW=Math.round(Math.min(maxW,mx/Math.sqrt(ar)));}const out=[];const fx=AFX(),hasV=D.vhs||D.L.some(l=>l.vhs);let prev=null;const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
  const vis=D.L.filter(l=>!l.hid),nv=vis.length,ox=vis.map(l=>l.x);
  for(let f=0;f<N;f++){VFR=Math.floor(f/hold+1e-6)+1;GLF=f;if(N>24&&f%8==0)toast(`움직임 만드는 중… ${Math.round(f/N*100)}%`);const tt=N>1?f/(N-1):1;if(fx.includes('stack')){const m=Math.max(1,Math.ceil(Math.min(1,tt/.7)*nv));vis.forEach((l,i)=>l.hid=i>=m?1:0);}if(fx.includes('slide')){vis.forEach((l,i)=>{const t0=i/nv*.7,t1=t0+.7/nv*1.6,u=Math.max(0,Math.min(1,(tt-t0)/(t1-t0))),e2=1-Math.pow(1-u,3);l.x=ox[i]-(1-e2)*BW*1.2;});}
   let c;try{c=exportCanvas();}finally{vis.forEach((l,i)=>{l.hid=0;l.x=ox[i];});}const k=Math.min(1,maxW/c.width),o=mk(Math.round(c.width*k),Math.round(c.height*k)),og=o.getContext('2d');og.drawImage(c,0,0,o.width,o.height);
@@ -1152,15 +1156,34 @@ async function vhsFrames(N,maxW){const sn=snowOn(),hold=FP()/AFPS;if(taOn())N=ta
   if(fx.includes('ghost')){const sh=Math.round(Math.sin(f/N*6.283)*w*.02);if(prev){og.save();og.globalAlpha=.45;og.globalCompositeOperation='screen';og.drawImage(prev,sh,0);og.restore();}prev=o;}
   if(fx.includes('dfade')){const t=f/(N-1),d=og.getImageData(0,0,w,h),p=d.data,bs=Math.max(1,Math.round(w/160));for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(BY[((y/bs|0)&3)*4+((x/bs|0)&3)]/16>=t*1.05){const i=(y*w+x)*4;p[i]=p[i+1]=p[i+2]=0;}}og.putImageData(d,0,0);}
   out.push(o);await new Promise(r=>setTimeout(r,0));}VFR=0;GLF=0;draw();return out;}
-function animStop(){ANIM=0;clearInterval(ATM);$('anim').style.display='none';}
-async function animPlay(){toast('움짤 만드는 중…');AFR=await vhsFrames(AN,Math.round(cv.clientWidth*(devicePixelRatio||1)));const a=$('anim');a.width=AFR[0].width;a.height=AFR[0].height;a.style.display='block';const g=a.getContext('2d');let i=0;ANIM=1;clearInterval(ATM);ATM=setInterval(()=>{g.drawImage(AFR[i++%AFR.length],0,0);},1000/FP());panelRe();}
+function animStop(){ANIM=0;ALV++;clearInterval(ATM);$('anim').style.display='none';}
+/* ---------- ✨ 반짝이 실시간 미리보기 ----------
+   반짝이 아래 그림·위 그림은 한 번만 그려 두고 반짝이만 매 순간 새로 그려요 */
+let ALV=0,GLSK=0,GLCAP=0;
+const glLays=()=>D.L.filter(l=>!l.hid&&glOn(l)),glPure=()=>glLays().length>0&&!AFX().length&&!taOn()&&!D.vhs&&!D.L.some(l=>l.vhs&&!l.hid);
+const glSec=()=>(snowOn()?2:1)*10/AFPS;/* 한 바퀴 (초) */
+function glAt(sec,fn){const P=glSec(),k=[VFR,GLF,GLN,GLCY,GLQ],n=snowOn()?20:10;GLN=1;GLF=(sec/P)%1;VFR=1+Math.floor(GLF*n+1e-6);GLCY=snowOn()?2:1;GLQ=1;GLCAP=1;try{return fn();}finally{[VFR,GLF,GLN,GLCY,GLQ]=k;GLCAP=0;}}
+function glStage(W,H){const full=g=>{const c=GLFC||(GLFC=mk(8,8));if(c.width!=W||c.height!=H){c.width=W;c.height=H;}compose(c.getContext('2d'),W,H);g.drawImage(c,0,0);};
+ const all=D.L,G=glLays();if(G.length!=1)return full;const L=G[0],i=all.indexOf(L),one=(ls,opt)=>{const c=mk(BW,BH());D.L=ls;GLSK=1;try{compose(c.getContext('2d'),BW,BH(),opt);}finally{D.L=all;GLSK=0;}const o=mk(W,H),q=o.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,0,0,W,H);c.width=c.height=0;return o;};
+ try{const lo=one(all.slice(0,i+1),{}),up=all.slice(i+1).some(l=>!l.hid)?one(all.slice(i+1),{trans:true}):null;
+  const fast=g=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(lo,0,0);D.L=[L];try{compose(g,W,H,{gl:1});}finally{D.L=all;}g.setTransform(1,0,0,1,0,0);if(up)g.drawImage(up,0,0);};
+  /* 따로 그린 게 원래 그림과 같은지 한 번 견줘 보고, 다르면 통째로 그리기 */
+  const s=64,t=Math.max(8,Math.round(s*H/W)),px=f=>{const c=mk(W,H);f(c.getContext('2d'));const m=mk(s,t);m.getContext('2d').drawImage(c,0,0,s,t);c.width=c.height=0;return m.getContext('2d').getImageData(0,0,s,t).data;};
+  const [A,B]=glAt(.3,()=>[px(full),px(fast)]);let bad=0;for(let q=0;q<A.length;q++)if(Math.abs(A[q]-B[q])>26)bad++;return bad>A.length*.012?full:fast;}catch(e){return full;}}
+let GLFC=null;
+function glLive(){const a=$('anim'),dp=Math.min(2,devicePixelRatio||1);let sc=1,st=null,sig='',n=0,sum=0,t0=0;const me=++ALV,key=()=>JSON.stringify(D.L)+D.bg+D.rat+AFPS;
+ const set=()=>{const W=Math.max(200,Math.round(cv.clientWidth*dp*sc)),H=Math.round(W*BH()/BW);a.width=W;a.height=H;st=glStage(W,H);sig=key();n=0;sum=0;};
+ set();a.style.display='block';const g=a.getContext('2d');ANIM=1;clearInterval(ATM);
+ const tick=t=>{if(me!==ALV||!ANIM)return;if(!glPure()){animStop();animPlay();return;}if(!t0)t0=t;const b=performance.now();if(!document.hidden){if(n%20==19&&key()!==sig)set();glAt((t-t0)/1000,()=>st(g));const d=performance.now()-b;if(n>3)sum+=d;if(++n==28&&sc>.6&&sum/24>14){sc*=.75;set();}}requestAnimationFrame(tick);};
+ requestAnimationFrame(tick);panelRe();}
+async function animPlay(){if(glPure()){glLive();return;}toast('움짤 만드는 중…');AFR=await vhsFrames(AN,Math.round(cv.clientWidth*(devicePixelRatio||1)));const a=$('anim');a.width=AFR[0].width;a.height=AFR[0].height;a.style.display='block';const g=a.getContext('2d');let i=0;ANIM=1;clearInterval(ATM);ATM=setInterval(()=>{g.drawImage(AFR[i++%AFR.length],0,0);},1000/FP());panelRe();}
 function panelRe(){if(SEL)panel();else if(pn.querySelector('[data-bvhs]'))boardPanel();}
 $('anim')&&$('anim').addEventListener('pointerdown',e=>{e.stopPropagation();animStop();panelRe();});
 async function animAct(a){if(a=='pv'){if(ANIM){animStop();panelRe();}else animPlay();return;}
  if(a=='mp4s'&&!sndLay())a='mp4';if(a=='mp4'||a=='mp4s'){const SL=sndLay();if(SL&&(a=='mp4s'||!ALENU||ALEN==0)){if(ANIM)animStop();sndRec(SL,1);return;}}
- toast(a=='gif'?'GIF 만드는 중… (조금 걸려요)':'영상 만드는 중…');const Q=AQW[AQ]||AQW.b,NF=(a=='zpng'||a=='zjpg')?Math.max(AN,AFPS*2):AN;const fr=await vhsFrames(NF,a=='gif'?Q[0]:Q[1]);
+ toast(a=='gif'?'GIF 만드는 중… (조금 걸려요)':'영상 만드는 중…');const Q=AQW[AQ]||AQW.b,NF=(a=='zpng'||a=='zjpg')?Math.max(AN,AFPS*2):AN;GIFM=a=='gif'?1:0;let fr;try{fr=await vhsFrames(NF,a=='gif'?Q[0]:Q[1]);}finally{GIFM=0;}
  if(a=='zpng'||a=='zjpg'){const files=[];for(let i=0;i<fr.length;i++){const bl=await new Promise(r=>fr[i].toBlob(r,a=='zpng'?'image/png':'image/jpeg',.92));files.push(['frame_'+String(i+1).padStart(3,'0')+(a=='zpng'?'.png':'.jpg'),new Uint8Array(await bl.arrayBuffer())]);}saveFile(new Blob([zipStore(files)],{type:'application/zip'}),'collage-frames-'+Date.now()+'.zip');return;}
- if(a=='gif'){const bytes=gifEnc(fr,Math.round(100/FP()));saveBlob(new Blob([bytes],{type:'image/gif'}),'collage-vhs-'+Date.now()+'.gif');return;}
+ if(a=='gif'){const bytes=gifEnc(fr,glPure()?4:Math.round(100/FP()));saveBlob(new Blob([bytes],{type:'image/gif'}),'collage-vhs-'+Date.now()+'.gif');return;}
  if(await animMp4Fast(fr))return;if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('이 브라우저는 영상 저장을 못 해요 · GIF로 저장해 보세요');return;}
  const c=mk(fr[0].width,fr[0].height),g=c.getContext('2d');g.drawImage(fr[0],0,0);const st=c.captureStream(FP());const types=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'];const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';let mr;try{mr=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:Q[2]}:{});}catch(x){toast('영상 저장을 시작하지 못했어요');return;}
  const ch=[];mr.ondataavailable=ev=>{if(ev.data&&ev.data.size)ch.push(ev.data);};let i=0;const total=FP()*(ALEN||4);mr.start(500);const tm=setInterval(()=>{g.drawImage(fr[i%fr.length],0,0);i++;if(i>=total){clearInterval(tm);mr.stop();}},1000/FP());
