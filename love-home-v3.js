@@ -258,6 +258,30 @@
 
   /* ✝ 는 아이폰·아이패드에서 보라색 이모지로 바뀌어요 → † 로 */
   function noEmojiCross(root) { var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), t; while ((t = tw.nextNode())) { if (/[\u271D\u271E\u2626]/.test(t.data)) t.data = t.data.replace(/[\u271D\u271E\u2626]\uFE0F?/g, '\u2020'); } }
+  /* 맨글자 · 속성 없는 <div> · <br> 줄바꿈을 <p> 한 줄씩으로 (아이패드에서 붙여넣으면 div로 들어와서 글 스킨이 못 알아봐요) */
+  function toLines(root) {
+    var inl = function (n) { return n.nodeType === 3 || (n.nodeType === 1 && /^(SPAN|B|I|U|S|EM|STRONG|A|FONT|BR|STRIKE|DEL|SMALL|CODE)$/.test(n.tagName)); };
+    var plain = function (n) { return n.tagName === 'DIV' && [].every.call(n.attributes, function (a) { return a.name === 'style' || a.name === 'dir'; }) && [].every.call(n.childNodes, function (c) { return inl(c) || c.tagName === 'P' || plain(c); }); };
+    (function walk(box) {
+      var pp = null;
+      [].slice.call(box.childNodes).forEach(function (n) {
+        if (n.nodeType === 8) return;
+        if (inl(n)) { if (n.nodeType === 3 && !pp && !n.data.trim()) return; if (!pp) { pp = document.createElement('p'); box.insertBefore(pp, n); } pp.appendChild(n); return; }
+        pp = null;
+        if (plain(n)) {
+          if ([].every.call(n.childNodes, inl)) { var q = document.createElement('p'); if (n.getAttribute('style')) q.setAttribute('style', n.getAttribute('style')); while (n.firstChild) q.appendChild(n.firstChild); n.replaceWith(q); }
+          else { walk(n); while (n.firstChild) n.before(n.firstChild); n.remove(); }
+        }
+      });
+    })(root);
+    $$('p', root).forEach(function (q) {
+      if (q.closest('[contenteditable=false],[data-lh-html],figure')) return;
+      var br; while ((br = [].filter.call(q.childNodes, function (n) { return n.nodeName === 'BR' && n.nextSibling && (n.previousSibling || q.textContent); })[0])) {
+        var h = document.createElement('p'); if (q.getAttribute('style')) h.setAttribute('style', q.getAttribute('style'));
+        while (q.firstChild !== br) h.appendChild(q.firstChild); br.remove(); if (!h.firstChild) h.innerHTML = '<br>'; q.before(h);
+      }
+    });
+  }
   function fillPost(p, body) {
     POST = p;
     $('.lh-title', art).textContent = p.title || '(제목 없음)';
@@ -267,7 +291,7 @@
     if (p.category) cd.innerHTML = '<a href="' + catLink(p.category) + '">' + esc(p.category.split('/').pop()) + '</a>';
     else { cd.style.display = 'none'; $('.lh-cat-dt', art).style.display = 'none'; }
     var bd = $('.lh-body', art); bd.className = 'article-content lh-body' + (p.is_notice ? ' notice-content' : ''); delete bd.dataset.th; /* 빈 칸일 때 붙은 글 스킨 떼기 */
-    bd.innerHTML = body || ''; fonts(bd); noEmojiCross(bd);
+    bd.innerHTML = body || ''; if (!p.is_notice && !/prompt|프롬프트/i.test(p.category || '')) toLines(bd); fonts(bd); noEmojiCross(bd);
     var tg = String(p.tags || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean), tw = $('.lh-tags', art);
     if (tg.length) { tw.innerHTML = tg.map(function (t) { return '<a href="/tag/' + encodeURIComponent(t) + '" rel="tag">' + esc(t) + '</a>'; }).join(', '); tw.style.display = ''; }
     /* 공지·프롬프트는 티스토리처럼 (댓글 없이) */
@@ -1309,20 +1333,7 @@
     function nmCaret(node, off) { var g = document.createRange(), s5 = getSelection(); g.setStart(node, off); g.collapse(true); s5.removeAllRanges(); s5.addRange(g); }
     function nmEnd(b) { var g = document.createRange(), s5 = getSelection(); g.selectNodeContents(b); g.collapse(false); s5.removeAllRanges(); s5.addRange(g); }
     /* 커서가 있는 줄을 <p> 한 줄로 (맨글자·div·<br> 줄바꿈도 정리) */
-    function nmTidy() {
-      var inl = function (n) { return n.nodeType === 3 || (n.nodeType === 1 && /^(SPAN|B|I|U|S|EM|STRONG|A|FONT|BR|STRIKE|DEL|SMALL|CODE)$/.test(n.tagName)); }, pp = null;
-      [].slice.call(ed.childNodes).forEach(function (n) {
-        if (inl(n)) { if (n.nodeType === 3 && !pp && !n.data.trim() && n.nextSibling && !inl(n.nextSibling)) return; if (!pp) { pp = document.createElement('p'); ed.insertBefore(pp, n); } pp.appendChild(n); }
-        else { pp = null; if (n.tagName === 'DIV' && !n.attributes.length && [].every.call(n.childNodes, inl)) { var q = document.createElement('p'); while (n.firstChild) q.appendChild(n.firstChild); n.replaceWith(q); } }
-      });
-      $$('p', ed).forEach(function (q) {
-        if (q.closest('[contenteditable=false],figure')) return;
-        var br; while ((br = [].filter.call(q.childNodes, function (n) { return n.nodeName === 'BR' && n.nextSibling && (n.previousSibling || q.textContent); })[0])) {
-          var h = document.createElement('p'); if (q.getAttribute('style')) h.setAttribute('style', q.getAttribute('style'));
-          while (q.firstChild !== br) h.appendChild(q.firstChild); br.remove(); if (!h.firstChild) h.innerHTML = '<br>'; q.before(h);
-        }
-      });
-    }
+    function nmTidy() { toLines(ed); }
     function nmLines() { /* 고른 줄들 (안 골랐으면 커서 줄 하나) */
       var s5 = getSelection(); if (!s5.rangeCount || !ed.contains(s5.anchorNode)) nmEnd(ed);
       var g = s5.getRangeAt(0).cloneRange(), many = !g.collapsed, m1 = document.createElement('span'), m2 = document.createElement('span');
@@ -1425,6 +1436,7 @@
       if (srcMode) setSrc(false);
       var tmp = document.createElement('div'); tmp.innerHTML = ed.innerHTML;
       $$('[data-lh-html]', tmp).forEach(function (x) { x.removeAttribute('contenteditable'); x.classList.remove('lh-hbsel', 'lh-hbflash'); if (!x.className) x.removeAttribute('class'); });
+      if (!$('.e-notice', d).checked && !/prompt|프롬프트/i.test($('.e-cat', d).value)) toLines(tmp);
       var lp = tmp.lastElementChild; if (lp && lp.tagName === 'P' && NMRE.test(lp.textContent) && !lp.textContent.replace(NMRE, '').trim() && !lp.querySelector('img')) lp.remove(); /* 맨 끝에 남은 빈 이름 줄 */
       $$('[style=""]', tmp).forEach(function (x) { x.removeAttribute('style'); });
       $$('figcaption', tmp).forEach(function (f) { if (!f.textContent.trim()) f.remove(); });
