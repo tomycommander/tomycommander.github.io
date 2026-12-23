@@ -209,7 +209,7 @@
   var main = $('main.main'), art = null, prot = null, POSTPW = null, POST = null;
 
   function cmtFormHtml() {
-    return '<div class="tt-area-write lh-write">' +
+    return '<div class="lh-write">' + /* tt-area-write 를 쓰면 티스토리 댓글 모양(가로 배치)이 끼어들어서 뺐어요 */
       '<div class="tt-box-account"><input type="text" class="lh-name" placeholder="이름" maxlength="30"><input type="password" class="lh-cpw" placeholder="비밀번호" maxlength="30"></div>' +
       '<div class="tt-box-textarea"><div class="tt-inner-g"><textarea class="lh-ta" placeholder="어느 이가, 언제부터, 누구 때문에 아픈지 적어 주세요" data-max="3000"></textarea></div></div>' +
       '<div class="tt-box-write"><label class="tt-xe-label lh-sec"><input type="checkbox" class="lh-secret"> 비밀글</label><button type="button" class="tt-btn_register lh-reg">등록</button></div></div>';
@@ -643,7 +643,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1223-5</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
@@ -1504,6 +1504,18 @@
     var all = rows.map(function (x) { x._t = parseDt(((x.querySelector('.dt') || {}).textContent)); return x; }).concat(mine);
     return all.sort(function (a, b) { return b._t - a._t; });
   }
+  /* 진료 상담 칸은 무조건 위→아래 (티스토리 댓글 모양이 뭘로 바뀌어도) */
+  function mjStack() {
+    $$('.cmts .mj-wrap').forEach(function (w) {
+      var set = function (e, o) { for (var k in o) if (e.style.getPropertyValue(k) !== o[k] || e.style.getPropertyPriority(k) !== 'important') e.style.setProperty(k, o[k], 'important'); };
+      set(w, { display: 'block', height: 'auto', 'min-height': '0px' });
+      [].forEach.call(w.children, function (c) {
+        if (c.classList.contains('mj-stamp') || c.tagName === 'BUTTON') return;
+        if (c.matches('.mj-hd,.mj-chat,.tt-box-account,.tt-box-textarea,.tt-box-write,textarea,[contenteditable]') || c.querySelector('textarea,[contenteditable]')) set(c, { width: 'auto', 'max-width': 'none', float: 'none', position: 'relative' });
+      });
+    });
+  }
+  mjStack(); setInterval(mjStack, 700);
   /* 관리자(로그인한 기기)만: 깃허브에 새로 올린 파일을 뒤에서 미리 받아 둬서, 10분 안 기다려도 새로고침 한 번이면 바뀌게 */
   if (isAdmin()) setTimeout(function () {
     $$('script[src*="tomycommander.github.io/"]').forEach(function (x) { try { fetch(x.src, { mode: 'no-cors', cache: 'no-cache' }).catch(function () {}); } catch (e) {} });
