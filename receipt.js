@@ -149,7 +149,7 @@
       if (!/^https?:\/\//i.test(lk)) lk = 'https://' + lk;
       try { if (!/\./.test(new URL(lk).hostname) || /\s/.test(lk)) throw 0; } catch (e) { msg.textContent = '주소를 다시 봐 주세요. 예: friend.tistory.com'; return; }
       busy = true; msg.textContent = '붙이는 중…'; var L = LHx();
-      clean(file).then(function (f2) { return L.upload(f2, 2400); }).then(function (url) {
+      clean(file).then(function (f2) { return L.upload(f2, 2400, true); }).then(function (url) {
         return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok([url, im.naturalWidth, im.naturalHeight]); }; im.onerror = function () { ok([url, size[0], size[1]]); }; im.src = url; });
       }).then(function (a) {
         return L.call('/rest/v1/banners', { method: 'POST', prefer: 'return=minimal', body: { kind: kind, name: nm, link: lk, img: a[0], w: a[1], h: a[2] } });

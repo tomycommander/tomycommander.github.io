@@ -754,8 +754,30 @@
     var v = e.target; if (!v || v.tagName !== 'VIDEO' || v.muted || !v.closest('.lh-vid')) return;
     [window, window.parent].forEach(function (w) { try { if (w.mpAudio && !w.mpAudio.paused) w.mpAudio.pause(); } catch (er) {} });
   }, true);
-  function upload(file, max) {
-    return shrink(file, max).then(function (b) {
+  /* 메타데이터 지우기: 그림만 새로 그려서 저장 (촬영 정보·위치·AI 프롬프트·투명층에 숨긴 정보까지 사라짐). 움직이는 그림은 멈추니까 그대로 둠 */
+  function clean(file, max) {
+    if (!/^image\//.test(file.type || '') || /svg/.test(file.type)) return Promise.resolve(file);
+    return file.slice(0, 64).arrayBuffer().then(function (a) { return String.fromCharCode.apply(null, new Uint8Array(a)); }).then(function (hd) {
+      if (/^GIF8/.test(hd) || (/^RIFF/.test(hd) && /ANIM/.test(hd))) return file;
+      return new Promise(function (ok, no) {
+        var im = new Image(), u = URL.createObjectURL(file);
+        im.onerror = function () { URL.revokeObjectURL(u); no(new Error('img')); };
+        im.onload = function () {
+          try {
+            var s = Math.min(1, (max || 1600) / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'), g = c.getContext('2d'), see = false;
+            c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+            if (!/^\xff\xd8/.test(hd)) { var d = g.getImageData(0, 0, c.width, c.height), p = d.data, i; for (i = 3; i < p.length; i += 4) { if (p[i] < 250) see = true; else p[i] = 255; } if (see) for (i = 0; i < p.length; i++) if (i % 4 < 3) p[i] &= 254; g.putImageData(d, 0, 0); }
+            if (!see) { g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+            c.toBlob(function (b) { if (b) ok(new File([b], see ? 'b.png' : 'b.jpg', { type: b.type })); else no(new Error('blob')); }, see ? 'image/png' : 'image/jpeg', 0.94);
+          } catch (e) { no(e); }
+        };
+        im.src = u;
+      });
+    });
+  }
+
+  function upload(file, max, done) { /* done: 이미 지운 그림 */
+    return (done ? shrink(file, max) : clean(file, max)).then(function (b) {
       var ext = b.type === 'image/jpeg' ? 'jpg' : (file.name.split('.').pop() || 'png').toLowerCase();
       var d = new Date(), path = d.getFullYear() + p2(d.getMonth() + 1) + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.' + ext;
       return token().then(function (t) {
