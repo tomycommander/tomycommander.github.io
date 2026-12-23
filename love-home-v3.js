@@ -1504,5 +1504,9 @@
     var all = rows.map(function (x) { x._t = parseDt(((x.querySelector('.dt') || {}).textContent)); return x; }).concat(mine);
     return all.sort(function (a, b) { return b._t - a._t; });
   }
+  /* 관리자(로그인한 기기)만: 깃허브에 새로 올린 파일을 뒤에서 미리 받아 둬서, 10분 안 기다려도 새로고침 한 번이면 바뀌게 */
+  if (isAdmin()) setTimeout(function () {
+    $$('script[src*="tomycommander.github.io/"]').forEach(function (x) { try { fetch(x.src, { mode: 'no-cors', cache: 'no-cache' }).catch(function () {}); } catch (e) {} });
+  }, 2500);
   window.LH = { openEditor: openEditor, openLogin: openLogin, accMerge: accMerge };
 })();
