@@ -57,6 +57,9 @@
     + '.lhr-f{margin-top:10px;border:2px solid #111;border-radius:14px;padding:14px;text-align:left}.lhr-f label{display:block;font-size:11.5px;font-weight:900;margin:10px 0 4px}.lhr-f label:first-child{margin-top:0}'
     + '.lhr-f input[type=text],.lhr-f input[type=url]{width:100%;height:42px;padding:0 12px;border:2px solid #111;border-radius:10px;background:#fff;color:#111;font:500 16px "Noto Sans KR",sans-serif}'
     + '.lhr-pick{display:flex;align-items:center;justify-content:center;width:100%;min-height:84px;border:2px dashed #bbb;border-radius:10px;color:#888;font-size:12.5px;font-weight:700;cursor:pointer;overflow:hidden;position:relative}.lhr-pick img{display:block;width:100%;height:auto}.lhr-pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}'
+    + '.lhr-nm{display:flex;align-items:stretch;border:2px solid ' + R + '}.lhr-nm b{flex:none;display:flex;align-items:center;padding:0 12px;border-right:1.5px solid ' + R + ';color:' + R + ';font-size:12.5px;font-weight:900}.lhr-nm i{flex:none;display:flex;align-items:center;padding:0 14px 0 6px;font:900 15px "Noto Sans KR",sans-serif;color:#111}'
+    + '.lhr-f .lhr-nm input[type=text]{flex:1;min-width:0;height:50px;border:0;border-radius:0;outline:none;background:none;text-align:center;font:400 25px "Nanum Pen Script","Noto Sans KR",sans-serif;color:#1f2d6e}.lhr-f .lhr-nm input::placeholder{color:#c9c9c9}'
+    + '.lhr-pt{font:400 22px/1.1 "Nanum Pen Script","Noto Sans KR",sans-serif;color:#1f2d6e}.lhr-pt+em{font:900 12px "Noto Sans KR",sans-serif;margin-left:6px}'
     + '.lhr-f .m{min-height:16px;margin:8px 0 0;font-size:11.5px;font-weight:700;color:' + R + '}'
     + '.lhr-empty td{text-align:center;color:#999;font-weight:700;padding:14px 0!important}'
     + '.lhr-sum{margin-top:16px;border:2px solid #111}'
@@ -104,7 +107,7 @@
     var kind = btn.getAttribute('data-add'), fr = kind === 'friend', f = document.createElement('div'), file = null, size = null, busy = false;
     f.className = 'lhr-f';
     f.innerHTML = '<label>배너 이미지</label><div class="lhr-pick"><span>눌러서 사진 고르기</span><input type="file" accept="image/*"></div>'
-      + '<label>' + (fr ? '친구 블로그 이름' : '배너 이름') + '</label><input type="text" class="n" maxlength="60"' + (fr ? '' : ' value="絶対常数"') + '>'
+      + '<label>접수증</label><div class="lhr-nm"><b>환자 성명</b><input type="text" class="n" maxlength="60" aria-label="이름" placeholder="' + (fr ? '친구 이름' : '이름') + '"' + (fr ? '' : ' value="絶対常数"') + '><i>님</i></div>'
       + (fr ? '<label>친구 블로그 주소</label><input type="url" class="l" placeholder="예: friend.tistory.com" autocapitalize="off" autocorrect="off">' : '')
       + '<p class="m"></p><div class="lhr-acts"><button type="button" class="no">취소</button><button type="button" class="r go">붙이기</button></div>';
     btn.style.display = 'none'; btn.after(f);
@@ -167,7 +170,7 @@
     if (!fr.length) h += '<tr class="lhr-empty"><td colspan="3">— 아직 접수된 배너가 없어요 —</td></tr>';
     fr.forEach(function (b, i) {
       var lk = esc(b.link);
-      h += '<tr><td class="tn">#' + (TEETH[i] || (i + 1)) + '</td><td><b>' + esc(b.name) + '</b></td><td class="rt"><a href="' + lk + '" target="_blank" rel="noopener">방문 →</a></td></tr>'
+      h += '<tr><td class="tn">#' + (TEETH[i] || (i + 1)) + '</td><td><span class="lhr-pt">' + esc(b.name) + '</span><em>님</em></td><td class="rt"><a href="' + lk + '" target="_blank" rel="noopener">방문 →</a></td></tr>'
         + '<tr class="bn"><td colspan="3"><a href="' + lk + '" target="_blank" rel="noopener"><img src="' + esc(abs(b.img)) + '" alt=""></a>' + delBtn(b) + '</td></tr>';
     });
     h += '</table>' + addBtn('friend');
