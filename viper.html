@@ -1243,20 +1243,35 @@ html[data-room="1"] .kmi button[data-my],html[data-room="1"] .kmi .kx,html[data-
 .bs-age.age3>.age-st{opacity:1}.bs-age.age3>.age-gr{opacity:.85}.bs-age.age3>.age-sp{opacity:1}
 .bs-age .bs-body,.bs-age .bs-t,.bs-age .dict-pr{text-shadow:0 0 .7px currentColor}.bs-age.age3 .bs-body,.bs-age.age3 .bs-t{text-shadow:0 0 1px currentColor,.3px .2px 0 currentColor}
 .bs-age:not(.age-dk) .bs-body,.bs-age:not(.age-dk) .bs-t{color:color-mix(in srgb,currentColor 88%,#6b4a20)}
-.bs-rec{background:#fff!important;color:#211a1c!important;padding:34px 38px 26px!important;font:13.5px/1.8 "Pretendard","Noto Sans KR",sans-serif!important}
-.bs-rband{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:0 0 9px;border-bottom:1.5px solid #c8102e;color:#c8102e;font:800 11.5px/1.2 "Pretendard","Noto Sans KR",sans-serif;letter-spacing:1.5px}.bs-rband i{font:600 8.5px/1 "Pretendard",sans-serif;letter-spacing:2.2px;color:#cf9aa4}
-.bs-rec .bs-t{font:800 21px/1.3 "Pretendard","Noto Sans KR",sans-serif;color:#211a1c;margin:9px 0 0}.bs-rec .bs-hr{border:0!important;margin:0!important;height:12px}.bs-rec .bs-info{color:#a88b92;font-size:9.5px;opacity:1}
-.bs-rec .bs-body{border:0;background:none}
-.bs-rec .bs-body>p,.bs-rec .bs-body>.bs-fig,.bs-rec .bs-body>blockquote{margin:0!important;padding:8px 0!important;border-bottom:1px solid #f6eaec;text-indent:0;break-inside:avoid;-webkit-column-break-inside:avoid}
-.bs-rec .bs-body>p:last-child{border-bottom:0}
-.bs-rec .bs-body>p.bs-n{position:relative;padding-left:56px!important;color:#6d5f63;font-size:.86em;line-height:1.8;font-style:normal;text-align:left;opacity:1!important}
-.bs-rec .bs-body>p.bs-n::before{content:"관찰";position:absolute;left:0;top:8px;color:#d79aa6;font-size:.88em;font-weight:700;line-height:2.045;letter-spacing:.5px}
-.bs-rec .bs-body>p.bs-d{display:grid!important;grid-template-columns:48px minmax(0,1fr);column-gap:8px;align-items:baseline;font-size:.93em;line-height:1.75;font-weight:600;color:#1a1315}
-.bs-rec .bs-ini{display:none}
-.bs-rec .bs-nm{color:#c8102e;font-weight:800;font-size:.9em;line-height:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0!important;display:block}
+.bs-rec{background:#fff!important;color:#2b1d20!important;padding:22px 18px!important;font:13.5px/1.75 "Pretendard","Noto Sans KR",sans-serif!important}
+.bs-rec .bs-t{font:800 20px/1.3 "Pretendard",sans-serif;color:#2b1d20}.bs-rec .bs-hr{border-top-color:#f2bcc5}.bs-rec .bs-info{color:#d22f3c}
+.bs-rec .bs-body{border:1.5px solid #d22f3c;border-radius:4px;overflow:hidden;background:#fff}
+.bs-rec .bs-body::before{content:"✚ 진료 대화 기록지 · CONVERSATION RECORD";display:block;background:#d22f3c;color:#fff;font:900 11px/1.2 "Pretendard",sans-serif;letter-spacing:1.5px;padding:9px 12px}
+.bs-rec .bs-body>p,.bs-rec .bs-body>.bs-fig,.bs-rec .bs-body>blockquote{margin:0!important;padding:8px 12px!important;border-bottom:1px solid #f6d3db;text-indent:0}
+.bs-rec .bs-body>p:last-child{border-bottom:0}.bs-rec .bs-body>*{break-inside:avoid;-webkit-column-break-inside:avoid}.bs-rec .bs-n{opacity:1!important}
+.bs-rec .bs-body>p.bs-n{background:#fff7f9;color:#6b4e56;font-size:12.5px;font-style:normal;text-align:left}
+.bs-rec .bs-body>p.bs-n::before{content:"※ 관찰 · ";color:#d22f3c;font-weight:900}
+.bs-rec .bs-body>p.bs-d{display:grid!important;grid-template-columns:30px 64px minmax(0,1fr);gap:8px;align-items:center}
+.bs-rec .bs-ini{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:#f6d3db;color:#d22f3c;font:900 13px "Pretendard",sans-serif;font-style:normal}
+.bs-rec .bs-nm{color:#d22f3c;font-weight:800;font-size:12px;border-right:1.5px solid #f2bcc5;padding-right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0!important;display:block}
 .bs-rec .bs-body>p.bs-d>span{display:block}
-.bs-rec .bs-body>p.bs-tr{padding-left:56px!important;padding-top:0!important;color:#8a777c;margin-top:-4px!important;border-top:0}
-.bs-rec.bs-cols2 .bs-body{column-gap:44px;column-rule:1px solid #ecdde0}.bs-rec .bs-ft{border-top-color:#f0e2e5!important;color:#a88b92}
+html[data-noav="1"] .bs-rec .bs-ini{display:none}html[data-noav="1"] .bs-rec .bs-body>p.bs-d{grid-template-columns:64px minmax(0,1fr)}
+.bs-rec .bs-body>p.bs-tr{background:#fff;color:#8a6b73;margin-top:0!important;border-top:0}
+/* 기록지 깔끔형 */
+.bs-rcl{background:#fff!important;color:#211a1c!important;padding:34px 38px 26px!important;font:13.5px/1.8 "Pretendard","Noto Sans KR",sans-serif!important}
+.bs-rband{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:0 0 9px;border-bottom:1.5px solid #c8102e;color:#c8102e;font:800 11.5px/1.2 "Pretendard","Noto Sans KR",sans-serif;letter-spacing:1.5px}.bs-rband i{font:600 8.5px/1 "Pretendard",sans-serif;letter-spacing:2.2px;color:#cf9aa4}
+.bs-rcl .bs-t{font:800 21px/1.3 "Pretendard","Noto Sans KR",sans-serif;color:#211a1c;margin:9px 0 0}.bs-rcl .bs-hr{border:0!important;margin:0!important;height:12px}.bs-rcl .bs-info{color:#a88b92;font-size:9.5px;opacity:1}
+.bs-rcl .bs-body{border:0;background:none}
+.bs-rcl .bs-body>p,.bs-rcl .bs-body>.bs-fig,.bs-rcl .bs-body>blockquote{margin:0!important;padding:8px 0!important;border-bottom:1px solid #f6eaec;text-indent:0;break-inside:avoid;-webkit-column-break-inside:avoid}
+.bs-rcl .bs-body>p:last-child{border-bottom:0}
+.bs-rcl .bs-body>p.bs-n{position:relative;padding-left:56px!important;color:#6d5f63;font-size:.86em;line-height:1.8;font-style:normal;text-align:left;opacity:1!important}
+.bs-rcl .bs-body>p.bs-n::before{content:"관찰";position:absolute;left:0;top:8px;color:#d79aa6;font-size:.88em;font-weight:700;line-height:2.045;letter-spacing:.5px}
+.bs-rcl .bs-body>p.bs-d{display:grid!important;grid-template-columns:48px minmax(0,1fr);column-gap:8px;align-items:baseline;font-size:.93em;line-height:1.75;font-weight:600;color:#1a1315}
+.bs-rcl .bs-ini{display:none}
+.bs-rcl .bs-nm{color:#c8102e;font-weight:800;font-size:.9em;line-height:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0!important;display:block}
+.bs-rcl .bs-body>p.bs-d>span{display:block}
+.bs-rcl .bs-body>p.bs-tr{padding-left:56px!important;padding-top:0!important;color:#8a777c;margin-top:-4px!important;border-top:0}
+.bs-rcl.bs-cols2 .bs-body{column-gap:44px;column-rule:1px solid #ecdde0}.bs-rcl .bs-ft{border-top-color:#f0e2e5!important;color:#a88b92}
 /* 2단 (기본 스킨) */
 .bs-cols2 .bs-body{column-count:2;column-gap:28px;column-rule:1px solid color-mix(in srgb,currentColor 14%,transparent)}.bs-cols2 .bs-fig{break-inside:avoid}
 /* 번역 줄은 대사와 같은 단에 · 제목을 껐을 때 머리글과 줄 사이 띄우기 */
@@ -3645,11 +3660,11 @@ const HF2=m=>{const g=window.PG_?PG_():null,o=window.S_?S_():null;return (m&&m!=
 /* 장을 나눴으면 지금 장의 글만 */
 const pgBl=()=>{const g=window.PG_?PG_():null;return g&&g.PAGES&&g.PAGES.length>1?g.PAGES[g.PGI]:[...edx.children].filter(b=>!b.classList.contains('pgcut'));};
 function build(){const r=room(),dk=mode()=='dark',d=new Date(),dt=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
- const C=cfg(),m=mode(),root=document.createElement('article');root.className='bs-root bs-r'+r+((r==0?S_().cols:S_().cols1)==2&&!(m=='folk'&&C.sp)&&m!='dict'?' bs-cols2':'')+(m=='term'?' bs-term bs-t-'+(C.tc||'g'):'')+(m=='folk'?' bs-folk'+(C.sp?' spread':'')+(C.eng!==0?' eng':'')+(C.fi===0?' nofi':''):'')+(m=='dict'?' bs-dict dv-'+(C.dv||'a'):'')+(m=='rec'?' bs-rec':'');root.style.setProperty('--hl',C.hl||'#f2a5b8');if(m=='dict'){const db={w:['#ffffff','#111111'],c:['#f6f1e7','#1b160f'],k:['#0b0b0b','#f2f2f2']}[C.db||'w'];root.style.setProperty('--dbg',db[0]);root.style.setProperty('--dfg',db[1]);}const col=m=='term'?({g:['#070d08','#3dff7a','#b6ffcb'],a:['#0d0a04','#ffb43a','#ffe0a8'],w:['#0b0b0b','#e8e8e8','#ffffff']}[C.tc||'g']):m=='dark'?['#000000','#ffffff',r?'#ff6b7a':'#d4a35a']:m=='custom'?[C.bg,C.fg,C.ac]:['#ffffff','#111111',r?'#d22f3c':'#9b1520'];root.style.setProperty('--bg',col[0]);root.style.setProperty('--fg',col[1]);root.style.setProperty('--ac',col[2]);const old=card.firstElementChild;if(old&&old.offsetWidth)root.style.width=old.offsetWidth+'px';
+ const C=cfg(),m=mode(),root=document.createElement('article');root.className='bs-root bs-r'+r+((r==0?S_().cols:S_().cols1)==2&&!(m=='folk'&&C.sp)&&m!='dict'?' bs-cols2':'')+(m=='term'?' bs-term bs-t-'+(C.tc||'g'):'')+(m=='folk'?' bs-folk'+(C.sp?' spread':'')+(C.eng!==0?' eng':'')+(C.fi===0?' nofi':''):'')+(m=='dict'?' bs-dict dv-'+(C.dv||'a'):'')+(m=='rec'?(C.rv=='c'?' bs-rcl':' bs-rec'):'');root.style.setProperty('--hl',C.hl||'#f2a5b8');if(m=='dict'){const db={w:['#ffffff','#111111'],c:['#f6f1e7','#1b160f'],k:['#0b0b0b','#f2f2f2']}[C.db||'w'];root.style.setProperty('--dbg',db[0]);root.style.setProperty('--dfg',db[1]);}const col=m=='term'?({g:['#070d08','#3dff7a','#b6ffcb'],a:['#0d0a04','#ffb43a','#ffe0a8'],w:['#0b0b0b','#e8e8e8','#ffffff']}[C.tc||'g']):m=='dark'?['#000000','#ffffff',r?'#ff6b7a':'#d4a35a']:m=='custom'?[C.bg,C.fg,C.ac]:['#ffffff','#111111',r?'#d22f3c':'#9b1520'];root.style.setProperty('--bg',col[0]);root.style.setProperty('--fg',col[1]);root.style.setProperty('--ac',col[2]);const old=card.firstElementChild;if(old&&old.offsetWidth)root.style.width=old.offsetWidth+'px';
  const fx=(t)=>esc(t);const hf2=HF2(m); /* 반반 두 장의 둘째 쪽: 제목은 첫 쪽에만 */
  const inf=[C.c?`<span data-z="bsCat${r}" contenteditable="true">${esc(zf('bsCat'+r,r?'絶対常数':'Sang du Christ'))}</span>`:'',C.d?`<span>${dt}</span>`:''].filter(Boolean).join('<i>·</i>');
  root.innerHTML=(inf?`<div class="bs-info">${inf}</div>`:'')+(C.t&&!hf2?`<h1 class="bs-t">${esc((document.getElementById('ttl').textContent||'').trim()||'제목 없음')}</h1>`:'')+((inf||C.t)&&!hf2?'<hr class="bs-hr">':hf2?'<div style="height:14px"></div>':'')+`<div class="bs-body"></div>`+(C.s||C.n?`<div class="bs-ft">${C.s?`<span data-z="bsSign${r}" contenteditable="true">${esc(zf('bsSign'+r,'— minajin'))}</span>`:'<span></span>'}${C.n?`<span data-z="bsNo${r}" contenteditable="true">${esc(zf('bsNo'+r,'No. 01'))}</span>`:''}</div>`:'');
- if(m=='rec'){const bar=document.createElement('div');bar.className='bs-rband';bar.innerHTML='<span>✚ 진료 대화 기록지</span><i>CONVERSATION RECORD</i>';root.prepend(bar);}
+ if(m=='rec'&&C.rv=='c'){const bar=document.createElement('div');bar.className='bs-rband';bar.innerHTML='<span>✚ 진료 대화 기록지</span><i>CONVERSATION RECORD</i>';root.prepend(bar);}
  if(m=='term'){const bar=document.createElement('div');bar.className='bs-tbar';bar.innerHTML=`<i></i><i></i><i></i><span>${r?'root@love-ward-0413: ~/chart':'root@sang-du-christ: ~/liber'}</span>`;root.prepend(bar);
   const f=(document.getElementById('ttl').textContent||'untitled').trim().replace(/\s+/g,'_');const pr=`<span class="tp">${r?'viper@love-ward':'rosalie@sang-du-christ'}:~$</span> `;
   const hd=document.createElement('div');hd.className='bs-tcmd';hd.innerHTML=pr+'cat '+esc(f)+'.txt';root.insertBefore(hd,root.firstChild);
@@ -3723,6 +3738,7 @@ function chips(){const m=mode(),el=document.getElementById('bsCh');if(!el)return
  el.innerHTML=(room()==1?'<button type="button" data-md="1" class="md">🩸 혈액팩 (MEDEVAC)</button>':'')+[['','끄기 (지금 스킨)'],['light','화이트'],['dark','블랙'],['custom','🎨 직접 색'],['term','⌨ 터미널'],['folk','📖 folklore 책'],['dict','📚 사전'],['rec','✚ 진료 대화 기록지']].map(a=>`<button type="button" data-bs="${a[0]}" class="${m==a[0]?'on':''}">${a[1]}</button>`).join('')
  +(m?'<div class="bs-sub"><small>보이기</small>'+SHOW.map(([k,t])=>`<button type="button" data-bsv="${k}" class="${C[k]?'on':''}">${C[k]?'✓ ':''}${t}</button>`).join('')+'</div>':'')
  +(m=='folk'?'<div class="bs-sub"><small>책</small>'+[['sp','펼친 두 쪽'],['eng','삽화 느낌 (옛 판화)'],['fi','본문 기울임'],['bl','핏자국']].map(([k,t])=>{const on=(k=='eng'||k=='fi')?C[k]!==0:!!C[k];return `<button type="button" data-bso="${k}" class="${on?'on':''}">${on?'✓ ':''}${t}</button>`;}).join('')+'</div><div class="bs-sub"><small>제목 밑 장식</small>'+ORNL.map(([k,t])=>`<button type="button" class="bs-o ${(C.orn||'vine')==k?'on':''}" data-bsorn="${k}">${k=='off'||k=='my'?'':ornSvg(k,'o')}${k=='my'&&C.oimg?`<img src="${C.oimg}" style="height:14px">`:''}${t}</button>`).join('')+'<input type="file" accept="image/*" id="bsOrnF" hidden></div>':'')
+ +(m=='rec'?'<div class="bs-sub"><small>기록지 모양</small>'+[['b','상자형 (분홍 칸)'],['c','깔끔형 (흰 바탕)']].map(([k,t])=>`<button type="button" data-bsrv="${k}" class="${(C.rv||'b')==k?'on':''}">${t}</button>`).join('')+'</div>':'')
  +(m=='dict'?'<div class="bs-sub"><small>사전 모양</small>'+[['a','love (굵게)'],['b','Ethereal (부드럽게)'],['c','read: (빽빽하게)']].map(([k,t])=>`<button type="button" data-bsdv="${k}" class="${(C.dv||'a')==k?'on':''}">${t}</button>`).join('')+[['w','흰 바탕'],['c','크림'],['k','검정']].map(([k,t])=>`<button type="button" data-bsdb="${k}" class="${(C.db||'w')==k?'on':''}">${t}</button>`).join('')+`<button type="button" data-bso="dn" class="${C.dn?'on':''}">${C.dn?'✓ ':''}뜻에 번호</button></div><div class="bs-sub"><small>발음 · 품사 (여기에 쓰면 카드에 바로 나와요)</small><label class="as-in" style="width:100%"><input data-bszf="bsPron${room()}" placeholder="발음 예: s‿aɣaˈpo" value="${(zf('bsPron'+room(),'')||'').replace(/"/g,'&quot;')}"></label><label class="as-in" style="width:100%"><input data-bszf="bsPos${room()}" placeholder="품사 예: phr. / noun / v." value="${(zf('bsPos'+room(),'')||'').replace(/"/g,'&quot;')}"></label><small>제목 = 단어 (제목이 비면 본문 첫 줄) · 나머지 본문 = 뜻</small></div>`:'')
  +(m?'<div class="bs-sub"><small>낡은 느낌 (바랜 종이 · 닳은 잉크)</small>'+[['0','끄기'],['1','약하게'],['2','중간'],['3','많이']].map(([k,t])=>`<button type="button" data-bsage="${k}" class="${String(+C.age||0)==k?'on':''}">${t}</button>`).join('')+'</div>':'')
  +(m?'<div class="bs-sub"><small>제목 글꼴</small>'+TF.map(f=>`<button type="button" data-bstf="${f[0]}" class="${(C.tf||'')==f[0]?'on':''}" style="${f[2]?`font-family:${f[2].replace(/^(italic )?\d+ [\d.]+em /,'').replace(/"/g,"'")}`:''}">${f[1]}</button>`).join('')+'</div>':'')
@@ -3736,7 +3752,7 @@ const bsc=document.getElementById('bsCh');bsc.addEventListener('click',e=>{const
  else if(b.dataset.bso){const k=b.dataset.bso,C=cfg(),on=(k=='eng'||k=='fi')?C[k]!==0:!!C[k];setC({[k]:on?0:1});}
  else if(b.dataset.bsorn){const k=b.dataset.bsorn;if(k=='my'){document.getElementById('bsOrnF').click();return;}setC({orn:k});}
  else if(b.dataset.bsage!=null){setC({age:+b.dataset.bsage});}
- else if(b.dataset.bsdv){setC({dv:b.dataset.bsdv});}else if(b.dataset.bsdb){setC({db:b.dataset.bsdb});}else if(b.dataset.bstf!=null){setC({tf:b.dataset.bstf});}else if(b.dataset.bshl){setC({hl:b.dataset.bshl});}
+ else if(b.dataset.bsrv){setC({rv:b.dataset.bsrv});}else if(b.dataset.bsdv){setC({dv:b.dataset.bsdv});}else if(b.dataset.bsdb){setC({db:b.dataset.bsdb});}else if(b.dataset.bstf!=null){setC({tf:b.dataset.bstf});}else if(b.dataset.bshl){setC({hl:b.dataset.bshl});}
  else if(b.dataset.bsv){const C=cfg();setC({[b.dataset.bsv]:C[b.dataset.bsv]?0:1});}
  else if(b.dataset.bsp){const p=b.dataset.bsp.split(',');setC({bg:p[0],fg:p[1],ac:p[2]});}
  else if(b.dataset.bs!=null){const o=get();o['m'+room()]=b.dataset.bs;set(o);}
