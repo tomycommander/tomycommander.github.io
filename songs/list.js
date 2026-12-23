@@ -27,7 +27,7 @@ window.MP_XMAS = [
 (function () {
   var k = new Date(Date.now() + 324e5), on = window.MP_XMAS.length && k.getUTCMonth() === 11 && k.getUTCDate() >= 20;
   if (on) window.MP_SONGS = window.MP_XMAS.concat(window.MP_SONGS);
-  if (on && /(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) { var s = document.createElement('script'); s.src = 'https://tomycommander.github.io/songs/xmas-rx.js?v=3'; document.head.appendChild(s); }   /* 초록 처방전 */
+  if (on && /(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) { var s = document.createElement('script'); s.src = 'https://tomycommander.github.io/songs/xmas-rx.js?v=4'; document.head.appendChild(s); }   /* 초록 처방전 */
   /* 듣던 곡 번호가 밀리지 않게: 크리스마스 플리가 켜지거나 꺼질 때 한 번만 첫 곡부터 */
   try {
     var key = on ? window.MP_XMAS.map(function (x) { return x.file; }).join() : '', old = localStorage.getItem('mpXmas') || '';
@@ -47,7 +47,7 @@ if (/(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) (f
   function ctl(e) { return e.target && e.target.closest && e.target.closest(CTRL); }
   /* 재생 조작 칸을 만질 땐 '화면 처음 만지면 자동 재생'이 끼어들지 않게 */
   ['pointerdown', 'touchstart', 'keydown'].forEach(function (n) {
-    window.addEventListener(n, function (e) { wake(); if (cur && cur.paused && n !== 'keydown' && e.target.closest && e.target.closest('.rx-dim')) e.stopImmediatePropagation(); }, { capture: true, passive: true });
+    window.addEventListener(n, function (e) { wake(); if (cur && cur.paused && n !== 'keydown' && e.target.closest && e.target.closest('.rx-dim,.lh-cd [data-song]')) e.stopImmediatePropagation(); }, { capture: true, passive: true });
   });
   window.addEventListener('click', function (e) {
     if (!e.isTrusted || !cur || !cur.__fx) return;

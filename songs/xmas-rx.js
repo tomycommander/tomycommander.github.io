@@ -31,6 +31,7 @@ function setG(g){try{sessionStorage.setItem('mpXg',g)}catch(e){}}
 ['click','dblclick'].forEach(function(ev){document.addEventListener(ev,function(e){
  if(!e.isTrusted||!e.target.closest)return;var r=e.target.closest('#rxRows tr[data-i]'),l=r?null:e.target.closest('#mpList li');
  var i=r?+r.getAttribute('data-i'):l?[].indexOf.call(l.parentNode.children,l):-1;if(i>=0)want={i:i,t:Date.now()};},true)});
+window.__mpWant=function(i){want={i:i,t:Date.now()}}; /* 글 속 노래 버튼 */
 document.addEventListener('mp:track',function(){
  if(fix)return;var j=at();if(j<0||(j===last&&!want))return;var g=j<N?'x':'o';
  if(want&&want.i===j&&Date.now()-want.t<900){want=null;setG(g);last=j;return}
