@@ -999,7 +999,7 @@
     /* 되돌리기 · 다시하기 */
     var hist = [], hi = -1, recT = 0;
     function record() { var h = ed.innerHTML.replace(/ lh-hbsel| lh-hbflash|lh-hbsel ?|lh-hbflash ?/g, '').replace(/ class=""/g, ''); if (hist[hi] === h) return; hist = hist.slice(0, hi + 1); hist.push(h); if (hist.length > 80) hist.shift(); hi = hist.length - 1; }
-    function applyHist() { ed.innerHTML = hist[hi]; hbSel = null; if (hbBar) hbBar.hidden = true; hbLock(); fonts(ed); nbSync(); }
+    function applyHist() { ed.innerHTML = hist[hi]; hbSel = null; if (hbBar) hbBar.hidden = true; hbLock(); fonts(ed); nbSync(); var g = document.createRange(); g.selectNodeContents(ed.lastElementChild || ed); g.collapse(false); sel = g; if (document.activeElement === ed) restore(); }
     ed.addEventListener('input', function () { clearTimeout(recT); recT = setTimeout(function () { record(); nbSync(); }, 400); });
     $('.lh-nbbar', d).onclick = nbOpen;
     function nbSync() { var bar = $('.lh-nbbar', d); if (bar) bar.hidden = !$('details.nb-fd', ed) || srcMode; }
