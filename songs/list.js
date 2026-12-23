@@ -38,6 +38,51 @@ window.MP_XMAS = [
   } catch (e) {}
 })();
 
+/* ===== 재생 버튼 고침 (블로그에서만) =====
+   1) 처방전 ▶ 첫 누름이 '재생됐다가 바로 멈춤' 되던 것   2) 멈춰 뒀는데 화면을 만지거나 옮기면 저절로 다시 나오던 것
+   3) 아이폰·아이패드가 잠겼다 켜진 뒤 재생 중인데 소리가 안 나던 것   4) 불러오다 끊기면 한 번 다시 시도   5) ▶/❚❚ 글씨가 실제와 다르던 것 */
+if (/(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) (function () {
+  var CTRL = '#miniPlayer,.rx-dim,#mpList,#nwList', cur = null;
+  function hold(v) { try { if (v == null) return sessionStorage.getItem('mpHold') === '1'; if (v) sessionStorage.setItem('mpHold', '1'); else sessionStorage.removeItem('mpHold'); } catch (e) {} return false; }
+  function ctl(e) { return e.target && e.target.closest && e.target.closest(CTRL); }
+  /* 재생 조작 칸을 만질 땐 '화면 처음 만지면 자동 재생'이 끼어들지 않게 */
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (n) {
+    window.addEventListener(n, function (e) { wake(); if (cur && cur.paused && n !== 'keydown' && e.target.closest && e.target.closest('.rx-dim')) e.stopImmediatePropagation(); }, { capture: true, passive: true });
+  });
+  window.addEventListener('click', function (e) {
+    if (!e.isTrusted || !cur || !cur.__fx) return;
+    if (ctl(e)) cur.__fx.tap = Date.now();
+  }, true);
+  /* 소리 길(AudioContext)이 잠들어 있으면 깨우기 */
+  function wake() {
+    if (!cur || cur.paused) return;
+    [window, window.top].forEach(function (w) { try { var m = w.mpAnalyser && w.mpAnalyser(), c = m && m.a.context; if (c && c.state !== 'running') c.resume().catch(function () {}); } catch (e) {} });
+  }
+  function label() { var b = document.getElementById('rxPP'); if (b && cur) b.textContent = cur.paused ? '▶ 투약 시작' : '❚❚ 투약 중'; }
+  function hook(a) {
+    cur = a;
+    ['play', 'playing', 'pause'].forEach(function (n) { a.addEventListener(n, function () { try { label(); } catch (e) {} }); });
+    if (a.__fx) return;
+    var fx = a.__fx = { tap: 0, bad: '' }, play = a.play;
+    a.play = function () {
+      if (hold() && Date.now() - fx.tap > 1500) return Promise.reject(new Error('hold')); /* 직접 멈춰 둔 상태 */
+      var p = play.call(a); wake(); if (p && p.catch) p.catch(function () {}); return p;
+    };
+    a.addEventListener('play', function () { hold(false); wake(); });
+    a.addEventListener('playing', function () { fx.on = true; fx.bad = ''; wake(); });
+    a.addEventListener('pause', function () { if (Date.now() - fx.tap < 800 && a.paused && !a.ended) { fx.on = false; hold(true); } });
+    a.addEventListener('timeupdate', function () { if (!a.paused && a.currentTime) fx.t = a.currentTime; });
+    a.addEventListener('loadstart', function () { if (a.currentSrc !== fx.bad) fx.t = 0; });
+    a.addEventListener('error', function () {
+      var s = a.currentSrc || a.src; if (!s || fx.bad === s || !fx.on || hold()) return; fx.bad = s; var t = fx.t || 0;
+      setTimeout(function () { if ((a.currentSrc || a.src) !== s) return; a.src = s; if (t) a.addEventListener('loadedmetadata', function one() { a.removeEventListener('loadedmetadata', one); try { a.currentTime = t; } catch (e) {} }); play.call(a).catch(function () {}); }, 800);
+    });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+  window.addEventListener('pageshow', wake);
+  var keep; try { Object.defineProperty(window, 'RQ_MP_AUDIO', { configurable: true, get: function () { return keep; }, set: function (a) { keep = a; if (a && a.addEventListener) hook(a); } }); } catch (e) {}
+})();
+
 /* 크리스마스 오븐 버튼 불러오기 (블로그에서만, 1월 1일부터는 저절로 꺼짐) — 지워도 노래에는 영향 없음 */
 if (/(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) {
   (function () { var s = document.createElement('script'); s.src = 'https://tomycommander.github.io/xmas.js?v=2'; document.head.appendChild(s); })();
