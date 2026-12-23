@@ -4,7 +4,6 @@
   if (window.__lhReceipt) return; window.__lhReceipt = 1;
   var BASE = 'https://tomycommander.github.io/';
   var R = '#e2364a';
-  var TEETH = [37, 36, 35, 34, 33, 32, 31, 47, 46, 45, 44, 43, 42, 41, 27, 26, 25, 24, 23, 22, 21, 17, 16, 15, 14, 13, 12, 11];
 
   function abs(u) { return /^https?:/.test(u) ? u : BASE + String(u).replace(/^\.?\//, ''); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -58,7 +57,7 @@
     + '.lhr-f input[type=text],.lhr-f input[type=url]{width:100%;height:42px;padding:0 12px;border:2px solid #111;border-radius:10px;background:#fff;color:#111;font:500 16px "Noto Sans KR",sans-serif}'
     + '.lhr-pick{display:flex;align-items:center;justify-content:center;width:100%;min-height:84px;border:2px dashed #bbb;border-radius:10px;color:#888;font-size:12.5px;font-weight:700;cursor:pointer;overflow:hidden;position:relative}.lhr-pick img{display:block;width:100%;height:auto}.lhr-pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}'
     + '.lhr-nm{position:relative}.lhr-f .lhr-nm input{padding-right:38px!important}.lhr-nm i{position:absolute;right:13px;top:0;height:42px;display:flex;align-items:center;font:700 12px "Noto Sans KR",sans-serif;color:#999}'
-    + '.lhr-tb .pt{text-align:right;word-break:break-word;font-size:11px;font-weight:700;color:#111}.lhr-tb .pt em{font-style:normal;color:#999;font-weight:500;margin-left:3px}'
+    + '.lhr-pt{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:10px;margin-top:7px;font-size:11px;font-weight:700;color:#111}.lhr-pt span{text-align:right;word-break:break-word}.lhr-pt em{font-style:normal;color:#999;font-weight:500;margin-left:3px}.lhr-pt .lhr-del{float:none;padding:0;flex:none}'
     + '.lhr-f .m{min-height:16px;margin:8px 0 0;font-size:11.5px;font-weight:700;color:' + R + '}'
     + '.lhr-empty td{text-align:center;color:#999;font-weight:700;padding:14px 0!important}'
     + '.lhr-sum{margin-top:16px;border:2px solid #111}'
@@ -165,12 +164,11 @@
     });
     h += '</table>' + addBtn('my');
 
-    h += '<div class="lhr-cap">♡ 친구 배너 <span>정기 검진</span></div><table class="lhr-tb"><tr><th>치아</th><th>항목</th><th>환자</th></tr>';
+    h += '<div class="lhr-cap">♡ 친구 배너 <span>정기 검진</span></div><table class="lhr-tb">';
     if (!fr.length) h += '<tr class="lhr-empty"><td colspan="3">— 아직 접수된 배너가 없어요 —</td></tr>';
     fr.forEach(function (b, i) {
       var lk = esc(b.link);
-      h += '<tr><td class="tn">#' + (TEETH[i] || (i + 1)) + '</td><td>배너 교환</td><td class="pt">' + esc(b.name) + '<em>님</em></td></tr>'
-        + '<tr class="bn"><td colspan="3"><a href="' + lk + '" target="_blank" rel="noopener"><img src="' + esc(abs(b.img)) + '" alt=""></a>' + delBtn(b) + '</td></tr>';
+      h += '<tr class="bn"><td colspan="3"><a href="' + lk + '" target="_blank" rel="noopener"><img src="' + esc(abs(b.img)) + '" alt=""></a><div class="lhr-pt"><span>' + esc(b.name) + '<em>님</em></span>' + delBtn(b) + '</div></td></tr>';
     });
     h += '</table>' + addBtn('friend');
 
