@@ -2161,7 +2161,13 @@ card.addEventListener('focusout',e=>{if(e.target.closest('[data-z]'))later();});
 let rt;
 /* 고른 모양(비율)에 딱 맞추기: 글이 길면 글자를 줄여서 넣고, 짧으면 책장을 늘려서 채움 */
 /* 고른 모양(비율)에 맞추기: 책장은 모양을 꽉 채우고, 글이 길면 글자만 작게 해서 책장 폭 그대로 다시 줄 바꿈 */
-function fitShape(){const out=card.firstChild,fn=$('fitN');card.style.minHeight='';if(!out)return;
+/* 2단: 왼쪽 단을 바닥까지 다 채운 다음 오른쪽으로 (모양·장 높이가 정해졌을 때) */
+const colBody=o=>[...o.querySelectorAll('.bs-body,.bp-body,.article-content')].find(x=>getComputedStyle(x).columnCount=='2');
+function colReset(b){if(b&&b.dataset.colh){delete b.dataset.colh;b.style.removeProperty('height');b.style.removeProperty('column-fill');}}
+function colFill(b,gap){if(gap()<1)return true;let h=b.offsetHeight,g;b.style.setProperty('box-sizing','border-box','important');b.style.setProperty('column-fill','auto','important');b.dataset.colh=1;
+ b.style.setProperty('height',h+'px','important');for(let k=0;k<6&&Math.abs(g=gap())>1;k++){h+=g;b.style.setProperty('height',h+'px','important');}
+ if(b.scrollWidth>b.clientWidth+3){colReset(b);return false;}return true;}
+function fitShape(){const out=card.firstChild,fn=$('fitN');card.style.minHeight='';if(!out)return;colReset(out.querySelector&&out.querySelector('[data-colh]'));
  if(out.classList&&out.classList.contains('bs-root')){const bb=out.querySelector('.bs-body');if(bb&&S['fs'+S.e])bb.style.fontSize=S['fs'+S.e]+'px';if(bb){if(S.e==1){if(CUTE[S.zf||0])bb.style.fontFamily=zstack(CUTE[S.zf||0][1]);}else if(S.bfSet&&BFS[S.bf])bb.style.fontFamily=BFS[S.bf][1]+',"Pretendard","Noto Sans KR",sans-serif';}}
  if(out.classList&&out.classList.contains('bs-root')&&!(out.firstElementChild&&out.firstElementChild.classList.contains('bs-fit'))){const w=document.createElement('div'),wi=document.createElement('div');w.className='bs-fit';w.style.display='flow-root';wi.className='bs-fit-in';[...out.childNodes].filter(n=>!(n.nodeType==1&&n.classList.contains('asw-cover'))).forEach(n=>wi.appendChild(n));w.appendChild(wi);out.insertBefore(w,out.firstChild);}
  const page=out.firstElementChild;out.style.height='';out.style.display='';out.style.overflow='';out.style.flexDirection='';out.style.justifyContent='';
@@ -2179,6 +2185,7 @@ function fitShape(){const out=card.firstChild,fn=$('fitN');card.style.minHeight=
  out.style.height=H+'px';out.style.overflow='hidden';
  
  const nat=page.offsetHeight;
+ {const cb=!solo&&nat<=avail+1&&colBody(page);if(cb&&colFill(cb,()=>avail-page.offsetHeight)){page.style.minHeight=avail+'px';fn.hidden=!(isA4()&&W>900);if(!fn.hidden)fn.textContent='A4 한 장에 글이 많아서 글자가 작아요 · 장 나누기를 쓰면 커져요.';return;}}
  /* A4 여러 장: 위에서부터 시작하고 남는 자리는 본문 밑으로 */
  if(isA4()&&a4b&&!solo&&PAGES&&PAGES.length>1&&nat<=avail+1){const p0=parseFloat(getComputedStyle(a4b).paddingBottom)||0;let add=0;for(let k=0;k<5&&Math.abs(avail-page.offsetHeight)>1;k++){add+=avail-page.offsetHeight;a4b.style.setProperty('padding-bottom',Math.max(0,p0+add)+'px','important');}a4b.dataset.a4p=1;page.style.minHeight=avail+'px';fn.hidden=W<=900;if(W>900)fn.textContent='A4 한 장에 글이 많아서 글자가 작아요 · 장을 더 나누면 커져요.';return;}
  const vaF=(()=>{try{const a=VX().va;return a=='t'?0:a=='b'?1:.5;}catch(_){return .5;}})();
@@ -2938,7 +2945,7 @@ async function snapCard(){await document.fonts.ready;const node=card.firstChild;
  let pr=(isA4()?Math.max(1,RATS[S.rat][1]>1?2480:3508):Math.max(1080,node.offsetWidth*3))/node.offsetWidth;const area=node.offsetWidth*node.offsetHeight*pr*pr;if(area>15e6)pr*=Math.sqrt(15e6/area);
  const o={pixelRatio:pr,fontEmbedCSS:css,cacheBust:false};await htmlToImage.toCanvas(node,o);const cv=await htmlToImage.toCanvas(node,o);return cv.toDataURL('image/png');}
 /* 반반 두 장: 짧은 쪽 본문 밑을 늘려서 두 쪽 높이 맞추기 */
-function hfPad(H){const o=card.firstChild,b=o.querySelector('.bs-body,.bp-body,.article-content');if(!b)return;const p0=parseFloat(getComputedStyle(b).paddingBottom)||0;let add=H-o.offsetHeight;for(let k=0;k<4&&Math.abs(H-o.offsetHeight)>1;k++){b.style.setProperty('padding-bottom',Math.max(0,p0+add)+'px','important');add+=H-o.offsetHeight;}}
+function hfPad(H){const o=card.firstChild,b=o.querySelector('.bs-body,.bp-body,.article-content');if(!b)return;if(getComputedStyle(b).columnCount=='2'&&colFill(b,()=>H-o.offsetHeight))return;const p0=parseFloat(getComputedStyle(b).paddingBottom)||0;let add=H-o.offsetHeight;for(let k=0;k<4&&Math.abs(H-o.offsetHeight)>1;k++){b.style.setProperty('padding-bottom',Math.max(0,p0+add)+'px','important');add+=H-o.offsetHeight;}}
 async function saveAll(){await showCard();const N=PAGES.length,keep=S['pg'+S.e]||0,urls=[];
  res.innerHTML=`<div class="wait">모든 장을 찍는 중… (0 / ${N})</div>`;
  const eq=(S['pm'+S.e]||0)==3&&N==2,hs=[],nap=()=>new Promise(r=>setTimeout(r,60));
