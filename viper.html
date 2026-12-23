@@ -3003,10 +3003,33 @@ $('cutYes').onclick=()=>{const b=CUTB;$('cutOv').classList.remove('on');CUTB=nul
  const N=PAGES.length;let pi=PAGES.findIndex(pg=>pg.includes(b));if(pi<0)pi=0;S['pg'+S.e]=pi;render();
  toast(wasAuto?'잘랐어요 · 자동 나누기는 ✂ 표시로 바꿔 뒀어요':`잘랐어요 · 지금 ${pi+1} / ${N} 장`);};
 ed.addEventListener('click',e=>{const c=e.target.closest('.pgcut');if(!c)return;cutSnap();e.preventDefault();c.remove();after();render();toast('나누기 표시를 지웠어요');});
+/* 저장할 때 화면의 줄바꿈·단 나눔을 그대로 굳히기: 찍는 순간 글자 폭이 조금 달라져도 옆으로 밀려나지 않아요 */
+function freezeCols(node){const b=node.querySelector('[data-colh]')||colBody(node);if(!b)return()=>{};const bk=b.cloneNode(true);
+ try{const cs=getComputedStyle(b),n=+cs.columnCount||1,R=b.getBoundingClientRect(),k=R.width/b.offsetWidth||1,pl=parseFloat(cs.paddingLeft)*k,gp=(parseFloat(cs.columnGap)||0)*k,step=(R.width-pl-parseFloat(cs.paddingRight)*k+gp)/n,col=r=>Math.max(0,Math.floor((r.left-R.left-pl+2)/step)),H=b.offsetHeight;
+  /* 1) 먼저 다 재기 */
+  const jobs=[];let pc=0;for(const el of[...b.children]){const r0=el.getClientRects()[0];if(!r0)continue;const J={el,c0:0,top:0,br:[],plain:el.matches('p,blockquote')};
+   if(J.plain){const st=getComputedStyle(el);J.st=st;J.ws=st.whiteSpace;J.just=st.textAlign=='justify';J.be=(getComputedStyle(el,'::before').content||'none')!='none'||/grid|flex/.test(st.display);J.last=st.textAlign;
+    const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t,pv=null;const rg=document.createRange();while(t=w.nextNode()){if(t.parentElement.closest('svg'))continue;const s=t.data;for(let i=0;i<s.length;i++){if(/\s/.test(s[i])||(s.charCodeAt(i)>>10)==55)continue;rg.setStart(t,i);rg.setEnd(t,i+1);const q=rg.getClientRects(),r=q[q.length-1];if(!r||!r.width)continue;const y=(r.top+r.bottom)/2,c=col(r);
+      if(!pv){J.c0=c;J.y0=y;}else if(c!=pv.c||(r.left<pv.x&&Math.abs(y-pv.y)>4*k))J.br.push([t,i,c!=pv.c]);pv={x:r.left,y,c};}}
+    if(!pv)J.c0=col(r0);J.c1=pv?pv.c:J.c0;}else{J.c0=J.c1=col(r0);}
+   J.nc=J.c0>pc;pc=J.c1;jobs.push(J);}
+  /* 2) 굳히기 */
+  const imp=(e,p,v)=>e.style.setProperty(p,v,'important'),brk=e=>{imp(e,'break-before','column');imp(e,'-webkit-column-break-before','always');imp(e,'margin-top','0');};
+  for(const J of jobs){if(J.nc)brk(J.el);if(!J.plain||J.be&&!J.br.length)continue;const el=J.el,cut=[];
+   for(let i=J.br.length-1;i>=0;i--){const [t,o,c]=J.br[i];let q=t;if(o>0)q=t.splitText(o);const e=document.createElement('br');q.parentNode.insertBefore(e,q);if(!J.be&&(c||(J.just&&i==J.br.length-1)))cut.unshift([e,c]);}
+   const fix=(p,l)=>{imp(p,'white-space',/^pre/.test(J.ws)?'pre':'nowrap');imp(p,'break-inside','avoid');if(J.just){imp(p,'text-align','justify');imp(p,'text-align-last',l?'left':'justify');}};
+   const ps=[el];for(let i=cut.length-1;i>=0;i--){const [e,c]=cut[i],rg=document.createRange();rg.setStartAfter(e);rg.setEndAfter(el.lastChild);const p=el.cloneNode(false);p.appendChild(rg.extractContents());e.remove();imp(p,'margin-top','0');imp(p,'padding-top','0');imp(p,'text-indent','0');if(c)brk(p);else{imp(p,'break-before','auto');imp(p,'-webkit-column-break-before','auto');}el.after(p);ps.splice(1,0,p);}
+   ps.forEach((p,i)=>{fix(p,i==ps.length-1);if(i<ps.length-1){imp(p,'margin-bottom','0');imp(p,'padding-bottom','0');}});}
+  /* 3) 아래로 조금 넘쳐도 다음 단으로 안 가게 여유 주기 */
+  const mb=parseFloat(cs.marginBottom)||0;
+  imp(b,'column-count',String(n));imp(b,'column-fill','auto');imp(b,'box-sizing','border-box');imp(b,'height',(H+36)+'px');imp(b,'margin-bottom',(mb-36)+'px');imp(b,'clip-path','inset(-40px -60px 36px -60px)');b.dataset.colh=1;
+ }catch(e){console.warn('freeze',e);b.replaceWith(bk);return()=>{};}
+ return()=>{if(b.parentNode)b.replaceWith(bk);};}
+async function snapCv(node,o){const un=freezeCols(node);try{return await htmlToImage.toCanvas(node,o);}finally{un();}}
 /* 지금 카드 한 장을 그림으로 */
 async function snapCard(){await document.fonts.ready;const node=card.firstChild;let css='';try{css=await fontCSS(node);}catch(e){}
  let pr=(isA4()?Math.max(1,RATS[S.rat][1]>1?2480:3508):Math.max(1080,node.offsetWidth*3))/node.offsetWidth;const area=node.offsetWidth*node.offsetHeight*pr*pr;if(area>15e6)pr*=Math.sqrt(15e6/area);
- const o={pixelRatio:pr,fontEmbedCSS:css,cacheBust:false};await htmlToImage.toCanvas(node,o);const cv=await htmlToImage.toCanvas(node,o);return cv.toDataURL('image/png');}
+ const o={pixelRatio:pr,fontEmbedCSS:css,cacheBust:false};await snapCv(node,o);const cv=await snapCv(node,o);return cv.toDataURL('image/png');}
 /* 반반 두 장: 짧은 쪽 본문 밑을 늘려서 두 쪽 높이 맞추기 */
 function hfPad(H){const o=card.firstChild,b=o.querySelector('.bs-body,.bp-body,.article-content');if(!b)return;if(getComputedStyle(b).columnCount=='2'&&colFill(b,()=>H-o.offsetHeight))return;const p0=parseFloat(getComputedStyle(b).paddingBottom)||0;let add=H-o.offsetHeight;for(let k=0;k<4&&Math.abs(H-o.offsetHeight)>1;k++){b.style.setProperty('padding-bottom',Math.max(0,p0+add)+'px','important');add+=H-o.offsetHeight;}}
 async function saveAll(){await showCard();if((S['pm'+S.e]||0)==3){await document.fonts.ready;flSync();render();await new Promise(r=>setTimeout(r,60));}const N=PAGES.length,keep=S['pg'+S.e]||0,urls=[];
@@ -3042,7 +3065,7 @@ $('saveB').onclick=async()=>{
   let pr=(isA4()?Math.max(1,RATS[S.rat][1]>1?2480:3508):Math.max(1080,node.offsetWidth*3))/node.offsetWidth;const area=node.offsetWidth*node.offsetHeight*pr*pr;if(area>15e6)pr*=Math.sqrt(15e6/area);
   const o={pixelRatio:pr,fontEmbedCSS:css,cacheBust:false};
   const N=PAGES?PAGES.length:1;
-  await htmlToImage.toCanvas(node,o);const cv=await htmlToImage.toCanvas(node,o);if(!cv.width)throw 0;
+  await snapCv(node,o);const cv=await snapCv(node,o);if(!cv.width)throw 0;
   resFree();const F=await asFile(cv.toDataURL('image/png'),'excerpt.png');RESURLS.push(F.src);const url=F.src;
   res.innerHTML=`<h3>Imago${N>1?` · ${PGI+1} / ${N}장`:''} <button type="button" data-close aria-label="닫기">✕</button></h3><img src="${url}" alt="발췌 이미지"><div class="acts"><button type="button" class="main" id="shB">📥 사진 앱에 저장</button></div><p>버튼 → 아래에서 ‘이미지 저장’을 누르세요. 사진을 꾹 눌러 저장해도 돼요.</p><div class="acts"><a href="${url}" download="excerpt.png">파일로 받기</a></div>${N>1?`<div class="acts"><button type="button" id="allB">📚 ${N}장 모두 저장하기</button></div>`:''}`;
   if($('allB'))$('allB').onclick=saveAll;
@@ -3809,7 +3832,7 @@ function makePal(d){const h=new Map();for(let i=0;i<d.length;i+=12){const k=((d[
  const top=[...h.values()].sort((a,b)=>b[3]-a[3]).slice(0,252).map(e=>[e[0]/e[3]|0,e[1]/e[3]|0,e[2]/e[3]|0]);top.push([0xd3,0x3a,0x50],[0xf3,0x9a,0xa8],[255,255,255],[0xb3,0x26,0x3a]);while(top.length<255)top.push([0,0,0]);top.length=255;top.push([0,0,0]);return top;}
 B.addEventListener('click',async()=>{if(!on()){toast('혈액팩(MEDEVAC) 스킨일 때 쓸 수 있어요');return;}const t0=B.textContent;B.textContent='만드는 중…';B.disabled=true;
  try{const node=card.firstElementChild;node.classList.add('md-still');await new Promise(r=>setTimeout(r,60));let css='';try{css=await fontCSS(node);}catch(e){}
-  const pr=Math.min(2,Math.sqrt(2.2e6/(node.offsetWidth*node.offsetHeight)));const base=await htmlToImage.toCanvas(node,{pixelRatio:pr,fontEmbedCSS:css,cacheBust:false});node.classList.remove('md-still');
+  const pr=Math.min(2,Math.sqrt(2.2e6/(node.offsetWidth*node.offsetHeight)));const base=await snapCv(node,{pixelRatio:pr,fontEmbedCSS:css,cacheBust:false});node.classList.remove('md-still');
   const R0=node.getBoundingClientRect(),SC=R0.width/node.offsetWidth||1,rel=el=>{const r=el.getBoundingClientRect();return {x:(r.left-R0.left)/SC*pr,y:(r.top-R0.top)/SC*pr,w:r.width/SC*pr,h:r.height/SC*pr};};
   const bagEl=node.querySelector('.hx-bg .hook~.bag'),bag=rel(bagEl),bw=parseFloat(getComputedStyle(bagEl).borderTopWidth||3)*pr;
   const W=base.width,H=base.height,bg=base.getContext('2d',{willReadFrequently:true}),full=bg.getImageData(0,0,W,H),pal=makePal(full.data),cache=new Map();
