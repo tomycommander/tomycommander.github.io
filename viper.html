@@ -1248,8 +1248,8 @@ html[data-room="1"] .kmi button[data-my],html[data-room="1"] .kmi .kx,html[data-
 .bs-rec .bs-body{border:1.5px solid #d22f3c;border-radius:4px;overflow:hidden;background:#fff}
 .bs-rec .bs-body::before{content:"✚ 진료 대화 기록지 · CONVERSATION RECORD";display:block;background:#d22f3c;color:#fff;font:900 11px/1.2 "Pretendard",sans-serif;letter-spacing:1.5px;padding:9px 12px}
 .bs-rec .bs-body>p,.bs-rec .bs-body>.bs-fig,.bs-rec .bs-body>blockquote{margin:0!important;padding:8px 12px!important;border-bottom:1px solid #f6d3db;text-indent:0}
-.bs-rec .bs-body>p:last-child{border-bottom:0}
-.bs-rec .bs-body>p.bs-n{background:#fff7f9;color:#8a6b73;font-size:12.5px;font-style:normal;text-align:left}
+.bs-rec .bs-body>p:last-child{border-bottom:0}.bs-rec .bs-body>*{break-inside:avoid;-webkit-column-break-inside:avoid}.bs-rec .bs-n{opacity:1!important}
+.bs-rec .bs-body>p.bs-n{background:#fff7f9;color:#6b4e56;font-size:12.5px;font-style:normal;text-align:left}
 .bs-rec .bs-body>p.bs-n::before{content:"※ 관찰 · ";color:#d22f3c;font-weight:900}
 .bs-rec .bs-body>p.bs-d{display:grid!important;grid-template-columns:30px 64px minmax(0,1fr);gap:8px;align-items:center}
 .bs-rec .bs-ini{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:#f6d3db;color:#d22f3c;font:900 13px "Pretendard",sans-serif;font-style:normal}
@@ -2056,7 +2056,7 @@ function zEnd(n,ac,out){return;if(!S.zinfo||n===12)return;const k=n<6?'card':{6:
 /* ================= 러브 병동 만들기 (보내 준 파일의 규칙 그대로) ================= */
 const lgEsc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 이름별 대사 글씨색: 바이퍼 = 군청, 미나진 = 빨강 */
-const WHOCOL={'바이퍼':['viper','#1c2a6e','#aebcff'],'viper':['viper','#1c2a6e','#aebcff'],'미나진':['minajin','#c8102e','#ff8796'],'minajin':['minajin','#c8102e','#ff8796']};
+const WHOCOL=window.WHOCOL_={'바이퍼':['viper','#1c2a6e','#aebcff'],'viper':['viper','#1c2a6e','#aebcff'],'미나진':['minajin','#c8102e','#ff8796'],'minajin':['minajin','#c8102e','#ff8796']};
 /* 말풍선 바탕에 맞춰 진한 색 / 밝은 색 중 더 잘 보이는 쪽으로 (어두운 말풍선에서도 읽히게) */
 function whoFix(){const lum=c=>{const m=c[0]=='#'?[1,3,5].map(i=>parseInt(c.substr(i,2),16)):(c.match(/[\d.]+/g)||[255,255,255]).map(Number);const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};return .2126*f(m[0])+.7152*f(m[1])+.0722*f(m[2]);};
  const cr=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
@@ -3023,6 +3023,8 @@ function freezeCols(node){const b=node.querySelector('[data-colh]')||colBody(nod
   /* 3) 아래로 조금 넘쳐도 다음 단으로 안 가게 여유 주기 */
   const mb=parseFloat(cs.marginBottom)||0;
   imp(b,'column-count',String(n));imp(b,'column-fill','auto');imp(b,'box-sizing','border-box');imp(b,'height',(H+36)+'px');imp(b,'margin-bottom',(mb-36)+'px');imp(b,'clip-path','inset(-40px -60px 36px -60px)');b.dataset.colh=1;
+  /* 테두리 있는 칸은 여유 때문에 잘린 아래 선을 다시 그리기 */
+  const bw=parseFloat(cs.borderBottomWidth)||0;if(bw){if(cs.position=='static')imp(b,'position','relative');const l=document.createElement('div');l.style.cssText=`position:absolute!important;left:0;right:0;bottom:${36-bw}px;height:0;margin:0!important;padding:0!important;border:0!important;border-top:${bw}px ${cs.borderBottomStyle} ${cs.borderBottomColor}!important;background:none!important`;b.appendChild(l);}
  }catch(e){console.warn('freeze',e);b.replaceWith(bk);return()=>{};}
  return()=>{if(b.parentNode)b.replaceWith(bk);};}
 async function snapCv(node,o){const un=freezeCols(node);try{return await htmlToImage.toCanvas(node,o);}finally{un();}}
@@ -3662,7 +3664,7 @@ function build(){const r=room(),dk=mode()=='dark',d=new Date(),dt=d.getFullYear(
   const tp=tx.match(/^\s*(>>|<<)\s*/);if(tp){const t=document.createElement('div');t.className='bs-tape'+(tp[1]=='<<'?' l':'');t.textContent=tx.replace(/^\s*(>>|<<)\s*/,'');body.appendChild(t);return;}
   const p=document.createElement('p');let h=mkm(b.innerHTML);const m=tx.match(/^\s*([^:：*\n]{1,12})\s*[:：]\s*/);
   if(pd&&!m&&!/^\s*\*/.test(tx)){const sp=pd.querySelector(':scope>span');if(sp){sp.innerHTML=h.replace(/\*([^*]+)\*/g,'<em class="bs-a">$1</em>');return;}}
-  if((r==1||mode()=='rec')&&m){const n=nm(m[1].trim());h=h.replace(/^\s*[^:：]{1,12}[:：]\s*/,'');p.className='bs-d';p.innerHTML=(mode()=='rec'?`<i class="bs-ini">${esc(n.charAt(0))}</i>`:'')+`<b class="bs-nm">${esc(n)}</b>`;const s2=document.createElement('span');s2.innerHTML=h.replace(/\*([^*]+)\*/g,'<em class="bs-a">$1</em>');p.appendChild(s2);if(!s2.textContent.trim())pendD=p;}
+  if((r==1||mode()=='rec')&&m){const n=nm(m[1].trim());h=h.replace(/^\s*[^:：]{1,12}[:：]\s*/,'');p.className='bs-d';p.innerHTML=(mode()=='rec'?`<i class="bs-ini">${esc(n.charAt(0))}</i>`:'')+`<b class="bs-nm"${mode()=='rec'?` style="opacity:1!important;color:${((window.WHOCOL_||{})[n.toLowerCase()]||[0,'#5c4a50'])[1]}!important"`:''}>${esc(n)}</b>`;const s2=document.createElement('span');s2.innerHTML=h.replace(/\*([^*]+)\*/g,'<em class="bs-a">$1</em>');p.appendChild(s2);if(!s2.textContent.trim())pendD=p;}
   else if(/^\s*\*[^*]+\*\s*$/.test(tx)){p.className='bs-n';p.innerHTML=h.replace(/^(\s|<[^>]+>)*\*/,m0=>m0.replace('*','')).replace(/\*((\s|<[^>]+>)*)$/,'$1');}
   else{p.innerHTML=h.replace(/\*([^*]+)\*/g,'<em class="bs-a">$1</em>');if(r==0&&typeof redQuotes=='function'){try{redQuotes(p);}catch(e){}}}
   body.appendChild(p);});
