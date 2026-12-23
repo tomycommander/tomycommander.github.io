@@ -472,6 +472,7 @@
     '.lh-tools{align-items:center}.lh-tools button.on{background:#111;color:#fff}.lh-tr{top:44px}.lh-tr [data-tg]{display:none}.lh-tr[data-g=t] [data-tg=t],.lh-tr[data-g=p] [data-tg=p],.lh-tr[data-g=i] [data-tg=i]{display:inline-block}' +
     '.lh-tg{display:flex;border:2px solid #111;border-radius:10px;overflow:hidden}.lh-tools .lh-tg button{border:0;border-radius:0;border-left:2px solid #111;height:30px;line-height:30px;font-size:13px}.lh-tools .lh-tg button:first-child{border-left:0}.lh-tsp{flex:1}' +
     '.lh-tools .lh-srcb{font:900 12px/30px Menlo,monospace;letter-spacing:.5px}' +
+    '.lh-nmr{flex-wrap:nowrap}.lh-tools.lh-nmr button{padding:0 11px;white-space:nowrap}.lh-tools.lh-nmr .mj{color:#e2364a;border-color:#e2364a}.lh-tools.lh-nmr .vp{color:#1f2d6e;border-color:#1f2d6e}.lh-tools.lh-nmr .al{font-size:12px;color:#999;border-color:#ccc}.lh-tools.lh-nmr .al.on{background:#111;color:#fff;border-color:#111}.lh-srcon .lh-nmr{display:none}' +
     '.lh-pop[hidden]{display:none!important}.lh-tools .lh-cvb{position:relative;padding-bottom:4px}.lh-cv{position:absolute;left:6px;right:6px;bottom:3px;height:4px;border-radius:2px}' +
     '.lh-pop{border:2px solid #111;border-radius:12px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}' +
     '.lh-ph{font-size:12px;font-weight:900}.lh-prow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;font-weight:700}.lh-prow input[type=text]{flex:1;min-width:0}' +
@@ -736,7 +737,7 @@
 
 
   /* 글쓰기 설명서 */
-  var GUIDE = "<p class=\"gi\">헷갈릴 때 펼쳐 보기 ♡ 제목을 누르면 열리고 닫혀요.</p>\n<details><summary>✚ 1. 글쓰기 칸 버튼</summary>\n<p>도구 줄 왼쪽의 <b>글자 · 문단 · 넣기</b>를 눌러 버튼 묶음을 바꿔요. 먼저 <b>글자를 고르고</b> 버튼을 눌러요.</p>\n<table><tr><th>글자</th><td><b>B</b> 굵게 · <u>U</u> 밑줄 · <s>S</s> 취소선 · <b>A</b> 글자색 · <b>형광</b> 형광펜 · <b>가 크기</b> 고른 글자만 크게/작게 · <b>글꼴</b> · <b>지우개</b> 꾸밈 다 빼기</td></tr>\n<tr><th>문단</th><td><b>≡ 정렬</b> · <b>제목</b> 소제목 · <b>❝ 인용</b> · <b>▾ 접은글</b> · <b>— 구분선</b> · <b>*지문*</b> 고른 글자를 *지문*으로 · <b>⇄ 바꾸기</b></td></tr>\n<tr><th>넣기</th><td><b>📷 사진</b> · <b>( ˘ω˘ ) 얼굴문자</b> · <b>‹/› HTML 조각</b></td></tr>\n<tr><th>↶ ↷</th><td>되돌리기 · 다시하기 (바꾸기·HTML로 고친 것도 돼요)</td></tr>\n<tr><th>HTML</th><td>글 전체를 코드로 보기. 한 번 더 누르면 원래 화면으로 돌아와요. 코드 화면일 땐 다른 버튼은 잠겨요.</td></tr></table>\n</details>\n<details><summary>✚ 2. HTML 칸 세 가지</summary>\n<p><b>통째로</b> — 오른쪽 위 <b>HTML</b> 버튼 → 글 전체 코드가 나와요 → 고치거나 통째로 붙여 넣기 → 다시 <b>HTML</b> 눌러서 돌아오기.</p>\n<p><b>고른 곳만</b> — 글에서 고칠 부분을 고르기 (커서만 둬도 그 문단) → 오른쪽 위 <b>‹/›</b> → 그 부분 코드만 나와요 → 고치고 <b>적용</b>.</p>\n<p><b>새 조각 넣기</b> — 넣을 자리에 커서 두기 → <b>넣기</b> 탭 → <b>‹/› HTML 조각</b> → 코드 붙여 넣기 → <b>넣기</b>.</p>\n<p>조각은 빨간 점선 칸으로 보여요. 칸을 누르면 그 조각만 다시 고치거나 <b>조각 지우기</b>로 뺄 수 있어요. 올린 글에선 점선 없이 코드 모양 그대로 나와요.</p>\n</details>\n<details><summary>✚ 3. 단어 바꾸기 · 검열</summary>\n<p><b>문단</b> 탭 → <b>⇄ 바꾸기</b> → 왼쪽 칸에 찾을 말, 오른쪽 칸에 바꿀 말 → <b>모두 바꾸기</b>. 제목까지 같이 바뀌어요.</p>\n<p><b>＋ 바꿀 말 추가</b>로 여러 줄을 한꺼번에 바꿀 수 있어요. 줄 앞 체크를 빼면 그 줄은 건너뛰어요. <b>⇄ 전체 뒤집기</b>는 찾을 말과 바꿀 말 자리를 바꿔요.</p>\n<p><b>조사 자동 맞춤</b>: ‘당신이 → 미나진’이면 ‘미나진이’, ‘바이퍼’면 ‘바이퍼가’로 알아서 맞춰요.<br><b>다른 단어 일부 제외</b>: ‘하늘’을 바꿀 때 ‘하늘색’은 안 건드려요.</p>\n<p><b>▒ 검열로 가리기</b>: 찾은 말을 까만 줄로 가려요. 글쓰기 칸에선 회색 점선으로 보이고, 올린 글에서만 까맣게 가려져요.</p>\n<p>잘못 바꿨으면 <b>↶</b>. 적어 둔 목록은 이 기기에 남아요.</p>\n</details>\n<details open><summary>✚ 4. 태그로 글 모양 고르기 (실제 화면)</summary>\n<p>위쪽 <b>태그</b> 칸에 적으면 그 모양이 돼요. 아래 이름을 누르면 <b>지금 블로그 스킨 그대로</b> 예시 글이 그려져요.</p>\n<div class=\"lh-gchips\"></div>\n<p class=\"lh-gdesc\"></p>\n<div class=\"lh-gprev\"></div>\n<p>※ 종이 태그(차트지~수액팩)는 <b>하나만</b>. 로그 태그(대본·기록지·소설)랑은 같이 달아도 돼요. 예: <code>일지, 대본</code><br>※ 모니터는 심박모니터, 수액팩은 수액·링거라고 달아도 돼요.<br>※ 공지랑 프롬프트 글엔 꾸밈이 안 들어가요.</p>\n</details>\n<details><summary>✚ 5. 로그 쓰는 법</summary>\n<p>한 줄에 하나씩, 엔터로 줄을 나눠요.</p>\n<table><tr><th>*병실 문이 열렸다.*</th><td>지문 (별표로 감싼 줄)</td></tr>\n<tr><th>미나진: 환자분~</th><td>대사 (이름 + 쌍점 + 대사)</td></tr>\n<tr><th>미나진: 여기요. *생긋*</th><td>대사 안의 작은 행동</td></tr>\n<tr><th>\"오늘 어디 안 가?\"</th><td>바이퍼 대사 (태그 없는 글에서 따옴표로 시작)</td></tr>\n<tr><th>그냥 문장</th><td>태그 없는 글이면 ※ 관찰, 종이 태그 글이면 일반 글</td></tr></table>\n<pre>*새벽 세 시. 병실 문이 살짝 열렸다.*\n미나진: 환자분~ 아직 안 주무세요?\n바이퍼: …안 자.\n미나진: 그럼 업어줘! *생긋 웃는다*\n바이퍼: …이리 와.</pre>\n<p>· 이름 뒤엔 꼭 쌍점(:) · 이름은 12글자 이내 · 지문은 줄 맨 앞을 별표(*)로<br>· 이름 색: 바이퍼 군청, 미나진 빨강 (VIPER, Minajin도 같음)<br>· 태그 있는 글은 대사가 2줄 이상이고 같은 사람이 2번 이상 말해야 로그로 바뀌어요 (지문이 있으면 1줄도 OK)<br>· <b>*지문*</b> 버튼으로 고른 글자를 바로 *지문*으로 만들 수 있어요</p>\n</details>\n<details><summary>✚ 6. 프사 정하는 법</summary>\n<p>글마다 다르게 할 수 있어요.</p>\n<p>① 글 맨 앞에 <b>📷 사진</b>으로 프사 사진 넣기<br>② 사진 아래 설명 칸에 <code>프사: 미나진</code><br>③ 사람마다 사진 하나씩, 똑같이 (<code>프사: 바이퍼</code>)</p>\n<p>· 이름은 대사에 쓴 이름이랑 똑같이<br>· 프사로 쓴 사진은 글에서 자동으로 숨겨져요<br>· 프사를 안 달면 프사 없이 이름 · 대사만 나와요</p>\n</details>\n<details><summary>✚ 7. 접은글 · 사진</summary>\n<p><b>▾ 접은글</b>을 넣으면 첫 줄에 <code># 접은글 제목</code>이 있어요. # 뒤를 바꾸면 그게 접은글 버튼 이름이 돼요. 첫 줄을 지우면 버튼 이름은 ‘더보기’.</p>\n<p>사진은 여러 장 한꺼번에 골라도 돼요. 큰 사진은 알아서 줄여서 올려요. 사진 아래 칸은 사진 설명 (비워 두면 안 나와요).</p>\n</details>\n<details><summary>✚ 8. 공개 설정 · 공지 · 저장</summary>\n<table><tr><th>공개</th><td>누구나 볼 수 있어요</td></tr>\n<tr><th>보호</th><td>비밀번호를 넣어야 보여요 (“진료 기록 열람” 화면). 처음엔 비밀번호 꼭 적기 · 힌트는 선택. 고칠 땐 바꿀 때만 비밀번호 칸을 채워요</td></tr>\n<tr><th>비공개</th><td>나만 보여요</td></tr></table>\n<p><b>공지로 올리기</b>를 체크하면 공지 글이 돼요.<br><b>임시저장</b>은 나만 보이게 저장, <b>발행</b>을 눌러야 올라가요. 임시저장 글을 발행하면 날짜가 발행한 때로 바뀌어요.<br>쓴 글 다시 고치기: 왼쪽 아래 <b>✚</b> → <b>📋 내 진료 기록 목록</b> → 글 누르기.</p>\n<p>비밀번호는 여기에 적지 말고 따로 기억하기 ♡</p>\n</details>";
+  var GUIDE = "<p class=\"gi\">헷갈릴 때 펼쳐 보기 ♡ 제목을 누르면 열리고 닫혀요.</p>\n<details><summary>✚ 1. 글쓰기 칸 버튼</summary>\n<p>도구 줄 왼쪽의 <b>글자 · 문단 · 넣기</b>를 눌러 버튼 묶음을 바꿔요. 먼저 <b>글자를 고르고</b> 버튼을 눌러요.</p>\n<table><tr><th>글자</th><td><b>B</b> 굵게 · <u>U</u> 밑줄 · <s>S</s> 취소선 · <b>A</b> 글자색 · <b>형광</b> 형광펜 · <b>가 크기</b> 고른 글자만 크게/작게 · <b>글꼴</b> · <b>지우개</b> 꾸밈 다 빼기</td></tr>\n<tr><th>문단</th><td><b>≡ 정렬</b> · <b>제목</b> 소제목 · <b>❝ 인용</b> · <b>▾ 접은글</b> · <b>— 구분선</b> · <b>*지문*</b> 고른 글자를 *지문*으로 · <b>⇄ 바꾸기</b></td></tr>\n<tr><th>넣기</th><td><b>📷 사진</b> · <b>( ˘ω˘ ) 얼굴문자</b> · <b>‹/› HTML 조각</b></td></tr>\n<tr><th>↶ ↷</th><td>되돌리기 · 다시하기 (바꾸기·HTML로 고친 것도 돼요)</td></tr>\n<tr><th>HTML</th><td>글 전체를 코드로 보기. 한 번 더 누르면 원래 화면으로 돌아와요. 코드 화면일 땐 다른 버튼은 잠겨요.</td></tr>\n<tr><th>이름</th><td><b>미나진: · 바이퍼:</b> 누르면 이름이 붙은 줄이 생겨요. 여러 줄을 고르고 누르면 한꺼번에 붙어요. <b>↵ 번갈아</b>가 켜져 있으면 엔터를 칠 때 상대 이름이 저절로 나와요. 필요 없으면 엔터나 지우기를 한 번 더 눌러요.</td></tr></table>\n</details>\n<details><summary>✚ 2. HTML 칸 세 가지</summary>\n<p><b>통째로</b> — 오른쪽 위 <b>HTML</b> 버튼 → 글 전체 코드가 나와요 → 고치거나 통째로 붙여 넣기 → 다시 <b>HTML</b> 눌러서 돌아오기.</p>\n<p><b>고른 곳만</b> — 글에서 고칠 부분을 고르기 (커서만 둬도 그 문단) → 오른쪽 위 <b>‹/›</b> → 그 부분 코드만 나와요 → 고치고 <b>적용</b>.</p>\n<p><b>새 조각 넣기</b> — 넣을 자리에 커서 두기 → <b>넣기</b> 탭 → <b>‹/› HTML 조각</b> → 코드 붙여 넣기 → <b>넣기</b>.</p>\n<p>조각은 빨간 점선 칸으로 보여요. 칸을 누르면 그 조각만 다시 고치거나 <b>조각 지우기</b>로 뺄 수 있어요. 올린 글에선 점선 없이 코드 모양 그대로 나와요.</p>\n</details>\n<details><summary>✚ 3. 단어 바꾸기 · 검열</summary>\n<p><b>문단</b> 탭 → <b>⇄ 바꾸기</b> → 왼쪽 칸에 찾을 말, 오른쪽 칸에 바꿀 말 → <b>모두 바꾸기</b>. 제목까지 같이 바뀌어요.</p>\n<p><b>＋ 바꿀 말 추가</b>로 여러 줄을 한꺼번에 바꿀 수 있어요. 줄 앞 체크를 빼면 그 줄은 건너뛰어요. <b>⇄ 전체 뒤집기</b>는 찾을 말과 바꿀 말 자리를 바꿔요.</p>\n<p><b>조사 자동 맞춤</b>: ‘당신이 → 미나진’이면 ‘미나진이’, ‘바이퍼’면 ‘바이퍼가’로 알아서 맞춰요.<br><b>다른 단어 일부 제외</b>: ‘하늘’을 바꿀 때 ‘하늘색’은 안 건드려요.</p>\n<p><b>▒ 검열로 가리기</b>: 찾은 말을 까만 줄로 가려요. 글쓰기 칸에선 회색 점선으로 보이고, 올린 글에서만 까맣게 가려져요.</p>\n<p>잘못 바꿨으면 <b>↶</b>. 적어 둔 목록은 이 기기에 남아요.</p>\n</details>\n<details open><summary>✚ 4. 태그로 글 모양 고르기 (실제 화면)</summary>\n<p>위쪽 <b>태그</b> 칸에 적으면 그 모양이 돼요. 아래 이름을 누르면 <b>지금 블로그 스킨 그대로</b> 예시 글이 그려져요.</p>\n<div class=\"lh-gchips\"></div>\n<p class=\"lh-gdesc\"></p>\n<div class=\"lh-gprev\"></div>\n<p>※ 종이 태그(차트지~수액팩)는 <b>하나만</b>. 로그 태그(대본·기록지·소설)랑은 같이 달아도 돼요. 예: <code>일지, 대본</code><br>※ 모니터는 심박모니터, 수액팩은 수액·링거라고 달아도 돼요.<br>※ 공지랑 프롬프트 글엔 꾸밈이 안 들어가요.</p>\n</details>\n<details><summary>✚ 5. 로그 쓰는 법</summary>\n<p>한 줄에 하나씩, 엔터로 줄을 나눠요.</p>\n<table><tr><th>*병실 문이 열렸다.*</th><td>지문 (별표로 감싼 줄)</td></tr>\n<tr><th>미나진: 환자분~</th><td>대사 (이름 + 쌍점 + 대사)</td></tr>\n<tr><th>미나진: 여기요. *생긋*</th><td>대사 안의 작은 행동</td></tr>\n<tr><th>\"오늘 어디 안 가?\"</th><td>바이퍼 대사 (태그 없는 글에서 따옴표로 시작)</td></tr>\n<tr><th>그냥 문장</th><td>태그 없는 글이면 ※ 관찰, 종이 태그 글이면 일반 글</td></tr></table>\n<pre>*새벽 세 시. 병실 문이 살짝 열렸다.*\n미나진: 환자분~ 아직 안 주무세요?\n바이퍼: …안 자.\n미나진: 그럼 업어줘! *생긋 웃는다*\n바이퍼: …이리 와.</pre>\n<p>· 이름 뒤엔 꼭 쌍점(:) · 이름은 12글자 이내 · 지문은 줄 맨 앞을 별표(*)로<br>· 이름 색: 바이퍼 군청, 미나진 빨강 (VIPER, Minajin도 같음)<br>· 태그 있는 글은 대사가 2줄 이상이고 같은 사람이 2번 이상 말해야 로그로 바뀌어요 (지문이 있으면 1줄도 OK)<br>· <b>*지문*</b> 버튼으로 고른 글자를 바로 *지문*으로 만들 수 있어요</p>\n</details>\n<details><summary>✚ 6. 프사 정하는 법</summary>\n<p>글마다 다르게 할 수 있어요.</p>\n<p>① 글 맨 앞에 <b>📷 사진</b>으로 프사 사진 넣기<br>② 사진 아래 설명 칸에 <code>프사: 미나진</code><br>③ 사람마다 사진 하나씩, 똑같이 (<code>프사: 바이퍼</code>)</p>\n<p>· 이름은 대사에 쓴 이름이랑 똑같이<br>· 프사로 쓴 사진은 글에서 자동으로 숨겨져요<br>· 프사를 안 달면 프사 없이 이름 · 대사만 나와요</p>\n</details>\n<details><summary>✚ 7. 접은글 · 사진</summary>\n<p><b>▾ 접은글</b>을 넣으면 첫 줄에 <code># 접은글 제목</code>이 있어요. # 뒤를 바꾸면 그게 접은글 버튼 이름이 돼요. 첫 줄을 지우면 버튼 이름은 ‘더보기’.</p>\n<p>사진은 여러 장 한꺼번에 골라도 돼요. 큰 사진은 알아서 줄여서 올려요. 사진 아래 칸은 사진 설명 (비워 두면 안 나와요).</p>\n</details>\n<details><summary>✚ 8. 공개 설정 · 공지 · 저장</summary>\n<table><tr><th>공개</th><td>누구나 볼 수 있어요</td></tr>\n<tr><th>보호</th><td>비밀번호를 넣어야 보여요 (“진료 기록 열람” 화면). 처음엔 비밀번호 꼭 적기 · 힌트는 선택. 고칠 땐 바꿀 때만 비밀번호 칸을 채워요</td></tr>\n<tr><th>비공개</th><td>나만 보여요</td></tr></table>\n<p><b>공지로 올리기</b>를 체크하면 공지 글이 돼요.<br><b>임시저장</b>은 나만 보이게 저장, <b>발행</b>을 눌러야 올라가요. 임시저장 글을 발행하면 날짜가 발행한 때로 바뀌어요.<br>쓴 글 다시 고치기: 왼쪽 아래 <b>✚</b> → <b>📋 내 진료 기록 목록</b> → 글 누르기.</p>\n<p>비밀번호는 여기에 적지 말고 따로 기억하기 ♡</p>\n</details>";
 
   /* 설명서: 태그별 실제 스킨 예시 (블로그 스킨의 postTheme 로 그림) */
   var GSKINS = [["", "기본 (태그 없음)", "진료 대화 기록지. 빨간 머리줄, 한 줄마다 프사 · 이름 · 대사가 칸칸이. 지문은 ※ 관찰. 줄글로 써도 자동으로 바뀌어요."], ["대본", "대본", "검은 테두리 상자, 맨 위 SCRIPT · LOVE WARD #0413. 왼쪽 이름, 점선 너머 대사. 지문은 분홍 세로줄 + 기울어진 글씨."], ["소설", "소설", "크림색 편지지. 이름은 대사 위 작은 글씨, 대사는 분홍 “ ” 안에. 지문은 들여쓴 소설 문장."], ["차트지", "차트지", "연분홍 줄 노트 + 빨간 여백선 + 클립. 사진은 폴라로이드, 인용은 노란 메모지, 굵은 글씨는 분홍 형광펜."], ["팔찌", "팔찌", "글 맨 위에 병상 카드(BED CARD) 자동. 사진에 환자 팔찌, 소제목은 빨간 알약 모양."], ["일지", "일지", "스프링 점 노트 간호 일지. 소제목·인용·사진 설명이 손글씨, 사진은 반창고로 붙어요."], ["약봉투", "약봉투", "톱니 모양 약봉투. 환자·조제·날짜 자동, 아침·점심·저녁·자기 전 칸, 글 제목이 복약 안내 줄에."], ["영수증", "영수증", "원무과 감열지 영수증. 글 제목이 ■ 품목, 맨 아래 TOTAL ♡ ∞ · 바코드."], ["처방전", "처방전", "処方箋 처방전. 큰 ℞ 옆에 글 제목, 아래 용법 · 서명 · 빨간 직인."], ["모니터", "모니터", "검정 화면 심박 모니터. 심전도 + HR · SpO₂ · NIBP, LOVE SICK 경보 옆에 글 제목."], ["수액팩", "수액팩", "링거에 매단 수액팩. 빨간 라벨에 글 제목, 오른쪽 눈금, 아래 분홍 수액."], ["일지, 대본", "일지 + 대본", "종이 태그 하나 + 로그 태그 하나를 같이 단 예시."]];
@@ -931,6 +932,7 @@
         '<button type="button" data-c="img" data-tg="i">📷 사진</button><button type="button" data-c="vid" data-tg="i">▶ 영상</button><button type="button" data-pop="kao" data-tg="i">( ˘ω˘ ) 얼굴문자</button><button type="button" data-c="hb" data-tg="i">‹/› HTML 조각</button><button type="button" data-c="nb" data-tg="i">📋 공지 칸</button>' +
       '</div><div class="lh-pop" hidden></div><button type="button" class="lh-nbbar" hidden>📋 <b>공지 칸 편집</b><small>항목 추가 · 삭제 · 순서 바꾸기</small><i>→</i></button><p class="lh-tip">사진 아래 칸에 설명을 쓸 수 있어요. 로그 글에서 설명을 <b>프사: 이름</b>으로 쓰면 그 사람 프사가 돼요.</p>' +
       '<input type="file" accept="image/*" multiple class="e-file" hidden><input type="file" accept="video/*" class="e-vfile" hidden>' +
+      '<div class="lh-tools lh-nmr"><button type="button" data-nm="미나진" class="mj">미나진:</button><button type="button" data-nm="바이퍼" class="vp">바이퍼:</button><button type="button" data-nm="*">*지문*</button><span class="lh-tsp"></span><button type="button" data-nm="alt" class="al" title="엔터를 치면 상대 이름이 저절로 나와요">↵ 번갈아</button></div>' +
       '<div class="lh-ed" contenteditable="true"></div><textarea class="lh-src" hidden spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><p class="lh-msg"></p></div>' +
       '<div class="lh-bf">' + (id ? '<button type="button" class="lh-btn e-del" style="margin-right:auto">삭제</button>' : '') + '<button type="button" class="lh-btn e-draft">임시저장</button><button type="button" class="lh-btn e-sch">예약</button><button type="button" class="lh-btn r e-pub">발행</button></div>');
     $('.lh-help', d).onclick = openGuide;
@@ -1297,6 +1299,90 @@
       else if (c === 'fold') document.execCommand('insertHTML', false, '<div data-ke-type="moreLess" data-text-more="더보기" data-text-less="닫기"><a class="btn-toggle-moreless">더보기</a><div class="moreless-content"><p># 접은글 제목</p><p>접힌 내용을 써요</p></div></div><p><br></p>');
       after();
     }); });
+    /* 이름 버튼: 미나진: / 바이퍼: / *지문* + 엔터 치면 번갈아 */
+    var nmr = $('.lh-nmr', d), NMRE = /^[\s\u200b]*(미나진|바이퍼|Minajin|VIPER)\s*[:：][\s\u200b]*/i, altOn = true;
+    try { altOn = localStorage.getItem('lh_alt') !== '0'; } catch (er) {}
+    $('.al', nmr).classList.toggle('on', altOn);
+    function nmTop() { var a = $('.lh-tools', d), b = $('.lh-tr', d); nmr.style.top = (a.offsetHeight + b.offsetHeight) + 'px'; }
+    if (window.ResizeObserver) { var nro = new ResizeObserver(nmTop); nro.observe($('.lh-tr', d)); } nmTop();
+    function nmTxt(b) { return (b.textContent || '').replace(/[\u200b\u00a0]/g, ' '); }
+    function nmCaret(node, off) { var g = document.createRange(), s5 = getSelection(); g.setStart(node, off); g.collapse(true); s5.removeAllRanges(); s5.addRange(g); }
+    function nmEnd(b) { var g = document.createRange(), s5 = getSelection(); g.selectNodeContents(b); g.collapse(false); s5.removeAllRanges(); s5.addRange(g); }
+    /* 커서가 있는 줄을 <p> 한 줄로 (맨글자·div·<br> 줄바꿈도 정리) */
+    function nmTidy() {
+      var inl = function (n) { return n.nodeType === 3 || (n.nodeType === 1 && /^(SPAN|B|I|U|S|EM|STRONG|A|FONT|BR|STRIKE|DEL|SMALL|CODE)$/.test(n.tagName)); }, pp = null;
+      [].slice.call(ed.childNodes).forEach(function (n) {
+        if (inl(n)) { if (n.nodeType === 3 && !pp && !n.data.trim() && n.nextSibling && !inl(n.nextSibling)) return; if (!pp) { pp = document.createElement('p'); ed.insertBefore(pp, n); } pp.appendChild(n); }
+        else { pp = null; if (n.tagName === 'DIV' && !n.attributes.length && [].every.call(n.childNodes, inl)) { var q = document.createElement('p'); while (n.firstChild) q.appendChild(n.firstChild); n.replaceWith(q); } }
+      });
+      $$('p', ed).forEach(function (q) {
+        if (q.closest('[contenteditable=false],figure')) return;
+        var br; while ((br = [].filter.call(q.childNodes, function (n) { return n.nodeName === 'BR' && n.nextSibling && (n.previousSibling || q.textContent); })[0])) {
+          var h = document.createElement('p'); if (q.getAttribute('style')) h.setAttribute('style', q.getAttribute('style'));
+          while (q.firstChild !== br) h.appendChild(q.firstChild); br.remove(); if (!h.firstChild) h.innerHTML = '<br>'; q.before(h);
+        }
+      });
+    }
+    function nmLines() { /* 고른 줄들 (안 골랐으면 커서 줄 하나) */
+      var s5 = getSelection(); if (!s5.rangeCount || !ed.contains(s5.anchorNode)) nmEnd(ed);
+      var g = s5.getRangeAt(0).cloneRange(), many = !g.collapsed, m1 = document.createElement('span'), m2 = document.createElement('span');
+      g.collapse(false); g.insertNode(m2); if (many) { g = s5.getRangeAt(0).cloneRange(); g.collapse(true); g.insertNode(m1); }
+      nmTidy();
+      var a = (many ? m1 : m2).closest('p'), z = m2.closest('p'), out;
+      if (many && a && z && a !== z) out = $$('p', ed).filter(function (q) { return (q === a || a.compareDocumentPosition(q) & 4) && (q === z || z.compareDocumentPosition(q) & 2); });
+      else { if (!z) { var top = m2; while (top.parentNode !== ed) top = top.parentNode; z = document.createElement('p'); if (top === m2) { ed.insertBefore(z, m2); z.appendChild(m2); } else top.after(z); } out = [z]; }
+      return { ps: out, many: many, m1: m1, m2: m2 };
+    }
+    function nmCut(q) { /* 앞 이름 지우기 */
+      var m = (q.textContent || '').match(NMRE); if (!m) return; var left = m[0].length, w = document.createTreeWalker(q, 4), t, L = [];
+      while ((t = w.nextNode())) L.push(t); L.some(function (t2) { var k = Math.min(left, t2.length); t2.deleteData(0, k); left -= k; return !left; });
+    }
+    function nmPut(q, nm) {
+      nmCut(q); if (q.lastChild && q.lastChild.nodeName === 'BR') q.lastChild.remove();
+      q.insertBefore(document.createTextNode(nm + ':' + (nmTxt(q).trim() ? ' ' : '\u00a0')), q.firstChild);
+    }
+    function nmNew(q, nm) {
+      var n = document.createElement('p'); if (q.getAttribute('style')) n.setAttribute('style', q.getAttribute('style'));
+      if (nm) { nmPut(n, nm); q.after(n); nmEnd(n); } else { n.innerHTML = '<br>'; q.after(n); nmCaret(n, 0); } return n;
+    }
+    function nmShow() { var s5 = getSelection(), n = s5.rangeCount && s5.anchorNode; n = n && (n.nodeType === 1 ? n : n.parentNode); if (n && n.scrollIntoView) n.scrollIntoView({ block: 'nearest' }); }
+    nmr.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-nm]'), nm = b && b.dataset.nm; if (!b || srcMode) return; closePop();
+      if (nm === 'alt') { altOn = !altOn; b.classList.toggle('on', altOn); try { localStorage.setItem('lh_alt', altOn ? '1' : '0'); } catch (er) {} msg.textContent = altOn ? '엔터를 치면 상대 이름이 저절로 나와요' : '엔터를 쳐도 이름이 안 나와요'; return; }
+      restore(); record(); var L = nmLines(), q = L.ps[0], ps = L.ps;
+      if (nm === '*') {
+        if (L.many && ps.length === 1) { var g = document.createRange(); g.setStartAfter(L.m1); g.setEndBefore(L.m2); var t = g.toString().replace(/^\*|\*$/g, ''); g.deleteContents(); var tn = document.createTextNode('*' + t + '*'); L.m2.before(tn); nmCaret(tn, tn.length); }
+        else if (L.many) { ps.forEach(function (x) { var t = nmTxt(x).trim(); if (t && !/^\*.*\*$/.test(t)) { x.insertBefore(document.createTextNode('*'), x.firstChild); x.appendChild(document.createTextNode('*')); } }); nmEnd(ps[ps.length - 1]); }
+        else {
+          if (q.lhAuto && !nmTxt(q).replace(NMRE, '').trim()) nmCut(q);
+          var pre = document.createRange(); pre.setStart(q, 0); pre.setEndBefore(L.m2); var ps2 = pre.toString(), sn = document.createTextNode((/[^\s*]$/.test(ps2) ? ' ' : '') + '**');
+          L.m2.before(sn); if (q.lastChild && q.lastChild.nodeName === 'BR') q.lastChild.remove(); nmCaret(sn, sn.length - 1);
+        }
+        L.m1.remove(); L.m2.remove();
+      } else {
+        L.m1.remove(); L.m2.remove();
+        if (ps.length > 1) { ps.forEach(function (x) { if (nmTxt(x).trim()) nmPut(x, nm); }); nmEnd(ps[ps.length - 1]); }
+        else {
+          var tx = nmTxt(q), has = NMRE.test(tx), rest = tx.replace(NMRE, '').trim();
+          if (!L.many && rest && (has || /^\*/.test(rest))) q = nmNew(q, nm); else { nmPut(q, nm); nmEnd(q); }
+          q.lhAuto = false;
+        }
+      }
+      ed.normalize(); after(); nmShow();
+    });
+    ed.addEventListener('beforeinput', function (e) {
+      var ent = e.inputType === 'insertParagraph'; if (!ent && e.inputType !== 'deleteContentBackward') return;
+      var s5 = getSelection(); if (!s5.rangeCount || !s5.isCollapsed) return;
+      var n = s5.anchorNode, q = (n.nodeType === 1 ? n : n.parentNode).closest('p'); if (!q || !ed.contains(q)) return;
+      var tx = nmTxt(q), m = tx.match(NMRE), rest = tx.replace(NMRE, '').trim();
+      if (m && !rest) { e.preventDefault(); record(); q.innerHTML = '<br>'; q.lhAuto = false; nmCaret(q, 0); after(); return; }   /* 이름만 있는 줄에서 엔터·지우기 → 빈 줄 */
+      if (!ent) return;
+      var g = document.createRange(); g.selectNodeContents(q); g.setStart(n, s5.anchorOffset); var tail = g.toString().replace(/[\u200b\s]/g, '');
+      if (tail && !(tail === '*' && rest.replace(/[^*]/g, '').length % 2 === 0)) return;
+      if (!(m && altOn) && !tail) return;
+      e.preventDefault(); record();
+      var nx = m && altOn ? (/미나진|minajin/i.test(m[1]) ? '바이퍼' : '미나진') : ''; var nq = nmNew(q, nx); nq.lhAuto = !!nx; after(); nmShow();
+    });
     if (id) {
       msg.textContent = '불러오는 중…';
       call('/rest/v1/posts?select=*&id=eq.' + id).then(function (r) {
@@ -1338,6 +1424,7 @@
       if (srcMode) setSrc(false);
       var tmp = document.createElement('div'); tmp.innerHTML = ed.innerHTML;
       $$('[data-lh-html]', tmp).forEach(function (x) { x.removeAttribute('contenteditable'); x.classList.remove('lh-hbsel', 'lh-hbflash'); if (!x.className) x.removeAttribute('class'); });
+      var lp = tmp.lastElementChild; if (lp && lp.tagName === 'P' && NMRE.test(lp.textContent) && !lp.textContent.replace(NMRE, '').trim() && !lp.querySelector('img')) lp.remove(); /* 맨 끝에 남은 빈 이름 줄 */
       $$('[style=""]', tmp).forEach(function (x) { x.removeAttribute('style'); });
       $$('figcaption', tmp).forEach(function (f) { if (!f.textContent.trim()) f.remove(); });
       $$("div[data-ke-type='moreLess']", tmp).forEach(function (x) { x.classList.remove('open'); x.removeAttribute('data-lh'); });
