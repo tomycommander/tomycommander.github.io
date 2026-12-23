@@ -5,7 +5,7 @@ var HAT='<svg class="xm-hat" viewBox="0 0 60 44"><path d="M8 34C12 14 26 3 40 7c
 var c=document.createElement('style');c.textContent=
 '.xm-hat{position:absolute;width:40px;left:-20px;top:-19px;transform:rotate(-14deg)}.rx-paper h3 .xm-c{position:relative;display:inline-block}'+
 '.xm-tabs{position:absolute;left:44px;top:-33px;display:flex;gap:5px}.xm-tabs button{height:33px;padding:0 15px;border:0;border-radius:8px 8px 0 0;background:#d9d9d9;color:#555;font:800 13px "Noto Sans KR",sans-serif;cursor:pointer}.xm-tabs button.on{background:#fff;color:#e2364a}.xm-on .xm-tabs button.on{color:#1b6b45}'+
-'.rx-dim .xm-t{margin-top:33px!important}.xm-on .rx-band{background:#1b6b45}'+
+'.rx-dim.rx-dim.rx-dim.xm-dim{padding-top:calc(46px + env(safe-area-inset-top))!important}.xm-on .rx-band{background:#1b6b45}'+
 '.xm-on h3,.xm-on .rx-top b,.xm-on .rx-list th,.xm-on .rx-list td.n,.xm-on .rx-meta th,.xm-on .rx-stub b,.xm-on .rx-sig b,.xm-on .rx-note span{color:#1b6b45!important}'+
 '.xm-on .rx-list th,.xm-on .rx-list td,.xm-on .rx-list td.t i,.xm-on .rx-meta,.xm-on .rx-meta th,.xm-on .rx-meta td,.xm-on .rx-ecg,.xm-on .rx-note,.xm-on .rx-stub,.xm-on .rx-ctl button{border-color:#1b6b45!important}'+
 '@media(max-width:600px){.xm-hat{width:27px;left:-15px;top:-9px}}.rx-dim .rx-paper.xm-on .rx-ctl #rxRep.on,.rx-dim .rx-paper.xm-on .rx-ctl #rxShf.on{background:#1b6b45!important;border-color:#1b6b45!important;color:#fff!important}'+
@@ -17,7 +17,7 @@ function rows(p){var b=p.querySelector('#rxRows');if(!b||0)return;var r=[].slice
 function dress(p){if(p.xm)return;p.xm=1;var h=p.querySelector('h3');h.dataset.o=h.textContent;
  function title(){var on=!tab;h.innerHTML=on?'<span class="xm-c">'+HAT+'聖'+'</span>'+'誕處方箋':h.dataset.o;p.classList.toggle('xm-on',!tab)}
  {var on=[].findIndex.call(p.querySelectorAll('#rxRows tr'),function(x){return x.classList.contains('on')});tab=on>=N?1:0;
-  p.classList.add('xm-t');var t=document.createElement('div');t.className='xm-tabs';t.innerHTML='<button type="button">성탄 특별 처방</button><button type="button">평소 처방</button>';p.appendChild(t);
+  p.classList.add('xm-t');p.parentNode.classList.add('xm-dim');var t=document.createElement('div');t.className='xm-tabs';t.innerHTML='<button type="button">성탄 특별 처방</button><button type="button">평소 처방</button>';p.appendChild(t);
   [].forEach.call(t.children,function(x,i){x.classList.toggle('on',i===tab);x.onclick=function(){tab=i;[].forEach.call(t.children,function(y,j){y.classList.toggle('on',j===i)});title();rows(p)}});}
  title();rows(p);new MutationObserver(function(){rows(p)}).observe(p.querySelector('#rxRows'),{childList:true});}
 function go(){new MutationObserver(function(){var p=document.querySelector('.rx-dim .rx-paper');if(p)dress(p)}).observe(document.body,{childList:true})}
