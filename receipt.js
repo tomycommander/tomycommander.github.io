@@ -47,7 +47,7 @@
     + '.lhr-tb .bn td{padding:6px 0 12px;border-bottom:1.5px solid #111}'
     + '.lhr-tb .bn img{display:block;width:100%;height:auto}'
     + '.lhr-tb .bn img.tall{width:auto;max-width:100%;max-height:440px;margin:0 auto}'
-    + '.lhr-sz{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.lhr-sz button{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px;border:2px solid #111;border-radius:99px;background:#fff;color:#111;font:800 11.5px "Noto Sans KR",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}.lhr-sz button.on{background:#111;color:#fff}.lhr-acts .lhr-del{all:unset;margin-right:auto;color:#999;font:700 11.5px "Noto Sans KR",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lhr-acts .lhr-del.sure{color:' + R + '}'
+    + '.lhr-acts .lhr-del{all:unset;margin-right:auto;color:#999;font:700 11.5px "Noto Sans KR",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lhr-acts .lhr-del.sure{color:' + R + '}'
     + '.lhr-tb .bn a{display:block;-webkit-tap-highlight-color:transparent}'
     + '.lhr-acts{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:10px}'
     + '.lhr-acts button{font:900 12px "Noto Sans KR",sans-serif;border:2px solid #111;border-radius:99px;padding:7px 14px;background:#fff;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent}'
@@ -103,6 +103,27 @@
   }
   function addBtn(kind) { return admin() ? '<button type="button" class="lhr-add" data-add="' + kind + '">＋ ' + (kind === 'my' ? '내 배너' : '협진 병원') + ' 추가</button>' : ''; }
   function delBtn(b) { return admin() && b.id ? '<button type="button" class="lhr-del" data-del="' + b.id + '">지우기</button>' : ''; }
+  /* 메타데이터 지우기: 그림만 새로 그려서 저장 (촬영 정보·위치·AI 프롬프트·투명층에 숨긴 정보까지 사라짐). 움직이는 그림은 멈추니까 그대로 둠 */
+  function clean(file) {
+    return file.slice(0, 64).arrayBuffer().then(function (a) { return String.fromCharCode.apply(null, new Uint8Array(a)); }).then(function (hd) {
+      if (/^GIF8/.test(hd) || (/^RIFF/.test(hd) && /ANIM/.test(hd))) return file;
+      return new Promise(function (ok, no) {
+        var im = new Image(), u = URL.createObjectURL(file);
+        im.onerror = function () { URL.revokeObjectURL(u); no(new Error('img')); };
+        im.onload = function () {
+          try {
+            var s = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'), g = c.getContext('2d'), see = false;
+            c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+            if (!/^\xff\xd8/.test(hd)) { var d = g.getImageData(0, 0, c.width, c.height), p = d.data, i; for (i = 3; i < p.length; i += 4) { if (p[i] < 250) see = true; else p[i] = 255; } if (see) for (i = 0; i < p.length; i++) if (i % 4 < 3) p[i] &= 254; g.putImageData(d, 0, 0); }
+            if (!see) { g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+            c.toBlob(function (b) { if (b) ok(new File([b], see ? 'b.png' : 'b.jpg', { type: b.type })); else no(new Error('blob')); }, see ? 'image/png' : 'image/jpeg', 0.94);
+          } catch (e) { no(e); }
+        };
+        im.src = u;
+      });
+    });
+  }
+
   function openForm(btn, redo) {
     var kind = btn.getAttribute('data-add'), fr = kind === 'friend', f = document.createElement('div'), file = null, size = null, busy = false;
     f.className = 'lhr-f';
@@ -128,11 +149,11 @@
       if (!/^https?:\/\//i.test(lk)) lk = 'https://' + lk;
       try { if (!/\./.test(new URL(lk).hostname) || /\s/.test(lk)) throw 0; } catch (e) { msg.textContent = '주소를 다시 봐 주세요. 예: friend.tistory.com'; return; }
       busy = true; msg.textContent = '붙이는 중…'; var L = LHx();
-      L.upload(file, 2400).then(function (url) {
+      clean(file).then(function (f2) { return L.upload(f2, 2400); }).then(function (url) {
         return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok([url, im.naturalWidth, im.naturalHeight]); }; im.onerror = function () { ok([url, size[0], size[1]]); }; im.src = url; });
       }).then(function (a) {
         return L.call('/rest/v1/banners', { method: 'POST', prefer: 'return=minimal', body: { kind: kind, name: nm, link: lk, img: a[0], w: a[1], h: a[2] } });
-      }).then(function () { if (!fr) pick = 999; return redo(); }).catch(function () { busy = false; msg.textContent = admin() ? '못 붙였어요. 잠시 후 다시 해 주세요.' : '로그인이 풀렸어요. 다시 로그인하고 붙여 주세요.'; });
+      }).then(function () { return redo(); }).catch(function () { busy = false; msg.textContent = admin() ? '못 붙였어요. 잠시 후 다시 해 주세요.' : '로그인이 풀렸어요. 다시 로그인하고 붙여 주세요.'; });
     };
   }
 
@@ -149,9 +170,8 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, old); else old();
   }
 
-  /* 내 배너: 가로 이미지만, 크기 여러 개 */
-  var pick = 0;
-  function tall(b) { return b.w && b.h && b.w / b.h < 1.15 ? ' class="tall"' : ''; }
+  function tall(b) { return b.w && b.h && b.w / b.h < 1.15 ? ' class="tall"' : small(b); }
+  function small(b) { return b.w && b.w <= 300 ? ' style="width:' + (+b.w) + 'px;max-width:100%;margin:0 auto"' : ''; } /* 200×40 같은 작은 배너는 안 늘리고 원래 크기로 */
 
   function build() {
     var my = (window.MY_BANNERS || []).concat(DB.my), fr = (window.FRIEND_BANNERS || []).concat(DB.friend);
@@ -165,15 +185,12 @@
 
     h += '<div class="lhr-cap">✚ 내 배너 <span>사랑니 발치</span></div><table class="lhr-tb"><tr><th>치아</th><th>항목</th><th>크기</th></tr>';
     if (!my.length) h += '<tr class="lhr-empty"><td colspan="3">— 준비 중 —</td></tr>';
-    if (pick === 999) pick = Math.max(0, my.length - 1); /* 방금 붙인 것 보여 주기 */
-    if (pick >= my.length) pick = 0;
-    if (my.length) {
-      var b = my[pick], T = [38, 48, 28, 18, 37, 47, 27, 17];
-      h += '<tr><td class="tn">#' + (T[pick] || pick + 1) + '</td><td><b>' + esc(b.name) + '</b> · ' + '사랑니' + '</td><td class="rt">' + (b.w && b.h ? b.w + '×' + b.h : '') + '</td></tr>'
-        + '<tr class="bn"><td colspan="3">'
-        + (my.length > 1 ? '<div class="lhr-sz">' + my.map(function (x, i) { return '<button type="button" data-sz="' + i + '"' + (i === pick ? ' class="on"' : '') + '>' + (x.w && x.h ? x.w + '×' + x.h : (i + 1)) + '</button>'; }).join('') + '</div>' : '')
-        + '<img src="' + esc(abs(b.img)) + '" alt=""><div class="lhr-acts">' + delBtn(b) + '<button type="button" class="r" data-cp="src">주소 복사</button></div></td></tr>';
-    }
+    var T = [38, 48, 28, 18, 37, 47, 27, 17];
+    my.forEach(function (b, i) { /* 넣은 순서대로 아래로 나열 */
+      h += '<tr><td class="tn">#' + (T[i] || i + 1) + '</td><td><b>' + esc(b.name) + '</b> · 사랑니</td><td class="rt">' + (b.w && b.h ? b.w + '×' + b.h : '') + '</td></tr>'
+        + '<tr class="bn"><td colspan="3"><img' + small(b) + ' src="' + esc(abs(b.img)) + '" alt="">'
+        + (delBtn(b) || i === my.length - 1 ? '<div class="lhr-acts">' + delBtn(b) + (i === my.length - 1 ? '<button type="button" class="r" data-cp="src">주소 복사</button>' : '') + '</div>' : '') + '</td></tr>';
+    });
     h += '</table>' + addBtn('my');
 
     h += '<div class="lhr-cap">♡ 협진 병원 <span>진료 의뢰서</span></div><table class="lhr-tb">';
@@ -209,7 +226,6 @@
       var rc = d0.querySelector('.lhr-rc'); rc.innerHTML = build();
       function redo() { return loadDb().then(function () { if (dim === d0) fill(); }); }
       rc.querySelectorAll('[data-cp]').forEach(function (b) { b.addEventListener('click', function () { copy('https://viper.kr', b, '주소 복사'); }); });
-      rc.querySelectorAll('[data-sz]').forEach(function (b) { b.addEventListener('click', function () { pick = +b.getAttribute('data-sz'); fill(); }); });
       rc.querySelectorAll('[data-add]').forEach(function (b) { b.addEventListener('click', function () { openForm(b, redo); }); });
       rc.querySelectorAll('[data-del]').forEach(function (b) {
         b.addEventListener('click', function () {
