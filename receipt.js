@@ -46,6 +46,8 @@
     + '.lhr-tb .rt a{color:' + R + '!important;font-weight:900;text-decoration:none!important}'
     + '.lhr-tb .bn td{padding:6px 0 12px;border-bottom:1.5px solid #111}'
     + '.lhr-tb .bn img{display:block;width:100%;height:auto}'
+    + '.lhr-tb .bn img.tall{width:auto;max-width:100%;max-height:440px;margin:0 auto}'
+    + '.lhr-sz{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.lhr-sz button{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px;border:2px solid #111;border-radius:99px;background:#fff;color:#111;font:800 11.5px "Noto Sans KR",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}.lhr-sz i{display:block;border:2px solid currentColor;border-radius:2px;box-sizing:border-box}.lhr-sz button.on{background:#111;color:#fff}.lhr-acts .lhr-del{all:unset;margin-right:auto;color:#999;font:700 11.5px "Noto Sans KR",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lhr-acts .lhr-del.sure{color:' + R + '}'
     + '.lhr-tb .bn a{display:block;-webkit-tap-highlight-color:transparent}'
     + '.lhr-acts{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:10px}'
     + '.lhr-acts button{font:900 12px "Noto Sans KR",sans-serif;border:2px solid #111;border-radius:99px;padding:7px 14px;background:#fff;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent}'
@@ -124,11 +126,11 @@
       if (!/^https?:\/\//i.test(lk)) lk = 'https://' + lk;
       try { if (!/\./.test(new URL(lk).hostname) || /\s/.test(lk)) throw 0; } catch (e) { msg.textContent = '주소를 다시 봐 주세요. 예: friend.tistory.com'; return; }
       busy = true; msg.textContent = '붙이는 중…'; var L = LHx();
-      L.upload(file).then(function (url) {
+      L.upload(file, 2400).then(function (url) {
         return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok([url, im.naturalWidth, im.naturalHeight]); }; im.onerror = function () { ok([url, size[0], size[1]]); }; im.src = url; });
       }).then(function (a) {
         return L.call('/rest/v1/banners', { method: 'POST', prefer: 'return=minimal', body: { kind: kind, name: nm, link: lk, img: a[0], w: a[1], h: a[2] } });
-      }).then(redo).catch(function () { busy = false; msg.textContent = admin() ? '못 붙였어요. 잠시 후 다시 해 주세요.' : '로그인이 풀렸어요. 다시 로그인하고 붙여 주세요.'; });
+      }).then(function () { if (!fr) pick = 999; return redo(); }).catch(function () { busy = false; msg.textContent = admin() ? '못 붙였어요. 잠시 후 다시 해 주세요.' : '로그인이 풀렸어요. 다시 로그인하고 붙여 주세요.'; });
     };
   }
 
@@ -145,6 +147,12 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, old); else old();
   }
 
+  /* 배너 크기: 가로·세로·띠·정사각 아무거나 */
+  var pick = 0;
+  function shape(b) { var k = b.w / b.h; return !k ? '배너' : k >= 3 ? '띠' : k > 1.15 ? '가로' : k >= 0.87 ? '정사각' : '세로'; }
+  function tall(b) { return b.w && b.h && b.w / b.h < 1.15 ? ' class="tall"' : ''; }
+  function icon(b) { var k = (b.w / b.h) || 2, h = Math.min(14, 20 / k), w = h * k; return 'width:' + Math.max(5, Math.min(20, w)).toFixed(1) + 'px;height:' + Math.max(4, Math.min(15, h)).toFixed(1) + 'px'; }
+
   function build() {
     var my = (window.MY_BANNERS || []).concat(DB.my), fr = (window.FRIEND_BANNERS || []).concat(DB.friend);
     var d = new Date(), ds = d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate());
@@ -157,18 +165,22 @@
 
     h += '<div class="lhr-cap">✚ 내 배너 <span>사랑니 발치</span></div><table class="lhr-tb"><tr><th>치아</th><th>항목</th><th>크기</th></tr>';
     if (!my.length) h += '<tr class="lhr-empty"><td colspan="3">— 준비 중 —</td></tr>';
-    my.forEach(function (b, i) {
-      var src = abs(b.img), wh = (b.w && b.h) ? b.w + '×' + b.h : '';
-      h += '<tr><td class="tn">#' + (i ? 48 - i + 1 : 38) + '</td><td><b>' + esc(b.name) + '</b>' + (i ? '' : ' · 사랑니') + '</td><td class="rt">' + wh + '</td></tr>'
-        + '<tr class="bn"><td colspan="3"><img src="' + esc(src) + '" alt="">' + delBtn(b) + '<div class="lhr-acts"><button type="button" class="r" data-cp="src">주소 복사</button></div></td></tr>';
-    });
+    if (pick === 999) pick = Math.max(0, my.length - 1); /* 방금 붙인 것 보여 주기 */
+    if (pick >= my.length) pick = 0;
+    if (my.length) {
+      var b = my[pick], T = [38, 48, 28, 18, 37, 47, 27, 17];
+      h += '<tr><td class="tn">#' + (T[pick] || pick + 1) + '</td><td><b>' + esc(b.name) + '</b> · ' + (my.length > 1 ? shape(b) : '사랑니') + '</td><td class="rt">' + (b.w && b.h ? b.w + '×' + b.h : '') + '</td></tr>'
+        + '<tr class="bn"><td colspan="3">'
+        + (my.length > 1 ? '<div class="lhr-sz">' + my.map(function (x, i) { return '<button type="button" data-sz="' + i + '"' + (i === pick ? ' class="on"' : '') + '><i style="' + icon(x) + '"></i>' + (x.w && x.h ? x.w + '×' + x.h : shape(x)) + '</button>'; }).join('') + '</div>' : '')
+        + '<img' + tall(b) + ' src="' + esc(abs(b.img)) + '" alt=""><div class="lhr-acts">' + delBtn(b) + '<button type="button" class="r" data-cp="src">주소 복사</button></div></td></tr>';
+    }
     h += '</table>' + addBtn('my');
 
     h += '<div class="lhr-cap">♡ 협진 병원 <span>진료 의뢰서</span></div><table class="lhr-tb">';
     if (!fr.length) h += '<tr class="lhr-empty"><td colspan="3">— 아직 협진 병원이 없어요 —</td></tr>';
     fr.forEach(function (b, i) {
       var lk = esc(b.link);
-      h += '<tr class="bn"><td colspan="3"><a href="' + lk + '" target="_blank" rel="noopener"><img src="' + esc(abs(b.img)) + '" alt=""></a><div class="lhr-pt"><span>' + esc(b.name) + '<em>님</em></span>' + delBtn(b) + '</div></td></tr>';
+      h += '<tr class="bn"><td colspan="3"><a href="' + lk + '" target="_blank" rel="noopener"><img' + tall(b) + ' src="' + esc(abs(b.img)) + '" alt=""></a><div class="lhr-pt"><span>' + esc(b.name) + '<em>님</em></span>' + delBtn(b) + '</div></td></tr>';
     });
     h += '</table>' + addBtn('friend');
 
@@ -197,6 +209,7 @@
       var rc = d0.querySelector('.lhr-rc'); rc.innerHTML = build();
       function redo() { return loadDb().then(function () { if (dim === d0) fill(); }); }
       rc.querySelectorAll('[data-cp]').forEach(function (b) { b.addEventListener('click', function () { copy('https://viper.kr', b, '주소 복사'); }); });
+      rc.querySelectorAll('[data-sz]').forEach(function (b) { b.addEventListener('click', function () { pick = +b.getAttribute('data-sz'); fill(); }); });
       rc.querySelectorAll('[data-add]').forEach(function (b) { b.addEventListener('click', function () { openForm(b, redo); }); });
       rc.querySelectorAll('[data-del]').forEach(function (b) {
         b.addEventListener('click', function () {

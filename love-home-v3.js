@@ -700,13 +700,13 @@
   }
 
   /* 사진: 크기 줄여서 올리기 */
-  function shrink(file) {
+  function shrink(file, max) { /* max: 배너처럼 큰 그림은 그 크기까지 원본 그대로 */
     return new Promise(function (res) {
       if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return res(file);
       var img = new Image(), u = URL.createObjectURL(file);
       img.onload = function () {
-        var M = 1600, w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, M / Math.max(w, h));
-        if (s === 1 && file.size < 900000) { URL.revokeObjectURL(u); return res(file); }
+        var M = max || 1600, w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, M / Math.max(w, h));
+        if (s === 1 && file.size < (max ? 6000000 : 900000)) { URL.revokeObjectURL(u); return res(file); }
         var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
         var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
         c.toBlob(function (b) { URL.revokeObjectURL(u); res(b || file); }, 'image/jpeg', 0.86);
@@ -753,8 +753,8 @@
     var v = e.target; if (!v || v.tagName !== 'VIDEO' || v.muted || !v.closest('.lh-vid')) return;
     [window, window.parent].forEach(function (w) { try { if (w.mpAudio && !w.mpAudio.paused) w.mpAudio.pause(); } catch (er) {} });
   }, true);
-  function upload(file) {
-    return shrink(file).then(function (b) {
+  function upload(file, max) {
+    return shrink(file, max).then(function (b) {
       var ext = b.type === 'image/jpeg' ? 'jpg' : (file.name.split('.').pop() || 'png').toLowerCase();
       var d = new Date(), path = d.getFullYear() + p2(d.getMonth() + 1) + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.' + ext;
       return token().then(function (t) {
