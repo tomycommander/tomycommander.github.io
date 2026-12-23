@@ -450,6 +450,7 @@
      ================================================================ */
   var CSS = '' +
     '.lh-hide{display:none!important}' +
+    '#tt-body-page .nw-odo{display:none!important}' + /* 글을 볼 땐 치아 차트 숨기기 */
     '.lh-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:#111;color:#fff;font-size:10px;vertical-align:middle}' +
     '.lh-hint{margin:6px 0 0;font-size:12px;color:#888}' +
     '.lh-post .lh-wait{color:#888}.lh-post .nav2 a:not([href]){opacity:.3;pointer-events:none}' +
