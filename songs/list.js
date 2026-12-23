@@ -18,6 +18,11 @@ window.MP_SONGS = [
 /* 크리스마스 플리: 여기 적은 노래가 12월 31일까지 맨 앞에 나와요. 1월 1일(한국 시간)부터는 저절로 빠지고 원래 목록만 나와요.
    비어 있으면 아무 일도 없어요.  예) { file: 'xmas1.mp3', title: '제목' }, */
 window.MP_XMAS = [
+  { file: 'xmas1.mp3', title: 'パルピテクリスマス' },
+  { file: 'xmas2.mp3', title: 'みっくりすます' },
+  { file: 'xmas3.mp3', title: 'あわてんぼうのクリスマス' },
+  { file: 'xmas4.mp3', title: 'ユキソラ' },
+  { file: 'xmas5.mp3', title: 'メタモルヒロイン' }
 ];
 (function () {
   var k = new Date(Date.now() + 324e5), on = window.MP_XMAS.length && k.getUTCMonth() === 11 && k.getUTCDate() >= 20;
