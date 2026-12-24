@@ -40,7 +40,7 @@ window.MP_XMAS = [
 
 /* ===== 재생 버튼 고침 (블로그에서만) =====
    1) 처방전 ▶ 첫 누름이 '재생됐다가 바로 멈춤' 되던 것   2) 멈춰 뒀는데 화면을 만지거나 옮기면 저절로 다시 나오던 것
-   3) 아이폰·아이패드가 잠겼다 켜진 뒤 재생 중인데 소리가 안 나던 것   4) 불러오다 끊기면 한 번 다시 시도   5) ▶/❚❚ 글씨가 실제와 다르던 것 */
+   3) 아이폰·아이패드가 잠겼다 켜진 뒤 재생 중인데 소리가 안 나던 것   6) 정지해도 소리가 뚝뚝 남던 것   4) 불러오다 끊기면 한 번 다시 시도   5) ▶/❚❚ 글씨가 실제와 다르던 것 */
 if (/(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) (function () {
   var CTRL = '#miniPlayer,.rx-dim,#mpList,#nwList', cur = null;
   function hold(v) { try { if (v == null) return sessionStorage.getItem('mpHold') === '1'; if (v) sessionStorage.setItem('mpHold', '1'); else sessionStorage.removeItem('mpHold'); } catch (e) {} return false; }
@@ -58,6 +58,10 @@ if (/(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) (f
     if (!cur || cur.paused) return;
     [window, window.top].forEach(function (w) { try { var m = w.mpAnalyser && w.mpAnalyser(), c = m && m.a.context; if (c && c.state !== 'running') c.resume().catch(function () {}); } catch (e) {} });
   }
+  /* 멈추면 스피커로 가는 길을 끊고, 틀면 다시 이어요 (아이폰에서 정지해도 마지막 소리가 뚝뚝 되풀이되던 것) */
+  function pipe(on) {
+    [window, window.top].forEach(function (w) { try { var m = w.mpAnalyser && w.mpAnalyser(); if (!m) return; if (on) m.a.connect(m.a.context.destination); else m.a.disconnect(); } catch (e) {} });
+  }
   function label() { var b = document.getElementById('rxPP'); if (b && cur) b.textContent = cur.paused ? '▶ 투약 시작' : '❚❚ 투약 중'; }
   function hook(a) {
     cur = a;
@@ -68,8 +72,9 @@ if (/(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) (f
       if (hold() && Date.now() - fx.tap > 1500) return Promise.reject(new Error('hold')); /* 직접 멈춰 둔 상태 */
       var p = play.call(a); wake(); if (p && p.catch) p.catch(function () {}); return p;
     };
-    a.addEventListener('play', function () { hold(false); wake(); });
-    a.addEventListener('playing', function () { fx.on = true; fx.bad = ''; wake(); });
+    a.addEventListener('play', function () { pipe(true); hold(false); wake(); });
+    a.addEventListener('playing', function () { pipe(true); fx.on = true; fx.bad = ''; wake(); });
+    a.addEventListener('pause', function () { if (a.paused) pipe(false); });
     a.addEventListener('pause', function () { if (Date.now() - fx.tap < 800 && a.paused && !a.ended) { fx.on = false; hold(true); } });
     a.addEventListener('timeupdate', function () { if (!a.paused && a.currentTime) fx.t = a.currentTime; });
     a.addEventListener('loadstart', function () { if (a.currentSrc !== fx.bad) fx.t = 0; });
