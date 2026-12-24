@@ -830,7 +830,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1225-2</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1225-3</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
@@ -1953,5 +1953,37 @@
   if (isAdmin()) setTimeout(function () {
     $$('script[src*="tomycommander.github.io/"]').forEach(function (x) { try { fetch(x.src, { mode: 'no-cors', cache: 'no-cache' }).catch(function () {}); } catch (e) {} });
   }, 2500);
+  /* ── 글 검색 (메뉴의 돋보기). 보호글은 제목만 찾고 본문은 안 나와요. 티스토리에 있던 옛 글도 같이 찾아요 ── */
+  function hitMark(t, k) { var o = '', l = t.toLowerCase(), q = k.toLowerCase(), i = 0, j; while ((j = l.indexOf(q, i)) >= 0) { o += esc(t.slice(i, j)) + '<mark>' + esc(t.slice(j, j + q.length)) + '</mark>'; i = j + q.length; } return o + esc(t.slice(i)); }
+  function openSearch() {
+    var d = modal('<div class="lh-bh"><b>진료 기록 찾기</b><button class="x" type="button" aria-label="닫기">✕</button></div><div class="lh-bb"><form class="lh-sf" action="#"><input type="search" enterkeyhint="search" autocomplete="off" maxlength="50" placeholder="제목이나 대사" aria-label="찾을 말"><button type="submit" class="lh-btn r">찾기</button></form><div class="lh-sr" aria-live="polite"></div></div>');
+    var inp = $('input', d), out = $('.lh-sr', d), no = 0, tm = null, last = '';
+    function run() {
+      clearTimeout(tm); var k = inp.value.trim(); if (k === last) return; last = k; var me = ++no;
+      if (k.length < 2) { out.innerHTML = k ? '<p class="e">두 글자부터 찾을 수 있어요</p>' : ''; return; }
+      var bad = false;
+      var a = rpc('search_posts', { p_q: k }).then(function (r) { return (r || []).map(function (x) { return { id: x.id, u: noteLink(x.id), t: x.title, c: x.category, d: new Date(x.created_at), v: x.is_draft ? '임시저장' : x.visibility === 'protected' ? '보호' : x.visibility === 'private' ? '비공개' : '', dr: x.is_draft, s: x.snippet }; }); }).catch(function () { bad = true; return []; });
+      var b = fetch('/search/' + encodeURIComponent(k), { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
+        var D = new DOMParser().parseFromString(h, 'text/html'), n = D.querySelector('.plist #listName'); if (!n || n.textContent.toLowerCase().indexOf(k.toLowerCase()) < 0) return [];
+        return $$('.plist .rows > li > a', D).map(function (x) { var t = x.querySelector('.tt'), y = x.querySelector('.dt'); return { u: x.getAttribute('href'), t: t ? t.textContent.trim() : '', dt: y ? y.textContent.trim() : '' }; }).filter(function (x) { return x.t && x.u; });
+      }).catch(function () { return []; });
+      if (!out.children.length) out.innerHTML = '<p class="e">찾는 중…</p>';
+      Promise.all([a, b]).then(function (r) {
+        if (me !== no) return; var L = r[0].concat(r[1]);
+        out.innerHTML = L.length ? '<p class="n">' + L.length + '개 찾았어요</p>' + L.map(function (x, i) { return '<a href="' + esc(x.u) + '" data-i="' + i + '"><b>' + hitMark(x.t, k) + (x.v ? '<i>' + x.v + '</i>' : '') + '</b>' + (x.s ? '<span>' + hitMark(x.s.trim(), k) + '</span>' : '') + '<small>' + esc([x.c, x.d ? x.d.getFullYear() + '.' + p2(x.d.getMonth() + 1) + '.' + p2(x.d.getDate()) : x.dt].filter(Boolean).join('  ')) + '</small></a>'; }).join('') : '<p class="e">' + (bad ? '지금은 찾지 못했어요. 잠시 뒤에 다시 해 주세요' : '‘' + esc(k) + '’ 들어간 기록이 없어요') + '</p>'; if (bad) last = '';
+        $$('a', out).forEach(function (el) { el.onclick = function (e) { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); var x = L[+el.dataset.i]; d.remove(); if (x.dr) openEditor(x.id); else move(x.u); }; });
+      });
+    }
+    inp.addEventListener('input', function (e) { clearTimeout(tm); if (!e.isComposing || inp.value.trim().length > 1) tm = setTimeout(run, 400); });
+    $('.lh-sf', d).onsubmit = function (e) { e.preventDefault(); last = ''; run(); inp.blur(); };
+    inp.focus();
+  }
+  (function () {
+    var st = document.createElement('style'); st.textContent = '.nw-nav .nw-find{width:44px;padding:0!important;cursor:pointer;flex:none!important}.nw-nav .nw-find svg{display:block!important;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}@media(max-width:699px){.nw-nav:has(.nw-find){grid-template-columns:repeat(4,1fr) 40px!important}.nw-nav .nw-find{width:auto}}' +
+      '.lh-sf{display:flex;gap:8px}.lh-sf input{flex:1;min-width:0;height:44px;padding:0 14px;border:2px solid #111;border-radius:12px;background:#fff;color:#111;font:inherit;font-size:16px;box-sizing:border-box;-webkit-appearance:none;outline-offset:2px}.lh-sf .lh-btn{flex:none}.lh-sr p{margin:6px 0;font-size:13.5px;color:#666}.lh-sr .e{padding:18px 0;text-align:center}.lh-sr a{display:block;padding:13px 2px;border-top:1.5px solid #111;color:#111;text-decoration:none}.lh-sr a b{display:block;font-size:16px;font-weight:900;overflow-wrap:anywhere}.lh-sr a i{display:inline-block;margin-left:7px;padding:0 7px;border:1.5px solid #111;border-radius:9px;font:700 11px/17px var(--font,sans-serif);vertical-align:2px}.lh-sr a span{display:block;margin:4px 0;font-size:14px;line-height:1.65;color:#444;overflow-wrap:anywhere}.lh-sr a small{font-size:12px;color:#777;white-space:pre-wrap}.lh-sr mark{background:none;color:#e2364a;font-weight:900}';
+    document.head.appendChild(st);
+    function put() { var n = $('.nw-nav'); if (!n || $('.nw-find', n)) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'patch nw-find'; b.setAttribute('aria-label', '글 검색'); b.innerHTML = '<svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>'; b.onclick = openSearch; n.appendChild(b); }
+    put(); document.addEventListener('DOMContentLoaded', put);
+  })();
   window.LH = { openEditor: openEditor, openLogin: openLogin, accMerge: accMerge, call: call, upload: upload, isAdmin: isAdmin };
 })();
