@@ -592,6 +592,9 @@ html[data-room="1"] .szgo button{border:1.5px solid #d22f3c;border-radius:16px;c
 #card .bs-rec .fnb{margin:9px 12px}#card .bs-rcl .fnb{margin:9px 0 9px 56px}#card .bs-rec .fnn,#card .bs-rcl .fnn{color:#c0303c}
 #card .bible .fnl{font-size:calc(var(--fs,15px)*.72)}#card .bible .fnl,#card .bible .fnn{font-family:var(--bf,"Nanum Myeongjo"),serif!important}
 #fnPop{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;max-width:460px;margin:0 auto;display:flex;gap:9px;align-items:flex-start;padding:14px 8px 14px 16px;border-radius:14px;background:#fff;color:#1c1416;box-shadow:0 6px 30px #0006;font:14.5px/1.6 "Pretendard","Noto Sans KR",sans-serif}#fnPop[hidden]{display:none}#fnPop b{color:#c0303c}#fnPop span{flex:1;min-width:0;max-height:34vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#fnPop button{flex:none;width:34px;height:26px;color:inherit;opacity:.55}
+.sheet.kd h3{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;font-size:17px}.sheet.kd h3 button{width:36px;height:36px;margin:-6px -8px -6px 0;font-size:16px}
+#kdT{display:block;width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid currentColor;border-radius:10px;background:none;color:inherit;font:16px/1.5 Menlo,Consolas,monospace;resize:vertical;outline:0;user-select:text;-webkit-user-select:text}.kdb{display:flex;gap:6px;margin:8px 0 14px}.kdr{display:flex;align-items:center;gap:10px;margin:0 0 4px}.kdr>b{flex:none;width:52px;font-size:13px;font-weight:600;opacity:.75}.kdr .chips{flex-wrap:nowrap;padding:2px 1px 4px;overflow-x:auto;scrollbar-width:none}
+#kdV{margin:14px 0 6px;max-height:44vh;overflow:auto;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:8px;-webkit-overflow-scrolling:touch}.kdf{overflow:hidden;margin:0 auto}.kdf iframe{pointer-events:none}.kdn{margin:0;padding:34px 12px;text-align:center;font-size:13px;opacity:.6}#kdN{margin:0 0 12px;font-size:12px;opacity:.65;line-height:1.5}#kdN:empty{display:none}
 .askb{display:flex;gap:8px}.askb button{flex:1;height:44px;font-size:15px;font-weight:600;border:1px solid currentColor;border-radius:10px}
 .askb .blk{background:#fff;color:#000}
 html[data-room="1"] .askb .blk{background:#d22f3c;color:#fff;border-color:#d22f3c}
@@ -2990,8 +2993,8 @@ async function fontCSS(node){
   if(m[0].includes('?')){a=parseInt(m[0].replace(/\?/g,'0'),16);b=parseInt(m[0].replace(/\?/g,'F'),16);}else{a=parseInt(m[0],16);b=m[1]?parseInt(m[1],16):a;}
   for(const c of chars)if(c>=a&&c<=b)return true;return false;});};
  const rules=[];
- for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules;}catch(e){continue;}
-  for(const r of rs){if(r.type!==CSSRule.FONT_FACE_RULE)continue;const fam=r.style.getPropertyValue('font-family').replace(/["']/g,'').trim();
+ const nd=node.ownerDocument;for(const sh of nd==document?document.styleSheets:[...nd.styleSheets]){let rs;try{rs=sh.cssRules;}catch(e){continue;}
+  for(const r of rs){if(r.type!==5)continue;const fam=r.style.getPropertyValue('font-family').replace(/["']/g,'').trim();
    if(!fams.has(fam)||!hit(r.style.getPropertyValue('unicode-range')))continue;rules.push([r,sh.href]);}}
  const parts=await Promise.all(rules.map(async([r,base])=>{let css=r.cssText;const urls=[...css.matchAll(/url\(["']?([^"')]+)["']?\)/g)].map(m=>m[1]);
   for(const u of urls){const abs=new URL(u,base||location.href).href;try{if(!FONT_DATA[abs]){const b=await (await fetch(abs)).blob();FONT_DATA[abs]=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b);});}css=css.split(u).join(FONT_DATA[abs]);}catch(e){return '';}}
@@ -3238,6 +3241,116 @@ window.XIDB=XIDB;
 function openCl(){let w=null;try{w=window.open('collage.html','excerpt-collage');}catch(e){}if(!w)location.href='collage.html';else try{w.focus();}catch(e){}}
 $('abCl').addEventListener('click',openCl);
 let CLQ=[];
+/* ================= 코드 → 이미지 (HTML · 마크다운) ================= */
+(()=>{const KEY='excerpt-code';let K={t:'',k:'auto',v:'out',w:390,p:1,th:'white',ln:1};try{Object.assign(K,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(K));}catch(e){}};
+const E=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const kind=()=>K.k!='auto'?K.k:/<!doctype|<(html|head|body|style|div|p|span|table|section|article|h[1-6]|ul|ol|img|a|center|font|details|svg|figure|blockquote|br|hr|b|i|strong|em)\b[^>]*>/i.test(K.t.replace(/```[\s\S]*?```|`[^`\n]*`/g,''))&&!/^\s{0,3}(#{1,6}\s|[-*+]\s|>\s|\d+\.\s|```|\|.+\|)/m.test(K.t)?'html':'md';
+/* --- 마크다운 --- */
+function md(src){const FN={},FO=[];src=src.replace(/\r\n?/g,'\n').replace(/\t/g,'    ').replace(/^\[\^([^\]\s]+)\]:\s*(.+)$/gm,(_,k,v)=>{FN[k]=v;return '';});
+ const inl=s=>{const C=[];const hold=h=>{C.push(h);return '\u0001'+(C.length-1)+'\u0002';};
+  s=s.replace(/\\([\\`*_{}\[\]()#+\-.!~|>])/g,(_,c)=>hold(E(c))).replace(/(`+)([\s\S]*?[^`])\1(?!`)/g,(_,a,c)=>hold('<code>'+E(c.trim())+'</code>'));
+  s=s.replace(/<\/?[a-z][^<>]*>|<!--[\s\S]*?-->/gi,m=>hold(m)).replace(/&(?!#?\w+;)/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  s=s.replace(/!\[([^\]]*)\]\(\s*([^\s)]+)(?:\s+"([^"]*)")?\s*\)/g,(_,a,u)=>hold(`<img src="${u.replace(/"/g,'%22')}" alt="${E(a)}">`)).replace(/\[\^([^\]\s]+)\]/g,(m,k)=>{if(!(k in FN))return m;let n=FO.indexOf(k);if(n<0)n=FO.push(k)-1;return `<sup class="fr">${n+1})</sup>`;}).replace(/\[([^\]]+)\]\(\s*([^\s)]+)(?:\s+"[^"]*")?\s*\)/g,(_,t,u)=>`<a href="${u.replace(/"/g,'%22')}">${t}</a>`);
+  s=s.replace(/(\*\*|__)(?=\S)([\s\S]*?\S)\1/g,'<strong>$2</strong>').replace(/(^|[^\w*])\*(?=\S)([^*]*?[^\s*])\*(?!\d)/g,'$1<em>$2</em>').replace(/\*\*\*(?=\S)([^*]+?)\*\*\*/g,'<strong><em>$1</em></strong>').replace(/(^|[^\w가-힣])_(?=\S)([^_]*?[^\s_])_(?![\w가-힣])/g,'$1<em>$2</em>').replace(/~~(?=\S)([\s\S]*?\S)~~/g,'<del>$1</del>').replace(/==(?=\S)([^=]*?\S)==/g,'<mark>$1</mark>');
+  s=s.replace(/(?: {2,})?\n/g,'<br>');for(let i=0;i<3;i++)s=s.replace(/\u0001(\d+)\u0002/g,(_,n)=>C[n]);return s;};
+ const LI=/^(\s*)([-*+]|\d+[.)])\s+(.*)$/,HR=/^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/;
+ const blk=L=>{let h='',i=0;const cells=r=>r.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(c=>c.trim().replace(/\\\|/g,'|'));
+  while(i<L.length){const l=L[i];let m;
+   if(!l.trim()){i++;continue;}
+   if(m=l.match(/^\s{0,3}(`{3,}|~{3,})\s*(\S*)/)){const f=m[1],b=[];i++;while(i<L.length&&!L[i].trim().startsWith(f))b.push(L[i++]);i++;h+='<pre><code>'+hl(b.join('\n'),/^(md|markdown)$/i.test(m[2])?'md':/^(html?|xml|svg|css)$/i.test(m[2])?(m[2].toLowerCase()=='css'?'css':'html'):'')+'</code></pre>';continue;}
+   if(m=l.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/)){h+=`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`;i++;continue;}
+   if(HR.test(l)){h+='<hr>';i++;continue;}
+   if(/^\s{0,3}>/.test(l)){const b=[];while(i<L.length&&(/^\s{0,3}>/.test(L[i])||(L[i].trim()&&b.length&&b[b.length-1].trim()&&!LI.test(L[i])&&!/^\s{0,3}#/.test(L[i]))))b.push(L[i++].replace(/^\s{0,3}>\s?/,''));h+='<blockquote>'+blk(b)+'</blockquote>';continue;}
+   if(l.includes('|')&&i+1<L.length&&/^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(L[i+1])&&L[i+1].includes('-')){const H=cells(l),A=cells(L[i+1]).map(c=>/^:.*:$/.test(c)?'center':/:$/.test(c)?'right':'');i+=2;const st=k=>A[k]?` style="text-align:${A[k]}"`:'';h+='<table><thead><tr>'+H.map((c,k)=>`<th${st(k)}>${inl(c)}</th>`).join('')+'</tr></thead><tbody>';while(i<L.length&&L[i].includes('|')&&L[i].trim()){const c=cells(L[i++]);h+='<tr>'+H.map((_,k)=>`<td${st(k)}>${inl(c[k]||'')}</td>`).join('')+'</tr>';}h+='</tbody></table>';continue;}
+   if(m=l.match(LI)){const base=m[1].length,ord=/\d/.test(m[2]),st=parseInt(m[2])||1;h+=ord?`<ol${st>1?` start="${st}"`:''}>`:'<ul>';
+    while(i<L.length){const q=L[i].match(LI);if(!q||q[1].length<base||q[1].length>base+1||/\d/.test(q[2])!=ord||HR.test(L[i]))break;const b=[q[3]],pad=q[1].length+q[2].length+1;i++;
+     while(i<L.length){const n=L[i],q2=n.match(LI);if(!n.trim()){if(i+1<L.length&&/^\s+/.test(L[i+1])&&L[i+1].match(/^\s*/)[0].length>base+1){b.push('');i++;continue;}break;}const ind=n.match(/^\s*/)[0].length;if(q2&&ind<=base+1)break;if(!q2&&ind<=base&&/^\s{0,3}(#|>|```|\|)/.test(n))break;b.push(n.slice(Math.min(ind,pad)));i++;}
+     let t='';const k=b[0].match(/^\[([ xX])\]\s+(.*)$/);if(k){t=`<i class="ck${k[1]!=' '?' on':''}">${k[1]!=' '?'✓':''}</i>`;b[0]=k[2];}
+     const loose=b.some(x=>!x.trim()),sub=blk(b);h+=`<li${k?' class="tk"':''}>${t}${loose?sub:sub.replace(/^<p>([\s\S]*?)<\/p>/,'$1')}</li>`;
+     let j=i;while(j<L.length&&!L[j].trim())j++;if(j>i&&j<L.length){const q3=L[j].match(LI);if(q3&&Math.abs(q3[1].length-base)<2&&/\d/.test(q3[2])==ord)i=j;}}
+    h+=ord?'</ol>':'</ul>';continue;}
+   if(/^\s{0,3}<\/?(div|p|table|section|article|figure|center|details|summary|style|ul|ol|h[1-6]|br|hr|img|svg|blockquote|!--)/i.test(l)){const b=[];while(i<L.length&&L[i].trim())b.push(L[i++]);h+=b.join('\n');continue;}
+   const b=[l];i++;let su=0;while(i<L.length&&L[i].trim()){if(/^\s{0,3}=+\s*$/.test(L[i])){su=1;i++;break;}if(/^\s{0,3}-{2,}\s*$/.test(L[i])){su=2;i++;break;}if(/^\s{0,3}(#{1,6}\s|>|`{3}|~{3})/.test(L[i])||HR.test(L[i])||LI.test(L[i]))break;b.push(L[i++]);}
+   const t=inl(b.map((x,k)=>k<b.length-1?x.replace(/^\s+/,''):x.trim()).join('\n'));h+=su?`<h${su}>${t}</h${su}>`:`<p>${t}</p>`;}
+  return h;};
+ let h=blk(src.split('\n'));if(FO.length)h+='<div class="fn">'+FO.map((k,i)=>`<div><b>${i+1})</b>${inl(FN[k])}</div>`).join('')+'</div>';return h;}
+/* --- 코드 색 --- */
+function hl(s,k){const w=(c,t)=>t.split('\n').map(x=>x?`<s class="${c}">${x}</s>`:'').join('\n');
+ const css=t=>E(t).replace(/(\/\*[\s\S]*?\*\/)|(&quot;.*?&quot;|'[^'\n]*')|(#[0-9a-fA-F]{3,8}\b|\b\d+(?:\.\d+)?(?:px|em|rem|%|vh|vw|s|ms|deg|fr)?\b)|([\w-]+)(?=\s*:[^{}]*[;}\n])|([.#]?[\w-]+(?=[^;{}]*\{))/g,(m,c,q,n,p,l)=>c?w('c',m):q?w('q',m):n?w('n',m):p?w('a',m):l?w('t',m):m);
+ if(k=='css')return css(s);
+ if(k=='html')return s.split(/(<style[^>]*>[\s\S]*?<\/style>|<!--[\s\S]*?-->|<[^<>]*>)/gi).map(p=>{if(/^<!--/.test(p))return w('c',E(p));const st=p.match(/^(<style[^>]*>)([\s\S]*?)(<\/style>)$/i);if(st)return hl(st[1],'html')+css(st[2])+hl(st[3],'html');
+  const m=p.match(/^(<\/?)([!\w:-]+)([\s\S]*?)(\/?>)$/);if(!m)return E(p);return w('x',E(m[1]))+w('t',E(m[2]))+m[3].replace(/([^\s=]+)(\s*=\s*)("[^"]*"|'[^']*'|[^\s"']+)|([^\s=]+)|(\s+)/g,(z,a,e,v,b,sp)=>a?w('a',E(a))+E(e)+w('q',E(v)):b?w('a',E(b)):sp)+w('x',E(m[4]));}).join('');
+ if(k=='md'){let f=0;return s.split('\n').map(l=>{if(/^\s*(```|~~~)/.test(l)){f=!f;return w('c',E(l));}if(f)return w('q',E(l));if(/^\s{0,3}#{1,6}\s/.test(l))return w('t',E(l));if(/^\s*>/.test(l))return w('c',E(l));
+  return E(l).replace(/(`[^`]+`)|(\*\*[^*]+\*\*|__[^_]+__)|(!?\[[^\]]*\]\([^)]*\)|\[\^[^\]]+\]:?)|(\*[^*\s][^*]*\*)|(^\s*(?:[-*+]|\d+\.)(?=\s))/g,(m,a,b,c,d,e)=>w(a?'q':b?'n':c?'a':d?'n':'x',m));}).join('\n');}
+ return E(s);}
+/* --- 색 --- */
+const TH={white:['화이트','#ffffff','#1d1d1f','#6c6c72','#e3e3e6','#b3222d','#f4f4f6'],cream:['크림','#f7f0df','#2c241b','#83735c','#dccfb2','#8f1f28','#eee3ca'],pink:['분홍','#fff5f7','#4a2f36','#a3727e','#f5cfd8','#d9486a','#ffe6ec'],dark:['블랙','#17171b','#ececf0','#9a9aa5','#34343c','#ff7a88','#24242b']};
+const sans='"Pretendard","Noto Sans KR",sans-serif',mono='"Nanum Gothic Coding","SFMono-Regular",Menlo,Consolas,"Noto Sans KR",monospace';
+const HLC=d=>d?'s{text-decoration:none}.c{color:#7d8590}.t{color:#ff8b98}.a{color:#ffc58a}.q{color:#a5dba0}.n{color:#9cc7ff}.x{color:#a8a8b5}':'s{text-decoration:none}.c{color:#8b8f98}.t{color:#b3222d}.a{color:#9a5b12}.q{color:#2c7a45}.n{color:#2d5fb3}.x{color:#8a8a94}';
+const PAD=()=>[0,22,44][K.p];
+function mdDoc(){const [,bg,fg,mu,ln,ac,cb]=TH[K.th]||TH.white;return `<style>html{background:${bg}}body{margin:0;padding:${[0,30,52][K.p]}px ${[0,26,46][K.p]}px;background:${bg};color:${fg};font:16px/1.85 ${sans};word-break:keep-all;overflow-wrap:anywhere;box-sizing:border-box}body>:first-child{margin-top:0}body>:last-child{margin-bottom:0}
+h1,h2,h3,h4,h5,h6{line-height:1.4;margin:1.5em 0 .6em;font-weight:700}h1{font-size:1.75em;padding-bottom:.35em;border-bottom:1px solid ${ln}}h2{font-size:1.4em;padding-bottom:.3em;border-bottom:1px solid ${ln}}h3{font-size:1.18em}h4,h5,h6{font-size:1em}h6{color:${mu}}p{margin:0 0 1em}a{color:${ac};text-decoration:underline;text-underline-offset:3px}strong{font-weight:700}del{color:${mu}}mark{background:${K.th=='dark'?'#5c4a12':'#ffeb99'};color:inherit;padding:0 .15em}
+code{font:.88em/1.6 ${mono};background:${cb};padding:.15em .4em;border-radius:5px}pre{margin:0 0 1.1em;padding:14px 16px;background:${cb};border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;font:14px/1.7 ${mono}}pre code{background:none;padding:0;font:inherit}
+blockquote{margin:0 0 1.1em;padding:.1em 0 .1em 1em;border-left:3px solid ${ac};color:${mu}}blockquote>:last-child{margin-bottom:.1em}ul,ol{margin:0 0 1em;padding-left:1.5em}li{margin:.2em 0}li>ul,li>ol{margin:.2em 0}li::marker{color:${ac}}.tk{list-style:none;position:relative}.ck{position:absolute;left:-1.45em;top:.42em;width:1em;height:1em;box-sizing:border-box;border:1.4px solid ${mu};border-radius:3px;font:700 .78em/1.15 ${sans};text-align:center;font-style:normal}.ck.on{background:${ac};border-color:${ac};color:${bg}}
+hr{border:0;border-top:1px solid ${ln};margin:1.8em 0}table{border-collapse:collapse;width:100%;margin:0 0 1.1em;font-size:.94em}th,td{border:1px solid ${ln};padding:.45em .7em;text-align:left}th{background:${cb};font-weight:700}img{max-width:100%;height:auto;border-radius:6px;vertical-align:middle}
+.fr{font-size:.66em;line-height:0;color:${ac}}.fn{margin-top:2em;padding-top:.8em;position:relative;font-size:.82em;color:${mu};line-height:1.65}.fn::before{content:"";position:absolute;left:0;top:0;width:38%;border-top:1px solid ${mu}}.fn div{position:relative;padding-left:1.5em}.fn b{position:absolute;left:0;font-weight:400}${HLC(K.th=='dark')}</style>${md(K.t)}`;}
+function codeDoc(){const k=kind(),d=K.th=='dark',[,bg,fg,mu,ln,ac,cb]=TH[K.th]||TH.white,L=hl(K.t.replace(/\r\n?/g,'\n').replace(/\t/g,'  ').replace(/\s+$/,''),k).split('\n'),nw=String(L.length).length;
+ return `<style>html,body{margin:0;background:${cb}}body{padding:${PAD()}px;box-sizing:border-box}.w{background:${bg};color:${fg};border-radius:${K.p?13:0}px;overflow:hidden;${K.p?`box-shadow:0 8px 26px rgba(0,0,0,${d?.45:.13});`:''}}.b{display:flex;align-items:center;gap:7px;padding:13px 16px 11px;border-bottom:1px solid ${ln}}.b i{width:11px;height:11px;border-radius:50%}.b span{margin-left:8px;font:12px/1 ${mono};color:${mu}}.l{position:relative;padding:0 16px 0 ${K.ln?`calc(${nw}ch + 32px)`:'18px'};font:13.5px/1.75 ${mono};min-height:1.75em;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all}.l>u{position:absolute;left:16px;width:${nw}ch;text-align:right;color:${mu};opacity:.6;text-decoration:none}.c1{padding:12px 0 16px}${HLC(d)}</style><div class="w"><div class="b"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>${k=='html'?'index.html':'글.md'}</span></div><div class="c1">${L.map((l,i)=>`<div class="l">${K.ln?`<u>${i+1}</u>`:''}${l||' '}</div>`).join('')}</div></div>`;}
+/* --- 안전하게 정리: 스크립트는 안 돌리고 모양만 --- */
+function clean(h){const D=new DOMParser().parseFromString(h,'text/html');let js=0;D.querySelectorAll('script,iframe,object,embed,base,meta[http-equiv],noscript,audio,video').forEach(x=>{if(x.tagName=='SCRIPT'&&!/json/.test(x.type))js=1;x.remove();});
+ D.querySelectorAll('*').forEach(x=>[...x.attributes].forEach(a=>{if(/^on/i.test(a.name)||(/^(href|src|xlink:href|action|formaction)$/i.test(a.name)&&/^\s*javascript:/i.test(a.value)))x.removeAttribute(a.name);}));
+ D.querySelectorAll('link').forEach(l=>{if(l.rel!='stylesheet')l.remove();else l.setAttribute('crossorigin','anonymous');});
+ D.querySelectorAll('style').forEach(st=>{st.textContent=st.textContent.replace(/@import\s+(?:url\()?\s*["']?([^"')\s;]+)["']?\s*\)?[^;]*;/gi,(_,u)=>{const l=D.createElement('link');l.rel='stylesheet';l.setAttribute('crossorigin','anonymous');l.setAttribute('href',u);D.head.prepend(l);return '';});});
+ D.querySelectorAll('details').forEach(x=>x.open=true);return {D,js};}
+let FR=null,H=0,seq=0;
+async function draw(){const my=++seq,bx=$('kdV');if(!K.t.trim()){bx.innerHTML='<p class="kdn">코드를 넣으면 여기에 미리 보여요.</p>';FR=null;$('kdN').textContent='';return;}
+ const k=kind(),out=K.v=='out',full=out&&k=='html';const {D,js}=clean(K.v=='code'?codeDoc():k=='md'?mdDoc():K.t);const info={js:out&&k=='html'&&js,bad:0};
+ const whole=full&&/<body|<html|body\s*\{/i.test(K.t);const add=D.createElement('style');add.textContent=full?(whole?(K.p==2?'body{padding:36px!important;box-sizing:border-box}':''):`html{background:#fff}body{margin:0;padding:${[0,16,36][K.p]}px;box-sizing:border-box;font-family:${sans}}`):'';D.head.prepend(add);
+ document.querySelectorAll('link[rel=stylesheet][href*="googleapis"]').forEach((l,i)=>{if(i>0&&full)return;if(i>1)return;const n=D.createElement('link');n.rel='stylesheet';n.setAttribute('crossorigin','anonymous');n.setAttribute('href',l.href);D.head.prepend(n);});
+ if(!full){const n=D.createElement('link');n.rel='stylesheet';n.setAttribute('crossorigin','anonymous');n.setAttribute('href','https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap');D.head.prepend(n);}
+ /* 바깥 사진은 미리 담아 두기 (막힌 사진은 세어서 알려 주기) */
+ await Promise.all([...D.images].map(async im=>{const u=im.getAttribute('src')||'';if(!/^(https?:)?\/\//i.test(u))return;im.removeAttribute('srcset');im.removeAttribute('loading');try{const r=await fetch(u.replace(/^\/\//,'https://'),{mode:'cors'});if(!r.ok)throw 0;const b=await r.blob();im.src=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b);});}catch(e){info.bad++;}}));
+ if(my!=seq)return;const W=K.w,vh=/\d(d|s)?vh/i.test(K.t)&&full;const f=document.createElement('iframe');f.setAttribute('sandbox','allow-same-origin');f.title='미리보기';f.style.cssText=`width:${W}px;height:${vh?Math.round(W*1.4):60}px;border:0;display:block;transform-origin:0 0;background:#fff`;
+ const box=document.createElement('div');box.className='kdf';box.append(f);bx.replaceChildren(box);await new Promise(ok=>{f.onload=ok;setTimeout(ok,4000);f.srcdoc='<!doctype html>'+D.documentElement.outerHTML;});if(my!=seq)return;FR=f;
+ const fit=()=>{const d=f.contentDocument;if(!d||!d.body)return;H=Math.max(d.body.scrollHeight,d.documentElement.scrollHeight,Math.ceil(d.body.getBoundingClientRect().bottom),20);if(!vh)f.style.height=H+'px';else if(H>f.offsetHeight)f.style.height=H+'px';H=Math.max(H,vh?f.offsetHeight:0);const z=Math.min(1,bx.clientWidth/W);f.style.transform=`scale(${z})`;box.style.width=W*z+'px';box.style.height=H*z+'px';$('kdN').textContent=[`${{html:'HTML',md:'마크다운'}[k]} · ${W}×${H}`,info.js?'움직이는 코드(스크립트)는 빼고 모양만 그려요':'',info.bad?`바깥 사진 ${info.bad}장은 그 사이트가 막아 둬서 못 담아요`:''].filter(Boolean).join(' · ');};
+ fit();try{await Promise.race([f.contentDocument.fonts.ready,new Promise(r=>setTimeout(r,3500))]);}catch(e){}if(my==seq)fit();}
+async function shot(){if(!FR||!FR.contentDocument)throw 0;const d=FR.contentDocument,b=d.body,cs=getComputedStyle(b),hb=getComputedStyle(d.documentElement);
+ /* 바깥 여백까지 한 장에 담기게 body 여백을 안쪽으로 */
+ const m=['Top','Right','Bottom','Left'].map(s=>[parseFloat(cs['margin'+s])||0,parseFloat(cs['padding'+s])||0]),old=b.getAttribute('style');const im=(p,v)=>b.style.setProperty(p,v,'important');const r=b.getBoundingClientRect(),mw=r.width<K.w-1;
+ const none=c=>c=='rgba(0, 0, 0, 0)'||c=='transparent';let bg=!none(hb.backgroundColor)?hb.backgroundColor:!none(cs.backgroundColor)?cs.backgroundColor:'#ffffff';
+ if(m.some(x=>x[0])||mw){const L=Math.max(0,r.left),R=Math.max(0,K.w-r.right);im('box-sizing','border-box');im('max-width','none');im('width',K.w+'px');im('padding',`${m[0][0]+m[0][1]}px ${R+m[1][1]}px ${m[2][0]+m[2][1]}px ${L+m[3][1]}px`);im('margin','0');}
+ if(hb.backgroundImage!='none'&&cs.backgroundImage=='none'){im('background',hb.background);}
+ im('min-height',H+'px');im('width',K.w+'px');im('box-sizing','border-box');
+ try{let css='';try{css=await fontCSS(b);}catch(e){}let pr=Math.max(3,1080/K.w);const area=K.w*H*pr*pr;if(area>15e6)pr*=Math.sqrt(15e6/area);const o={pixelRatio:pr,fontEmbedCSS:css,cacheBust:false,width:K.w,height:H,backgroundColor:bg,imagePlaceholder:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'};
+  await htmlToImage.toCanvas(b,o);const c=await htmlToImage.toCanvas(b,o);if(!c.width)throw 0;return c;}finally{old==null?b.removeAttribute('style'):b.setAttribute('style',old);}}
+/* --- 화면 --- */
+const ch=(g,L)=>`<div class="chips" data-kd="${g}">${L.map(([v,t])=>`<button type="button" class="chip" data-v="${v}">${t}</button>`).join('')}</div>`;
+$('resOv').insertAdjacentHTML('beforebegin',`<div class="ov" id="kdOv"><div class="sheet res kd" role="dialog" aria-modal="true"><h3>코드 → 이미지 <button type="button" id="kdX" aria-label="닫기">✕</button></h3>
+<textarea id="kdT" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="HTML이나 마크다운 코드를 여기에 붙여 넣으세요."></textarea>
+<div class="kdb"><button type="button" class="chip" id="kdEx">예시 넣기</button><button type="button" class="chip" id="kdClr">지우기</button></div>
+<div class="kdr"><b>보이기</b>${ch('v',[['out','완성된 모습'],['code','코드 그대로']])}</div>
+<div class="kdr"><b>종류</b>${ch('k',[['auto','알아서'],['html','HTML'],['md','마크다운']])}</div>
+<div class="kdr" id="kdTh"><b>색</b>${ch('th',Object.entries(TH).map(([k,v])=>[k,v[0]]))}</div>
+<div class="kdr"><b>폭</b>${ch('w',[[390,'폰'],[600,'보통'],[860,'넓게']])}</div>
+<div class="kdr"><b>여백</b>${ch('p',[[0,'없음'],[1,'조금'],[2,'넉넉히']])}</div>
+<div class="kdr" id="kdLn"><b>줄 번호</b>${ch('ln',[[1,'켜기'],[0,'끄기']])}</div>
+<div id="kdV"></div><p id="kdN"></p>
+<div class="acts"><button type="button" class="main" id="kdGo">📥 이미지로 만들기</button><button type="button" id="kdIn">글에 사진으로 넣기</button></div></div></div>`);
+const sync=()=>{document.querySelectorAll('[data-kd]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(K[g.dataset.kd])==b.dataset.v)));$('kdTh').style.display=K.v=='code'||kind()=='md'?'':'none';$('kdLn').style.display=K.v=='code'?'':'none';};
+let tm;const later2=ms=>{clearTimeout(tm);tm=setTimeout(()=>{sync();draw();},ms);};
+const EX={md:`# 산타 협회 배달 기록\n\n**7번 썰매**가 *밤하늘*을 날았다.[^1]\n\n> 전 구간 이상 없음. 이륙한다.\n\n## 준비물\n\n- [x] 선물 자루\n- [x] 핫팩 두 개\n- [ ] 방울 소리 줄이기\n\n| 집 | 선물 | 상태 |\n|---|---|:-:|\n| 1호 | 곰 인형 | 완료 |\n| 2호 | 스노우볼 | 배달 중 |\n\n\`\`\`html\n<p class="bell">딸랑</p>\n\`\`\`\n\n[^1]: 12월 24일 밤 기준.`,html:`<style>\n.card{max-width:340px;margin:0 auto;padding:28px 24px;border-radius:18px;background:linear-gradient(160deg,#7d1a2c,#b3222d);color:#fff;text-align:center}\n.card h2{margin:0 0 6px;font-size:24px}\n.card p{margin:0;opacity:.85;line-height:1.7}\n.tag{display:inline-block;margin-top:16px;padding:5px 14px;border:1px solid #ffffff88;border-radius:20px;font-size:13px}\n</style>\n<div class="card">\n  <h2>Merry Christmas</h2>\n  <p>눈 내리는 밤, 7번 썰매가 출발합니다.</p>\n  <span class="tag">12.24</span>\n</div>`};
+$('tools').insertAdjacentHTML('beforeend','<button type="button" class="tb tx" id="kdB" data-tg="i" title="HTML·마크다운 코드를 이미지로">&lt;/&gt; 코드 이미지</button>');
+$('kdB').onclick=()=>{closePop();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();$('kdT').value=K.t;$('kdOv').classList.add('on');sync();draw();};
+const shut=()=>{$('kdOv').classList.remove('on');seq++;$('kdV').replaceChildren();FR=null;};$('kdX').onclick=shut;
+$('kdT').addEventListener('input',e=>{K.t=e.target.value;keep();later2(450);});
+$('kdEx').onclick=()=>{if(K.t.trim()&&K.t!=EX.md&&K.t!=EX.html&&!confirm('지금 코드를 지우고 예시를 넣을까요?'))return;K.t=K.t==EX.md?EX.html:EX.md;K.k='auto';$('kdT').value=K.t;keep();later2(0);};
+$('kdClr').onclick=()=>{K.t='';$('kdT').value='';keep();later2(0);};
+$('kdOv').addEventListener('click',e=>{const b=e.target.closest('[data-kd] button');if(!b)return;const g=b.parentNode.dataset.kd;K[g]=/^(w|p|ln)$/.test(g)?+b.dataset.v:b.dataset.v;keep();later2(0);});
+const run=async fn=>{if(!K.t.trim())return toast('먼저 코드를 넣어 주세요');resLock(true);res.innerHTML='<div class="wait">코드를 그림으로 바꾸는 중…</div>';$('resOv').classList.add('on');try{clearTimeout(tm);await draw();await fn(await shot());}catch(e){console.warn('code',e);res.innerHTML='<h3>앗 <button type="button" data-close>✕</button></h3><p>이미지를 만들지 못했어요. 코드가 너무 길면 나눠서 해 보세요.</p>';}};
+$('kdGo').onclick=()=>run(async c=>{resFree();const F=await asFile(c.toDataURL('image/png'),'code.png');RESURLS.push(F.src);res.innerHTML=`<h3>코드 이미지 <button type="button" data-close aria-label="닫기">✕</button></h3><img src="${F.src}" alt="코드 이미지"><div class="acts"><button type="button" class="main" id="shB">📥 사진 앱에 저장</button></div><p>버튼 → 아래에서 ‘이미지 저장’을 누르세요. 사진을 꾹 눌러 저장해도 돼요.</p><div class="acts"><a href="${F.src}" download="code.png">파일로 받기</a></div>`;$('shB').onclick=()=>shareNow([F.file]);});
+$('kdIn').onclick=()=>run(async c=>{const k=Math.min(1,1400/c.width),q=document.createElement('canvas');q.width=Math.round(c.width*k);q.height=Math.round(c.height*k);q.getContext('2d').drawImage(c,0,0,q.width,q.height);const s=q.toDataURL('image/jpeg',.9);clPic(s);$('resOv').classList.remove('on');shut();toast('글 끝에 사진으로 넣었어요');});
+window.kdMd=md;})();
 function clPic(src){const d=document.createElement('div');d.className='pic';d.contentEditable='false';d.dataset.w='100';const im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);const nx=document.createElement('div');nx.innerHTML='<br>';ed.appendChild(d);d.after(nx);after();}
 function clStk(src){STKLIB.unshift(src);if(!storeLib())STKLIB.shift();setMode('v');setTimeout(()=>{try{stkAdd('i',src);}catch(e){}},500);}
 function clShow(){let b=document.getElementById('clIn');if(!CLQ.length){if(b)b.remove();return;}if(!b){b=document.createElement('div');b.id='clIn';document.body.appendChild(b);}
