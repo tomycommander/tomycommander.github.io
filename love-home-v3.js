@@ -5,41 +5,11 @@
   'use strict';
   if (window.LH_LOADED) return; window.LH_LOADED = true;
   var CK = ''; try { CK = window.frameElement && window.frameElement.getAttribute('data-sl-check') || ''; } catch (e) {}
-  if (CK === '2') return;
+  if (CK) return; /* 보호글 잠금화면이 번호를 확인하는 숨은 창 */
 
   var SB = 'https://mqjkgnstfjcbtcjhuthh.supabase.co';
   var KEY = 'sb_publishable_pOaXzRhf4EoUJBsfWonSwg_NNi2AAB2';
-  if (CK) { oldKey(); return; }
 
-  /* ===== 티스토리에 있는 옛 보호글도 기본 비밀번호로 열기 =====
-     잠금화면이 번호를 확인하는 숨은 창 안에서만 움직여요. 누른 번호가 기본 비밀번호면 저장소에서 옛 비밀번호를 받아 대신 넣고, 아니면 누른 그대로 확인해요 */
-  function oldKey() {
-    var a = document.querySelector('article.protected'), inp = a && a.querySelector('input[type=password]'), btn = a && (a.querySelector('button[onclick]') || a.querySelector('button')), go = false;
-    if (!inp || !btn) return;
-    function send(v) { inp.value = v; go = true; btn.click(); }
-    btn.addEventListener('click', function (e) {
-      if (go) return; e.preventDefault(); e.stopImmediatePropagation();
-      var v = inp.value, done = false, one = function (x) { if (!done) { done = true; send(x); } };
-      setTimeout(function () { one(v); }, 5000);
-      fetch(SB + '/rest/v1/rpc/old_keys', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_blog: 'lovedental', p_pw: v }) }).then(function (r) { return r.ok ? r.json() : []; }).then(function (k) {
-        if (!k || !k.length) { one(v); return; } if (done) return; done = true;
-        /* 여러 개면 창을 하나 더 숨겨서 차례로 맞춰 보고, 맞는 걸로 열기 */
-        (function next(n) {
-          if (n >= k.length - 1) { send(k[n]); return; }
-          var f = document.createElement('iframe'), old = null, t0 = Date.now(), tm = setInterval(look, 80);
-          function out(ok) { clearInterval(tm); f.remove(); if (ok) send(k[n]); else next(n + 1); }
-          function look() { /* 사진까지 다 뜨길 기다리지 않고 글자만 오면 바로 확인 */
-            if (Date.now() - t0 > 5000) { out(false); return; }
-            try { var d = f.contentDocument; if (!d || !d.body || d === old || d.readyState === 'loading' || !/^http/.test(d.location.href)) return;
-              var i = d.getElementById(inp.id), b = i && i.closest('article').querySelector('button');
-              if (old) { out(!i); return; } if (!b) { out(true); return; } old = d; d.defaultView.alert = function () {}; i.value = k[n]; b.click();
-            } catch (e) { out(false); }
-          }
-          f.setAttribute('data-sl-check', '2'); f.style.cssText = 'position:fixed;left:-9999px;width:10px;height:10px;border:0'; f.src = location.pathname + '?k=' + n + Date.now(); /* 같은 주소를 세 겹으로 겹치면 브라우저가 막아서 주소 끝만 다르게 */ document.body.appendChild(f);
-        })(0);
-      }).catch(function () { one(v); });
-    }, true);
-  }
   var TEETH = [18,28,38,48,11,21,31,41,17,27,37,47,12,22,32,42,16,26,36,46,13,23,33,43,15,25,35,45,14,24,34,44];
 
   /* ---------- 작은 도구 ---------- */
@@ -146,119 +116,6 @@
     else if (!c) { var st = document.createElement('style'); st.textContent = 'html.lh-dw body,html.lh-dw body *{visibility:hidden!important}'; document.head.appendChild(st); H.classList.add('lh-dw'); tm = setTimeout(done, 1500); }
     rpc('door_status', { p_blog: 'lovedental' }).then(function (v) { DOOR = v === true ? true : v === false ? false : null; try { localStorage.setItem(DOOR_KEY, DOOR === true ? 'on' : DOOR === false ? 'off' : 'x'); } catch (e) {} use(DOOR); done(); }, done);
   })();
-  /* ===== 티스토리 옛 보호글 → 개인홈으로 옮기기 =====
-     옛 비밀번호로 한 번 열어서 글·사진을 통째로 가져오고, 새 글은 기본 비밀번호로 잠가요. 티스토리 원본은 건드리지 않아요 */
-  function okeyHere() {
-    var a = document.querySelector('.main article.protected:not(.lh-post)'); if (!a) return;
-    var t = ((a.querySelector('h1') || {}).textContent || '').trim();
-    getList().then(function (v) { /* 이미 옮긴 글이면 새 글로 */
-      var hit = v.filter(function (p) { return p.visibility === 'protected' && String(p.title).trim() === t; });
-      if (t && hit.length === 1) { location.replace(noteLink(hit[0].id)); return; }
-      if (isAdmin()) mvMenu();
-    }).catch(function () { if (isAdmin()) mvMenu(); });
-  }
-  if (document.readyState === 'complete') setTimeout(okeyHere, 300); else window.addEventListener('load', function () { setTimeout(okeyHere, 300); });
-  /* 옮긴 글은 티스토리 쪽 줄을 목록에서 빼요 (제목과 시간이 같은 글) */
-  function dropMoved(list) {
-    var n = 0;
-    $$('.rows > li:not([data-lh])', plist).forEach(function (li) {
-      var T = $('.tt', li), t = T ? (T.getAttribute('title') || T.textContent).trim() : '', d = parseDt((($('.dt', li) || {}).textContent)); if (!d) return;
-      if (list.some(function (p) { return p.visibility === 'protected' && String(p.title).trim() === t && Math.abs(new Date(p.created_at).getTime() - d) < 61000; })) { li.remove(); n++; }
-    });
-    return n;
-  }
-  function mvLocked(d) { var a = d.querySelector('article.protected:not(.lh-post)'); return a && a.querySelector('input[type=password]') ? a : null; }
-  function mvGet(u) { return fetch(u, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('글을 못 불러왔어요'); return r.text(); }).then(function (h) { return new DOMParser().parseFromString(h, 'text/html'); }); }
-  function mvFind() { /* 전체 목록을 끝까지 넘기며 보호글 찾기 */
-    var out = [], seen = {};
-    return (function page(n) {
-      return mvGet('/category?page=' + n).then(function (d) {
-        var add = 0;
-        $$('section.plist .rows > li', d).forEach(function (li) {
-          var A = $('a', li), h = A && A.getAttribute('href'); if (!h || seen[h]) return; seen[h] = 1; add++;
-          if (/보호되어\s*있는\s*글|보호된\s*글|protected/i.test(($('.sm', li) || {}).textContent || '')) out.push({ u: new URL(h, location.origin).pathname, t: ($('.tt', li) || {}).textContent.trim(), d: parseDt((($('.dt', li) || {}).textContent)) });
-        });
-        return add && n < 60 ? page(n + 1) : out;
-      });
-    })(1);
-  }
-  function mvOpen(u, pws) { /* 숨은 창에서 옛 비밀번호를 차례로 넣어 보고, 열리면 글을 돌려줘요 */
-    return mvGet(u).then(function (d0) {
-      if (!mvLocked(d0)) return d0;
-      return pws.reduce(function (p, pw) {
-        return p.then(function (got) {
-          if (got) return got;
-          return new Promise(function (ok) {
-            var f = document.createElement('iframe'), old = null, t0 = Date.now(), tm = setInterval(look, 100);
-            function out(v) { clearInterval(tm); if (!v) { f.remove(); ok(null); return; } var live = null; try { live = new DOMParser().parseFromString(f.contentDocument.documentElement.outerHTML, 'text/html'); } catch (e) {} mvGet(u).then(function (x) { return mvLocked(x) ? live : x; }, function () { return live; }).then(function (x) { f.remove(); ok(x); }); }
-            function look() {
-              if (Date.now() - t0 > (old ? 9000 : 15000)) { out(false); return; }
-              try {
-                var d = f.contentDocument; if (!d || !d.body || d === old || d.readyState === 'loading' || !/^http/.test(d.location.href)) return;
-                var a = mvLocked(d); if (old) { out(!a && d.querySelector('.article-content')); return; } if (!a) { if (d.querySelector('.article-content')) out(true); return; }
-                old = d; t0 = Date.now(); d.defaultView.alert = function () {}; a.querySelector('input[type=password]').value = pw; a.querySelector('button').click();
-              } catch (e) { out(false); }
-            }
-            f.setAttribute('data-sl-check', '2'); f.style.cssText = 'position:fixed;left:-9999px;width:10px;height:10px;border:0'; f.src = u + '?k=' + Date.now(); document.body.appendChild(f);
-          });
-        });
-      }, Promise.resolve(null));
-    });
-  }
-  var MV_OLD = /(?:kakaocdn\.net|daumcdn\.net|tistory\.com)/i, MV_K = ['src', 'data-src', 'data-url', 'data-phocus', 'data-lazy-src', 'data-original', 'href'];
-  function mvNorm(u) { u = String(u || '').trim().replace(/^\/\//, 'https://'); var m = u.match(/[?&]fname=([^&]+)/); if (m && /daumcdn\.net\/thumb/i.test(u)) { try { return decodeURIComponent(m[1]); } catch (e) {} } return u; }
-  function mvGrab(u) {
-    return [u, 'https://img1.daumcdn.net/thumb/R1280x0/?fname=' + encodeURIComponent(u)].reduce(function (p, x) {
-      return p.catch(function () { return fetch(x, { mode: 'cors', credentials: 'omit' }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { if (!b.size || !/^image\//.test(b.type)) throw 0; return b; }); });
-    }, Promise.reject(0)).then(function (b) { var ext = (b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg').replace(/[^a-z0-9]/g, ''); return upload(new File([b], 'a.' + ext, { type: b.type }), 2400); });
-  }
-  function mvOne(x, pws) {
-    return mvOpen(x.u, pws).then(function (d) {
-      if (!d) throw new Error('비밀번호가 달라요');
-      var a = d.querySelector('article.chart:not(.protected)'), c = a && a.querySelector('.article-content'); if (!c) throw new Error('글을 못 찾았어요');
-      c = c.querySelector('.contents_style') || c;
-      $$('script,ins,style.lh,.container_postbtn,.another_category,.revenue_unit_wrap', c).forEach(function (n) { n.remove(); });
-      if (!c.textContent.trim() && !c.querySelector('img,iframe,video')) throw new Error('글이 비어 있어요');
-      var tt = ((a.querySelector('.rec .t') || {}).textContent || x.t || '').trim(), cl = a.querySelector('.rec a[href*="/category/"]'), cat = '', m = cl && cl.getAttribute('href').match(/\/category\/([^?#]+)/);
-      try { cat = m ? decodeURIComponent(m[1]).replace(/\/+$/, '') : ''; } catch (e) {}
-      var tags = $$('.tags a', a).map(function (t) { return t.textContent.replace(/^#/, '').trim(); }).filter(Boolean).join(', ');
-      var pt = d.querySelector('meta[property="article:published_time"]'), when = x.d || pt && Date.parse(pt.content) || parseDt((a.querySelector('.rec dt + dd:not(.t)') || {}).textContent) || Date.now();
-      var id = (x.u.match(/\/(\d+)\/?$/) || [])[1] || (d.documentElement.innerHTML.match(/"entryId"\s*:\s*"?(\d+)/) || [])[1];
-      var us = {}; $$('*', c).forEach(function (el) { MV_K.forEach(function (k) { var v = el.getAttribute(k); if (v && MV_OLD.test(v) && (k !== 'href' || /\.(jpe?g|png|gif|webp)(\?|$)/i.test(v)) && (k !== 'src' || el.tagName === 'IMG')) us[mvNorm(v)] = 1; }); });
-      var map = {}, L = Object.keys(us);
-      return L.reduce(function (p, u) { return p.then(function () { return mvGrab(u).then(function (n) { map[u] = n; }, function () {}); }); }, Promise.resolve()).then(function () {
-        var left = 0;
-        $$('*', c).forEach(function (el) {
-          MV_K.forEach(function (k) { var v = el.getAttribute(k), n = v && map[mvNorm(v)]; if (n) el.setAttribute(k, n); });
-          if (el.tagName === 'IMG') {
-            if (!el.getAttribute('src') && el.getAttribute('data-src')) el.setAttribute('src', el.getAttribute('data-src'));
-            if (MV_OLD.test(el.getAttribute('src') || '')) left++; else ['srcset', 'data-srcset', 'onerror'].forEach(function (k) { el.removeAttribute(k); });
-          }
-        });
-        if (left) throw new Error('사진 ' + left + '장을 못 가져왔어요');
-        return rpc('import_post', { p_blog: 'lovedental', p_src_no: id ? +id : null, p_title: tt, p_category: cat, p_body: c.innerHTML.trim(), p_visibility: 'protected', p_hint: '', p_created: new Date(when).toISOString(), p_tags: tags, p_is_notice: false, p_pw: null });
-      });
-    });
-  }
-  function mvMenu() {
-    if ($('.lh-mv')) return;
-    var d = modal('<div class="lh-bh"><b>옛 보호글 옮기기</b><button class="x" type="button">✕</button></div><div class="lh-bb lh-mv"><p style="margin:0">티스토리에서 쓴 보호글을 개인홈으로 옮기고, 비밀번호를 <b>기본 비밀번호</b>로 바꿔요.</p><input type="text" class="mvp" placeholder="그 글들의 옛 비밀번호" autocomplete="off" autocapitalize="off" style="width:100%;box-sizing:border-box;font-size:16px;padding:11px 12px;border:1.5px solid #111;border-radius:8px"><p class="lh-tip">글마다 다르면 띄어쓰기로 여러 개 적어요.</p><div class="lh-msg mvm">옛 보호글을 찾는 중…</div><div class="mvl" style="font-size:13px;line-height:1.9"></div></div><div class="lh-bf"><button class="lh-btn r mvg" type="button" disabled>전부 옮기기</button></div>');
-    var m = $('.mvm', d), g = $('.mvg', d), L = $('.mvl', d), todo = [], cur = document.querySelector('.main article.protected:not(.lh-post)');
-    function row(x, s, bad) { if (!x.el) { x.el = document.createElement('div'); L.appendChild(x.el); } x.el.textContent = (x.t || '(제목 없음)') + ' · ' + s; x.el.style.color = bad ? '#e2364a' : ''; }
-    Promise.all([mvFind().catch(function () { return []; }), call('/rest/v1/posts?select=src_no,title,created_at&blog=eq.lovedental&visibility=eq.protected')]).then(function (r) {
-      var h = r[0]; if (cur && !h.some(function (x) { return x.u === location.pathname; })) h.unshift({ u: location.pathname, t: ((cur.querySelector('h1') || {}).textContent || '').trim(), d: 0 });
-      todo = h.filter(function (x) { var no = (x.u.match(/\/(\d+)\/?$/) || [])[1]; return !(r[1] || []).some(function (p) { return no && p.src_no === +no || p.title.trim() === x.t && x.d && Math.abs(new Date(p.created_at) - x.d) < 61000; }); });
-      m.textContent = todo.length ? '옮길 보호글 ' + todo.length + '개를 찾았어요' : '옮길 보호글이 없어요'; todo.forEach(function (x) { row(x, '기다리는 중'); }); g.disabled = !todo.length;
-    }).catch(function () { m.textContent = '로그인이 풀렸어요. 다시 로그인하고 해 주세요'; });
-    g.onclick = function () {
-      var k = $('.mvp', d).value.split(/[\s,]+/).filter(Boolean); g.disabled = true; var good = 0, n = 0;
-      todo.reduce(function (p, x) { return p.then(function () { m.textContent = '옮기는 중… ' + (++n) + ' / ' + todo.length + ' · 화면을 닫지 마세요'; row(x, '옮기는 중…'); return mvOne(x, k).then(function (id) { x.id = id; good++; row(x, '옮겼어요 ✓'); }, function (e) { row(x, e.message || '못 옮겼어요', 1); }); }); }, Promise.resolve()).then(function () {
-        var here = todo.filter(function (x) { return x.id && x.u === location.pathname; })[0]; todo = todo.filter(function (x) { return !x.id; });
-        m.textContent = good + '개 옮겼어요' + (todo.length ? ' · ' + todo.length + '개가 남았어요. 비밀번호가 다르면 고쳐 적고 다시 눌러 주세요' : ' ✓ 이제 기본 비밀번호로 열려요');
-        if (todo.length) { g.disabled = false; g.textContent = '남은 글 옮기기'; } else { g.disabled = false; g.textContent = here ? '옮긴 글 보기' : '목록 새로고침'; g.onclick = function () { location.href = here ? noteLink(here.id) : '/category'; }; }
-      });
-    };
-  }
   function doorMenu() {
     var d = modal('<div class="lh-bh"><b>메인 잠금화면</b><button class="x" type="button">✕</button></div><div class="lh-bb"><p style="margin:0">블로그에 처음 들어올 때 나오는 번호표 화면이에요.</p><div class="lh-door2"><button type="button" class="lh-btn" data-d="1">켜기</button><button type="button" class="lh-btn" data-d="0">끄기</button></div><p class="lh-msg dm">확인하는 중…</p></div>', 'sm'), ms = $('.dm', d);
     function paint(t) { $$('[data-d]', d).forEach(function (b) { b.classList.toggle('r', DOOR === (b.dataset.d === '1')); b.disabled = false; }); ms.textContent = t || (DOOR === true ? '지금 켜져 있어요' : DOOR === false ? '지금 꺼져 있어요' : '아직 안 정했어요. 지금은 스킨 옵션의 [잠금] 표시를 따라요'); }
@@ -284,8 +141,7 @@
     $$('li[data-lh]', ol).forEach(function (li) { li.remove(); });
     var cp = catPath();
     var mine = list.filter(function (p) { return cp == null ? true : (p.category === cp || p.category.indexOf(cp + '/') === 0); });
-    var rows = $$(':scope > li', ol), times = plist.lhT || (plist.lhT = rows.map(function (li) { return parseDt((($('.dt', li) || {}).textContent)); }).filter(Boolean)); /* 옮긴 줄을 빼기 전 시간으로 쪽을 나눠요 */
-    var gone = plist.lhG = (plist.lhG || 0) + dropMoved(list); rows = $$(':scope > li', ol);
+    var rows = $$(':scope > li', ol), times = plist.lhT || (plist.lhT = rows.map(function (li) { return parseDt((($('.dt', li) || {}).textContent)); }).filter(Boolean)); 
     var pg = q('page'), page = pg ? +pg : 1;
     var nx = origPager ? /no-more-next/.test(((new DOMParser().parseFromString(origPager, 'text/html').querySelector('.pager > a:last-child')) || {}).className || '') : true;
     var newest = times.length ? Math.max.apply(null, times) : Infinity, oldest = times.length ? Math.min.apply(null, times) : -Infinity;
@@ -305,7 +161,7 @@
     });
     var emp = $('.list-empty', plist); if (emp) emp.style.display = 'none';
     var cnt = $('.nw-sec span', plist);
-    if (cnt) { if (cnt.dataset.lhBase == null) cnt.dataset.lhBase = (cnt.textContent.match(/\d+/) || ['0'])[0]; cnt.textContent = (+cnt.dataset.lhBase + mine.length - gone) + ' VISITS'; }
+    if (cnt) { if (cnt.dataset.lhBase == null) cnt.dataset.lhBase = (cnt.textContent.match(/\d+/) || ['0'])[0]; cnt.textContent = (+cnt.dataset.lhBase + mine.length) + ' VISITS'; }
     return true;
   }
   function renumber() {
@@ -1020,11 +876,11 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1225-10</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="okey">🔑 티스토리 옛 보호글 옮기기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1225-11</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
-        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'door') doorMenu(); else if (k === 'okey') mvMenu(); else if (k === 'imp') importNotice(); else if (k === 'meta') cleanAll(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
+        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'door') doorMenu(); else if (k === 'imp') importNotice(); else if (k === 'meta') cleanAll(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
     };
   }
   function categories() {
