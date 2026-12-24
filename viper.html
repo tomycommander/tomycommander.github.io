@@ -3148,7 +3148,7 @@ function freezeCols(node){const b=node.querySelector('[data-colh]')||colBody(nod
   const bw=parseFloat(cs.borderBottomWidth)||0;if(bw){if(cs.position=='static')imp(b,'position','relative');const l=document.createElement('div');l.style.cssText=`position:absolute!important;left:0;right:0;bottom:${36-bw}px;height:0;margin:0!important;padding:0!important;border:0!important;border-top:${bw}px ${cs.borderBottomStyle} ${cs.borderBottomColor}!important;background:none!important`;b.appendChild(l);}
  }catch(e){console.warn('freeze',e);b.replaceWith(bk);return()=>{node.querySelectorAll('.frz-end').forEach(x=>x.remove());};}
  return()=>{if(b.parentNode)b.replaceWith(bk);};}
-async function snapCv(node,o){const un=freezeCols(node);try{return await snapSure(node,o);}finally{un();}}
+async function snapCv(node,o,warm){const un=freezeCols(node);try{if(warm){const c=await htmlToImage.toCanvas(node,o);c.width=c.height=0;return;}return await snapSure(node,o);}finally{un();}}
 /* 아이폰은 글자만 먼저 그리고 사진은 늦게 펼쳐요 → 사진이 정말 찍혔는지 견줘 보고, 빠졌으면 다시 찍고, 그래도 없으면 직접 그려 넣기 */
 function phPaint(g,im,x,y,w,h,cs){const nw=im.naturalWidth,nh=im.naturalHeight,f=cs.objectFit;let dw=w,dh=h;if(f&&f!='fill'){const k=f=='cover'?Math.max(w/nw,h/nh):f=='none'?1:Math.min(w/nw,h/nh);dw=nw*k;dh=nh*k;}const p=(cs.objectPosition||'50% 50%').split(' ').map(v=>/%$/.test(v)?parseFloat(v)/100:.5);g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(im,x+(w-dw)*p[0],y+(h-dh)*(p[1]??.5),dw,dh);g.restore();}
 function phScan(node){const R=node.getBoundingClientRect(),z=R.width/node.offsetWidth||1,L=[];node.querySelectorAll('img').forEach(im=>{if(!im.naturalWidth||(im.currentSrc||im.src).length<1500&&/^data:/.test(im.src))return;const r=im.getBoundingClientRect(),cs=getComputedStyle(im);if(r.width<30||r.height<30||cs.visibility=='hidden')return;let op=1,mt=new DOMMatrix();for(let e=im;e&&e!==node.parentElement;e=e.parentElement){const c=getComputedStyle(e);op*=+c.opacity;if(e===node)break;let m=new DOMMatrix();if(c.transform!='none')m=new DOMMatrix(c.transform);if(c.rotate&&c.rotate!='none')m=new DOMMatrix(`rotate(${c.rotate})`).multiply(m);m.e=m.f=0;mt=m.multiply(mt);}if(op<.15)return;
@@ -3158,16 +3158,21 @@ function phAlpha(im){const c=document.createElement('canvas');c.width=c.height=1
 function phLum(q,cv,k){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,16,16);if(cv){g.drawImage(cv,q.x*k,q.y*k,q.w*k,q.h*k,0,0,16,16);}else{const t=document.createElement('canvas'),m=160/Math.max(q.w,q.h);t.width=Math.max(1,Math.round(q.w*m));t.height=Math.max(1,Math.round(q.h*m));const tg=t.getContext('2d');tg.fillStyle='#fff';tg.fillRect(0,0,t.width,t.height);phPaint(tg,q.im,0,0,t.width,t.height,q.cs);g.drawImage(t,0,0,16,16);}
  const d=g.getImageData(0,0,16,16).data,v=[];for(let i=0;i<d.length;i+=4)v.push(d[i]*.3+d[i+1]*.59+d[i+2]*.11);const m=v.reduce((a,b)=>a+b)/256;return {v,m,sd:Math.sqrt(v.reduce((a,b)=>a+(b-m)*(b-m),0)/256)};}
 window.phMiss=(L,cv,k)=>L.filter(q=>{let a;try{a=phLum(q,cv,k);}catch(e){return false;}if(a.sd<1.2)return true;if(q.al)return false;let c=0;for(let i=0;i<256;i++)c+=(a.v[i]-a.m)*(q.ex.v[i]-q.ex.m);return Math.abs(c/256/(a.sd*q.ex.sd))<.3;});
+function txScan(node){const R=node.getBoundingClientRect(),z=R.width/node.offsetWidth||1,w=document.createTreeWalker(node,4),A=[];let n;while(n=w.nextNode()){if(n.data.trim().length<2||/^(STYLE|SCRIPT)$/.test(n.parentElement.tagName))continue;const c=getComputedStyle(n.parentElement);if(c.visibility=='hidden'||+c.opacity<.4)continue;const g=document.createRange();g.selectNodeContents(n);const r=g.getClientRects()[0];if(!r||r.width<14||r.height<6)continue;const q={x:(r.left-R.left)/z,y:(r.top-R.top)/z,w:Math.min(r.width/z,90),h:r.height/z};if(q.x<0||q.y<0||q.x+q.w>node.offsetWidth||q.y+q.h>node.offsetHeight)continue;A.push(q);}const s=Math.max(1,A.length/24);return A.filter((_,i)=>Math.floor(i/s)!=Math.floor((i-1)/s));}
+function txBlank(T,cv,node){if(!T.length)return 0;const k=cv.width/node.offsetWidth,c=document.createElement('canvas');c.width=90;c.height=24;const g=c.getContext('2d',{willReadFrequently:true});let n=0;T.forEach(q=>{g.fillStyle='#fff';g.fillRect(0,0,90,24);g.drawImage(cv,q.x*k,q.y*k,q.w*k,q.h*k,0,0,90,24);const d=g.getImageData(0,0,90,24).data;let a=255,b=0;for(let i=0;i<d.length;i+=4){const v=d[i]*.3+d[i+1]*.59+d[i+2]*.11;if(v<a)a=v;if(v>b)b=v;}if(b-a<14)n++;});return n/T.length;}
+window.txTest=(c,n)=>txBlank(txScan(n),c,n);
 async function snapSure(node,o){const nap=t=>new Promise(r=>setTimeout(r,t));let L=[];try{await Promise.race([Promise.all([...node.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0)),nap(3000)]);L=phScan(node);}catch(e){console.warn('photo scan',e);}
- const cv=await htmlToImage.toCanvas(node,o);if(!L.length)return cv;const k=cv.width/node.offsetWidth;let M=phMiss(L,cv,k);if(!M.length)return cv;
- const u=await htmlToImage.toSvg(node,o),im=new Image();im.style.cssText='position:fixed;left:-9999px;top:0;width:10px;height:10px;opacity:.01;pointer-events:none';document.body.append(im);const g=cv.getContext('2d');
- try{await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u;});try{await im.decode();}catch(e){}
-  for(const t of [60,150,350,700]){await nap(t);g.clearRect(0,0,cv.width,cv.height);if(o.backgroundColor){g.fillStyle=o.backgroundColor;g.fillRect(0,0,cv.width,cv.height);}g.drawImage(im,0,0,cv.width,cv.height);M=phMiss(L,cv,k);if(!M.length)break;}}finally{im.remove();}
+ let cv=await htmlToImage.toCanvas(node,o);
+ /* 글자가 안 찍혔으면(빈 종이) 조금 기다렸다 다시 찍기. 더 잘 찍힌 쪽을 남겨요 */
+ try{const T=txScan(node);let a=txBlank(T,cv,node);for(const t of [400,900,1600]){if(a<.5)break;await nap(t);const c=await htmlToImage.toCanvas(node,o),b=txBlank(T,c,node);if(b<a){cv.width=0;cv=c;a=b;}else c.width=0;}}catch(e){console.warn('text scan',e);}
+ if(!L.length)return cv;const k=cv.width/node.offsetWidth;let M=phMiss(L,cv,k);if(!M.length)return cv;
+ /* 이미 찍힌 그림(글자·바탕)은 절대 지우지 않고, 빠진 사진만 그 자리에 얹어요 */
+ const g=cv.getContext('2d');
  M.forEach(q=>{if(q.op<.6)return;const w=q.ow,h=q.oh,x=q.ox-w/2,y=q.oy-h/2;g.save();g.setTransform(k,0,0,k,q.cx*k,q.cy*k);g.transform(q.mt.a,q.mt.b,q.mt.c,q.mt.d,0,0);g.globalAlpha=q.op;try{if(q.cs.filter!='none')g.filter=q.cs.filter;if(q.cs.mixBlendMode!='normal')g.globalCompositeOperation=q.cs.mixBlendMode;}catch(e){}const rd=parseFloat(q.cs.borderTopLeftRadius)||0;if(rd&&g.roundRect){g.beginPath();g.roundRect(x,y,w,h,/%/.test(q.cs.borderTopLeftRadius)?Math.min(w,h)*rd/100:rd);g.clip();}phPaint(g,q.im,x,y,w,h,q.cs);g.restore();});return cv;}
 /* 지금 카드 한 장을 그림으로 */
 async function snapCard(){await document.fonts.ready;const node=card.firstChild;let css='';try{css=await fontCSS(node);}catch(e){}
  let pr=(isA4()?Math.max(1,RATS[S.rat][1]>1?2480:3508):Math.max(1080,node.offsetWidth*3))/node.offsetWidth;const area=node.offsetWidth*node.offsetHeight*pr*pr;if(area>15e6)pr*=Math.sqrt(15e6/area);
- const o={pixelRatio:pr,fontEmbedCSS:css,cacheBust:false};await snapCv(node,o);const cv=await snapCv(node,o);return cv.toDataURL('image/png');}
+ const o={pixelRatio:pr,fontEmbedCSS:css,cacheBust:false};await snapCv(node,o,1);const cv=await snapCv(node,o);return cv.toDataURL('image/png');}
 /* 반반 두 장: 짧은 쪽 본문 밑을 늘려서 두 쪽 높이 맞추기 */
 function hfPad(H){const o=card.firstChild,b=o.querySelector('.bs-body,.bp-body,.article-content');if(!b)return;if(getComputedStyle(b).columnCount=='2'&&colFill(b,()=>H-o.offsetHeight))return;const p0=parseFloat(getComputedStyle(b).paddingBottom)||0;let add=H-o.offsetHeight;for(let k=0;k<4&&Math.abs(H-o.offsetHeight)>1;k++){b.style.setProperty('padding-bottom',Math.max(0,p0+add)+'px','important');add+=H-o.offsetHeight;}}
 async function saveAll(){await showCard();if((S['pm'+S.e]||0)==3){await document.fonts.ready;flSync();render();await new Promise(r=>setTimeout(r,60));}const N=PAGES.length,keep=S['pg'+S.e]||0,urls=[];
@@ -3203,7 +3208,7 @@ $('saveB').onclick=async()=>{
   let pr=(isA4()?Math.max(1,RATS[S.rat][1]>1?2480:3508):Math.max(1080,node.offsetWidth*3))/node.offsetWidth;const area=node.offsetWidth*node.offsetHeight*pr*pr;if(area>15e6)pr*=Math.sqrt(15e6/area);
   const o={pixelRatio:pr,fontEmbedCSS:css,cacheBust:false};
   const N=PAGES?PAGES.length:1;
-  await snapCv(node,o);const cv=await snapCv(node,o);if(!cv.width)throw 0;
+  await snapCv(node,o,1);const cv=await snapCv(node,o);if(!cv.width)throw 0;
   resFree();const F=await asFile(cv.toDataURL('image/png'),'excerpt.png');RESURLS.push(F.src);const url=F.src;
   res.innerHTML=`<h3>Imago${N>1?` · ${PGI+1} / ${N}장`:''} <button type="button" data-close aria-label="닫기">✕</button></h3><img src="${url}" alt="발췌 이미지"><div class="acts"><button type="button" class="main" id="shB">📥 사진 앱에 저장</button></div><p>버튼 → 아래에서 ‘이미지 저장’을 누르세요. 사진을 꾹 눌러 저장해도 돼요.</p><div class="acts"><a href="${url}" download="excerpt.png">파일로 받기</a></div>${N>1?`<div class="acts"><button type="button" id="allB">📚 ${N}장 모두 저장하기</button></div>`:''}`;
   if($('allB'))$('allB').onclick=saveAll;
@@ -3348,7 +3353,7 @@ async function shot(){if(!FR||!FR.contentDocument)throw 0;const d=FR.contentDocu
  if(hb.backgroundImage!='none'&&cs.backgroundImage=='none'){im('background',hb.background);}
  im('min-height',H+'px');im('width',K.w+'px');im('box-sizing','border-box');
  try{let css='';try{css=await fontCSS(b);}catch(e){}let pr=Math.max(3,1080/K.w);const area=K.w*H*pr*pr;if(area>15e6)pr*=Math.sqrt(15e6/area);const o={pixelRatio:pr,fontEmbedCSS:css,cacheBust:false,width:K.w,height:H,backgroundColor:bg,imagePlaceholder:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'};
-  await htmlToImage.toCanvas(b,o);const c=await snapSure(b,o);if(!c.width)throw 0;return c;}finally{old==null?b.removeAttribute('style'):b.setAttribute('style',old);}}
+  (await htmlToImage.toCanvas(b,o)).width=0;const c=await snapSure(b,o);if(!c.width)throw 0;return c;}finally{old==null?b.removeAttribute('style'):b.setAttribute('style',old);}}
 /* --- 화면 --- */
 const ch=(g,L)=>`<div class="chips" data-kd="${g}">${L.map(([v,t])=>`<button type="button" class="chip" data-v="${v}">${t}</button>`).join('')}</div>`;
 $('resOv').insertAdjacentHTML('beforebegin',`<div class="ov" id="kdOv"><div class="sheet res kd" role="dialog" aria-modal="true"><h3>코드 → 이미지 <button type="button" id="kdX" aria-label="닫기">✕</button></h3>
