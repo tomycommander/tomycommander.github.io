@@ -85,14 +85,14 @@
      1) 진료 기록 목록에 개인 홈 글 섞기
      ================================================================ */
   var NOTE = q('note');
-  /* 특별한 글 주소:  viper.kr/?밮돌푸  →  그 글.  더 만들려면 '이름': 글번호 를 추가 */
-  var SLUG = { '밮돌푸': 45 };
+  /* 특별한 글 주소:  viper.kr/?merrychristmas  →  그 글.  더 만들려면 '이름': 글번호 를 추가 */
+  var SLUG = { 'merrychristmas': 45, '밮돌푸': 45 }; /* 영어는 소문자로. 같은 글이 여럿이면 맨 앞 것이 주소창에 보여요 */
   (function () {
-    function dec(x) { try { return decodeURIComponent(x).normalize('NFC'); } catch (e) { return ''; } }
+    function dec(x) { try { return decodeURIComponent(x).normalize('NFC').toLowerCase(); } catch (e) { return ''; } }
     if (window.top !== window && !(window.frameElement && window.frameElement.id === 'rqShell')) return;
     var id = q('note');
     if (id == null) { var hit = SLUG[dec(location.search.slice(1).split(/[&=]/)[0])] || SLUG[dec(location.pathname.replace(/^\/|\/$/g, ''))]; if (hit) { document.documentElement.style.visibility = 'hidden'; location.replace(noteLink(hit)); } return; }
-    for (var k in SLUG) if (String(SLUG[k]) === id && location.pathname === '/') try { history.replaceState(history.state, '', '/?' + encodeURIComponent(k) + location.hash); } catch (e) {}
+    for (var k in SLUG) if (String(SLUG[k]) === id && location.pathname === '/') { try { history.replaceState(history.state, '', '/?' + encodeURIComponent(k) + location.hash); } catch (e) {} break; }
   })();
   var PV = null; /* PV: 글쓰기 화면의 미리보기 창 안에서만 채워져요 */
   if (NOTE === 'preview') { try { PV = window.parent !== window && window.parent.__lhPv || null; } catch (e) {} document.documentElement.classList.add('lh-pv'); }
@@ -799,7 +799,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1224-7</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1225-1</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
