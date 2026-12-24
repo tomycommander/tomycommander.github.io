@@ -287,13 +287,13 @@
     var rows = $$(':scope > li', ol), times = plist.lhT || (plist.lhT = rows.map(function (li) { return parseDt((($('.dt', li) || {}).textContent)); }).filter(Boolean)); /* 옮긴 줄을 빼기 전 시간으로 쪽을 나눠요 */
     var gone = plist.lhG = (plist.lhG || 0) + dropMoved(list); rows = $$(':scope > li', ol);
     var pg = q('page'), page = pg ? +pg : 1;
-    var nx = origPager ? /no-more-next/.test(((new DOMParser().parseFromString(origPager, 'text/html').querySelector('a:last-child')) || {}).className || '') : true;
+    var nx = origPager ? /no-more-next/.test(((new DOMParser().parseFromString(origPager, 'text/html').querySelector('.pager > a:last-child')) || {}).className || '') : true;
     var newest = times.length ? Math.max.apply(null, times) : Infinity, oldest = times.length ? Math.min.apply(null, times) : -Infinity;
     var show = mine.filter(function (p) {
       var t = new Date(p.created_at).getTime();
       if (!times.length) return page === 1;
       var hi = page === 1 ? Infinity : newest, lo = nx ? -Infinity : oldest;
-      return t <= hi && t > lo;
+      return t <= hi && t >= lo;
     });
     if (!show.length) return false;
     show.forEach(function (p) {
