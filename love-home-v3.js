@@ -388,9 +388,38 @@
       h: function (v) { return '<div class="pp' + whoC(v.w) + '"><div class="hd"><span>✚ LOVE DENTAL</span><span>MEMO</span></div><div class="tx">' + esc(v.m).replace(/\n/g, '<br>') + (v.w ? '<small>' + esc(v.w) + '</small>' : '') + '</div></div>'; } },
     pick: { t: '선택지', tip: '문진표처럼 나와요. 누른 칸에 체크가 되고 그 내용만 펼쳐져요. 내용에는 <b>미나진: 대사</b>, <b>*지문*</b>도 쓸 수 있어요.', f: [['q', '질문 (안 써도 돼요)', 'text', '', '예: 새벽 세 시, 누가 문을 두드린다.'], ['a1', '선택 1', 'text', '', '예: 문을 연다', 1], ['c1', '선택 1을 누르면', 'area', '', '예: 미나진: 오빠~ 보고 싶어서 왔어요!', 1], ['a2', '선택 2', 'text', '', '예: 안 연다', 1], ['c2', '선택 2를 누르면', 'area', '', '예: *문고리가 천천히 돌아간다.*', 1], ['a3', '선택 3 (안 써도 돼요)', 'text', ''], ['c3', '선택 3을 누르면', 'area', '']],
       h: function (v) { var o = [1, 2, 3].filter(function (i) { return v['a' + i]; }); return '<div class="hd"><span>문 진 표</span><small>하나만 고르세요</small></div>' + (v.q ? '<div class="q">' + esc(v.q) + '</div>' : '') + '<div class="os">' + o.map(function (i) { return '<button type="button" data-pk="' + i + '"><i><svg viewBox="0 0 30 26" aria-hidden="true"><path d="M4 13c3 3 5 6 7 10C15 13 20 7 28 2" fill="none" stroke="#e2364a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>' + esc(v['a' + i]) + '</span></button>'; }).join('') + '</div>' + o.map(function (i) { return '<div class="cs" data-pc="' + i + '">' + talk(v['c' + i]) + '</div>'; }).join(''); } },
+    am: { t: '애플뮤직 노래', f: [],
+      h: function (v) { var u = amUrl(v.u); return '<button type="button" class="pl" data-am="' + esc(amPrev(v.p)) + '" data-emb="' + esc(u ? u.emb : '') + '" aria-label="노래 듣기"><span class="lp"><i class="ds"></i><i class="cv"' + (amArt(v.g) ? ' style="background-image:url(&quot;' + esc(amArt(v.g)) + '&quot;)"' : '') + '>' + (amArt(v.g) ? '' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.600 4.600 0 0 1 12 6.900a4.600 4.600 0 0 1 8.500 2.400c0 6.200-8.500 11.200-8.500 11.200z" fill="#fff"/></svg>') + '</i></span><span class="tx"><small>' + esc(v.m || '이 글의 노래') + '</small><b>' + esc(v.t) + '</b><span class="ar">' + esc(v.a || '') + '</span><span class="pg"><i></i></span></span><span class="go"></span></button>' + (u ? '<a class="aml" href="' + esc(u.url) + '" target="_blank" rel="noopener">Apple Music에서 전체 듣기</a>' : ''); } },
     song: { t: '노래', tip: '글을 읽는 사람이 누르면 그 노래가 나와요. 새 노래는 플리에 먼저 있어야 해요.', f: [['s', '노래', 'song', '', '', 1], ['m', '작은 글씨', 'text', '이 글의 노래']],
       h: function (v) { var x = songs().filter(function (y) { return y.file === v.s; })[0]; return '<button type="button" class="pl" data-song="' + esc(v.s) + '" aria-label="노래 틀기"><span class="lp"><i class="ds"></i><i class="cv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.600 4.600 0 0 1 12 6.900a4.600 4.600 0 0 1 8.500 2.400c0 6.200-8.500 11.200-8.500 11.200z" fill="#fff"/></svg></i></span><span class="tx"><small>' + esc(v.m || '이 글의 노래') + '</small><b>' + esc(x ? x.title : v.t || '') + '</b><span class="pg"><i></i></span><span class="tm"><em>0:00</em><em></em></span></span><span class="go"></span></button>'; } }
   };
+  /* 애플뮤직 노래: 링크 읽기 · 30초 미리듣기 (트는 동안 블로그 노래는 잠깐 멈춰요) */
+  function amUrl(x) {
+    try { var u = new URL(/^https?:\/\//i.test(x) ? x : 'https://' + x); if (!/^(?:(?:geo|embed)\.)?(?:music|itunes)\.apple\.com$/.test(u.hostname)) return null;
+      var m = u.pathname.match(/^\/(?:([a-z]{2})\/)?(album|song|playlist|music-video)\/(.+)$/), id, tr = u.searchParams.get('i'); if (!m) return null; id = m[3].split('/').pop(); if (!/^(?:id)?\d+$|^pl\.[\w.-]+$/.test(id)) return null; id = id.replace(/^id/, ''); if (!/^\d+$/.test(tr || '')) tr = '';
+      var P = '/' + (m[1] || 'kr') + '/' + m[2] + '/' + id + (tr ? '?i=' + tr : ''); return { url: 'https://music.apple.com' + P, emb: 'https://embed.music.apple.com' + P + (tr ? '&' : '?') + 'theme=light', id: tr || (/^\d+$/.test(id) ? id : ''), c: m[1] || 'kr', one: !!tr || m[2] === 'song' };
+    } catch (e) { return null; }
+  }
+  function amHost(x) { try { var u = new URL(x); return u.protocol === 'https:' && /(?:^|\.)(?:mzstatic|apple)\.com$/.test(u.hostname) ? u.href : ''; } catch (e) { return ''; } }
+  function amPrev(x) { return amHost(x); } function amArt(x) { return amHost(x); }
+  var AM = null, amBtn = null, amHeld = false;
+  function amBgm() { return window.RQ_MP_AUDIO || window.mpAudio || null; }
+  function amEnd(back) { var g = amBgm(); if (amBtn) { amBtn.classList.remove('on'); } if (back && amHeld && g && g.paused) { var q1 = g.play(); if (q1 && q1.catch) q1.catch(function () {}); } if (back) amHeld = false; }
+  function amHush() { var g = amBgm(); if (g && !g.paused) { amHeld = true; g.pause(); } if (g && !g.__amw) { g.__amw = 1; g.addEventListener('play', function () { if (AM && !AM.paused) { amHeld = false; AM.pause(); } }); } }
+  function amEmbed(b) { var w = b.closest('.lh-cd'), f = $('iframe', w); if (AM && !AM.paused) AM.pause(); if (f) { f.remove(); amEnd(true); return; } if (!b.dataset.emb) return; amHush(); f = document.createElement('iframe'); f.className = 'amf'; f.allow = 'autoplay *; encrypted-media *; clipboard-write'; f.setAttribute('sandbox', 'allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation-by-user-activation'); f.title = 'Apple Music'; f.src = b.dataset.emb; if (!/\/song\/|[?&]i=/.test(b.dataset.emb)) f.style.height = '450px'; w.appendChild(f); }
+  function amTap(b) {
+    var src = b.getAttribute('data-am'); if (!src) { amEmbed(b); return; }
+    if (AM && amBtn === b && !AM.paused) { AM.pause(); return; }
+    if (!AM) {
+      AM = new Audio(); AM.preload = 'none';
+      AM.addEventListener('playing', function () { amBtn.classList.add('on'); }); AM.addEventListener('pause', function () { amEnd(true); }); AM.addEventListener('ended', function () { var g = $('.pg i', amBtn); if (g) g.style.width = '0'; });
+      AM.addEventListener('timeupdate', function () { var g = $('.pg i', amBtn); if (g && AM.duration) g.style.width = Math.min(100, AM.currentTime / AM.duration * 100) + '%'; });
+      window.addEventListener('pagehide', function () { AM.pause(); });
+    }
+    if (amBtn !== b) { if (amBtn) { amBtn.classList.remove('on'); var g0 = $('.pg i', amBtn); if (g0) g0.style.width = '0'; } var keep = amHeld; amBtn = b; AM.src = src; amHeld = keep; }
+    amHush(); var pr = AM.play(); if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === 'AbortError') return; b.setAttribute('data-am', ''); amEmbed(b); }); /* 미리듣기가 없어졌으면 애플뮤직 재생기로 */
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.lh-cd [data-am]'); if (b && !b.closest('.lh-ed')) amTap(b); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.lh-cd [data-pk],.lh-cd [data-song]'); if (!b || b.closest('.lh-ed')) return;
     if (b.hasAttribute('data-song')) { songTap(b.getAttribute('data-song')); return; }
@@ -685,6 +714,8 @@
     '.lh-pop[hidden]{display:none!important}.lh-tools .lh-cvb{position:relative;padding-bottom:4px}.lh-cv{position:absolute;left:6px;right:6px;bottom:3px;height:4px;border-radius:2px}' +
     '.lh-pvd{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;background:#fff}.lh-pvb{flex:none;display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px 18px;border-bottom:2.5px solid #111}.lh-pvb b{font-weight:900;font-size:17px}.lh-pvb .x{margin-left:auto;width:44px;height:44px;border:0;background:none;color:#111;font-size:20px;cursor:pointer}.lh-pvb .sg{display:flex;border:2px solid #111;border-radius:18px;overflow:hidden}.lh-pvb .sg button{height:32px;padding:0 14px;border:0;background:#fff;color:#111;font:700 13px var(--font,sans-serif);cursor:pointer}.lh-pvb .sg .on{background:#111;color:#fff}.lh-pvw{flex:1;min-height:0;position:relative;display:flex;justify-content:center;background:#f3f3f3}.lh-pvw p{position:absolute;top:40%;margin:0;color:#777;font-size:14px}.lh-pvw iframe{width:100%;height:100%;border:0;background:#fff;opacity:0}.lh-pvw iframe.on{opacity:1}' +
     '.lh-door2{display:flex;gap:8px}.lh-door2 .lh-btn{flex:1;justify-content:center;height:48px;font-size:16px}' +
+    '.lh-bb label.f input[type=url]{width:100%;height:44px;padding:0 12px;border:2px solid #111;border-radius:10px;background:#fff;color:#111;font:700 16px var(--font,sans-serif);box-sizing:border-box;-webkit-appearance:none}.lh-box:has(.e-title) .lh-bh b,.lh-box:has(.e-title) .lh-bh button,.lh-as{white-space:nowrap}@media(max-width:520px){.lh-box:has(.e-title) .lh-bh>:not(b):not(button):not(.lh-as){display:none}}' +
+    '.c-am .cv{background-size:cover;background-position:center}.c-am .ar{display:block;font:500 12px/1.4 "Noto Sans JP","Noto Sans KR",sans-serif;color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c-am a.aml{display:block;margin:7px 2px 0;text-align:right;font:700 12px/1.5 "Noto Sans KR",sans-serif;color:#e2364a!important;text-decoration:none!important}.c-am a.aml:after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 1px 6px;border:solid #e2364a;border-width:2px 2px 0 0;transform:rotate(45deg)}.c-am .amf{display:block;width:100%;height:175px;margin-top:8px;border:0;border-radius:12px;background:#f6f6f6}.amv{margin:0!important}' +
     '.lh-as{margin-left:auto;margin-right:10px;font-size:11px;font-weight:600;color:#999}.lh-rec{display:flex;align-items:center;gap:8px;padding:11px 12px;border:2px solid #e2364a;border-radius:12px}.lh-rec p{flex:1;min-width:0;margin:0}.lh-rec b{display:block;font-weight:900;font-size:13.5px}.lh-rec small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:#888}.lh-rec .lh-btn{flex:none;white-space:nowrap}@media(max-width:480px){.lh-rec{flex-wrap:wrap}.lh-rec p{flex:1 0 100%}.lh-rec .a{margin-left:auto}}' +
     '.lh-bb .lh-tools{position:static}' +
     '.lh-tfab{all:unset;box-sizing:border-box;position:fixed;right:max(16px,calc(50vw - 350px));z-index:4;width:46px;height:46px;border:2.5px solid #111;border-radius:50%;background:#111;color:#fff;text-align:center;font:900 18px/41px "Noto Sans KR",sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.lh-tfab[hidden],.lh-tpan[hidden]{display:none!important}' +
@@ -830,7 +861,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1225-3</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1225-4</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
@@ -1214,7 +1245,7 @@
         '<button type="button" data-pop="hl" data-tg="t" class="lh-cvb" title="형광펜"><span>형광</span><i class="lh-cv" id="lhCvH" style="background:#f3d27a"></i></button>' +
         '<button type="button" data-pop="size" data-tg="t">가 크기</button><button type="button" data-pop="font" data-tg="t">글꼴</button><button type="button" data-c="spo" data-tg="t">숨김</button><button type="button" data-c="clear" data-tg="t">지우개</button>' +
         '<button type="button" data-pop="align" data-tg="p">≡ 정렬</button><button type="button" data-c="h3" data-tg="p">제목</button><button type="button" data-c="quote" data-tg="p">❝ 인용</button><button type="button" data-c="fold" data-tg="p">▾ 접은글</button><button type="button" data-c="hr" data-tg="p">— 구분선</button><button type="button" data-c="act" data-tg="p">*지문*</button>' +
-        '<button type="button" data-c="img" data-tg="i">📷 사진</button><button type="button" data-c="pics" data-tg="i">사진 나란히</button><button type="button" data-c="vid" data-tg="i">▶ 영상</button><button type="button" data-c="sms" data-tg="d">문자 대화창</button><button type="button" data-c="k:call" data-tg="d">통화 화면</button><button type="button" data-c="k:pick" data-tg="d">선택지</button><button type="button" data-c="k:song" data-tg="d">노래</button><button type="button" data-c="link" data-tg="d">링크 카드</button><button type="button" data-pop="kao" data-tg="i">( ˘ω˘ ) 얼굴문자</button><button type="button" data-c="hb" data-tg="i">‹/› HTML 조각</button><button type="button" data-c="nb" data-tg="i">📋 공지 칸</button>' +
+        '<button type="button" data-c="img" data-tg="i">📷 사진</button><button type="button" data-c="pics" data-tg="i">사진 나란히</button><button type="button" data-c="vid" data-tg="i">▶ 영상</button><button type="button" data-c="sms" data-tg="d">문자 대화창</button><button type="button" data-c="k:call" data-tg="d">통화 화면</button><button type="button" data-c="k:pick" data-tg="d">선택지</button><button type="button" data-c="k:song" data-tg="d">플리 노래</button><button type="button" data-c="am" data-tg="d">애플뮤직</button><button type="button" data-c="link" data-tg="d">링크 카드</button><button type="button" data-pop="kao" data-tg="i">( ˘ω˘ ) 얼굴문자</button><button type="button" data-c="hb" data-tg="i">‹/› HTML 조각</button><button type="button" data-c="nb" data-tg="i">📋 공지 칸</button>' +
       '</div><div class="lh-pop" hidden></div><button type="button" class="lh-nbbar" hidden>📋 <b>공지 칸 편집</b><small>항목 추가 · 삭제 · 순서 바꾸기</small><i>→</i></button><p class="lh-tip">사진 아래 칸에 설명을 쓸 수 있어요. 로그 글에서 설명을 <b>프사: 이름</b>으로 쓰면 그 사람 프사가 돼요.</p>' +
       '<input type="file" accept="image/*" multiple class="e-file" hidden><input type="file" accept="video/*" class="e-vfile" hidden>' +
       '<div class="lh-tools lh-nmr"><button type="button" data-nm="미나진" class="mj">미나진:</button><button type="button" data-nm="바이퍼" class="vp">바이퍼:</button><button type="button" data-nm="*">*지문*</button><button type="button" data-pop="rep" class="rp">⇄ 단어 치환</button><span class="lh-tsp"></span><button type="button" data-nm="alt" class="al" title="엔터를 치면 상대 이름이 저절로 나와요">↵ 번갈아</button></div>' +
@@ -1313,7 +1344,7 @@
         blk2.after(np); var r4 = document.createRange(); r4.setStart(np, 0); r4.collapse(true); s4.removeAllRanges(); s4.addRange(r4);
         hbLock(); after();
     }
-    function kEdit(blk) { var k = blk.getAttribute('data-lh-k'); if (k === 'sms') smsBox(blk); else if (k === 'pics') picsBox(blk); else if (k === 'link') linkBox(blk); else if (CARDS[k]) cardBox(k, blk); else hbBox(blk); }
+    function kEdit(blk) { var k = blk.getAttribute('data-lh-k'); if (k === 'sms') smsBox(blk); else if (k === 'pics') picsBox(blk); else if (k === 'link') linkBox(blk); else if (k === 'am') amBox(blk); else if (CARDS[k]) cardBox(k, blk); else hbBox(blk); }
     function kBox(t, inner, blk) { return modal('<div class="lh-bh"><b>' + t + '</b><button class="x" type="button">✕</button></div><div class="lh-bb">' + inner + '<p class="lh-msg km"></p></div><div class="lh-bf"><button class="lh-btn x" type="button">취소</button><button class="lh-btn r kok" type="button">' + (blk ? '고치기' : '넣기') + '</button></div>', 'sm'); }
     function kPut(m, blk, kind, code) { m.remove(); if (blk) { record(); blk.innerHTML = code; after(); } else { restore(); record(); putBlk(code, kind); } }
     /* 문자 대화창 */
@@ -1382,6 +1413,24 @@
         if (k === 'song') { var sg = songs().filter(function (y) { return y.file === v.s; })[0]; v.t = sg ? sg.title : old.t || ''; }
         kPut(m, blk, k, '<div class="lh-cd c-' + k + '" data-v="' + esc(JSON.stringify(v)) + '">' + C.h(v) + '</div>');
       };
+    }
+    /* 애플뮤직 노래: 링크만 붙이면 제목·가수·앨범 그림이 채워져요 */
+    function amBox(blk) {
+      var old = {}, w = blk && $('.lh-cd', blk), last = '', got = {}; if (w) try { old = JSON.parse(w.getAttribute('data-v')) || {}; } catch (e) {}
+      var m = kBox('애플뮤직 노래', '<p class="lh-tip">애플뮤직에서 노래 옆 <b>···</b> → <b>공유</b> → <b>링크 복사</b>를 누르고 여기에 붙여 넣어요.</p><label class="f">노래 링크<input type="url" class="amu" placeholder="https://music.apple.com/kr/..." autocapitalize="off" autocorrect="off"></label><div class="lh-cd c-am c-song amv" hidden></div><label class="f">제목<input type="text" class="amt" maxlength="120"></label><label class="f">가수<input type="text" class="ama" maxlength="120"></label><label class="f">작은 글씨<input type="text" class="amm" maxlength="40"></label>', blk), ms = $('.km', m);
+      $('.amu', m).value = old.u || ''; $('.amt', m).value = old.t || ''; $('.ama', m).value = old.a || ''; $('.amm', m).value = blk ? old.m || '' : '이 글의 노래'; got = { g: old.g || '', p: old.p || '' }; last = old.u ? (amUrl(old.u) || {}).url : '';
+      function val() { var u = amUrl($('.amu', m).value.trim()); return { u: u ? u.url : '', t: $('.amt', m).value.trim(), a: $('.ama', m).value.trim(), m: $('.amm', m).value.trim(), g: got.g, p: got.p }; }
+      function show() { var v = val(), b = $('.amv', m); b.hidden = !(v.u && v.t); if (!b.hidden) { b.innerHTML = CARDS.am.h(v); var a = $('a', b); if (a) a.remove(); } }
+      function look() {
+        var u = amUrl($('.amu', m).value.trim()); if (!u) { ms.textContent = $('.amu', m).value.trim() ? '애플뮤직 노래 링크를 붙여 넣어 주세요' : ''; show(); return; } if (u.url === last) return; last = u.url; got = { g: '', p: '' }; $('.amt', m).value = ''; $('.ama', m).value = '';
+        if (!u.id) { ms.textContent = '플레이리스트는 제목을 직접 적어 주세요'; show(); return; }
+        ms.textContent = '노래를 찾는 중…';
+        call('/functions/v1/apple-music?id=' + u.id + '&c=' + u.c).then(function (x) { if (last !== u.url) return; if (!x || !x.found) throw new Error('none'); got = { g: amArt(x.art), p: u.one ? amPrev(x.preview) : '' }; $('.amt', m).value = x.title; $('.ama', m).value = x.artist; ms.textContent = ''; show(); })
+          .catch(function () { if (last === u.url) { ms.textContent = '제목을 못 찾았어요. 제목이랑 가수를 직접 적어 주세요'; show(); } });
+      }
+      $('.amu', m).addEventListener('input', look); ['.amt', '.ama', '.amm'].forEach(function (c) { $(c, m).addEventListener('input', show); }); show();
+      m.addEventListener('click', function (e) { var b = e.target.closest('.amv [data-am]'); if (b) e.preventDefault(); });
+      $('.kok', m).onclick = function () { var v = val(); if (!v.u) { ms.textContent = '애플뮤직 노래 링크를 붙여 넣어 주세요'; return; } if (!v.t) { ms.textContent = ms.textContent === '노래를 찾는 중…' ? '노래를 찾는 중이에요. 잠깐만요' : '제목을 적어 주세요'; return; } if (AM) AM.pause(); kPut(m, blk, 'am', '<div class="lh-cd c-am c-song" data-v="' + esc(JSON.stringify(v)) + '">' + CARDS.am.h(v) + '</div>'); };
     }
     /* 링크 카드 */
     function linkBox(blk) {
@@ -1659,7 +1708,7 @@
       if (c === 'hb') { hbBox(null); return; }
       if (c === 'nb') { nbOpen(); return; }
       if (/^k:/.test(c)) { cardBox(c.slice(2), null); return; }
-      if (c === 'sms') { smsBox(null); return; } if (c === 'pics') { picsBox(null); return; } if (c === 'link') { linkBox(null); return; }
+      if (c === 'sms') { smsBox(null); return; } if (c === 'pics') { picsBox(null); return; } if (c === 'link') { linkBox(null); return; } if (c === 'am') { amBox(null); return; }
       restore();
       if (c === 'bold' || c === 'underline' || c === 'strikeThrough') document.execCommand(c);
       else if (c === 'act') { var s3 = getSelection(); if (!s3.rangeCount || s3.isCollapsed) { msg.textContent = '지문 글자를 골라 주세요'; return; } var t3 = s3.toString(); document.execCommand('insertText', false, '*' + t3.replace(/^\*|\*$/g, '') + '*'); }
