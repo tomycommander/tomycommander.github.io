@@ -582,6 +582,7 @@ html[data-room="1"] .szgo button{border:1.5px solid #d22f3c;border-radius:16px;c
 #card .fnl div{position:relative;padding:0 0 0 1.7em;margin:0}#card .fnl div b{position:absolute;left:0;font-weight:700;color:#c0303c;color:color-mix(in srgb,#d0303e 72%,currentColor)}
 #card .bs-term .fnn,#card .bs-term .fnl div b,#card .chat .fnn,#card .cz .fnn{color:inherit}
 #card .fnb{position:relative;z-index:1;display:block;box-sizing:border-box;margin:.35em 0 1em;padding:.6em .95em;border:0;border-left:3px solid #b3222d;border-radius:0;background:rgba(179,34,45,.13);font-size:.88em;line-height:1.6;text-align:left;text-indent:0;letter-spacing:0;font-style:normal;font-weight:400;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap;break-inside:avoid;-webkit-column-break-inside:avoid;overflow:hidden}#card .fnb b{margin-right:.5em;font-weight:600;color:#b3222d}
+#card .bible .fnb{font-size:calc(var(--fs,15px)*.86);line-height:1.65}#card .bp-body.cols2 .fnb{font-size:calc(var(--fs,15px)*.78)}#card .bible .fnl{font-size:calc(var(--fs,15px)*.74)}
 #card .bs-rec .fnb{margin:9px 12px}#card .bs-rcl .fnb,#card .bs-xm .fnb{margin:9px 0 9px 56px}#card .bs-term .fnb{border-color:currentColor;background:color-mix(in srgb,currentColor 14%,transparent)}#card .bs-term .fnb b{color:inherit}
 #fnPop{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;max-width:460px;margin:0 auto;display:flex;gap:9px;align-items:flex-start;padding:14px 8px 14px 16px;border-radius:14px;background:#fff;color:#1c1416;box-shadow:0 6px 30px #0006;font:14.5px/1.6 "Pretendard","Noto Sans KR",sans-serif}#fnPop[hidden]{display:none}#fnPop b{color:#c0303c}#fnPop span{flex:1;min-width:0;max-height:34vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#fnPop button{flex:none;width:34px;height:26px;color:inherit;opacity:.55}
 .askb{display:flex;gap:8px}.askb button{flex:1;height:44px;font-size:15px;font-weight:600;border:1px solid currentColor;border-radius:10px}
@@ -1897,7 +1898,8 @@ function initialSVG(ch){
  const L=[...ch].length;if(L>1){tx.setAttribute('font-size',String(Math.round(fs*(L==2?.7:.5))));tx.setAttribute('y',String(Math.round(y-(L==2?5:8)+(st==4?-6:0))));tx.setAttribute('stroke-width',String(sw*.7));}
  const w=el('span','bp-ini'+(st==4?' bp-ini-r':''));const z=Math.max(30,Math.min(140,+S.ini||54));w.style.width=w.style.height=z+'px';w.appendChild(s);return w;}
 const firstText=n=>{const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())if(t.nodeValue.replace(/[\s ]/g,''))return t;return null;};
-function redQuotes(p){const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),list=[];let n;while(n=w.nextNode())if(/[“"]/.test(n.nodeValue))list.push(n);
+function redQuotes(p){/* 따옴표 안에 각주가 있어도 빨간 대사로 */const fi=p.querySelectorAll('img.fnm');if(fi.length){fi.forEach(i=>i.replaceWith(fnTok(i.dataset.n||1)));p.normalize();}
+ const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),list=[];let n;while(n=w.nextNode())if(/[“"]/.test(n.nodeValue))list.push(n);
  list.forEach(t=>{const parts=t.nodeValue.split(/(“[^”]*”|"[^"]*")/);if(parts.length<2)return;const f=document.createDocumentFragment();parts.forEach((x,i)=>{if(x)f.appendChild(i%2?el('span','bp-red',x):document.createTextNode(x));});t.replaceWith(f);});}
 /* ---------- 장 나누기 ---------- */
 let PAGES=null,PGI=0;
@@ -3118,9 +3120,11 @@ function freezeCols(node){const b=node.querySelector('[data-colh]')||colBody(nod
   /* 3) 아래로 조금 넘쳐도 다음 단으로 안 가게 여유 주기 */
   const mb=parseFloat(cs.marginBottom)||0;
   imp(b,'column-count',String(n));imp(b,'column-fill','auto');imp(b,'box-sizing','border-box');imp(b,'height',(H+36)+'px');imp(b,'margin-bottom',(mb-36)+'px');imp(b,'clip-path','inset(-40px -60px 36px -60px)');b.dataset.colh=1;
+  /* 사진으로 찍을 때 바깥 칸 높이가 굳으면서 아래 쪽번호가 밀리지 않게 여백을 여기서 끊기 */
+  const sg=document.createElement('div');sg.className='frz-end';sg.style.cssText='display:flow-root!important;height:0!important;margin:0!important;padding:0!important;border:0!important';if(getComputedStyle(b.parentElement).display=='block')b.after(sg);
   /* 테두리 있는 칸은 여유 때문에 잘린 아래 선을 다시 그리기 */
   const bw=parseFloat(cs.borderBottomWidth)||0;if(bw){if(cs.position=='static')imp(b,'position','relative');const l=document.createElement('div');l.style.cssText=`position:absolute!important;left:0;right:0;bottom:${36-bw}px;height:0;margin:0!important;padding:0!important;border:0!important;border-top:${bw}px ${cs.borderBottomStyle} ${cs.borderBottomColor}!important;background:none!important`;b.appendChild(l);}
- }catch(e){console.warn('freeze',e);b.replaceWith(bk);return()=>{};}
+ }catch(e){console.warn('freeze',e);b.replaceWith(bk);return()=>{node.querySelectorAll('.frz-end').forEach(x=>x.remove());};}
  return()=>{if(b.parentNode)b.replaceWith(bk);};}
 async function snapCv(node,o){const un=freezeCols(node);try{return await htmlToImage.toCanvas(node,o);}finally{un();}}
 /* 지금 카드 한 장을 그림으로 */
