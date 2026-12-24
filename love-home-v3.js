@@ -874,7 +874,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1225-6</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1225-7</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
@@ -1852,12 +1852,12 @@
         $('.e-title', d).value = cur.title; $('.e-cat', d).value = cur.category;
         if (cur.category && $('.e-cat', d).value !== cur.category) { $('.e-cat', d).insertAdjacentHTML('beforeend', '<option value="' + esc(cur.category) + '">' + esc(cur.category) + '</option>'); $('.e-cat', d).value = cur.category; }
         setVis(cur.visibility); $('.e-hint', d).value = cur.hint || ''; $('.e-tags', d).value = cur.tags || ''; $('.e-notice', d).checked = cur.is_notice; ed.innerHTML = cur.body; hbLock(); fonts(ed); hist = []; hi = -1; record(); nbSync(); hadPw = !!cur.pw_hash;
-        $('.e-pw', d).placeholder = hadPw ? '바꿀 때만 적기' : '새 비밀번호';
+        $('.e-pw', d).placeholder = hadPw ? '바꿀 때만 적기' : '비우면 기본 번호';
         msg.textContent = cur.is_draft ? '임시저장된 기록이에요' : '';
         if (cur.is_draft) schedAll().then(function (m) { schAt = m[cur.id] || null; schShow(); }).catch(function () {}); else $('.e-sch', d).style.display = 'none';
         asOffer();
       }).catch(function () { msg.textContent = '불러오지 못했어요'; });
-    } else { $('.e-pw', d).placeholder = '새 비밀번호'; record(); }
+    } else { $('.e-pw', d).placeholder = '비우면 기본 번호'; record(); }
     /* 자동 저장: 이 기기에만. 글을 고칠 때마다 1.5초 뒤에, 화면을 벗어날 때 바로 */
     var AK = 'lh_auto', asid = Date.now() + '' + Math.random(), asT = null, asOn = false, asMark = document.createElement('small'); asMark.className = 'lh-as'; $('.lh-bh', d).insertBefore(asMark, $('.lh-bh', d).children[1] || null);
     function asAll() { try { return JSON.parse(localStorage.getItem(AK)) || []; } catch (e) { return []; } }
@@ -1938,7 +1938,7 @@
       var title = $('.e-title', d).value.trim(), pw = $('.e-pw', d).value;
       if (vup) { msg.textContent = '영상이 다 올라갈 때까지 기다려 주세요'; return; }
       if (!title) { msg.textContent = '제목을 적어 주세요'; return; }
-      if ((!draft || when || schAt) && vis === 'protected' && !pw && !hadPw) { msg.textContent = '보호글은 비밀번호가 필요해요'; return; }
+      /* 보호글 비밀번호를 비워 두면 저장소가 기본 비밀번호를 넣어요 */
       var B = build(), tags = B.tags;
       var row = { title: title, category: $('.e-cat', d).value, body: B.html, tags: tags, visibility: vis, is_notice: $('.e-notice', d).checked, is_draft: !!draft, hint: $('.e-hint', d).value.trim() || null, updated_at: new Date().toISOString() };
       if (!draft && cur && cur.is_draft) row.created_at = new Date().toISOString(); /* 임시저장 글을 발행하면 발행한 때로 */
