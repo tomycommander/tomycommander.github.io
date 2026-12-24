@@ -479,7 +479,9 @@
     var st = document.createElement('style'); st.textContent = 'html.lh-pv,html.lh-pv body{overflow:auto!important;height:auto!important}html.lh-pv .lh-pvp>:not(.lh-pvp):not(.lh-pva):not(svg):not(style):not(script){display:none!important}html.lh-pv .cmts,html.lh-pv .nav2,html.lh-pv .postbtns,html.lh-pv .lh-admin{display:none!important}html.lh-pv .lh-pvp{padding-top:0!important;padding-bottom:12px!important;margin-top:0!important}html.lh-pv .grid.lh-pvp{display:block!important}html.lh-pv main.lh-pvp{width:' + (mw || 640) + 'px!important;max-width:100%!important;margin:0 auto!important}'; document.head.appendChild(st);
     window.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a[href],[data-song]')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     if (!PV) { notFound('미리보기는 글쓰기 화면에서 열 수 있어요.'); return; }
-    fillPost(PV, PV.body); try { window.parent.__lhPvOk(); } catch (e) {}
+    /* 진짜 글처럼 스킨이 다 준비된 뒤에 채우기 (먼저 채우면 숨긴 글자 등이 풀려요) */
+    var fill = function () { setTimeout(function () { fillPost(PV, PV.body); try { window.parent.__lhPvOk(); } catch (e) {} }, 60); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fill); else fill();
   }
   function loadPost() {
     if (NOTE === 'preview') { loadPreview(); return; }
@@ -785,7 +787,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1224-2</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1224-3</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
