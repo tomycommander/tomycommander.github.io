@@ -146,13 +146,21 @@
     else if (!c) { var st = document.createElement('style'); st.textContent = 'html.lh-dw body,html.lh-dw body *{visibility:hidden!important}'; document.head.appendChild(st); H.classList.add('lh-dw'); tm = setTimeout(done, 1500); }
     rpc('door_status', { p_blog: 'lovedental' }).then(function (v) { DOOR = v === true ? true : v === false ? false : null; try { localStorage.setItem(DOOR_KEY, DOOR === true ? 'on' : DOOR === false ? 'off' : 'x'); } catch (e) {} use(DOOR); done(); }, done);
   })();
+  /* 티스토리 옛 보호글을 관리자가 열었을 때: 옛 비밀번호가 하나도 없으면 그 자리에서 바로 묻고, 있으면 더 넣는 버튼만 */
+  var OLDP = null;
+  function okeyHere() {
+    OLDP = document.querySelector('.main article.protected:not(.lh-post)'); if (!OLDP || !OLDP.querySelector('input[type=password]') || !isAdmin()) { OLDP = null; return; }
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'lh-btn'; b.style.cssText = 'margin:14px auto 0;display:flex'; b.textContent = '🔑 옛 비밀번호 등록하기'; b.onclick = okeyMenu; OLDP.appendChild(b);
+    rpc('set_old_keys', { p_blog: 'lovedental', p_keys: null }).then(function (n) { if (!n) okeyMenu(); }).catch(function () {});
+  }
+  if (document.readyState === 'complete') setTimeout(okeyHere, 300); else window.addEventListener('load', function () { setTimeout(okeyHere, 300); });
   function okeyMenu() {
     var d = modal('<div class="lh-bh"><b>옛 보호글 비밀번호 맞추기</b><button class="x" type="button">✕</button></div><div class="lh-bb"><p class="lh-tip" style="margin:0">티스토리에서 쓴 보호글의 <b>옛 비밀번호</b>를 한 줄에 하나씩 적어요. 저장하면 그 글들도 기본 비밀번호로 열려요. 옛 비밀번호도 계속 돼요.</p><textarea class="lh-ta okv" rows="4" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="예전에 쓰던 비밀번호"></textarea><p class="lh-msg okm">확인하는 중…</p></div><div class="lh-bf"><button class="lh-btn r oks" type="button">저장</button></div>', 'sm'), m = $('.okm', d), b = $('.oks', d);
-    rpc('set_old_keys', { p_blog: 'lovedental', p_keys: null }).then(function (n) { m.textContent = n ? '지금 ' + n + '개 저장돼 있어요. 새로 저장하면 바뀌어요' : ''; }, function () { m.textContent = ''; });
+    rpc('set_old_keys', { p_blog: 'lovedental', p_keys: null }).then(function (n) { m.textContent = n ? '지금 ' + n + '개 저장돼 있어요. 새로 적으면 더해져요' : ''; }, function () { m.textContent = ''; });
     b.onclick = function () {
       var k = $('.okv', d).value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); if (!k.length) { m.textContent = '옛 비밀번호를 적어 주세요'; return; } if (k.length > 5) { m.textContent = '다섯 개까지 적을 수 있어요'; return; }
       b.disabled = true; m.textContent = '저장하는 중…';
-      rpc('set_old_keys', { p_blog: 'lovedental', p_keys: k }).then(function (n) { $('.okv', d).value = ''; m.textContent = n + '개 저장했어요 ✓ 이제 옛 보호글도 기본 비밀번호로 열려요'; b.disabled = false; }).catch(function () { m.textContent = '저장하지 못했어요. 다시 로그인하고 해 주세요'; b.disabled = false; });
+      rpc('set_old_keys', { p_blog: 'lovedental', p_keys: k }).then(function (n) { $('.okv', d).value = ''; m.textContent = '저장했어요 ✓ 이제 옛 보호글도 기본 비밀번호로 열려요'; b.disabled = false; if (OLDP) { b.textContent = '닫고 열어 보기'; b.onclick = function () { d.remove(); }; } }).catch(function () { m.textContent = '저장하지 못했어요. 다시 로그인하고 해 주세요'; b.disabled = false; });
     };
   }
   function doorMenu() {
@@ -915,7 +923,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1225-8</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="okey">🔑 티스토리 옛 보호글 비밀번호 맞추기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1225-9</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="okey">🔑 티스토리 옛 보호글 비밀번호 맞추기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
