@@ -627,6 +627,7 @@
     '.cmts .mj-wrap.mj-wrap.mj-wrap.mj-wrap{display:flex!important;flex-flow:row wrap!important;align-items:center!important;justify-content:flex-end!important;gap:0 8px!important;height:auto!important;min-height:0!important;box-sizing:border-box!important}.cmts .mj-wrap.mj-wrap.mj-wrap.mj-wrap>*{min-width:0;max-width:100%!important;box-sizing:border-box!important}.cmts .mj-wrap.mj-wrap.mj-wrap.mj-wrap>.mj-hd,.cmts .mj-wrap.mj-wrap.mj-wrap.mj-wrap>.mj-chat,.cmts .mj-wrap.mj-wrap.mj-wrap.mj-wrap>textarea,.cmts .mj-wrap.mj-wrap.mj-wrap.mj-wrap>[contenteditable]{flex:0 0 100%!important;width:100%!important}.cmts .mj-wrap.mj-wrap.mj-wrap.mj-wrap>.tt-box-account,.cmts .mj-wrap.mj-wrap.mj-wrap.mj-wrap>.tt-box-textarea,.cmts .mj-wrap.mj-wrap.mj-wrap.mj-wrap>.tt-box-write,.cmts .mj-wrap.mj-wrap.mj-wrap.mj-wrap>.tt-inner-g{flex:0 0 100%!important;width:100%!important}.cmts .mj-wrap.mj-wrap.mj-wrap.mj-wrap>div:has(textarea),.cmts .mj-wrap.mj-wrap.mj-wrap.mj-wrap>div:has([contenteditable]){flex:0 0 100%!important;width:100%!important}.cmts .mj-wrap.mj-wrap.mj-wrap.mj-wrap>button,.cmts .mj-wrap.mj-wrap.mj-wrap.mj-wrap>.tt-wrap-write{margin-top:10px!important}' +
     '.lh-pop[data-k=rep]{max-height:none}.lh-nmr{flex-wrap:nowrap}@media(max-width:520px){.lh-tools.lh-nmr{gap:4px}.lh-tools.lh-nmr button{padding:0 5px!important;font-size:12.5px!important;letter-spacing:-.4px}}.lh-tools.lh-nmr button{padding:0 11px;white-space:nowrap}.lh-tools.lh-nmr .mj{color:#e2364a;border-color:#e2364a}.lh-tools.lh-nmr .vp{color:#1f2d6e;border-color:#1f2d6e}.lh-tools.lh-nmr .al{font-size:12px;color:#999;border-color:#ccc}.lh-tools.lh-nmr .al.on{background:#111;color:#fff;border-color:#111}.lh-srcon .lh-nmr{display:none}' +
     '.lh-pop[hidden]{display:none!important}.lh-tools .lh-cvb{position:relative;padding-bottom:4px}.lh-cv{position:absolute;left:6px;right:6px;bottom:3px;height:4px;border-radius:2px}' +
+    '.lh-as{margin-left:auto;margin-right:10px;font-size:11px;font-weight:600;color:#999}.lh-rec{display:flex;align-items:center;gap:8px;padding:11px 12px;border:2px solid #e2364a;border-radius:12px}.lh-rec p{flex:1;min-width:0;margin:0}.lh-rec b{display:block;font-weight:900;font-size:13.5px}.lh-rec small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:#888}.lh-rec .lh-btn{flex:none;white-space:nowrap}@media(max-width:480px){.lh-rec{flex-wrap:wrap}.lh-rec p{flex:1 0 100%}.lh-rec .a{margin-left:auto}}' +
     '.lh-bb .lh-tools{position:static}' +
     '.lh-tfab{all:unset;box-sizing:border-box;position:fixed;right:max(16px,calc(50vw - 350px));z-index:4;width:46px;height:46px;border:2.5px solid #111;border-radius:50%;background:#111;color:#fff;text-align:center;font:900 18px/41px "Noto Sans KR",sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.lh-tfab[hidden],.lh-tpan[hidden]{display:none!important}' +
     '.lh-tpan{position:fixed;left:50%;transform:translateX(-50%);z-index:5;width:min(696px,calc(100vw - 16px));box-sizing:border-box;display:flex;flex-direction:column;background:#fff;border:2.5px solid #111;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.22)}.lh-tpan .tb{flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 6px 0 14px;font-size:12.5px}.lh-tpan .tb b{font-weight:900}.lh-tpan .tb button{all:unset;width:36px;height:32px;text-align:center;font:900 15px/32px Arial,sans-serif;color:#111;cursor:pointer}.lh-tpan .bd{min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:2px 12px 12px;display:flex;flex-direction:column;gap:6px}.lh-tpan .bd>*{flex:none}.lh-tpan .lh-tools{position:static}.lh-tpan .lh-pop{max-height:none}' +
@@ -771,7 +772,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1223-6</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1224-1</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
@@ -1230,7 +1231,7 @@
     $('.lh-nbbar', d).onclick = nbOpen;
     function nbSync() { var bar = $('.lh-nbbar', d); if (bar) bar.hidden = !$('details.nb-fd', ed) || srcMode; }
     function nbOpen() { if (srcMode) setSrc(false); record(); openNbEditor(ed, function () { after(); }); }
-    function after() { clearTimeout(recT); record(); fonts(ed); nbSync(); }
+    function after() { clearTimeout(recT); record(); fonts(ed); nbSync(); if (typeof asTouch === 'function') asTouch(); }
     /* HTML 조각: 편집기에서는 통째로 한 덩어리 */
     function hbLock() { $$('[data-lh-html]', ed).forEach(function (x) { x.setAttribute('contenteditable', 'false'); }); }
     function hbBox(blk) {
@@ -1734,8 +1735,38 @@
         $('.e-pw', d).placeholder = hadPw ? '바꿀 때만 적기' : '새 비밀번호';
         msg.textContent = cur.is_draft ? '임시저장된 기록이에요' : '';
         if (cur.is_draft) schedAll().then(function (m) { schAt = m[cur.id] || null; schShow(); }).catch(function () {}); else $('.e-sch', d).style.display = 'none';
+        asOffer();
       }).catch(function () { msg.textContent = '불러오지 못했어요'; });
     } else { $('.e-pw', d).placeholder = '새 비밀번호'; record(); }
+    /* 자동 저장: 이 기기에만. 글을 고칠 때마다 1.5초 뒤에, 화면을 벗어날 때 바로 */
+    var AK = 'lh_auto', asid = Date.now() + '' + Math.random(), asT = null, asOn = false, asMark = document.createElement('small'); asMark.className = 'lh-as'; $('.lh-bh', d).insertBefore(asMark, $('.lh-bh', d).children[1] || null);
+    function asAll() { try { return JSON.parse(localStorage.getItem(AK)) || []; } catch (e) { return []; } }
+    function asPut(L) { while (L.length) { try { localStorage.setItem(AK, JSON.stringify(L)); return true; } catch (e) { if (L.length < 2) return false; L.pop(); } } try { localStorage.removeItem(AK); } catch (e) {} return true; }
+    function asKey() { return String((cur && cur.id) || id || 'new'); }
+    function asDrop(sid) { asPut(asAll().filter(function (x) { return x.sid !== sid; })); }
+    function asSave() {
+      clearTimeout(asT); asT = null; if (!asOn || !d.isConnected) return; asOn = false;
+      var h = srcMode ? $('.lh-src', d).value : ed.innerHTML, ti = $('.e-title', d).value; if (!ti.trim() && !ed.textContent.trim() && !$('img,video,iframe,[data-lh-html]', ed)) { asDrop(asid); return; }
+      var L = asAll().filter(function (x) { return x.sid !== asid; }); L.unshift({ sid: asid, k: asKey(), t: Date.now(), title: ti, cat: $('.e-cat', d).value, tags: $('.e-tags', d).value, vis: vis, hint: $('.e-hint', d).value, ntc: $('.e-notice', d).checked, h: h });
+      var ok = asPut(L.slice(0, 6)), n = new Date(); asMark.textContent = ok ? '자동 저장됨 ' + n.getHours() + ':' + p2(n.getMinutes()) : '자동 저장 못 함 (임시저장을 눌러 주세요)';
+    }
+    function asTouch() { asOn = true; clearTimeout(asT); asT = setTimeout(asSave, 1500); }
+    function asOffer() {
+      var up = cur ? new Date(cur.updated_at || 0).getTime() : 0, old = asAll().filter(function (x) { return x.k === asKey() && x.sid !== asid && x.t > up && x.h !== (cur ? cur.body : ''); })[0], w = $('.lh-rec', d); if (w) w.remove(); if (!old) return;
+      var t = new Date(old.t), tx = document.createElement('div'); tx.innerHTML = String(old.h).replace(/<(img|video|iframe|audio|source)\b[^>]*>/gi, ''); w = document.createElement('div'); w.className = 'lh-rec';
+      w.innerHTML = '<p><b>쓰다 만 글이 있어요</b><small>' + (t.getMonth() + 1) + '/' + t.getDate() + ' ' + t.getHours() + ':' + p2(t.getMinutes()) + ' · ' + esc((old.title || '제목 없음') + ' — ' + tx.textContent.trim().slice(0, 40)) + '</small></p><button type="button" class="lh-btn a">지우기</button><button type="button" class="lh-btn r b">이어서 쓰기</button>';
+      $('.lh-bb', d).insertBefore(w, $('.lh-bb', d).firstChild);
+      $('.a', w).onclick = function () { asDrop(old.sid); asOffer(); };
+      $('.b', w).onclick = function () {
+        if (srcMode) setSrc(false); $('.e-title', d).value = old.title || ''; if (old.cat) $('.e-cat', d).value = old.cat; $('.e-tags', d).value = old.tags || ''; $('.e-hint', d).value = old.hint || ''; $('.e-notice', d).checked = !!old.ntc; if (old.vis) setVis(old.vis);
+        record(); ed.innerHTML = old.h; $$('.lh-hbsel', ed).forEach(function (x) { x.classList.remove('lh-hbsel'); }); hbLock(); after(); w.remove(); asDrop(old.sid); asOn = true; asSave(); msg.textContent = '이어서 쓰면 돼요';
+      };
+    }
+    d.addEventListener('input', function (e) { if (!e.target.closest('.lh-pop,.e-pw')) asTouch(); });
+    function asLeave() { if (!d.isConnected) { document.removeEventListener('visibilitychange', asLeave); window.removeEventListener('pagehide', asLeave); return; } if (asOn) asSave(); }
+    document.addEventListener('visibilitychange', asLeave); window.addEventListener('pagehide', asLeave);
+    d.addEventListener('click', function (e) { if ((e.target === d || e.target.closest('.x')) && asOn) asSave(); }, true);
+    if (!id) asOffer();
     /* 예약 */
     var schAt = null;
     function schShow() { $('.e-sch', d).textContent = schAt ? '예약 ' + schedFmt(schAt) : '예약'; $('.e-sch', d).classList.toggle('k', !!schAt); if (schAt) msg.textContent = schedFmt(schAt) + '에 발행돼요'; }
@@ -1781,6 +1812,7 @@
         return p;
       }).then(function (p) {
         try { localStorage.removeItem(LIST_KEY); } catch (e) {}
+        clearTimeout(asT); asOn = false; asDrop(asid); asMark.textContent = '';
         if (when) return schedSet(p.id, when).then(function () { schAt = when; $('.e-pw', d).value = ''; $$('.lh-bf .lh-btn', d).forEach(function (b) { b.disabled = false; }); schShow(); msg.textContent = schedFmt(when) + '에 발행되게 예약했어요 ✓'; },
           function () { $$('.lh-bf .lh-btn', d).forEach(function (b) { b.disabled = false; }); msg.textContent = '글은 임시저장했는데 예약은 못 걸었어요. 다시 해 주세요'; });
         if (!draft && schAt) schedDel(p.id).catch(function () {});
