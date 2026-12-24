@@ -4,10 +4,42 @@
 (function () {
   'use strict';
   if (window.LH_LOADED) return; window.LH_LOADED = true;
-  try { if (window.frameElement && window.frameElement.getAttribute('data-sl-check')) return; } catch (e) {}
+  var CK = ''; try { CK = window.frameElement && window.frameElement.getAttribute('data-sl-check') || ''; } catch (e) {}
+  if (CK === '2') return;
 
   var SB = 'https://mqjkgnstfjcbtcjhuthh.supabase.co';
   var KEY = 'sb_publishable_pOaXzRhf4EoUJBsfWonSwg_NNi2AAB2';
+  if (CK) { oldKey(); return; }
+
+  /* ===== 티스토리에 있는 옛 보호글도 기본 비밀번호로 열기 =====
+     잠금화면이 번호를 확인하는 숨은 창 안에서만 움직여요. 누른 번호가 기본 비밀번호면 저장소에서 옛 비밀번호를 받아 대신 넣고, 아니면 누른 그대로 확인해요 */
+  function oldKey() {
+    var a = document.querySelector('article.protected'), inp = a && a.querySelector('input[type=password]'), btn = a && (a.querySelector('button[onclick]') || a.querySelector('button')), go = false;
+    if (!inp || !btn) return;
+    function send(v) { inp.value = v; go = true; btn.click(); }
+    btn.addEventListener('click', function (e) {
+      if (go) return; e.preventDefault(); e.stopImmediatePropagation();
+      var v = inp.value, done = false, one = function (x) { if (!done) { done = true; send(x); } };
+      setTimeout(function () { one(v); }, 5000);
+      fetch(SB + '/rest/v1/rpc/old_keys', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_blog: 'lovedental', p_pw: v }) }).then(function (r) { return r.ok ? r.json() : []; }).then(function (k) {
+        if (!k || !k.length) { one(v); return; } if (done) return; done = true;
+        /* 여러 개면 창을 하나 더 숨겨서 차례로 맞춰 보고, 맞는 걸로 열기 */
+        (function next(n) {
+          if (n >= k.length - 1) { send(k[n]); return; }
+          var f = document.createElement('iframe'), old = null, t0 = Date.now(), tm = setInterval(look, 80);
+          function out(ok) { clearInterval(tm); f.remove(); if (ok) send(k[n]); else next(n + 1); }
+          function look() { /* 사진까지 다 뜨길 기다리지 않고 글자만 오면 바로 확인 */
+            if (Date.now() - t0 > 5000) { out(false); return; }
+            try { var d = f.contentDocument; if (!d || !d.body || d === old || d.readyState === 'loading' || !/^http/.test(d.location.href)) return;
+              var i = d.getElementById(inp.id), b = i && i.closest('article').querySelector('button');
+              if (old) { out(!i); return; } if (!b) { out(true); return; } old = d; d.defaultView.alert = function () {}; i.value = k[n]; b.click();
+            } catch (e) { out(false); }
+          }
+          f.setAttribute('data-sl-check', '2'); f.style.cssText = 'position:fixed;left:-9999px;width:10px;height:10px;border:0'; f.src = location.pathname + '?k=' + n + Date.now(); /* 같은 주소를 세 겹으로 겹치면 브라우저가 막아서 주소 끝만 다르게 */ document.body.appendChild(f);
+        })(0);
+      }).catch(function () { one(v); });
+    }, true);
+  }
   var TEETH = [18,28,38,48,11,21,31,41,17,27,37,47,12,22,32,42,16,26,36,46,13,23,33,43,15,25,35,45,14,24,34,44];
 
   /* ---------- 작은 도구 ---------- */
@@ -114,6 +146,15 @@
     else if (!c) { var st = document.createElement('style'); st.textContent = 'html.lh-dw body,html.lh-dw body *{visibility:hidden!important}'; document.head.appendChild(st); H.classList.add('lh-dw'); tm = setTimeout(done, 1500); }
     rpc('door_status', { p_blog: 'lovedental' }).then(function (v) { DOOR = v === true ? true : v === false ? false : null; try { localStorage.setItem(DOOR_KEY, DOOR === true ? 'on' : DOOR === false ? 'off' : 'x'); } catch (e) {} use(DOOR); done(); }, done);
   })();
+  function okeyMenu() {
+    var d = modal('<div class="lh-bh"><b>옛 보호글 비밀번호 맞추기</b><button class="x" type="button">✕</button></div><div class="lh-bb"><p class="lh-tip" style="margin:0">티스토리에서 쓴 보호글의 <b>옛 비밀번호</b>를 한 줄에 하나씩 적어요. 저장하면 그 글들도 기본 비밀번호로 열려요. 옛 비밀번호도 계속 돼요.</p><textarea class="lh-ta okv" rows="4" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="예전에 쓰던 비밀번호"></textarea><p class="lh-msg okm">확인하는 중…</p></div><div class="lh-bf"><button class="lh-btn r oks" type="button">저장</button></div>', 'sm'), m = $('.okm', d), b = $('.oks', d);
+    rpc('set_old_keys', { p_blog: 'lovedental', p_keys: null }).then(function (n) { m.textContent = n ? '지금 ' + n + '개 저장돼 있어요. 새로 저장하면 바뀌어요' : ''; }, function () { m.textContent = ''; });
+    b.onclick = function () {
+      var k = $('.okv', d).value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); if (!k.length) { m.textContent = '옛 비밀번호를 적어 주세요'; return; } if (k.length > 5) { m.textContent = '다섯 개까지 적을 수 있어요'; return; }
+      b.disabled = true; m.textContent = '저장하는 중…';
+      rpc('set_old_keys', { p_blog: 'lovedental', p_keys: k }).then(function (n) { $('.okv', d).value = ''; m.textContent = n + '개 저장했어요 ✓ 이제 옛 보호글도 기본 비밀번호로 열려요'; b.disabled = false; }).catch(function () { m.textContent = '저장하지 못했어요. 다시 로그인하고 해 주세요'; b.disabled = false; });
+    };
+  }
   function doorMenu() {
     var d = modal('<div class="lh-bh"><b>메인 잠금화면</b><button class="x" type="button">✕</button></div><div class="lh-bb"><p style="margin:0">블로그에 처음 들어올 때 나오는 번호표 화면이에요.</p><div class="lh-door2"><button type="button" class="lh-btn" data-d="1">켜기</button><button type="button" class="lh-btn" data-d="0">끄기</button></div><p class="lh-msg dm">확인하는 중…</p></div>', 'sm'), ms = $('.dm', d);
     function paint(t) { $$('[data-d]', d).forEach(function (b) { b.classList.toggle('r', DOOR === (b.dataset.d === '1')); b.disabled = false; }); ms.textContent = t || (DOOR === true ? '지금 켜져 있어요' : DOOR === false ? '지금 꺼져 있어요' : '아직 안 정했어요. 지금은 스킨 옵션의 [잠금] 표시를 따라요'); }
@@ -874,11 +915,11 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1225-7</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1225-8</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="okey">🔑 티스토리 옛 보호글 비밀번호 맞추기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
-        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'door') doorMenu(); else if (k === 'imp') importNotice(); else if (k === 'meta') cleanAll(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
+        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'door') doorMenu(); else if (k === 'okey') okeyMenu(); else if (k === 'imp') importNotice(); else if (k === 'meta') cleanAll(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
     };
   }
   function categories() {
