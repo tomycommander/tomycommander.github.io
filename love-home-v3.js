@@ -487,7 +487,7 @@
     if (NOTE === 'preview') { loadPreview(); return; }
     var id = parseInt(NOTE, 10); if (!id) { notFound(); return; }
     var p1 = isAdmin()
-      ? call('/rest/v1/posts?select=*&id=eq.' + id).then(function (r) { var p = r && r[0]; return p ? { post: p, body: p.body } : null; })
+      ? call('/rest/v1/posts?select=*&blog=eq.lovedental&id=eq.' + id).then(function (r) { var p = r && r[0]; return p ? { post: p, body: p.body } : null; })
       : rpc('get_post', { p_id: id }).then(function (r) { var p = r && r[0]; return p ? { post: p, body: p.body } : null; });
     p1.then(function (x) {
       if (!x) return notFound();
@@ -789,7 +789,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1224-4</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1224-5</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
@@ -834,7 +834,7 @@
   function schedFmt(iso) { var t = new Date(iso); return (t.getMonth() + 1) + '/' + t.getDate() + ' ' + p2(t.getHours()) + ':' + p2(t.getMinutes()); }
   function openMine() {
     var d = modal('<div class="lh-bh"><b>내 진료 기록</b><span>MY CHARTS</span><button class="x" type="button">✕</button></div><div class="lh-bb"><div class="lh-ls">불러오는 중…</div></div>');
-    Promise.all([call('/rest/v1/posts?select=id,title,visibility,is_draft,is_notice,created_at&order=created_at.desc'), schedAll().catch(function () { return {}; })]).then(function (rr) { var v = rr[0], sc = rr[1];
+    Promise.all([call('/rest/v1/posts?select=id,title,visibility,is_draft,is_notice,created_at&blog=eq.lovedental&order=created_at.desc'), schedAll().catch(function () { return {}; })]).then(function (rr) { var v = rr[0], sc = rr[1];
       var ls = $('.lh-ls', d);
       if (!v || !v.length) { ls.textContent = '아직 쓴 기록이 없어요'; return; }
       ls.innerHTML = v.map(function (p) {
@@ -1744,7 +1744,7 @@
     });
     if (id) {
       msg.textContent = '불러오는 중…';
-      call('/rest/v1/posts?select=*&id=eq.' + id).then(function (r) {
+      call('/rest/v1/posts?select=*&blog=eq.lovedental&id=eq.' + id).then(function (r) {
         cur = r && r[0]; if (!cur) { msg.textContent = '기록을 찾지 못했어요'; return; }
         $('.e-title', d).value = cur.title; $('.e-cat', d).value = cur.category;
         if (cur.category && $('.e-cat', d).value !== cur.category) { $('.e-cat', d).insertAdjacentHTML('beforeend', '<option value="' + esc(cur.category) + '">' + esc(cur.category) + '</option>'); $('.e-cat', d).value = cur.category; }
