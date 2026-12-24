@@ -562,6 +562,8 @@
      ================================================================ */
   var CSS = '' +
     '.lh-hide{display:none!important}' +
+    /* 대화 기록지 속 사진은 칸에 꽉 차게 */
+    '.article-content.lg.lg3 figure.imageblock{padding:0!important;margin:0!important}.article-content.lg.lg3 figure.imageblock>span{display:block!important;width:100%!important;max-width:none!important}.article-content.lg.lg3 figure.imageblock img{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;border-radius:0!important}.article-content.lg.lg3 figure.imageblock figcaption:not(:empty){padding:8px 14px!important}' +
     '#tt-body-page .nw-odo{display:none!important}' + /* 글을 볼 땐 치아 차트 숨기기 */
     '.lh-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:#111;color:#fff;font-size:10px;vertical-align:middle}' +
     '.lh-hint{margin:6px 0 0;font-size:12px;color:#888}' +
@@ -787,7 +789,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1224-3</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1224-4</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
