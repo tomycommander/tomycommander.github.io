@@ -876,7 +876,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1225-11</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1225-12</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
@@ -1146,7 +1146,7 @@
         var tp = $('.tp', ch), tc = tp ? tp.cloneNode(true) : null, em = tc ? $('i,em', tc) : null, emt = em ? em.textContent.trim() : ''; if (em) em.remove();
         var tpt = tc ? h2m(tc).trim() : '', sym = (tpt.match(/^([^\s\w가-힣*{(]+)\s*/) || ['', ''])[1]; if (sym) tpt = tpt.slice(tpt.indexOf(sym) + sym.length).trim();
         var go = $('a.go', ch);
-        sec.blocks.push({ type: 'tr', sym: sym || '✚', tp: tpt, em: emt, sm: $('.sm', ch) ? h2m($('.sm', ch)).trim() : '', href: go ? go.getAttribute('href') : '', x: go && $('.x', go) ? $('.x', go).textContent.replace(/[\u271D\u271E]\uFE0F?/g, '\u2020') : '\u2020', t: go && $('.t', go) ? $('.t', go).textContent : '' });
+        sec.blocks.push({ type: 'tr', sym: sym || '✚', tp: tpt, em: emt, sm: $('.sm', ch) ? h2m($('.sm', ch)).trim() : '', ex: $$('em.ex', ch).map(function (e) { return e.textContent.replace(/^\s*↳\s*/, '').trim(); }).filter(Boolean).join('\n'), href: go ? go.getAttribute('href') : '', x: go && $('.x', go) ? $('.x', go).textContent.replace(/[\u271D\u271E]\uFE0F?/g, '\u2020') : '\u2020', t: go && $('.t', go) ? $('.t', go).textContent : '' });
       } else sec.blocks.push({ type: 'raw', html: ch.outerHTML });
     });
     return sec;
@@ -1162,7 +1162,7 @@
         else if (bk.type === 'mg') h += '<div class="nb-mg">\n' + bk.rows.filter(function (r) { return r.g || r.n; }).map(function (r) { return r.hl ? '<div class="hl"><small>' + esc(r.g) + '</small><b>' + nbHl(r.n, r.hw) + '</b>' + (r.note ? '<em style="display:block;margin-top:2px;font-style:normal;font-weight:800;font-size:11px;color:#e2364a">↳ ' + esc(r.note) + '</em>' : '') + '</div>' : '<div><small>' + esc(r.g) + '</small><b>' + esc(r.n) + '</b></div>'; }).join('\n') + '\n</div>\n';
         else if (bk.type === 'lg') h += '<div class="nb-lg">' + bk.a.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>\n';
         else if (bk.type === 'nt' || bk.type === 'in') h += '<p class="nb-' + bk.type + '"' + (bk.style ? ' style="' + esc(bk.style) + '"' : '') + '>' + m2h(bk.text) + '</p>\n';
-        else if (bk.type === 'tr') h += '<div class="nb-tr">\n<div class="tp">' + esc(bk.sym) + ' ' + m2h(bk.tp) + (bk.em ? '<i>' + esc(bk.em) + '</i>' : '') + '</div>\n<div class="sm">' + m2h(bk.sm) + '</div>\n' + (bk.href ? '<a class="go" href="' + esc(bk.href) + '" target="_blank" rel="noopener"><span class="x">' + esc(bk.x) + '</span><span class="t">' + esc(bk.t) + '</span><span class="ar">&rarr;</span></a>' : '') + '</div>\n';
+        else if (bk.type === 'tr') h += '<div class="nb-tr">\n<div class="tp">' + esc(bk.sym) + ' ' + m2h(bk.tp) + (bk.em ? '<i>' + esc(bk.em) + '</i>' : '') + '</div>\n<div class="sm">' + m2h(bk.sm) + '</div>\n' + String(bk.ex || '').split('\n').filter(function (t) { return t.trim(); }).map(function (t) { return '<em class="ex" style="display:block;margin:-5px 16px 11px;font-style:normal;font-weight:800;font-size:12px;line-height:1.55;color:#e2364a">↳ ' + esc(t.trim()) + '</em>\n'; }).join('') + (bk.href ? '<a class="go" href="' + esc(bk.href) + '" target="_blank" rel="noopener"><span class="x">' + esc(bk.x) + '</span><span class="t">' + esc(bk.t) + '</span><span class="ar">&rarr;</span></a>' : '') + '</div>\n';
         else if (bk.type === 'raw') h += bk.html + '\n';
       });
       return h + '</details>';
@@ -1193,7 +1193,7 @@
           } else if (bk.type === 'nt' || bk.type === 'in') {
             h += '<div class="lh-nbb"><div class="lh-nbbh">' + (bk.type === 'in' ? '안내 문장' : '작은 안내 문장') + ctl(bp) + '</div><textarea data-f="btext" data-p="' + bp + '" rows="2">' + esc(bk.text) + '</textarea></div>';
           } else if (bk.type === 'tr') {
-            h += '<div class="lh-nbb"><div class="lh-nbbh">전원 안내 상자' + ctl(bp) + '</div><label class="f">제목 줄<input type="text" data-f="tp" data-p="' + bp + '" value="' + esc(bk.tp) + '"></label><label class="f">오른쪽 작은 글<input type="text" data-f="em" data-p="' + bp + '" value="' + esc(bk.em) + '"></label><label class="f">설명<textarea data-f="sm" data-p="' + bp + '" rows="2">' + esc(bk.sm) + '</textarea></label><div class="lh-row"><label class="f">버튼 글<input type="text" data-f="t" data-p="' + bp + '" value="' + esc(bk.t) + '"></label><label class="f">버튼 주소<input type="text" data-f="href" data-p="' + bp + '" value="' + esc(bk.href) + '" placeholder="https://"></label></div></div>';
+            h += '<div class="lh-nbb"><div class="lh-nbbh">전원 안내 상자' + ctl(bp) + '</div><label class="f">제목 줄<input type="text" data-f="tp" data-p="' + bp + '" value="' + esc(bk.tp) + '"></label><label class="f">오른쪽 작은 글<input type="text" data-f="em" data-p="' + bp + '" value="' + esc(bk.em) + '"></label><label class="f">설명<textarea data-f="sm" data-p="' + bp + '" rows="2">' + esc(bk.sm) + '</textarea></label><label class="f">↳ 덧붙이는 말<textarea data-f="ex" data-p="' + bp + '" rows="2" placeholder="화살표는 저절로 붙어요. 한 줄에 하나씩">' + esc(bk.ex || '') + '</textarea></label><div class="lh-row"><label class="f">버튼 글<input type="text" data-f="t" data-p="' + bp + '" value="' + esc(bk.t) + '"></label><label class="f">버튼 주소<input type="text" data-f="href" data-p="' + bp + '" value="' + esc(bk.href) + '" placeholder="https://"></label></div></div>';
           } else {
             h += '<div class="lh-nbb"><div class="lh-nbbh">기타 HTML' + ctl(bp) + '</div><textarea class="lh-src" data-f="html" data-p="' + bp + '" rows="3">' + esc(bk.html) + '</textarea></div>';
           }
@@ -1209,7 +1209,7 @@
       else if (f === 'text') o.bk.items[o.idx].text = v; else if (f === 'isub') o.bk.items[o.idx].sub = v;
       else if (f === 'g' || f === 'n' || f === 'note' || f === 'hw') o.bk.rows[o.idx][f] = v; else if (f === 'lg') o.bk.a[o.idx] = v;
       else if (f === 'btext') o.bk.text = v; else if (f === 'html') o.bk.html = v;
-      else if (['tp', 'em', 'sm', 't', 'href'].indexOf(f) > -1) o.bk[f] = v;
+      else if (['tp', 'em', 'sm', 'ex', 't', 'href'].indexOf(f) > -1) o.bk[f] = v;
     });
     L.addEventListener('change', function (e) {
       var x = e.target, f = x.dataset.f; if (f === 'hl') { var r0 = at(x.dataset.p); var rr0 = r0.bk.rows[r0.idx]; rr0.hl = x.checked; if (x.checked && !rr0.hw) { var ws0 = (rr0.n || '').split(/\s+/).filter(Boolean); if (ws0.length > 1) rr0.hw = ws0[0]; } draw(); if (x.checked) { var nn = $$('.lh-nbnote', L).filter(function (i) { return i.dataset.p === x.dataset.p; })[0]; if (nn) nn.focus(); } return; } if (f !== 'tag' && f !== 'style') return; var o = at(x.dataset.p);
