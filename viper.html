@@ -575,12 +575,14 @@ html[data-room="1"] .szgo button{border:1.5px solid #d22f3c;border-radius:16px;c
 .sheet.ask b{display:block;font-size:17px;margin-bottom:8px}
 .sheet.ask p{font-size:13px;opacity:.75;margin:0 0 16px;line-height:1.5;word-break:break-all}
 #fnI{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:10px 12px;border:1px solid currentColor;border-radius:10px;background:none;color:inherit;font:16px/1.5 "Pretendard","Noto Sans KR",sans-serif;resize:vertical;outline:0;user-select:text;-webkit-user-select:text}
-.fnw{display:flex;align-items:center;gap:6px;margin:0 0 14px;font-size:12.5px}.fnw span{opacity:.7;margin-right:auto}.fnw button{padding:7px 10px;border:1px solid currentColor;border-radius:9px;font-size:12.5px;opacity:.55}.fnw button.on{opacity:1;font-weight:700;box-shadow:inset 0 0 0 1px currentColor}
+.fnw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px;font-size:12.5px}.fnw span{opacity:.7;width:100%;text-align:left}.fnw button{flex:1;white-space:nowrap;padding:8px 4px;border:1px solid currentColor;border-radius:9px;font-size:12.5px;opacity:.55}.fnw button.on{opacity:1;font-weight:700;box-shadow:inset 0 0 0 1px currentColor}
 #ed img.fnm{display:inline-block!important;width:auto!important;height:.95em!important;max-width:none!important;margin:0 1px!important;padding:0!important;border:0!important;border-radius:0!important;vertical-align:.42em!important;cursor:pointer}
 #card .fnn{font:600 .66em/0 "Pretendard","Noto Sans KR",sans-serif!important;vertical-align:.55em!important;margin:0 .12em 0 .1em;letter-spacing:0;color:#c0303c;color:color-mix(in srgb,#d0303e 72%,currentColor);cursor:pointer;position:relative;display:inline;float:none;background:none;border:0;padding:0;white-space:nowrap;text-indent:0;text-decoration:none}#card .fnn::after{content:"";position:absolute;inset:-12px -9px}
 #card .fnl{position:relative;z-index:1;margin:14px 0 0;padding:9px 0 0;font-size:11px;line-height:1.6;text-align:left;text-indent:0;letter-spacing:0;font-style:normal;font-weight:400;opacity:.82;word-break:keep-all;overflow-wrap:anywhere;break-inside:avoid}#card .fnl::before{content:"";position:absolute;left:0;top:0;width:64px;border-top:1px solid currentColor;opacity:.5}
 #card .fnl div{position:relative;padding:0 0 0 1.7em;margin:0}#card .fnl div b{position:absolute;left:0;font-weight:700;color:#c0303c;color:color-mix(in srgb,#d0303e 72%,currentColor)}
 #card .bs-term .fnn,#card .bs-term .fnl div b,#card .chat .fnn,#card .cz .fnn{color:inherit}
+#card .fnb{position:relative;z-index:1;display:block;box-sizing:border-box;margin:.35em 0 1em;padding:.6em .95em;border:0;border-left:3px solid #b3222d;border-radius:0;background:rgba(179,34,45,.13);font-size:.88em;line-height:1.6;text-align:left;text-indent:0;letter-spacing:0;font-style:normal;font-weight:400;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap;break-inside:avoid;-webkit-column-break-inside:avoid;overflow:hidden}#card .fnb b{margin-right:.5em;font-weight:600;color:#b3222d}
+#card .bs-rec .fnb{margin:9px 12px}#card .bs-rcl .fnb,#card .bs-xm .fnb{margin:9px 0 9px 56px}#card .bs-term .fnb{border-color:currentColor;background:color-mix(in srgb,currentColor 14%,transparent)}#card .bs-term .fnb b{color:inherit}
 #fnPop{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;max-width:460px;margin:0 auto;display:flex;gap:9px;align-items:flex-start;padding:14px 8px 14px 16px;border-radius:14px;background:#fff;color:#1c1416;box-shadow:0 6px 30px #0006;font:14.5px/1.6 "Pretendard","Noto Sans KR",sans-serif}#fnPop[hidden]{display:none}#fnPop b{color:#c0303c}#fnPop span{flex:1;min-width:0;max-height:34vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#fnPop button{flex:none;width:34px;height:26px;color:inherit;opacity:.55}
 .askb{display:flex;gap:8px}.askb button{flex:1;height:44px;font-size:15px;font-weight:600;border:1px solid currentColor;border-radius:10px}
 .askb .blk{background:#fff;color:#000}
@@ -1624,7 +1626,7 @@ span.kao{white-space:nowrap}
 <button type="button" class="rx" id="repU" hidden>↶ 방금 바꾼 것 되돌리기</button></div></div>
 <div class="ov" id="fnOv"><div class="sheet ask rep" role="dialog" aria-modal="true"><b id="fnT">각주 달기</b><p id="fnP"></p>
 <textarea id="fnI" rows="3" placeholder="예: '사랑해'라는 뜻의 프랑스어"></textarea>
-<div class="fnw"><span>설명 보이기</span><button type="button" data-fnm="0">글 아래에 같이</button><button type="button" data-fnm="1">누를 때만</button></div>
+<div class="fnw"><span>설명 보이기</span><button type="button" data-fnm="0">맨 아래에</button><button type="button" data-fnm="2">문장 바로 밑</button><button type="button" data-fnm="1">누를 때만</button></div>
 <div class="askb"><button type="button" id="fnX">닫기</button><button type="button" id="fnD">지우기</button><button type="button" class="blk" id="fnG">달기</button></div></div></div>
 <div id="fnPop" hidden><b></b><span></span><button type="button" aria-label="닫기">✕</button></div>
 <div class="ov" id="askOv"><div class="sheet ask" role="dialog" aria-modal="true"><b>이전에 쓰던 글이 있어요</b><p id="askP"></p><div class="askb"><button type="button" id="askNew">새로 쓰기</button><button type="button" class="blk" id="askLoad">불러오기</button></div></div></div>
@@ -1909,13 +1911,13 @@ const flOK=()=>{const m=window.__bsM?window.__bsM():'';return !!RATS[S.rat][1]&&
 function flKey(bl){const o={};for(const k in S)if(!/^pg\d|^stk|^fl_/.test(k))o[k]=S[k];return [bl.map(b=>b.classList.contains('pic')?'pic'+JSON.stringify(b.dataset):b.childElementCount?b.innerHTML:b.textContent).join('\n'),ttl.textContent,JSON.stringify(o,(k,v)=>typeof v=='string'&&v.length>2000?v.length:v),window.__bsKey?window.__bsKey():'',window.__dlgKey?window.__dlgKey():'',FLV].join('\u0001');}
 /* 지금 그려진 장에서 넘친 자리 찾기 */
 function flCut(rest){const b=card.querySelector('[data-colh]');if(!b)return null;const R=b.getBoundingClientRect(),lim=R.right-2,out=r=>r.left>lim;
- const sup=n=>n.parentElement&&n.parentElement.closest('sup.bp-n');
+ const sup=n=>n.parentElement&&n.parentElement.closest('sup.bp-n,.fnn,.fnb');
  const tx=k=>{const w=document.createTreeWalker(k,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())if(!sup(n)&&n.length)a.push(n);return a;};
  const kids=[...b.children].filter(k=>k.getClientRects().length),rects=k=>{const t=tx(k);if(!t.length)return [...k.getClientRects()];const r=document.createRange();r.setStart(t[0],0);r.setEnd(t[t.length-1],t[t.length-1].length);const q=[...r.getClientRects()].filter(x=>x.width>0);return q.length?q:[...k.getClientRects()];};
  let i=kids.findIndex(k=>rects(k).some(out));if(i<0)return null;let k=kids[i],mid=0,T=tx(k),all=T.map(n=>n.data).join('');
  if(!out(rects(k)[0])&&T.length&&k.tagName=='P'){const at=p=>{for(const n of T){if(p<n.length){const r=document.createRange();r.setStart(n,p);r.setEnd(n,p+1);const q=r.getClientRects();return q.length?out(q[q.length-1]):null;}p-=n.length;}return true;};
   let lo=0,hi=all.length-1;while(lo<hi){const m=lo+hi>>1;let v=at(m),x=m;while(v===null&&x<hi)v=at(++x);if(v===null||v)hi=m;else lo=x+1;}mid=lo;}
- else while(i>0&&kids[i].matches('.bs-tr,.bp-tr'))i--;
+ else while(i>0&&kids[i].matches('.bs-tr,.bp-tr,.fnb'))i--;
  k=kids[i];
  if(k.matches('figure')){const n=kids.slice(0,i).filter(x=>x.matches('figure')).length,ix=rest.map((x,j)=>x.classList.contains('pic')&&!x.dataset.where?j:-1).filter(j=>j>=0)[n];return ix==null?null:[ix,0];}
  const norm=s=>[...s].filter(isNt).join('');let pre=0;kids.slice(0,i).forEach(x=>{pre+=norm(tx(x).map(n=>n.data).join('')).length;});all=tx(k).map(n=>n.data).join('');pre+=norm(all.slice(0,mid)).length;
@@ -2348,15 +2350,18 @@ function pgMark(k,i,N){const z=n=>String(n).padStart(2,'0'),R=roman,t=el('div','
 /* ---------- 각주: 쓰기 칸엔 작은 그림표, 카드에선 숫자 + 아래 설명 ---------- */
 const fnEnc=t=>encodeURIComponent(t).replace(/[*()!'~]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase()),fnTxt=i=>{try{return decodeURIComponent(i.dataset.fn||'');}catch(e){return '';}};
 const fnAll=()=>[...ed.querySelectorAll('img.fnm')];
-function fnNum(){fnAll().forEach((m,i)=>{const n=String(i+1);if(m.dataset.n==n&&m.getAttribute('src'))return;m.dataset.n=n;m.alt='';const w=n.length*7+6;m.src='data:image/svg+xml,'+fnEnc(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="13" viewBox="0 0 ${w} 13"><text x="0" y="10.5" font-family="sans-serif" font-size="12" font-weight="700" fill="#d8404c">${n})</text></svg>`);});}
+function fnNum(){fnAll().forEach((m,i)=>{const n=String(i+1);const lb=S.fnm==2?'†'+n:n+')';if(m.dataset.n==n&&m.dataset.l==lb&&m.getAttribute('src'))return;m.dataset.n=n;m.dataset.l=lb;m.alt='';const w=n.length*7+(S.fnm==2?8:6);m.src='data:image/svg+xml,'+fnEnc(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="13" viewBox="0 0 ${w} 13"><text x="0" y="10.5" font-family="sans-serif" font-size="12" font-weight="700" fill="#d8404c">${lb}</text></svg>`);});}
 const fnTok=n=>String.fromCharCode(0xE900+(+n)),FNRE=/[\uE901-\uECFF]/;window.fnTok=fnTok;
 /* 글자만 남기는 곳에서 각주 표시를 잃지 않게 글자로 바꿔 두기 */
 window.fnFlat=p=>{const c=p.cloneNode(true);c.querySelectorAll('img.fnm').forEach(i=>i.replaceWith(fnTok(i.dataset.n||1)));return c.textContent.replace(/([*)）])([\uE901-\uECFF]+)(\s*)$/,'$2$1$3');};
-function fnApply(root){if(!root||root.dataset.fnd)return;const L=fnAll();const sup=n=>{const x=document.createElement('sup');x.className='fnn';x.dataset.n=n;x.textContent=n+')';return x;};
+function fnApply(root){if(!root||root.dataset.fnd)return;const L=fnAll();const sup=n=>{const x=document.createElement('sup');x.className='fnn';x.dataset.n=n;x.textContent=S.fnm==2?'†'+n:n+')';return x;};
  root.querySelectorAll('img.fnm').forEach(i=>i.replaceWith(sup(i.dataset.n||1)));
  if(L.length){const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),T=[];let t;while(t=tw.nextNode())if(FNRE.test(t.data))T.push(t);
   T.forEach(t=>{const f=document.createDocumentFragment();t.data.split(/([\uE901-\uECFF])/).forEach(p=>{if(!p)return;f.append(FNRE.test(p)&&p.length==1?sup(p.charCodeAt(0)-0xE900):p);});t.replaceWith(f);});}
- const N=[...new Set([...root.querySelectorAll('.fnn')].map(x=>+x.dataset.n))].sort((a,b)=>a-b).filter(n=>L[n-1]);if(!N.length)return;root.dataset.fnd=1;if(S.fnm)return;
+ const N=[...new Set([...root.querySelectorAll('.fnn')].map(x=>+x.dataset.n))].sort((a,b)=>a-b).filter(n=>L[n-1]);if(!N.length)return;root.dataset.fnd=1;if(S.fnm==1)return;
+ if(S.fnm==2){/* 문장 바로 밑 상자. 숫자를 누르면 접고 펴요 */
+  const box=[...root.querySelectorAll('.fnn')].filter(x=>L[x.dataset.n-1]&&L[x.dataset.n-1].dataset.fo!='1').map(x=>{let b=x;while(b.parentElement&&!b.parentElement.matches('.bs-body,.bp-body,.article-content,.bchat,.chat,.lg'))b=b.parentElement;return b.parentElement?[x,b]:null;}).filter(Boolean);
+  box.forEach(([x,b])=>{const d=document.createElement('div');d.className='fnb';d.dataset.n=x.dataset.n;if(box.filter(q=>q[1]==b).length>1){const k=document.createElement('b');k.textContent='†'+x.dataset.n;d.append(k);}d.append(fnTxt(L[x.dataset.n-1]));let a=b;while(a.nextElementSibling&&a.nextElementSibling.matches('.fnb,.bs-tr,.bp-tr,.ztr'))a=a.nextElementSibling;a.after(d);});return;}
  const d=document.createElement('div');d.className='fnl';N.forEach(n=>{const x=document.createElement('div'),b=document.createElement('b');b.textContent=n+')';x.append(b,fnTxt(L[n-1]));d.append(x);});
  const sp=root.classList.contains('spread'),bs=root.querySelector('.bs-body');
  if(bs){sp?bs.append(d):bs.after(d);return;}
@@ -3033,7 +3038,7 @@ $('fnG').onclick=()=>{const t=$('fnI').value.trim();if(!t){toast('설명을 적�
  if(m)m.dataset.fn=fnEnc(t);else if(fnAt){m=document.createElement('img');m.className='fnm';m.dataset.fn=fnEnc(t);fnAt.insertNode(m);const r=document.createRange();r.setStartAfter(m);r.collapse(true);saved=r;}
  const had=fnCur;fnClose();FLOWC=null;fnNum();after();toast(had?'각주를 고쳤어요':'각주를 달았어요');};
 ed.addEventListener('click',e=>{const m=e.target.closest('img.fnm');if(!m)return;e.preventDefault();e.stopImmediatePropagation();fnOpen(m);},true);
-$('card').addEventListener('click',e=>{const n=e.target.closest('.fnn');if(!n)return;e.preventDefault();e.stopPropagation();const m=fnAll()[n.dataset.n-1],p=$('fnPop');if(!m)return;if(!p.hidden&&p.dataset.n==n.dataset.n){p.hidden=true;return;}p.dataset.n=n.dataset.n;p.children[0].textContent=n.dataset.n+')';p.children[1].textContent=fnTxt(m);p.hidden=false;},true);
+$('card').addEventListener('click',e=>{const n=e.target.closest('.fnn');if(!n)return;e.preventDefault();e.stopPropagation();const m=fnAll()[n.dataset.n-1],p=$('fnPop');if(!m)return;if(S.fnm==2){if(m.dataset.fo=='1')delete m.dataset.fo;else m.dataset.fo='1';FLOWC=null;store();render();return;}if(!p.hidden&&p.dataset.n==n.dataset.n){p.hidden=true;return;}p.dataset.n=n.dataset.n;p.children[0].textContent=n.dataset.n+')';p.children[1].textContent=fnTxt(m);p.hidden=false;},true);
 document.addEventListener('click',e=>{if(!$('fnPop').hidden&&(!e.target.closest('#fnPop')||e.target.closest('#fnPop button')))$('fnPop').hidden=true;});
 $('repL').addEventListener('input',e=>{const x=e.target.closest('input');if(!x)return;const i=+x.closest('.rr').dataset.i;REPS[i][+x.dataset.f]=x.value;repKeep();repShow();});
 $('repL').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const i=+e.target.closest('.rr').dataset.i;REPS.splice(i,1);if(!REPS.length)REPS=[['','']];repKeep();repDraw();});
