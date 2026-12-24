@@ -293,12 +293,12 @@
   }
 
 
-  /* 개인홈 공지: 티스토리 공지와 같은 머리 (공지 · NOTICE / 게시일 / 必讀 띠) */
+  /* 개인홈 공지: 티스토리 공지와 같은 머리 (공지 · NOTICE / 必讀 띠) */
   function noticeHead(p) {
     if ($('.nb-hd', art)) return; var d = new Date(p.created_at);
     $$('.h2, .stamp, .rec', art).forEach(function (x) { x.style.setProperty('display', 'none', 'important'); });
     var h = document.createElement('div'); h.className = 'lh-nbhead';
-    h.innerHTML = '<div class="nb-hd"><div><span class="nb-lb"><i></i>공지 · NOTICE</span><h1 class="notice-title">' + esc(p.title || '') + '</h1></div><div class="nb-d">게시일<b>' + p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + '</b></div></div>' +
+    h.innerHTML = '<div class="nb-hd"><div><span class="nb-lb"><i></i>공지 · NOTICE</span><h1 class="notice-title">' + esc(p.title || '') + '</h1></div></div>' +
       '<div class="nb-pill"><span class="nb-bc"></span>안내 대상 : <b>면회객 전원</b> · 읽고 들어와 주세요<span class="nb-r">必讀</span></div>';
     var rec = $('.rec', art); rec.parentNode.insertBefore(h, rec);
     $('.lh-body', art).classList.add('notice-content');
@@ -682,6 +682,7 @@
     '.lh-tools{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;background:#fff;padding:4px 0;z-index:1}.lh-tools button{all:unset;min-width:34px;height:34px;padding:0 8px;box-sizing:border-box;text-align:center;border:2px solid #111;border-radius:9px;font-weight:900;cursor:pointer;line-height:30px;font-size:14px}.lh-tools button:active{background:#f4f4f4}' +
     '.lh-ed{min-height:260px;max-height:60vh;overflow:auto;padding:12px;border:2px solid #111;border-radius:12px;font-size:15px;line-height:1.7;outline:none}.lh-ed:empty::before{content:"진료 기록을 적어 주세요…";color:#888}.lh-ed img{max-width:100%;height:auto}' +
     '.lh-chk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}' +
+    '.nb-hd .nb-d{display:none!important}' + /* 공지 옆 게시일 숨김 (티스토리 공지도) */
     '.lh-tip{margin:0;font-size:11.5px;color:#888}.lh-tip b{color:#e2364a}' +
     '.lh-door{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 14px;border:2px dashed #111;border-radius:14px;background:#fff;color:#111;cursor:pointer;-webkit-appearance:none;font-family:inherit;text-align:left}.lh-door b{font:800 13.5px "Noto Sans KR",sans-serif}.lh-door small{font:600 11px "Noto Sans KR",sans-serif;color:#888}.lh-door i{margin-left:auto;font-style:normal;font-weight:900;color:#e2364a}' +
     '.lh-ed h3{font-size:17px;font-weight:900;margin:10px 0 4px}.lh-ed blockquote{margin:8px 0;padding:8px 12px;border-left:4px solid #e2364a;background:#f4f4f4}.lh-ed hr{border:0;border-top:2px dashed #e2e2e2;margin:14px 0}' +
@@ -876,7 +877,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1225-12</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1225-13</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
