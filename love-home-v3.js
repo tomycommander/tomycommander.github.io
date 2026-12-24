@@ -94,6 +94,36 @@
     if (id == null) { var hit = SLUG[dec(location.search.slice(1).split(/[&=]/)[0])] || SLUG[dec(location.pathname.replace(/^\/|\/$/g, ''))]; if (hit) { document.documentElement.style.visibility = 'hidden'; location.replace(noteLink(hit)); } return; }
     for (var k in SLUG) if (String(SLUG[k]) === id && location.pathname === '/') { try { history.replaceState(history.state, '', '/?' + encodeURIComponent(k) + location.hash); } catch (e) {} break; }
   })();
+  /* ===== 메인 잠금화면 켜고 끄기 (✚ 메뉴 → 잠금화면) =====
+     켜기/끄기를 정하면 스킨 옵션의 [잠금] 표시보다 이게 먼저예요. 한 번도 안 정했으면 예전처럼 [잠금] 표시를 따라요 */
+  var DOOR = null, DOOR_KEY = 'lh_door';
+  function doorBox() { return document.getElementById('blogLock'); }
+  function doorOpen() { var b = doorBox(); if (b) b.remove(); document.body.classList.remove('bl-locked'); }
+  function doorShut() {
+    try { if (doorBox() || sessionStorage.getItem('bl_ok')) return; } catch (e) {}
+    var band = document.querySelector('.band'), sc = [].filter.call(document.scripts, function (x) { return !x.src && x.textContent.indexOf('블로그 전체 잠금') > 0; })[0], u = band && band.querySelector('.header-user');
+    if (!sc || !u) return; u.textContent = u.textContent.replace('[잠금]', '').trim() + ' [잠금]';
+    var n = document.createElement('script'); n.textContent = sc.textContent; band.insertAdjacentElement('afterend', n); /* 스킨의 잠금화면을 그대로 띄워요 */
+  }
+  (function () {
+    if (NOTE === 'preview' || window.top !== window && !(window.frameElement && window.frameElement.id === 'rqShell')) return;
+    var c = null, H = document.documentElement, tm = null; try { c = localStorage.getItem(DOOR_KEY); } catch (e) {}
+    function done() { clearTimeout(tm); H.classList.remove('lh-dw'); }
+    function use(v) { if (v === false) doorOpen(); else if (v === true) doorShut(); }
+    if (c === 'off') use(false); else if (c === 'on') use(true);
+    else if (!c) { var st = document.createElement('style'); st.textContent = 'html.lh-dw body,html.lh-dw body *{visibility:hidden!important}'; document.head.appendChild(st); H.classList.add('lh-dw'); tm = setTimeout(done, 1500); }
+    rpc('door_status', { p_blog: 'lovedental' }).then(function (v) { DOOR = v === true ? true : v === false ? false : null; try { localStorage.setItem(DOOR_KEY, DOOR === true ? 'on' : DOOR === false ? 'off' : 'x'); } catch (e) {} use(DOOR); done(); }, done);
+  })();
+  function doorMenu() {
+    var d = modal('<div class="lh-bh"><b>메인 잠금화면</b><button class="x" type="button">✕</button></div><div class="lh-bb"><p style="margin:0">블로그에 처음 들어올 때 나오는 번호표 화면이에요.</p><div class="lh-door2"><button type="button" class="lh-btn" data-d="1">켜기</button><button type="button" class="lh-btn" data-d="0">끄기</button></div><p class="lh-msg dm">확인하는 중…</p></div>', 'sm'), ms = $('.dm', d);
+    function paint(t) { $$('[data-d]', d).forEach(function (b) { b.classList.toggle('r', DOOR === (b.dataset.d === '1')); b.disabled = false; }); ms.textContent = t || (DOOR === true ? '지금 켜져 있어요' : DOOR === false ? '지금 꺼져 있어요' : '아직 안 정했어요. 지금은 스킨 옵션의 [잠금] 표시를 따라요'); }
+    rpc('door_status', { p_blog: 'lovedental' }).then(function (v) { DOOR = v == null ? null : v; paint(); }, function () { paint('지금 상태를 못 불러왔어요. 눌러서 바꿀 수는 있어요'); });
+    $$('[data-d]', d).forEach(function (b) { b.onclick = function () {
+      var on = b.dataset.d === '1'; $$('[data-d]', d).forEach(function (x) { x.disabled = true; }); ms.textContent = '바꾸는 중…';
+      rpc('set_door', { p_blog: 'lovedental', p_on: on }).then(function (v) { if (v !== on) throw new Error('x'); DOOR = on; try { localStorage.setItem(DOOR_KEY, on ? 'on' : 'off'); if (on) sessionStorage.removeItem('bl_ok'); } catch (e) {} paint(on ? '켰어요 ✓ 다음 화면부터 잠금화면이 나와요' : '껐어요 ✓ 이제 바로 들어올 수 있어요'); })
+        .catch(function () { paint('바꾸지 못했어요. 다시 로그인하고 해 주세요'); });
+    }; });
+  }
   var PV = null; /* PV: 글쓰기 화면의 미리보기 창 안에서만 채워져요 */
   if (NOTE === 'preview') { try { PV = window.parent !== window && window.parent.__lhPv || null; } catch (e) {} document.documentElement.classList.add('lh-pv'); }
   var plist = $('section.plist:not(.cv)');
@@ -654,6 +684,7 @@
     '.lh-pop[data-k=rep]{max-height:none}.lh-nmr{flex-wrap:nowrap}@media(max-width:520px){.lh-tools.lh-nmr{gap:4px}.lh-tools.lh-nmr button{padding:0 5px!important;font-size:12.5px!important;letter-spacing:-.4px}}.lh-tools.lh-nmr button{padding:0 11px;white-space:nowrap}.lh-tools.lh-nmr .mj{color:#e2364a;border-color:#e2364a}.lh-tools.lh-nmr .vp{color:#1f2d6e;border-color:#1f2d6e}.lh-tools.lh-nmr .al{font-size:12px;color:#999;border-color:#ccc}.lh-tools.lh-nmr .al.on{background:#111;color:#fff;border-color:#111}.lh-srcon .lh-nmr{display:none}' +
     '.lh-pop[hidden]{display:none!important}.lh-tools .lh-cvb{position:relative;padding-bottom:4px}.lh-cv{position:absolute;left:6px;right:6px;bottom:3px;height:4px;border-radius:2px}' +
     '.lh-pvd{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;background:#fff}.lh-pvb{flex:none;display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px 18px;border-bottom:2.5px solid #111}.lh-pvb b{font-weight:900;font-size:17px}.lh-pvb .x{margin-left:auto;width:44px;height:44px;border:0;background:none;color:#111;font-size:20px;cursor:pointer}.lh-pvb .sg{display:flex;border:2px solid #111;border-radius:18px;overflow:hidden}.lh-pvb .sg button{height:32px;padding:0 14px;border:0;background:#fff;color:#111;font:700 13px var(--font,sans-serif);cursor:pointer}.lh-pvb .sg .on{background:#111;color:#fff}.lh-pvw{flex:1;min-height:0;position:relative;display:flex;justify-content:center;background:#f3f3f3}.lh-pvw p{position:absolute;top:40%;margin:0;color:#777;font-size:14px}.lh-pvw iframe{width:100%;height:100%;border:0;background:#fff;opacity:0}.lh-pvw iframe.on{opacity:1}' +
+    '.lh-door2{display:flex;gap:8px}.lh-door2 .lh-btn{flex:1;justify-content:center;height:48px;font-size:16px}' +
     '.lh-as{margin-left:auto;margin-right:10px;font-size:11px;font-weight:600;color:#999}.lh-rec{display:flex;align-items:center;gap:8px;padding:11px 12px;border:2px solid #e2364a;border-radius:12px}.lh-rec p{flex:1;min-width:0;margin:0}.lh-rec b{display:block;font-weight:900;font-size:13.5px}.lh-rec small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:#888}.lh-rec .lh-btn{flex:none;white-space:nowrap}@media(max-width:480px){.lh-rec{flex-wrap:wrap}.lh-rec p{flex:1 0 100%}.lh-rec .a{margin-left:auto}}' +
     '.lh-bb .lh-tools{position:static}' +
     '.lh-tfab{all:unset;box-sizing:border-box;position:fixed;right:max(16px,calc(50vw - 350px));z-index:4;width:46px;height:46px;border:2.5px solid #111;border-radius:50%;background:#111;color:#fff;text-align:center;font:900 18px/41px "Noto Sans KR",sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.lh-tfab[hidden],.lh-tpan[hidden]{display:none!important}' +
@@ -799,11 +830,11 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1225-1</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1225-2</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
-        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'imp') importNotice(); else if (k === 'meta') cleanAll(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
+        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'door') doorMenu(); else if (k === 'imp') importNotice(); else if (k === 'meta') cleanAll(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
     };
   }
   function categories() {
