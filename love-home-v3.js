@@ -100,6 +100,19 @@
      켜기/끄기를 정하면 스킨 옵션의 [잠금] 표시보다 이게 먼저예요. 한 번도 안 정했으면 예전처럼 [잠금] 표시를 따라요 */
   var DOOR = null, DOOR_KEY = 'lh_door';
   function doorBox() { return document.getElementById('blogLock'); }
+  /* 잠금화면 문진에서 아무 증상도 안 고르고 진단 받기를 눌렀을 때 → 매복 사랑니 (골랐을 때는 스킨 그대로) */
+  document.addEventListener('click', function (e) {
+    var box = doorBox(), b = box && e.target.closest && e.target.closest('#blogLock [data-a="dx"]'); if (!b || box.querySelector('.tl.on')) return;
+    var q = function (x) { return box.querySelector('[data-s="D"] ' + x); }, set = function (x, h) { var n = q(x); if (n) n.innerHTML = h; };
+    if (!document.getElementById('lhZero')) { var st = document.createElement('style'); st.id = 'lhZero'; st.textContent = '#blogLock .zero .dx>svg path:nth-of-type(2){fill:none;stroke:#fff;stroke-width:1.1;stroke-dasharray:2.6 2;animation:lhZr 1.1s ease-in-out infinite}#blogLock .zero .dx>svg path:nth-of-type(n+3){display:none}@keyframes lhZr{0%,55%,100%{stroke:#fff}20%{stroke:#e2364a}}#blogLock .zero .dx>svg{height:150px;width:auto;margin-right:34px}#blogLock .zero .stp{width:78px;height:78px;top:-46px}#blogLock .zero .dx{margin-top:12px;padding-bottom:12px}#blogLock .zero .rws div{padding:10px 2px}#blogLock .zero .rws div:nth-child(4){display:none}#blogLock .zero .mjx{margin-top:12px;padding:10px 14px}@media (prefers-reduced-motion:reduce){#blogLock .zero .dx>svg path{animation:none!important}}'; document.head.appendChild(st); }
+    box.querySelector('[data-s="D"]').classList.add('zero');
+    set('.dh', '아픈 데가<br>없다고요?'); set('.stp', '埋伏<small>HIDDEN</small>'); set('.dx>p', '증상은 <b>0</b>개인데<br>심장은 왜<br>뛰고 있어요?');
+    set('.dn', '매복 사랑니 (숨어 있음)');
+    var r = box.querySelectorAll('[data-s="D"] .rws div'), v = [null, ['자각 증상', '없다고 우김'], ['처방', '자백할 때까지 매일 검진']];
+    [1, 2].forEach(function (k) { if (r[k]) { r[k].firstChild.nodeValue = v[k][0]; r[k].querySelector('b').textContent = v[k][1]; } });
+    set('.mjx span', '원래 <b>숨어 있는 사랑니</b>가 제일 무서워요. 안 아픈 척해도 다 보여요. <b>매일 물어볼게요</b> ♥'); var m = q('.mjx'); if (m) m.classList.add('on');
+    set('.gdb', '정밀 검사 받으러 가기<i>0413</i>'); var el = box.querySelector('.el'); if (el) el.textContent = '담당 치위생사가 직접 찾아낼게요.';
+  });
   function doorOpen() { var b = doorBox(); if (b) b.remove(); document.body.classList.remove('bl-locked'); }
   function doorShut() {
     try { if (doorBox() || sessionStorage.getItem('bl_ok')) return; } catch (e) {}
@@ -696,6 +709,7 @@
     '.lh-ed{min-height:260px;max-height:60vh;overflow:auto;padding:12px;border:2px solid #111;border-radius:12px;font-size:15px;line-height:1.7;outline:none}.lh-ed:empty::before{content:"진료 기록을 적어 주세요…";color:#888}.lh-ed img{max-width:100%;height:auto}' +
     '.lh-chk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}' +
     '.nb-hd .nb-d{display:none!important}' + /* 공지 옆 게시일 숨김 (티스토리 공지도) */
+    'html.is-prompt .postbtns{display:none!important}' + /* 프롬프트 글은 욱신 없이 */
     '.lh-tip{margin:0;font-size:11.5px;color:#888}.lh-tip b{color:#e2364a}' +
     '.lh-door{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 14px;border:2px dashed #111;border-radius:14px;background:#fff;color:#111;cursor:pointer;-webkit-appearance:none;font-family:inherit;text-align:left}.lh-door b{font:800 13.5px "Noto Sans KR",sans-serif}.lh-door small{font:600 11px "Noto Sans KR",sans-serif;color:#888}.lh-door i{margin-left:auto;font-style:normal;font-weight:900;color:#e2364a}' +
     '.lh-ed h3{font-size:17px;font-weight:900;margin:10px 0 4px}.lh-ed blockquote{margin:8px 0;padding:8px 12px;border-left:4px solid #e2364a;background:#f4f4f4}.lh-ed hr{border:0;border-top:2px dashed #e2e2e2;margin:14px 0}' +
@@ -890,7 +904,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1225-14</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1225-15</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
