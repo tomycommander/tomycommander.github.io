@@ -904,7 +904,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1225-17</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1225-18</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
@@ -1284,7 +1284,12 @@
         if (c.nodeType === 3) { if (!c.data) return; if (!to && !p) { if (!c.data.trim()) return; line(al); } (to || p).appendChild(document.createTextNode(c.data)); return; }
         if (c.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE|IFRAME|OBJECT|SVG|IMG|VIDEO|BUTTON)$/i.test(c.tagName)) return;
         if (c.tagName === 'BR') { (to || p || line(al)).appendChild(document.createElement('br')); return; }
-        if (BLK.test(c.tagName) && !to) { p = null; var a = c.style.textAlign; a = /^(left|right|center|justify)$/.test(a) ? a : al; walk(c, null, a); if (!p && !c.querySelector('div,p,li')) line(a); p = null; return; }
+        if (c.tagName === 'HR' && !to) { p = null; out.appendChild(document.createElement('hr')); return; }
+        if (c.tagName === 'PRE' && !to && c.textContent.trim()) { /* 얼굴문자·AA: 모양이 안 깨지게 통째로 */
+          p = null; var bk = document.createElement('div'), pr = document.createElement('pre'); bk.setAttribute('data-lh-html', '1'); pr.style.cssText = 'margin:12px 0;padding:0;border:0;background:none;white-space:pre;overflow-x:auto;text-align:center;font:13px/1.2 "MS PGothic","Hiragino Sans","Noto Sans JP",monospace;letter-spacing:0;color:#111';
+          var ib = document.createElement('span'); ib.style.cssText = 'display:inline-block;text-align:left'; ib.textContent = c.textContent; pr.appendChild(ib); bk.appendChild(pr); out.appendChild(bk); return;
+        }
+        if (BLK.test(c.tagName) && !to) { p = null; var a = c.style.textAlign; a = /^(left|right|center|justify)$/.test(a) ? a : al; walk(c, null, a); if (!p && !c.querySelector('div,p,li,pre,hr')) line(a); p = null; return; }
         if (BLK.test(c.tagName)) { walk(c, to, al); return; }
         var host = to || p || line(al);
         if (c.hasAttribute('data-cz')) { host.appendChild(document.createTextNode('||')); walk(c, host, al); host.appendChild(document.createTextNode('||')); return; }
@@ -1976,7 +1981,7 @@
       if (!add) return; if (srcMode) setSrc(false); record();
       var l = ed.lastElementChild; while (l && l.tagName === 'P' && !l.textContent.trim() && !l.querySelector('img,br+br')) { var pv = l.previousElementSibling; l.remove(); l = pv; }
       var had = !!(ed.textContent.trim() || $('img,video,iframe', ed)), bx = document.createElement('div'); bx.innerHTML = (had ? '<p><br></p>' : '') + add.h; var f = bx.children[had ? 1 : 0], n = bx.children.length - (had ? 1 : 0);
-      while (bx.firstChild) ed.appendChild(bx.firstChild);
+      while (bx.firstChild) ed.appendChild(bx.firstChild); hbLock();
       if (add.t && !$('.e-title', d).value.trim()) $('.e-title', d).value = add.t;
       after(); msg.textContent = '발췌에서 온 글을 ' + (had ? '맨 끝에 붙였어요' : '넣었어요') + ' (' + n + '줄). 아직 저장 전이에요';
       if (f) setTimeout(function () { f.scrollIntoView({ block: 'center' }); }, 60);

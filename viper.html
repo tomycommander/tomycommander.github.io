@@ -4573,11 +4573,18 @@ document.getElementById('dtabs2').addEventListener('click',e=>{const b=e.target.
  const ov=document.createElement('div');ov.className='ov';ov.id='blogOv';ov.innerHTML='<div class="sheet ask" role="dialog" aria-modal="true"><b>블로그 글에 붙이기</b><p id="blogP"></p><div class="askb"><button type="button" id="blogX">닫기</button><button type="button" class="blk" id="blogG">블로그 열기</button></div></div>';document.body.appendChild(ov);
  const P=ov.querySelector('#blogP'),G=ov.querySelector('#blogG');let url='';
  const shut=()=>ov.classList.remove('on');ov.addEventListener('click',e=>{if(e.target==ov||e.target.id=='blogX')shut();});
- function pack(){const d=document.createElement('div');d.innerHTML=E.innerHTML;let pics=0;
+ function pack(){const d=document.createElement('div');d.innerHTML=E.innerHTML;let pics=0;const lost=new Set(),notes=[];
+  /* 블로그에 없는 기능: 옮길 수 있는 건 옮기고, 못 옮기는 건 이상한 글자로 남지 않게 빼고 알려줘요 */
+  d.querySelectorAll('.aam').forEach(x=>{const p=document.createElement('pre');try{p.textContent=decodeURIComponent(x.dataset.aa||'');}catch(e){}x.replaceWith(p);});
+  d.querySelectorAll('.fnm').forEach(x=>{let t='';try{t=decodeURIComponent(x.dataset.fn||'');}catch(e){}notes.push(t);const u=document.createElement('sup');u.textContent=notes.length+')';x.replaceWith(u);});
+  d.querySelectorAll('.ecgm').forEach(x=>{lost.add('심전도');x.remove();});d.querySelectorAll('.fxd').forEach(x=>{lost.add('부서지기 효과');x.remove();});
+  if(d.querySelector('.vx-cm,[data-c]'))lost.add('코멘트');{const w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=n.data.replace(/\(\(([^()|]+)\|[^()]*\)\)/g,'$1');if(v!==n.data){n.data=v;lost.add('코멘트');}}}if([...d.querySelectorAll('*')].some(x=>x.style&&x.style.fontFamily||x.tagName=='FONT'&&x.face))lost.add('글꼴');
+  d.querySelectorAll('div,p').forEach(x=>{if(x.querySelector('div,p,pre'))return;const t=x.textContent.trim(),m=t.match(/^--\s+(.+?)\s+--$/);if(/^-{3,}$/.test(t))x.replaceWith(document.createElement('hr'));else if(m){x.textContent='— '+m[1]+' —';x.style.textAlign='center';}});
+  if(notes.length){d.appendChild(document.createElement('hr'));notes.forEach((t,i)=>{const x=document.createElement('div'),q=document.createElement('span');q.style.fontSize='85%';q.textContent=(i+1)+') '+t;x.append(q);d.append(x);});}
   d.querySelectorAll('.pgcut,script,style,svg,canvas,button').forEach(x=>x.remove());
   d.querySelectorAll('img,video,figure').forEach(x=>{if(x.tagName!='FIGURE'){pics++;x.remove();}});
   d.querySelectorAll('*').forEach(x=>{const cz=x.dataset.cz;[...x.attributes].forEach(a=>{if(a.name!='style'&&!(x.tagName=='FONT'&&a.name=='color'))x.removeAttribute(a.name);});if(cz)x.setAttribute('data-cz','1');});
-  return{t:T.textContent.trim(),h:d.innerHTML,n:d.textContent.replace(/\s/g,'').length,pics};}
+  return{t:T.textContent.trim(),h:d.innerHTML,n:d.textContent.replace(/\s/g,'').length,lost:[...(pics?['사진 '+pics+'장']:[]),...lost]};}
  const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
  b.onclick=async()=>{const o=pack();if(!o.n){toast('보낼 글이 없어요');return;}
   url='';G.disabled=true;P.textContent='글을 접는 중…';ov.classList.add('on');
@@ -4585,7 +4592,7 @@ document.getElementById('dtabs2').addEventListener('click',e=>{const b=e.target.
   try{u=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());z='1';}catch(e){}
   const l='https://viper.kr/#lhx='+z+b64(u);
   if(l.length>60000){P.textContent='글이 너무 길어서 한 번에 못 보내요. 반으로 나눠서 보내 주세요.';return;}
-  url=l;G.disabled=false;P.textContent=`${o.t?'“'+o.t+'” · ':''}${o.n.toLocaleString()}자를 보내요. 새 글로 쓸지, 어느 글에 이어붙일지는 블로그에서 골라요.${o.pics?` 글 속 사진 ${o.pics}장은 빠져요.`:''}`;};
+  url=l;G.disabled=false;P.textContent=`${o.t?'“'+o.t+'” · ':''}${o.n.toLocaleString()}자를 보내요. 새 글로 쓸지, 어느 글에 이어붙일지는 블로그에서 골라요.${o.lost.length?` 빠지는 것: ${o.lost.join(', ')}.`:''}`;};
  G.onclick=()=>{if(!url)return;window.open(url,'_blank','noopener');shut();};
 })();
 </script>
