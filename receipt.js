@@ -48,7 +48,9 @@
     + '.lhr-tb .bn img{display:block;width:100%;height:auto}'
     + '.lhr-tb .bn img.tall{width:auto;max-width:100%;max-height:440px;margin:0 auto}'
     + '.lhr-acts .lhr-del{all:unset;margin-right:auto;color:#999;font:700 11.5px "Noto Sans KR",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lhr-acts .lhr-del.sure{color:' + R + '}'
-    + '.lhr-tb .sz td{padding:10px 0;border-bottom:1.5px solid #111}.lhr-sz{display:flex;flex-wrap:wrap;gap:6px}.lhr-sz button{height:32px;padding:0 12px;border:2px solid #111;border-radius:99px;background:#fff;color:#111;font:800 11.5px "Noto Sans KR",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}.lhr-sz button.on{background:#111;color:#fff}'
+    + '.lhr-pk{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;height:50px;padding:0 16px;border:2px solid #111;border-radius:14px;background:#fff;color:#111;font:900 14px "Noto Sans KR",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}.lhr-pk.r{background:' + R + ';border-color:' + R + ';color:#fff;justify-content:center;gap:8px}.lhr-pk small{margin-left:auto;font-size:11.5px;font-weight:800;color:' + R + '}'
+    + '.lhr-op{border:2px solid #111;border-radius:14px;overflow:hidden}.lhr-op button{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;color:#111;font:800 13.5px "Noto Sans KR",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}.lhr-op .hd{justify-content:space-between;background:#111;color:#fff;font-weight:900;font-size:13px;padding:11px 16px}.lhr-op .hd svg{transform:rotate(180deg)}.lhr-op .o{gap:14px;min-height:44px;padding:9px 16px;border-top:1px dashed #bbb}.lhr-op .o:nth-child(2){border-top:0}.lhr-op .o.on{color:' + R + '}.lhr-op i{display:block;width:78px;flex:none}.lhr-op u{display:block;box-sizing:border-box;border:2px solid ' + R + ';border-radius:3px;background:#fbe4e8}.lhr-op .o span{margin-left:auto;color:#999;font-size:11.5px}'
+    + '.lhr-pk:focus-visible,.lhr-op button:focus-visible{outline:2px solid ' + R + ';outline-offset:2px}'
     + '.lhr-tb .bn a{display:block;-webkit-tap-highlight-color:transparent}'
     + '.lhr-acts{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:10px}'
     + '.lhr-acts button{font:900 12px "Noto Sans KR",sans-serif;border:2px solid #111;border-radius:99px;padding:7px 14px;background:#fff;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent}'
@@ -164,9 +166,9 @@
       })).then(function (a) {
         if (b) {
           var up = { name: nm }; if (fr) up.link = lk; if (a) { up.img = a[0]; up.w = a[1]; up.h = a[2]; }
-          return L.call('/rest/v1/banners?id=eq.' + b.id, { method: 'PATCH', prefer: 'return=representation', body: up }).then(function (v) { if (!v || !v.length) throw new Error('none'); if (!fr && a) cat = a[1] + '×' + a[2]; });
+          return L.call('/rest/v1/banners?id=eq.' + b.id, { method: 'PATCH', prefer: 'return=representation', body: up }).then(function (v) { if (!v || !v.length) throw new Error('none'); if (!fr && a) { cat = a[1] + '×' + a[2]; szOpen = false; } });
         }
-        return L.call('/rest/v1/banners', { method: 'POST', prefer: 'return=minimal', body: { kind: kind, name: nm, link: lk, img: a[0], w: a[1], h: a[2] } }).then(function () { if (!fr) cat = a[1] + '×' + a[2]; });
+        return L.call('/rest/v1/banners', { method: 'POST', prefer: 'return=minimal', body: { kind: kind, name: nm, link: lk, img: a[0], w: a[1], h: a[2] } }).then(function () { if (!fr) { cat = a[1] + '×' + a[2]; szOpen = false; } });
       }).then(function () { return redo(); }).catch(function () { busy = false; msg.textContent = admin() ? '저장하지 못했어요. 잠시 후 다시 해 주세요.' : '로그인이 풀렸어요. 다시 로그인하고 붙여 주세요.'; });
     };
   }
@@ -184,7 +186,7 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, old); else old();
   }
 
-  var cat = null;
+  var cat = null, szOpen = false; /* 고른 사이즈 · 사이즈 목록 펼침 */
   function key(b) { return b.w && b.h ? b.w + '×' + b.h : '기타'; }
   /* 배너마다 병명을 랜덤으로 (영수증을 새로 열 때마다 바뀜) */
   var DX = ['사랑니', '상사병', '심쿵', '과몰입', '짝사랑', '두근거림', '설탕 중독', '귀여움 과다', '고양이 부족', '보고 싶음', '덕통사고', '질투', '불면', '입덕 초기', '애정 과다', '콩깍지', '중증 콩깍지', '첫눈에 반함', '사랑의 열병', '심박수 초과', '얼굴 빨개짐', '손잡고 싶음', '안아줘 증후군', '칭찬 부족', '당 부족', '카페인 중독', '밤샘 후유증', '이불 밖 위험', '잠투정', '꾀병', '엄살', '치과 공포증', '주사 공포증', '간호사 의존증', '퇴원 거부', '최애 앓이', '덕질 과로', '현실 도피', '집에 가고 싶음', '멍때림', '망상 과다', '쓰담쓰담 결핍', '혼자 못 잠', '사탕 몰래 먹음'], dxM = {}, dxP = [];
@@ -203,21 +205,29 @@
       + '<tr><td class="h">진료과</td><td>구강외과</td><td class="h">담당</td><td>Minajin</td></tr>'
       + '<tr><td class="h">발행일</td><td colspan="3">' + ds + '</td></tr></table>';
 
-    h += '<div class="lhr-cap">✚ 내 배너 <span>사랑니 발치</span></div><table class="lhr-tb"><tr><th>치아</th><th>항목</th><th>크기</th></tr>';
+    var HD = '<table class="lhr-tb"><tr><th>치아</th><th>항목</th><th>크기</th></tr>';
+    h += '<div class="lhr-cap">✚ 내 배너 <span>사랑니 발치</span></div>' + HD;
     if (!my.length) h += '<tr class="lhr-empty"><td colspan="3">— 준비 중 —</td></tr>';
     var T = [38, 48, 28, 18, 37, 47, 27, 17];
-    /* 크기별 버튼 → 누른 크기의 배너만 아래로 쭉 */
-    var sizes = []; my.forEach(function (b) { if (sizes.indexOf(key(b)) < 0) sizes.push(key(b)); });
-    if (sizes.indexOf(cat) < 0) cat = sizes[0];
-    if (sizes.length > 1) h += '<tr class="sz"><td colspan="3"><div class="lhr-sz">' + sizes.map(function (k) { return '<button type="button" data-sz="' + k + '"' + (k === cat ? ' class="on"' : '') + '>' + k + '</button>'; }).join('') + '</div></td></tr>';
-    var show = my.map(function (b, i) { return { b: b, i: i }; }).filter(function (x) { return key(x.b) === cat; });
+    /* 사이즈를 먼저 고르면 그 사이즈 배너만 나와요 (사이즈가 하나뿐이면 바로) */
+    var sizes = [], cnt = {}, mw = 1; my.forEach(function (b) { var k = key(b); if (!cnt[k]) { cnt[k] = 0; sizes.push(k); } cnt[k]++; if (b.w > mw) mw = +b.w; });
+    if (sizes.indexOf(cat) < 0) cat = null; if (sizes.length === 1) cat = sizes[0];
+    var hide = sizes.length > 1 && (szOpen || !cat);
+    if (sizes.length > 1) {
+      var AR = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5l4.5 4.5L11.5 5"/></svg>', pk;
+      if (szOpen) pk = '<div class="lhr-op"><button type="button" class="hd" data-szo aria-expanded="true">어떤 사이즈로 드릴까요?' + AR + '</button>' + sizes.map(function (k) { var a = k.split('×'), w = Math.max(8, Math.round(78 * a[0] / mw)); return '<button type="button" class="o' + (k === cat ? ' on' : '') + '" data-sz="' + k + '"><i>' + (a[1] ? '<u style="width:' + w + 'px;height:' + Math.min(60, Math.max(6, Math.round(w * a[1] / a[0]))) + 'px"></u>' : '') + '</i>' + k + '<span>' + cnt[k] + '장</span></button>'; }).join('') + '</div>';
+      else if (cat) pk = '<button type="button" class="lhr-pk" data-szo aria-expanded="false">' + cat + '<small>사이즈 바꾸기</small></button>';
+      else pk = '<button type="button" class="lhr-pk r" data-szo aria-expanded="false">사이즈 먼저 고르기 ' + AR + '</button>';
+      h = h.replace(HD, pk + (hide ? '' : '<div style="height:12px"></div>' + HD));
+    }
+    var show = hide ? [] : my.map(function (b, i) { return { b: b, i: i }; }).filter(function (x) { return key(x.b) === cat; });
     show.forEach(function (x, n) {
       var b = x.b, i = x.i, last = n === show.length - 1;
       h += '<tr><td class="tn">#' + (T[i] || i + 1) + '</td><td><b>' + esc(b.name) + '</b> · ' + dx(b) + '</td><td class="rt">' + (b.w && b.h ? b.w + '×' + b.h : '') + '</td></tr>'
         + '<tr class="bn"><td colspan="3"><img' + wh(b) + small(b) + ' src="' + esc(abs(b.img)) + '" alt="">'
         + (delBtn(b) || last ? '<div class="lhr-acts">' + delBtn(b) + (last ? '<button type="button" class="r" data-cp="src">주소 복사</button>' : '') + '</div>' : '') + '</td></tr>';
     });
-    h += '</table>' + addBtn('my');
+    h += (hide ? '' : '</table>') + addBtn('my');
 
     h += '<div class="lhr-cap">♡ 협진 병원 <span>진료 의뢰서</span></div><table class="lhr-tb">';
     if (!fr.length) h += '<tr class="lhr-empty"><td colspan="3">— 아직 협진 병원이 없어요 —</td></tr>';
@@ -242,7 +252,7 @@
   function open() {
     addStyle();
     if (dim) return;
-    dxM = {}; dxP = [];
+    dxM = {}; dxP = []; cat = null; szOpen = false;
     dim = document.createElement('div'); dim.className = 'lhr-dim';
     dim.innerHTML = '<div class="lhr-wrap"><button type="button" class="lhr-x" aria-label="닫기">✕</button><div class="lhr-slot"><i></i></div><div class="lhr-cut"><div class="lhr-rc"><p class="lhr-t" style="padding:40px 0">수납 중…</p></div></div></div>';
     document.body.appendChild(dim);
@@ -255,7 +265,9 @@
       var rc = d0.querySelector('.lhr-rc'); rc.innerHTML = build();
       function redo() { return loadDb().then(function () { if (dim === d0) fill(); }); }
       rc.querySelectorAll('[data-cp]').forEach(function (b) { b.addEventListener('click', function () { copy('https://viper.kr', b, '주소 복사'); }); });
-      rc.querySelectorAll('[data-sz]').forEach(function (b) { b.addEventListener('click', function () { cat = b.getAttribute('data-sz'); fill(); }); });
+      rc.querySelectorAll('[data-sz]').forEach(function (b) { b.addEventListener('click', function () { cat = b.getAttribute('data-sz'); szOpen = false; keep(); }); });
+      rc.querySelectorAll('[data-szo]').forEach(function (b) { b.addEventListener('click', function () { szOpen = !szOpen; keep(); }); });
+      function keep() { var y = d0.scrollTop; fill(); d0.scrollTop = y; }
       rc.querySelectorAll('[data-add]').forEach(function (b) { b.addEventListener('click', function () { openForm(b, redo); }); });
       rc.querySelectorAll('[data-ed]').forEach(function (x) { x.addEventListener('click', function () { var b = DB.friend.concat(DB.my).filter(function (y) { return String(y.id) === x.getAttribute('data-ed'); })[0]; if (b) openForm(x, redo, b); }); });
       rc.querySelectorAll('[data-mv]').forEach(function (b) {
