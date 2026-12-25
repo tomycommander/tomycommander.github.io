@@ -2191,7 +2191,7 @@ function thermal(im){const k=im.src.length+':'+im.src.slice(-60);if(THERM[k])ret
 const CRR={'1':'1/1','45':'4/5','32':'3/2','tall':'9/16'};
 /* 사진 자리: l·c·r + 글 감싸기(wr) · 예전 '글 감싸기'(wrap)는 오른쪽+켬 */
 function picAl(d){const o=d.al=='wrap',al=o?'r':/^[lr]$/.test(d.al||'')?d.al:'c';return{al,wr:al!='c'&&(o||d.wr=='1')};}
-function picCls(f,d){const a=picAl(d);f.classList.add('al-'+a.al);if(a.wr&&!d.where)f.classList.add('al-wr');}
+function picCls(f,d){const a=picAl(d);f.classList.add('al-'+a.al);if(a.wr&&!d.where){f.classList.add('al-wr');const y=+d.dy||0;if(y>0){f.style.setProperty('margin-top','calc(5px + '+y+'em)','important');f.style.shapeOutside='inset('+y+'em 0 0 0)';}}}
 function picLook(f,blk,c){const w=+(blk.dataset.w||100);f.style.width=Math.min(100,w)+'%';picCls(f,blk.dataset);
  if(blk.dataset.cr&&CRR[blk.dataset.cr]){const st=(k,v)=>c.style.setProperty(k,v,'important');st('aspect-ratio',CRR[blk.dataset.cr]);st('object-fit','cover');st('object-position',(blk.dataset.cx||50)+'% '+(blk.dataset.cy||30)+'%');st('height','auto');st('width','100%');}}
 function zcap(k,cls){const d=el('div',cls);d.dataset.z=k;d.textContent=zv(k);d.contentEditable='true';d.spellcheck=false;return d;}
@@ -2293,8 +2293,10 @@ let rt;
 /* 고른 모양(비율)에 맞추기: 책장은 모양을 꽉 채우고, 글이 길면 글자만 작게 해서 책장 폭 그대로 다시 줄 바꿈 */
 /* 2단: 왼쪽 단을 바닥까지 다 채운 다음 오른쪽으로 (모양·장 높이가 정해졌을 때) */
 const colBody=o=>[...o.querySelectorAll('.bs-body,.bp-body,.article-content')].find(x=>getComputedStyle(x).columnCount=='2');
+const colOf=(b,e)=>{const R=b.getBoundingClientRect(),r=e.getClientRects()[0];return r?Math.floor((r.left-R.left+2)/(R.width/2)):0;};
 /* 번역 줄이 대사와 다른 단으로 떨어지면 대사째 다음 단으로 (사파리용) */
-function colKeep(b){const x=k=>{const r=k.getClientRects();return r.length?r[0].left:0;};b.querySelectorAll('.bs-tr,.bp-tr').forEach(t=>{const p=t.previousElementSibling;if(p&&!p.matches('.bs-tr,.bp-tr')&&x(t)>x(p)+b.getBoundingClientRect().width*.4&&p.previousElementSibling){p.dataset.ckp=1;p.style.setProperty('break-before','column');p.style.setProperty('-webkit-column-break-before','always');}});}
+function colKeep(b){const x=k=>{const r=k.getClientRects();return r.length?r[0].left:0;};b.querySelectorAll('.bs-tr,.bp-tr').forEach(t=>{const p=t.previousElementSibling;if(p&&!p.matches('.bs-tr,.bp-tr')&&x(t)>x(p)+b.getBoundingClientRect().width*.4&&p.previousElementSibling){p.dataset.ckp=1;p.style.setProperty('break-before','column');p.style.setProperty('-webkit-column-break-before','always');}});
+ b.querySelectorAll('figure.al-wr').forEach(f=>{const n=f.nextElementSibling;if(n&&!n.matches('figure')&&colOf(b,n)<colOf(b,f)){n.dataset.ckp=1;n.style.setProperty('break-before','column');n.style.setProperty('-webkit-column-break-before','always');}});}
 const colUnkeep=b=>b.querySelectorAll('[data-ckp]').forEach(p=>{delete p.dataset.ckp;p.style.removeProperty('break-before');p.style.removeProperty('-webkit-column-break-before');});
 function colReset(b){if(b)colUnkeep(b);if(b&&b.dataset.colh){b.style.removeProperty('column-count');delete b.dataset.colh;b.style.removeProperty('height');b.style.removeProperty('column-fill');}}
 function colFill(b,gap,flowing){if(!flowing&&gap()<1)return true;if(flowing&&getComputedStyle(b).columnCount!='2')b.style.setProperty('column-count','1','important');let h=flowing?200:b.offsetHeight,g;/* 넘길 때는 늘 같은 높이에서 재기 시작해야 1px 차이로 줄이 안 밀려요 */b.style.setProperty('box-sizing','border-box','important');b.style.setProperty('column-fill','auto','important');b.dataset.colh=1;
@@ -3437,7 +3439,7 @@ ed.addEventListener('click',e=>{const p=e.target.closest('.pic');if(!p)return;e.
 pop.addEventListener('input',e=>{const p=pop._pic;if(!p||!e.target.classList.contains('prg'))return;p.dataset.w=e.target.value;p.dataset.fix='1';picShow(p);pop.querySelector('.pv').textContent=e.target.value+'%';picHand();});
 pop.addEventListener('change',e=>{if(pop._pic&&e.target.classList.contains('prg')){picMenu(pop._pic);after();}});
 pop.addEventListener('click',e=>{const p=pop._pic;if(!p||pop.dataset.k!='pic')return;const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.pmv){const up=d.pmv=='-1',sib=up?p.previousElementSibling:p.nextElementSibling;if(!sib){toast(up?'맨 위예요':'맨 아래예요');return;}if(up)sib.before(p);else sib.after(p);p.scrollIntoView({block:'center'});
+ if(d.pmv){delete p.dataset.dy;const up=d.pmv=='-1',sib=up?p.previousElementSibling:p.nextElementSibling;if(!sib){toast(up?'맨 위예요':'맨 아래예요');return;}if(up)sib.before(p);else sib.after(p);p.scrollIntoView({block:'center'});
   setTimeout(()=>{const r=p.getBoundingClientRect();pop.style.top=Math.max(60,Math.min(innerHeight-pop.offsetHeight-12,r.top+20))+'px';picHand();},60);after();return;}
  if(d.pdel!=null){p.remove();closePop();picHand();after();return;}
  if(d.pnk!=null){const im=p.querySelector('img:not(.po):not(.pn)');if(!im)return;
@@ -3453,7 +3455,7 @@ pop.addEventListener('click',e=>{const p=pop._pic;if(!p||pop.dataset.k!='pic')re
  if(d.pasc!=null){closePop();picHand();window.ascOpen&&ascOpen(p);return;}
  if(d.pq){closePop();picHand();window.ascOpen&&ascOpen(p,d.pq=='shape'?{mode:'shape',shape:'photo',shade:'color',stext:'body'}:Object.assign({where:d.pq},d.pq=='wrap'||d.pq=='sticker'?{bg:'none'}:{}));return;}
  if(d.pw=='auto'){p.dataset.w=100;delete p.dataset.fix;}else if(d.pw){p.dataset.w=d.pw;p.dataset.fix='1';}if(d.pal){if(p.dataset.al=='wrap')p.dataset.wr='1';p.dataset.al=d.pal;if(d.pal!='c'&&+(p.dataset.w||100)>=100){p.dataset.w=50;p.dataset.fix='1';}}
- if(d.pwr=='1'){if(p.dataset.al!='l')p.dataset.al='r';p.dataset.wr='1';if(+(p.dataset.w||100)>75){p.dataset.w=45;p.dataset.fix='1';}}else if(d.pwr=='0'){p.dataset.al=picAl(p.dataset).al;delete p.dataset.wr;}if(d.pcr!=null){if(d.pcr)p.dataset.cr=d.pcr;else{delete p.dataset.cr;delete p.dataset.cx;delete p.dataset.cy;}}
+ if(d.pwr=='1'){if(p.dataset.al!='l')p.dataset.al='r';p.dataset.wr='1';if(+(p.dataset.w||100)>75){p.dataset.w=45;p.dataset.fix='1';}}else if(d.pwr=='0'){p.dataset.al=picAl(p.dataset).al;delete p.dataset.wr;delete p.dataset.dy;}if(d.pcr!=null){if(d.pcr)p.dataset.cr=d.pcr;else{delete p.dataset.cr;delete p.dataset.cx;delete p.dataset.cy;}}
  if(d.pfr!=null){if(d.pfr)p.dataset.fr=d.pfr;else delete p.dataset.fr;}if(d.pbf!=null){if(d.pbf)p.dataset.bf=d.pbf;else delete p.dataset.bf;}if(d.pspan!=null)p.dataset.span=d.pspan;if(d.peo!=null){if(d.peo)p.dataset.eo=d.peo;else delete p.dataset.eo;}if(d.pfold!=null){if(d.pfold=='1')p.dataset.fold='1';else delete p.dataset.fold;}
  picShow(p);setTimeout(()=>{picMenu(p);picHand();},0);after();},true);
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800);}
@@ -4389,20 +4391,33 @@ function edPics(){const pg=window.PG_?PG_():null;const list=pg&&pg.PAGES&&pg.PAG
 function cardFigs(){const root=card.firstElementChild;if(!root)return[];return [...root.querySelectorAll('figure,.ecg-block,.bs-fig')].filter(f=>f.querySelector('img,canvas')&&!f.closest('.asw-cover')&&!f.parentElement.closest('figure'));}
 function targets(mode){if(mode=='ed')return [...edx.children].filter(b=>b!==D.item&&!b.classList.contains('pgcut'));
  const root=card.firstElementChild;return [...root.querySelectorAll('p,.lg-d,.lg-n,.lg-t,blockquote,figure,.bs-d,.bs-n,.aa-block,.ecg-block,.zfr')].filter(e=>e!==D.item&&!D.item.contains(e)&&!e.parentElement.closest('p,figure,blockquote,.lg-d,.aa-block')&&e.offsetHeight>4);}
+/* 미리보기의 줄 → 쓰기 칸의 문단: 줄 지도(_b)가 있으면 그걸로 정확히, 없으면 글자로 */
 function edBlockOf(el,d){if(d.mode=='ed')return el;const figs=cardFigs(),i=figs.indexOf(el.closest('figure,.ecg-block')||el);if(i>=0)return edPics()[i]||null;
+ const m=el._b||el.closest('p,div')&&el.closest('p,div')._b;if(m){const b=m._src||m;if(b.parentElement===edx){const pg=window.PG_?PG_():null,h=pg&&pg.PAGES&&pg.PAGES[pg.PGI]&&pg.PAGES[pg.PGI][0];d.cont=!!(h&&h._cont&&h._src===b);return b;}}
  const sn=norm(el.textContent).slice(0,9);if(sn.length<2)return null;return [...edx.children].find(b=>!b.classList.contains('pic')&&norm(b.textContent).includes(sn))||[...edx.children].find(b=>!b.classList.contains('pic')&&sn.includes(norm(b.textContent).slice(0,6))&&norm(b.textContent).length>=2)||null;}
-function start(mode,item,pic,e){D={mode,item,pic,y0:e.clientY,tgt:null,ts:[]};D.ts=targets(mode);item.classList.add('dragging');tip.style.display='block';navigator.vibrate&&navigator.vibrate(15);move(e);}
-function move(e){if(!D)return;const dy=e.clientY-D.y0;const sc=D.mode=='card'?((card.getBoundingClientRect().width/card.offsetWidth)||1):1;D.item.style.transform=`translateY(${dy/sc}px)`;
- let best=null,bd=1e9,after=false;D.ts.forEach(t=>{const r=t.getBoundingClientRect();const d1=Math.abs(e.clientY-r.top),d2=Math.abs(e.clientY-r.bottom);if(d1<bd){bd=d1;best=t;after=false;}if(d2<bd){bd=d2;best=t;after=true;}});
- D.tgt=best;D.after=after;if(best){const r=best.getBoundingClientRect();line.style.display='block';line.style.top=((after?r.bottom:r.top)-2)+'px';line.style.left=(r.left)+'px';line.style.width=r.width+'px';}
+function start(mode,item,pic,e){D={mode,item,pic,x0:e.clientX,y0:e.clientY,sy:scrollY,tgt:null,ts:[]};D.ts=targets(mode);D.r0=item.getBoundingClientRect();item.classList.add('dragging');tip.style.display='block';navigator.vibrate&&navigator.vibrate(15);move(e);}
+/* 끄는 곳이 어느 단인지 → 그 단 안에서만 자리를 찾아요 */
+function column(x){if(D.mode=='ed'){const r=edx.getBoundingClientRect();return{l:r.left,r:r.right,k:1};}
+ const b=D.item.closest('.bs-body,.bp-body,.article-content')||card.firstElementChild,c=getComputedStyle(b),R=b.getBoundingClientRect(),k=R.width/b.offsetWidth||1,L=R.left+parseFloat(c.paddingLeft)*k,Rt=R.right-parseFloat(c.paddingRight)*k;
+ if(c.columnCount!='2')return{l:L,r:Rt,k};const g=(parseFloat(c.columnGap)||0)*k,w=(Rt-L-g)/2;return x>L+w+g/2?{l:L+w+g,r:Rt,k}:{l:L,r:L+w,k};}
+function move(e){if(!D)return;const sc=D.mode=='card'?((card.getBoundingClientRect().width/card.offsetWidth)||1):1,dx=e.clientX-D.x0,dy=e.clientY-D.y0+(scrollY-D.sy);D.item.style.setProperty('transform',`translate(${dx/sc}px,${dy/sc}px)`,'important');
+ const C=column(e.clientX),wr=D.mode=='card'&&D.item.classList.contains('al-wr'),pt=D.r0.top+(e.clientY-D.y0),frag=[];D.C=C;D.dx=dx;D.dyy=0;
+ D.ts.forEach(t=>{const a=[...t.getClientRects()];a.forEach((q,n)=>{if(q.height<3||q.right<C.l+3||q.left>C.r-3)return;frag.push({t,q,n,N:a.length});});});
+ let best=null,bd=1e9,after=false,y=0;
+ if(wr){/* 글 감싸기: 문단 가운데라도 놓은 높이 그대로 */const h=frag.find(f=>!f.t.matches('figure')&&pt>=f.q.top-2&&pt<f.q.bottom-4);if(h&&h.n==0){best=h.t;after=false;y=pt;D.dyy=Math.max(0,pt-h.q.top)/C.k;}}
+ if(!best){const Y=wr?pt:e.clientY;frag.forEach(f=>{const d1=f.n?1e9:Math.abs(Y-f.q.top),d2=f.n<f.N-1?1e9:Math.abs(Y-f.q.bottom);if(d1<bd){bd=d1;best=f.t;after=false;y=f.q.top;}if(d2<bd){bd=d2;best=f.t;after=true;y=f.q.bottom;}});}
+ D.tgt=best;D.after=after;if(best){line.style.display='block';line.style.top=(y-2)+'px';line.style.left=C.l+'px';line.style.width=(C.r-C.l)+'px';}else line.style.display='none';
  if(e.clientY<90)scrollBy(0,-12);else if(e.clientY>innerHeight-90)scrollBy(0,12);}
-function end(){if(!D)return;const d=D;D=null;d.item.classList.remove('dragging');d.item.style.transform='';line.style.display='none';tip.style.display='none';blockClick=Date.now();
- if(!d.tgt||!d.pic)return;let ref=edBlockOf(d.tgt,d);if(!ref){toast('여기로는 옮길 수 없어요');return;}if(ref===d.pic)return;
- if(d.mode=='card'&&d.after){if(ref.classList.contains('pic')){ref.after(d.pic);}else ref.after(d.pic);}else if(d.after)ref.after(d.pic);else ref.before(d.pic);
- after();render();toast('사진을 옮겼어요');}
+function end(cancel){if(!D)return;const d=D;D=null;d.item.classList.remove('dragging');d.item.style.removeProperty('transform');line.style.display='none';tip.style.display='none';blockClick=Date.now();
+ if(cancel===true||!d.pic)return;const p=d.pic;let ref=d.tgt?edBlockOf(d.tgt,d):null;if(d.tgt&&!ref){toast('여기로는 옮길 수 없어요');return;}
+ if(ref&&ref!==p){if(d.after||d.cont)ref.after(p);else ref.before(p);}
+ /* 옆으로 끌었으면 놓은 쪽으로 왼쪽·가운데·오른쪽 */
+ const C=d.C,w=C.r-C.l;if(Math.abs(d.dx)>24&&d.r0.width<w*.85&&!p.dataset.where){const m=((d.r0.left+d.r0.right)/2+d.dx-C.l)/w,a=picAl(p.dataset);let al=m<.4?'l':m>.6?'r':'c';if(al=='c'&&a.wr)al=m<.5?'l':'r';if(p.dataset.al=='wrap')p.dataset.wr='1';p.dataset.al=al;}
+ delete p.dataset.dy;if(d.dyy&&!d.cont&&ref&&ref!==p&&picAl(p.dataset).wr){const b=d.item.parentElement&&d.item.parentElement.isConnected?d.item.parentElement:null,fs=b?parseFloat(getComputedStyle(b).fontSize):15,v=d.dyy/(fs*(b&&b.offsetWidth?(b.getBoundingClientRect().width/b.offsetWidth)/d.C.k:1));if(v>.7)p.dataset.dy=v.toFixed(2);}
+ picShow(p);after();render();toast('사진을 옮겼어요');}
 function arm(mode,el,picOf,e){if(e.button>0)return;const x0=e.clientX,y0=e.clientY;let ok=true;const t=setTimeout(()=>{if(ok){const pic=picOf(el);if(pic)start(mode,el,pic,e);}},320);
  const mv=ev=>{if(D){ev.preventDefault();move(ev);return;}if(Math.abs(ev.clientX-x0)+Math.abs(ev.clientY-y0)>10){ok=false;clearTimeout(t);}};
- const up=()=>{clearTimeout(t);ok=false;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);end();};
+ const up=ev=>{clearTimeout(t);ok=false;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);end(ev&&ev.type=='pointercancel');};
  addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up);}
 document.addEventListener('touchmove',e=>{if(D)e.preventDefault();},{passive:false});
 [edx,card].forEach(x=>x.addEventListener('dragstart',e=>{if(e.target.closest('.pic,figure'))e.preventDefault();}));
