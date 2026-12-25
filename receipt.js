@@ -64,7 +64,7 @@
     + '.lhr-nm{position:relative}.lhr-f .lhr-nm input{padding-right:38px!important}.lhr-nm i{position:absolute;right:13px;top:0;height:42px;display:flex;align-items:center;font:700 12px "Noto Sans KR",sans-serif;color:#999}'
     + '.lhr-tl{display:flex;align-items:center;gap:6px;flex:none}.lhr-acts .lhr-tl{margin-right:auto}.lhr-tl .lhr-del{margin:0 0 0 4px!important}.lhr-acts .lhr-mv,.lhr-mv{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:2px solid #111;border-radius:50%;color:#111;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.lhr-acts .lhr-mv:disabled,.lhr-mv:disabled{border-color:#ddd;color:#ccc;cursor:default}'
     + 'body:has(>.lhr-dim) #lhFab{display:none!important}'
-    + '.lhr-pt{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:10px;margin-top:7px;font-size:11px;font-weight:700;color:#111}.lhr-pt span{text-align:right;word-break:break-word}.lhr-pt i{margin-right:7px;font-style:normal;font-weight:900;color:' + R + '}.lhr-pt em{font-style:normal;color:#999;font-weight:500;margin-left:3px}.lhr-pt .lhr-del{float:none;padding:0;flex:none}'
+    + '.lhr-pt{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:10px;margin-top:7px;font-size:11px;font-weight:700;color:#111}.lhr-pt span{text-align:right;word-break:break-word}.lhr-pt em{font-style:normal;color:#999;font-weight:500;margin-left:3px}.lhr-pt .lhr-del{float:none;padding:0;flex:none}'
     + '.lhr-f .m{min-height:16px;margin:8px 0 0;font-size:11.5px;font-weight:700;color:' + R + '}'
     + '.lhr-empty td{text-align:center;color:#999;font-weight:700;padding:14px 0!important}'
     + '.lhr-sum{margin-top:16px;border:2px solid #111}'
@@ -233,7 +233,7 @@
     if (!fr.length) h += '<tr class="lhr-empty"><td colspan="3">— 아직 입원한 환자가 없어요 —</td></tr>';
     fr.forEach(function (b, i) {
       var lk = esc(b.link);
-      h += '<tr class="bn"><td colspan="3"><a href="' + lk + '" target="_blank" rel="noopener"><img' + wh(b) + tall(b) + ' src="' + esc(abs(b.img)) + '" alt=""></a><div class="lhr-pt"><span><i>환자 ' + pad(i + 1) + '</i>' + esc(b.name) + '<em>님</em></span>' + delBtn(b) + '</div></td></tr>';
+      h += '<tr class="bn"><td colspan="3"><a href="' + lk + '" target="_blank" rel="noopener"><img' + wh(b) + tall(b) + ' src="' + esc(abs(b.img)) + '" alt=""></a><div class="lhr-pt"><span>' + esc(b.name) + '<em>님</em></span>' + delBtn(b) + '</div></td></tr>';
     });
     h += '</table>' + addBtn('friend');
 
