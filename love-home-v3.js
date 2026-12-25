@@ -904,7 +904,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1225-16</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1225-17</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
@@ -1271,7 +1271,62 @@
     };
     draw();
   }
-  function openEditor(id) {
+  /* ===== 발췌 사이트에서 보낸 글 받기 (viper.kr/#lhx=…) =====
+     관리자만. 받은 글은 정해 둔 글자 꾸밈만 남기고 다시 짜서 넣고, 발행은 직접 눌러야 해요 */
+  var XK = 'lh_x';
+  function xClean(h) {
+    var src = new DOMParser().parseFromString('<body>' + String(h || ''), 'text/html').body, out = document.createElement('div'), INL = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', STRIKE: 's', DEL: 's', SUP: 'sup', SUB: 'sub' }, BLK = /^(DIV|P|LI|UL|OL|BLOCKQUOTE|H[1-6]|SECTION|FIGURE|FIGCAPTION|TABLE|TBODY|TR|TD)$/;
+    var OKV = { 'color': /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%\/]+\)|[a-z]+)$/i, 'background-color': /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%\/]+\)|[a-z]+)$/i, 'font-size': /^[\d.]+(em|%|px)$/, 'font-weight': /^(bold|normal|[1-9]\d\d)$/, 'font-style': /^italic$/, 'text-decoration-line': /^[a-z\- ]+$/ };
+    var p = null;
+    function line(al) { p = document.createElement('p'); if (al) p.style.textAlign = al; out.appendChild(p); return p; }
+    function walk(n, to, al) {
+      [].forEach.call(n.childNodes, function (c) {
+        if (c.nodeType === 3) { if (!c.data) return; if (!to && !p) { if (!c.data.trim()) return; line(al); } (to || p).appendChild(document.createTextNode(c.data)); return; }
+        if (c.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE|IFRAME|OBJECT|SVG|IMG|VIDEO|BUTTON)$/i.test(c.tagName)) return;
+        if (c.tagName === 'BR') { (to || p || line(al)).appendChild(document.createElement('br')); return; }
+        if (BLK.test(c.tagName) && !to) { p = null; var a = c.style.textAlign; a = /^(left|right|center|justify)$/.test(a) ? a : al; walk(c, null, a); if (!p && !c.querySelector('div,p,li')) line(a); p = null; return; }
+        if (BLK.test(c.tagName)) { walk(c, to, al); return; }
+        var host = to || p || line(al);
+        if (c.hasAttribute('data-cz')) { host.appendChild(document.createTextNode('||')); walk(c, host, al); host.appendChild(document.createTextNode('||')); return; }
+        var e = document.createElement(INL[c.tagName] || 'span'), k; for (k in OKV) { var v = c.style.getPropertyValue(k); if (v && OKV[k].test(v)) e.style.setProperty(k, v); }
+        if (c.tagName === 'FONT' && OKV.color.test(c.getAttribute('color') || '')) e.style.color = c.getAttribute('color');
+        walk(c, e, al); if (e.tagName === 'SPAN' && !e.getAttribute('style')) while (e.firstChild) host.appendChild(e.firstChild); else host.appendChild(e);
+      });
+    }
+    walk(src, null, ''); $$('p', out).forEach(function (x) { if (!x.childNodes.length) x.innerHTML = '<br>'; });
+    while (out.firstChild && !out.firstChild.textContent.trim()) out.firstChild.remove(); while (out.lastChild && !out.lastChild.textContent.trim()) out.lastChild.remove();
+    return out.innerHTML;
+  }
+  function xGet() { try { return JSON.parse(sessionStorage.getItem(XK) || 'null'); } catch (e) { return null; } }
+  function xBox() {
+    var x = xGet(); if (!x) return; if (!isAdmin()) { openLogin(); return; }
+    var h = xClean(x.h), tx = document.createElement('div'); tx.innerHTML = h.replace(/<\/p>/g, ' </p>'); var plain = tx.textContent.replace(/\s+/g, ' ').trim(); if (!plain) { sessionStorage.removeItem(XK); return; }
+    try { sessionStorage.setItem('bl_ok', '1'); } catch (e) {} var lk = doorBox(); if (lk) lk.remove(); document.documentElement.style.overflow = ''; if (document.body) document.body.style.overflow = '';
+    var d = modal('<div class="lh-bh"><b>발췌에서 온 글</b><button class="x" type="button">✕</button></div><div class="lh-bb"><p style="margin:0 0 12px;padding:11px 13px;border:1.5px solid #ddd;border-radius:10px;font-size:13px;line-height:1.7;color:#555">' + (x.t ? '<b style="color:#111">' + esc(x.t) + '</b><br>' : '') + esc(plain.slice(0, 90)) + (plain.length > 90 ? '…' : '') + '</p><button type="button" class="lh-btn r xn" style="width:100%;justify-content:center">✚ 새 글로 쓰기</button><p class="lh-tip" style="margin:16px 0 4px">이어붙일 글을 고르면 그 글 맨 끝에 붙어요</p><div class="lh-ls">불러오는 중…</div></div>');
+    function go(id) { sessionStorage.removeItem(XK); d.remove(); openEditor(id, { t: x.t, h: h }); }
+    $('.x', d).addEventListener('click', function () { sessionStorage.removeItem(XK); });
+    $('.xn', d).onclick = function () { go(null); };
+    var ls = $('.lh-ls', d);
+    call('/rest/v1/posts?select=id,title,is_draft,is_notice,visibility,created_at&blog=eq.lovedental&order=is_draft.desc,updated_at.desc').then(function (v) {
+      ls.innerHTML = (v || []).map(function (p) { return '<a href="#" data-id="' + p.id + '">' + (p.is_notice ? '<i class="r">공지</i>' : '') + (p.is_draft ? '<i class="r">임시저장</i>' : p.visibility === 'protected' ? '<i>보호</i>' : p.visibility === 'private' ? '<i>비공개</i>' : '') + '<span>' + esc(p.title || '(제목 없음)') + '</span><small>' + fmt(p.created_at) + '</small></a>'; }).join('') || '아직 쓴 글이 없어요';
+      ls.onclick = function (e) { var a = e.target.closest('a[data-id]'); if (!a) return; e.preventDefault(); go(+a.getAttribute('data-id')); };
+    }).catch(function () { ls.textContent = '불러오지 못했어요. 다시 로그인해 주세요.'; });
+  }
+  (function () {
+    if (window.top !== window) return;
+    window.addEventListener('hashchange', function () { if (/^#lhx=/.test(location.hash)) location.reload(); });
+    var m = location.hash.match(/^#lhx=([01])([\w-]+)$/);
+    function boot() { if (document.readyState === 'complete') setTimeout(xBox, 350); else window.addEventListener('load', function () { setTimeout(xBox, 350); }); }
+    if (!m) { if (xGet() && isAdmin()) boot(); return; }
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+    try {
+      var b = atob(m[2].replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+      (m[1] === '1' ? new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : Promise.resolve(new TextDecoder().decode(u))).then(function (t) {
+        var o = JSON.parse(t); sessionStorage.setItem(XK, JSON.stringify({ t: String(o.t || '').slice(0, 200), h: String(o.h || '') })); boot();
+      }).catch(function () { alertBox('보낸 글을 펴지 못했어요. 발췌 사이트에서 다시 보내 주세요'); });
+    } catch (e) {}
+  })();
+  function openEditor(id, add) { /* add: 발췌에서 온 글 {t, h} */
     var cats = categories();
     var d = modal('<div class="lh-bh"><b>' + (id ? '진료 기록 고치기' : '새 진료 기록') + '</b><span>NEW CHART</span><button class="lh-help" type="button">? 설명서</button><button class="x" type="button">✕</button></div>' +
       '<div class="lh-bb">' +
@@ -1885,7 +1940,7 @@
         $('.e-pw', d).placeholder = hadPw ? '바꿀 때만 적기' : '비우면 기본 번호';
         msg.textContent = cur.is_draft ? '임시저장된 기록이에요' : '';
         if (cur.is_draft) schedAll().then(function (m) { schAt = m[cur.id] || null; schShow(); }).catch(function () {}); else $('.e-sch', d).style.display = 'none';
-        asOffer();
+        asOffer(); xAdd();
       }).catch(function () { msg.textContent = '불러오지 못했어요'; });
     } else { $('.e-pw', d).placeholder = '비우면 기본 번호'; record(); }
     /* 자동 저장: 이 기기에만. 글을 고칠 때마다 1.5초 뒤에, 화면을 벗어날 때 바로 */
@@ -1909,14 +1964,23 @@
       $('.a', w).onclick = function () { asDrop(old.sid); asOffer(); };
       $('.b', w).onclick = function () {
         if (srcMode) setSrc(false); $('.e-title', d).value = old.title || ''; if (old.cat) $('.e-cat', d).value = old.cat; $('.e-tags', d).value = old.tags || ''; $('.e-hint', d).value = old.hint || ''; $('.e-notice', d).checked = !!old.ntc; if (old.vis) setVis(old.vis);
-        record(); ed.innerHTML = old.h; $$('.lh-hbsel', ed).forEach(function (x) { x.classList.remove('lh-hbsel'); }); hbLock(); after(); w.remove(); asDrop(old.sid); asOn = true; asSave(); msg.textContent = '이어서 쓰면 돼요';
+        record(); ed.innerHTML = old.h; $$('.lh-hbsel', ed).forEach(function (x) { x.classList.remove('lh-hbsel'); }); hbLock(); after(); w.remove(); asDrop(old.sid); if (add) xAdd(); asOn = true; asSave(); if (!add) msg.textContent = '이어서 쓰면 돼요';
       };
     }
     d.addEventListener('input', function (e) { if (!e.target.closest('.lh-pop,.e-pw')) asTouch(); });
     function asLeave() { if (!d.isConnected) { document.removeEventListener('visibilitychange', asLeave); window.removeEventListener('pagehide', asLeave); return; } if (asOn) asSave(); }
     document.addEventListener('visibilitychange', asLeave); window.addEventListener('pagehide', asLeave);
     d.addEventListener('click', function (e) { if ((e.target === d || e.target.closest('.x')) && asOn) asSave(); }, true);
-    if (!id) asOffer();
+    if (!id) { asOffer(); xAdd(); }
+    function xAdd() { /* 글 맨 끝에 한 줄 띄고 이어붙이기 */
+      if (!add) return; if (srcMode) setSrc(false); record();
+      var l = ed.lastElementChild; while (l && l.tagName === 'P' && !l.textContent.trim() && !l.querySelector('img,br+br')) { var pv = l.previousElementSibling; l.remove(); l = pv; }
+      var had = !!(ed.textContent.trim() || $('img,video,iframe', ed)), bx = document.createElement('div'); bx.innerHTML = (had ? '<p><br></p>' : '') + add.h; var f = bx.children[had ? 1 : 0], n = bx.children.length - (had ? 1 : 0);
+      while (bx.firstChild) ed.appendChild(bx.firstChild);
+      if (add.t && !$('.e-title', d).value.trim()) $('.e-title', d).value = add.t;
+      after(); msg.textContent = '발췌에서 온 글을 ' + (had ? '맨 끝에 붙였어요' : '넣었어요') + ' (' + n + '줄). 아직 저장 전이에요';
+      if (f) setTimeout(function () { f.scrollIntoView({ block: 'center' }); }, 60);
+    }
     /* 예약 */
     var schAt = null;
     function schShow() { $('.e-sch', d).textContent = schAt ? '예약 ' + schedFmt(schAt) : '예약'; $('.e-sch', d).classList.toggle('k', !!schAt); if (schAt) msg.textContent = schedFmt(schAt) + '에 발행돼요'; }

@@ -4563,5 +4563,31 @@ $a('ascSave').onclick=()=>{const l=mine();const n=(A.mode=='shape'?(SHP.find(a=>
 document.getElementById('dtabs2').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.tab=='ascii')setTimeout(ui,0);});
 })();
 </script>
+<script>
+/* ===== 블로그(viper.kr) 글에 붙이기 =====
+   쓰기 칸의 글을 주소 뒤(#)에 접어 넣어 블로그를 열어요. # 뒤는 서버로 안 가고, 블로그가 받자마자 주소창에서 지워요 */
+(()=>{
+ const E=document.getElementById('ed'),T=document.getElementById('ttl'),sv=document.getElementById('saveB2');if(!E||!sv)return;
+ const st=document.createElement('style');st.textContent='@media(max-width:480px){.bot>div{gap:5px;padding-left:9px;padding-right:9px}.bot .bb{padding:0 9px;font-size:12.5px;letter-spacing:0}.bot .bb.blk{padding:0 11px;letter-spacing:0}}';document.head.appendChild(st);
+ const b=document.createElement('button');b.type='button';b.className='bb';b.id='blogB';b.textContent='블로그로';sv.before(b);
+ const ov=document.createElement('div');ov.className='ov';ov.id='blogOv';ov.innerHTML='<div class="sheet ask" role="dialog" aria-modal="true"><b>블로그 글에 붙이기</b><p id="blogP"></p><div class="askb"><button type="button" id="blogX">닫기</button><button type="button" class="blk" id="blogG">블로그 열기</button></div></div>';document.body.appendChild(ov);
+ const P=ov.querySelector('#blogP'),G=ov.querySelector('#blogG');let url='';
+ const shut=()=>ov.classList.remove('on');ov.addEventListener('click',e=>{if(e.target==ov||e.target.id=='blogX')shut();});
+ function pack(){const d=document.createElement('div');d.innerHTML=E.innerHTML;let pics=0;
+  d.querySelectorAll('.pgcut,script,style,svg,canvas,button').forEach(x=>x.remove());
+  d.querySelectorAll('img,video,figure').forEach(x=>{if(x.tagName!='FIGURE'){pics++;x.remove();}});
+  d.querySelectorAll('*').forEach(x=>{const cz=x.dataset.cz;[...x.attributes].forEach(a=>{if(a.name!='style'&&!(x.tagName=='FONT'&&a.name=='color'))x.removeAttribute(a.name);});if(cz)x.setAttribute('data-cz','1');});
+  return{t:T.textContent.trim(),h:d.innerHTML,n:d.textContent.replace(/\s/g,'').length,pics};}
+ const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+ b.onclick=async()=>{const o=pack();if(!o.n){toast('보낼 글이 없어요');return;}
+  url='';G.disabled=true;P.textContent='글을 접는 중…';ov.classList.add('on');
+  const raw=new TextEncoder().encode(JSON.stringify({t:o.t,h:o.h}));let z='0',u=raw;
+  try{u=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());z='1';}catch(e){}
+  const l='https://viper.kr/#lhx='+z+b64(u);
+  if(l.length>60000){P.textContent='글이 너무 길어서 한 번에 못 보내요. 반으로 나눠서 보내 주세요.';return;}
+  url=l;G.disabled=false;P.textContent=`${o.t?'“'+o.t+'” · ':''}${o.n.toLocaleString()}자를 보내요. 새 글로 쓸지, 어느 글에 이어붙일지는 블로그에서 골라요.${o.pics?` 글 속 사진 ${o.pics}장은 빠져요.`:''}`;};
+ G.onclick=()=>{if(!url)return;window.open(url,'_blank','noopener');shut();};
+})();
+</script>
 </body>
 </html>
