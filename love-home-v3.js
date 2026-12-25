@@ -796,6 +796,10 @@
     '.lh-post .nb-tr .tp{display:block!important;font-size:15px!important;line-height:1.5!important;word-break:keep-all}.lh-post .nb-tr .tp b{white-space:nowrap}.lh-post .nb-tr .tp i{display:block;margin-top:4px;font-size:12px;font-weight:800;color:#999;font-style:normal}.lh-post .lh-fake{display:none!important}.lh-post.notice .postbtns{display:none!important}.lh-post .nb-fd > summary + .nb-nt{margin-top:-10px!important;margin-bottom:14px!important;line-height:1.25!important}.lh-nbhead{margin-bottom:4px}' +
     '.lh-ed [data-lh-html].lh-hbsel{border-style:solid;border-width:2.5px;background:rgba(226,54,74,.05);box-shadow:0 0 0 4px rgba(226,54,74,.15)}.lh-ed [data-lh-html].lh-hbsel::before{content:"선택됨 · 아래 버튼으로 옮기기 (한 번 더 누르면 고치기)"}' +
     '.lh-hbflash{animation:lhHbF .6s}@keyframes lhHbF{0%{box-shadow:0 0 0 10px rgba(226,54,74,.35)}100%{box-shadow:0 0 0 4px rgba(226,54,74,.15)}}' +
+    /* 사진 크기 · 자리: figure 에 lh-sz (크기 --pw) + lh-l / lh-r */
+    '.lh-ed figure.lh-sz,.article-content.lh-body figure.lh-sz.imageblock,.article-content.lg.lg3 figure.lh-sz.imageblock{width:var(--pw,50%)!important;max-width:calc(100% - 32px)!important;margin:14px auto!important;padding:0!important}.lh-ed figure.lh-sz.lh-r,.article-content.lh-body figure.lh-sz.lh-r.imageblock,.article-content.lg.lg3 figure.lh-sz.lh-r.imageblock{margin-right:0!important}.lh-ed figure.lh-sz.lh-l,.article-content.lh-body figure.lh-sz.lh-l.imageblock,.article-content.lg.lg3 figure.lh-sz.lh-l.imageblock{margin-left:0!important}' +
+    '.article-content.lg.lg3 figure.lh-sz.lh-r.imageblock{margin-right:16px!important}.article-content.lg.lg3 figure.lh-sz.lh-l.imageblock{margin-left:16px!important}.lh-ed figure.lh-sz>span,.article-content.lh-body figure.lh-sz>span{display:block!important;width:100%!important;max-width:none!important}.lh-ed figure.lh-sz img,.article-content.lh-body figure.lh-sz.imageblock img{display:block!important;width:100%!important;max-width:100%!important;height:auto!important}' +
+    '.lh-ed figure img{cursor:pointer}.lh-ed .lh-imsel img{outline:3px solid #e2364a;outline-offset:2px}.lh-hbbar.im{flex-wrap:wrap;justify-content:center;width:min(372px,calc(100vw - 16px))}.lh-hbbar.im label{display:flex;align-items:center;gap:10px;flex:1 0 100%;padding:2px 6px 4px;font:900 13px var(--font,sans-serif);color:#111}.lh-hbbar.im input{flex:1;min-width:0;height:30px;margin:0;accent-color:#e2364a}.lh-hbbar.im output{width:44px;text-align:right}.lh-hbbar.im button{flex:1;min-width:0;height:42px;font:900 12.5px var(--font,sans-serif)}.lh-hbbar.im button.on{background:#111;color:#fff}.lh-hbbar.im button:focus-visible{outline:2px solid #e2364a;outline-offset:2px}' +
     '.lh-hbbar{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483620;display:flex;align-items:center;gap:6px;padding:8px;background:#fff;border:2.5px solid #111;border-radius:18px;box-shadow:0 5px 0 #111;max-width:calc(100vw - 16px);box-sizing:border-box}.lh-hbbar[hidden]{display:none}' +
     '.lh-hbbar .lh-hbt{font:900 11px Arial,sans-serif;color:#e2364a;padding:0 4px;white-space:nowrap}' +
     '.lh-hbbar button{all:unset;box-sizing:border-box;min-width:48px;height:48px;padding:0 8px;border:2px solid #111;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 18px/1 Arial,sans-serif;color:#111;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}.lh-hbbar button small{font:800 9.5px/1.2 var(--font,sans-serif);margin-top:2px}.lh-hbbar button:active{background:#f4f4f4}.lh-hbbar button.r{color:#e2364a;border-color:#e2364a}.lh-hbbar button.k{background:#111;color:#fff;font-size:13px}' +
@@ -904,7 +908,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1226-2</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1226-3</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
@@ -1434,7 +1438,7 @@
     /* 되돌리기 · 다시하기 */
     var hist = [], hi = -1, recT = 0;
     function record() { var h = ed.innerHTML.replace(/ lh-hbsel| lh-hbflash|lh-hbsel ?|lh-hbflash ?/g, '').replace(/ class=""/g, ''); if (hist[hi] === h) return; hist = hist.slice(0, hi + 1); hist.push(h); if (hist.length > 80) hist.shift(); hi = hist.length - 1; }
-    function applyHist() { ed.innerHTML = hist[hi]; hbSel = null; if (hbBar) hbBar.hidden = true; hbLock(); fonts(ed); nbSync(); var g = document.createRange(); g.selectNodeContents(ed.lastElementChild || ed); g.collapse(false); sel = g; if (document.activeElement === ed) restore(); }
+    function applyHist() { ed.innerHTML = hist[hi]; hbSel = null; if (hbBar) hbBar.hidden = true; if (imBar) { imSel = null; imBar.hidden = true; $$('.lh-imsel', ed).forEach(function (x) { x.classList.remove('lh-imsel'); }); } hbLock(); fonts(ed); nbSync(); var g = document.createRange(); g.selectNodeContents(ed.lastElementChild || ed); g.collapse(false); sel = g; if (document.activeElement === ed) restore(); }
     ed.addEventListener('input', function () { clearTimeout(recT); recT = setTimeout(function () { record(); nbSync(); }, 400); });
     $('.lh-nbbar', d).onclick = nbOpen;
     function nbSync() { var bar = $('.lh-nbbar', d); if (bar) bar.hidden = !$('details.nb-fd', ed) || srcMode; }
@@ -1589,6 +1593,37 @@
       var blk = e.target.closest('[data-lh-html]');
       if (blk && ed.contains(blk)) { e.preventDefault(); if (hbSel === blk) kEdit(blk); else hbPick(blk); return; }
       if (hbSel) hbPick(null);
+    });
+
+    /* 사진을 누르면: 크기 줄이기 · 왼쪽/가운데/오른쪽 */
+    var imSel = null, imBar = document.createElement('div'); imBar.className = 'lh-hbbar im'; imBar.hidden = true;
+    imBar.innerHTML = '<label>크기<input type="range" min="20" max="100" step="1" aria-label="사진 크기"><output></output></label><button type="button" data-im="l">왼쪽</button><button type="button" data-im="c">가운데</button><button type="button" data-im="r">오른쪽</button><button type="button" data-im="del" class="r">빼기</button><button type="button" data-im="ok" class="k">완료</button>';
+    d.appendChild(imBar);
+    function imPick(f) {
+      if (imSel) { imSel.classList.remove('lh-imsel'); } imSel = f; imBar.hidden = !f; if (!f) return; f.classList.add('lh-imsel'); imShow();
+      var rc = f.getBoundingClientRect(); if (rc.top < 60 || rc.bottom > innerHeight - 210) f.scrollIntoView({ block: rc.height > innerHeight * .5 ? 'start' : 'center' });
+    }
+    function imShow() {
+      var z = imSel.classList.contains('lh-sz') ? parseInt(imSel.style.getPropertyValue('--pw'), 10) || 50 : 100, a = imSel.classList.contains('lh-r') ? 'r' : imSel.classList.contains('lh-l') ? 'l' : 'c';
+      $('input', imBar).value = z; $('output', imBar).textContent = z + '%'; $$('[data-im]', imBar).forEach(function (b) { b.classList.toggle('on', b.dataset.im === a); });
+    }
+    function imSize(z) { if (z >= 100) { imSel.classList.remove('lh-sz', 'lh-l', 'lh-r'); imSel.style.removeProperty('--pw'); if (!imSel.getAttribute('style')) imSel.removeAttribute('style'); } else { imSel.classList.add('lh-sz'); imSel.style.setProperty('--pw', z + '%'); } imShow(); }
+    ed.addEventListener('click', function (e) {
+      var im = e.target.closest('img'), f = im && im.closest('figure'); if (!im || im.closest('[data-lh-html],.lh-vid')) { if (imSel) imPick(null); return; }
+      if (!f) { /* 글줄 안에 그냥 들어 있는 사진은 사진 칸으로 꺼내요 */
+        var top = im; while (top.parentNode !== ed) top = top.parentNode; record(); f = document.createElement('figure'); f.className = 'imageblock alignCenter'; f.innerHTML = '<span></span><figcaption></figcaption>'; top.after(f); f.firstChild.appendChild(im); if (top !== im && !top.textContent.trim() && !$('img,video,iframe', top)) top.remove(); after();
+      }
+      if ($$('img', f).length > 1) { imPick(null); return; }
+      f.classList.add('imageblock'); e.preventDefault(); ed.blur(); imPick(f === imSel ? null : f);
+    });
+    var imRec = false;
+    $('input', imBar).addEventListener('input', function () { if (!imSel) return; if (!imRec) { record(); imRec = true; } imSize(+this.value); });
+    $('input', imBar).addEventListener('change', function () { imRec = false; if (imSel) after(); });
+    imBar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-im]'); if (!b || !imSel) return; var k = b.dataset.im;
+      if (k === 'ok') { imPick(null); return; }
+      if (k === 'del') { var t1 = imSel; confirmBox('이 사진을 글에서 뺄까요?', function () { record(); t1.remove(); imPick(null); after(); }); return; }
+      record(); if (!imSel.classList.contains('lh-sz') && k !== 'c') imSize(45); imSel.classList.remove('lh-l', 'lh-r'); if (k !== 'c') imSel.classList.add('lh-' + k); imShow(); after();
     });
 
     /* 고른 부분만 코드로 보기 · 고치기 */
@@ -1860,7 +1895,7 @@
         if (!d.isConnected) { off(); return; }
         var v = view(), gone = top0.getBoundingClientRect().bottom + 12 < v.t, up = Math.max(0, document.documentElement.clientHeight - v.b);
         if (open && !gone) shut();
-        fb.hidden = !gone || open || !hbBar.hidden; var ft = document.documentElement.clientHeight - $('.lh-bf', d).getBoundingClientRect().top; fb.style.bottom = Math.max(up + 16, ft + 10) + 'px'; /* 발행 줄은 안 가리게 */ pn.style.bottom = (up + 8) + 'px'; pn.style.maxHeight = Math.max(170, Math.round((v.b - v.t) * .62)) + 'px';
+        fb.hidden = !gone || open || !hbBar.hidden || !imBar.hidden; var ft = document.documentElement.clientHeight - $('.lh-bf', d).getBoundingClientRect().top; fb.style.bottom = Math.max(up + 16, ft + 10) + 'px'; /* 발행 줄은 안 가리게 */ pn.style.bottom = (up + 8) + 'px'; pn.style.maxHeight = Math.max(170, Math.round((v.b - v.t) * .62)) + 'px';
       }
       function show() {
         var L = [$('.lh-tools', d), $('.lh-tr', d), pop, $('.lh-nbbar', d), nmr], h = nmr.getBoundingClientRect().bottom - L[0].getBoundingClientRect().top, sy = d.scrollTop;
@@ -2027,6 +2062,7 @@
       if (srcMode) setSrc(false);
       var tmp = document.createElement('div'); tmp.innerHTML = ed.innerHTML;
       $$('[data-lh-html]', tmp).forEach(function (x) { x.removeAttribute('contenteditable'); x.classList.remove('lh-hbsel', 'lh-hbflash'); if (!x.className) x.removeAttribute('class'); });
+      $$('.lh-imsel', tmp).forEach(function (x) { x.classList.remove('lh-imsel'); });
       if (!$('.e-notice', d).checked && !/prompt|프롬프트/i.test($('.e-cat', d).value)) toLines(tmp);
       var lp = tmp.lastElementChild; if (lp && lp.tagName === 'P' && NMRE.test(lp.textContent) && !lp.textContent.replace(NMRE, '').trim() && !lp.querySelector('img')) lp.remove(); /* 맨 끝에 남은 빈 이름 줄 */
       $$('[style=""]', tmp).forEach(function (x) { x.removeAttribute('style'); });
