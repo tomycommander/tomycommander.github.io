@@ -4587,7 +4587,7 @@ document.getElementById('dtabs2').addEventListener('click',e=>{const b=e.target.
  const ov=document.createElement('div');ov.className='ov';ov.id='blogOv';ov.innerHTML='<div class="sheet ask" role="dialog" aria-modal="true"><b>어느 홈으로 보낼까요?</b><div class="hmL" role="radiogroup" aria-label="보낼 홈"></div><p id="blogP"></p><div class="askb"><button type="button" id="blogX">닫기</button><button type="button" class="blk" id="blogG">홈 열기</button></div><button type="button" id="blogI" style="width:100%;min-height:44px;margin-top:10px;border:1px solid var(--ln);border-radius:10px;font-size:14px">⇩ 이 홈의 글 불러오기</button></div>';document.body.appendChild(ov);
  const P=ov.querySelector('#blogP'),G=ov.querySelector('#blogG'),HL=ov.querySelector('.hmL');let url='',to=0,run=0;
  /* [이름, 주소, 보내는 곳, 불러오는 곳(그 홈이 글 고르기를 갖췄을 때만 적어요)] */
- const HM=[['Sang du Christ','altairwith.me','https://altairwith.me/category#rqx=','https://altairwith.me/category#rqpick'],['絶対常数','viper.kr','https://viper.kr/#lhx=','']];
+ const HM=[['Sang du Christ','altairwith.me','https://altairwith.me/category#rqx=','https://altairwith.me/category#rqpick'],['絶対常数','viper.kr','https://viper.kr/#lhx=','https://viper.kr/#lhpick']];
  HL.innerHTML=HM.map((h,i)=>`<button type="button" role="radio" data-h="${i}"><i></i><span>${h[0]}<small>${h[1]}</small></span></button>`).join('');
  HL.onclick=e=>{const x=e.target.closest('[data-h]');if(x){to=+x.dataset.h;make();}};
  const shut=()=>ov.classList.remove('on');ov.addEventListener('click',e=>{if(e.target==ov||e.target.id=='blogX')shut();});
