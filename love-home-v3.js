@@ -330,6 +330,18 @@
       }
     });
   }
+  /* 대사 없이 *지문*만 있는 글: 스킨이 별표를 그대로 두고 지나가서, 지문 줄로 바꾸고 앞뒤 별표를 떼요 */
+  function starOff(root) {
+    if (!root.classList.contains('lg')) return;
+    [].slice.call(root.children).forEach(function (x) {
+      if (x.tagName !== 'P' || !/^[\s\u00a0\u200b]*\*/.test(x.textContent) || x.querySelector('img,iframe,video')) return;
+      var d = document.createElement('div'); d.className = 'lg-n'; d.innerHTML = '<span>' + x.innerHTML + '</span>'; x.replaceWith(d);
+    });
+    $$('.lg-n > span', root).forEach(function (x) {
+      var tw = document.createTreeWalker(x, NodeFilter.SHOW_TEXT), t, ts = []; while ((t = tw.nextNode())) if (t.data.replace(/[\s\u00a0\u200b]/g, '')) ts.push(t); if (!ts.length) return;
+      ts[0].data = ts[0].data.replace(/^[\s\u00a0\u200b]*\*+[\s\u00a0]*/, ''); t = ts[ts.length - 1]; t.data = t.data.replace(/[\s\u00a0\u200b]*\*+[\s\u00a0\u200b]*$/, '');
+    });
+  }
   /* ===== 글 꾸밈 4가지: ||숨김|| · 문자 대화창 · 사진 나란히/넘겨 보기 · 링크 카드 ===== */
   function decoPost(root) {
     $$('p,.lg-tx,.lg-n span,.lg-t,blockquote,h3,li,figcaption', root).forEach(function (x) {
@@ -481,6 +493,7 @@
     if (songPost(bd, p)) { bd.dataset.th = 'song'; art.classList.add('lh-sp'); }
     foldInit();
     if (window.postTheme) try { window.postTheme(); } catch (e) {}
+    if (!p.is_notice) starOff(bd);
     if (!/prompt|프롬프트/i.test(p.category || '')) try { decoPost(bd); } catch (e) {} /* 프롬프트 글의 ||a|b|| 문법은 그대로 */
     $$('.lh-body img[data-src]', art).forEach(function (i) { i.src = i.getAttribute('data-src'); });
     document.title = (p.title || '') + ' :: ' + (document.title.split('::').pop() || '').trim();
@@ -877,7 +890,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1225-13</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1225-14</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
