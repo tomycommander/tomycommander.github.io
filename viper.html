@@ -2338,7 +2338,15 @@ function fitShape(){const out=card.firstChild,fn=$('fitN');card.style.minHeight=
  if(page.offsetHeight>avail+2||out.scrollHeight>H+2){const ph=page.offsetHeight,f=avail/ph;if(f>=.3){page.style.transformOrigin='top center';page.style.setProperty('transform',`scale(${f})`,'important');page.style.setProperty('margin-bottom',(-(ph*(1-f)))+'px','important');fn.hidden=false;fn.textContent=`'${RATS[S.rat][0]}' 모양에 맞추려고 카드 전체를 ${Math.round(f*100)}%로 줄였어요 · 장 나누기를 쓰면 더 커져요.`;return;}out.style.height='';out.style.overflow='';page.style.minHeight='';fn.hidden=false;fn.textContent=`글이 너무 길어서 '${RATS[S.rat][0]}' 모양에 다 안 들어가요 · 잘리지 않게 카드를 늘렸어요 · 장 나누기를 쓰면 모양이 맞춰져요.`;return;}
  fn.hidden=false;fn.textContent=shrunk?(s>=.73?`'${RATS[S.rat][0]}' 모양에 맞추려고 사진을 줄였어요 (글자 ${Math.round(s*100)}%).`:`글이 너무 길어서 사진을 줄여도 글자가 ${Math.round(s*100)}%예요 · 장 나누기를 쓰면 글자가 커져요.`):(s<.6&&tg.querySelector('[data-fix="1"]')?`그림 크기를 직접 정해 둬서 글자가 ${Math.round(s*100)}%예요 · 그림을 누르고 크기를 '자동'으로 하거나 장 나누기를 쓰면 글자가 커져요.`:`'${RATS[S.rat][0]}' 모양에 맞추려고 글자를 ${Math.round(s*100)}% 크기로 맞췄어요.`);}
 let SC=1;const vfit=$('vfit');
-function fitCard(){const w=vfit.clientWidth||400;SC=w/(card.offsetWidth||400);if(window.VXFIT){SC=Math.min(SC,Math.max(200,innerHeight-150)/(card.offsetHeight||1));}SC*=(window.VXZ||1);vfit.style.overflowX=(window.VXZ||1)>1?'auto':'';card.style.marginLeft=(!window.VXZ||VXZ<=1)&&SC*(card.offsetWidth||400)<w-1?((w-SC*card.offsetWidth)/2)+'px':'';card.style.transform=SC===1?'':`scale(${SC})`;vfit.style.height=Math.ceil(card.offsetHeight*SC)+'px';}
+/* 마지막 확인: 글이 단 밖(오른쪽)으로 삐져나왔으면 다 들어갈 때까지 글자를 아주 조금씩 줄이기 */
+function colOut(b){const R=b.getBoundingClientRect(),k=R.width/b.offsetWidth||1,lim=R.right-2*k,g=document.createRange();for(let i=b.children.length-1;i>=0;i--){const e=b.children[i];if(getComputedStyle(e).position=='absolute')continue;g.selectNodeContents(e);for(const q of[...g.getClientRects(),...e.getClientRects()])if(q.width>0&&q.left>lim)return true;}return false;}
+function colGuard(){const b=card.querySelector('[data-colh]');if(!b||b.classList.contains('art-body')||!b.offsetWidth)return;if(b._cg){b.style.removeProperty('font-size');if(b._cg.f)b.style.fontSize=b._cg.f;b._cg.z.forEach(([e,v])=>{e.style.fontSize=v;});b._cg=null;}
+ if(!colOut(b))return;colUnkeep(b);if(!colOut(b))return;
+ const f0=parseFloat(getComputedStyle(b).fontSize),z=[...b.querySelectorAll('*')].filter(e=>/px|pt/.test(e.style.fontSize)).map(e=>[e,e.style.fontSize,parseFloat(getComputedStyle(e).fontSize)]);b._cg={f:b.style.fontSize,z};
+ for(let m=.99;m>.6;m-=.01){b.style.setProperty('font-size',(f0*m).toFixed(2)+'px','important');z.forEach(([e,,v])=>{e.style.fontSize=(v*m).toFixed(2)+'px';});if(!colOut(b))return;}}
+/* 글꼴이 늦게 도착하면 줄 길이가 달라져요 → 단이 있는 글은 다시 맞추기 */
+if(document.fonts&&document.fonts.addEventListener){let t;document.fonts.addEventListener('loadingdone',()=>{clearTimeout(t);t=setTimeout(()=>{if(card.querySelector('[data-colh]'))later();},250);});}
+function fitCard(){if(!FLOWP)colGuard();const w=vfit.clientWidth||400;SC=w/(card.offsetWidth||400);if(window.VXFIT){SC=Math.min(SC,Math.max(200,innerHeight-150)/(card.offsetHeight||1));}SC*=(window.VXZ||1);vfit.style.overflowX=(window.VXZ||1)>1?'auto':'';card.style.marginLeft=(!window.VXZ||VXZ<=1)&&SC*(card.offsetWidth||400)<w-1?((w-SC*card.offsetWidth)/2)+'px':'';card.style.transform=SC===1?'':`scale(${SC})`;vfit.style.height=Math.ceil(card.offsetHeight*SC)+'px';}
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>requestAnimationFrame(fitCard));ro.observe(card);ro.observe(vfit);}
 addEventListener('resize',fitCard);
 
@@ -3175,7 +3183,7 @@ async function snapSure(node,o){const nap=t=>new Promise(r=>setTimeout(r,t));let
  const g=cv.getContext('2d');
  M.forEach(q=>{if(q.op<.6)return;const w=q.ow,h=q.oh,x=q.ox-w/2,y=q.oy-h/2;g.save();g.setTransform(k,0,0,k,q.cx*k,q.cy*k);g.transform(q.mt.a,q.mt.b,q.mt.c,q.mt.d,0,0);g.globalAlpha=q.op;try{if(q.cs.filter!='none')g.filter=q.cs.filter;if(q.cs.mixBlendMode!='normal')g.globalCompositeOperation=q.cs.mixBlendMode;}catch(e){}const rd=parseFloat(q.cs.borderTopLeftRadius)||0;if(rd&&g.roundRect){g.beginPath();g.roundRect(x,y,w,h,/%/.test(q.cs.borderTopLeftRadius)?Math.min(w,h)*rd/100:rd);g.clip();}phPaint(g,q.im,x,y,w,h,q.cs);g.restore();});return cv;}
 /* 지금 카드 한 장을 그림으로 */
-async function snapCard(){await document.fonts.ready;const node=card.firstChild;let css='';try{css=await fontCSS(node);}catch(e){}
+async function snapCard(){await document.fonts.ready;colGuard();const node=card.firstChild;let css='';try{css=await fontCSS(node);}catch(e){}
  let pr=(isA4()?Math.max(1,RATS[S.rat][1]>1?2480:3508):Math.max(1080,node.offsetWidth*3))/node.offsetWidth;const area=node.offsetWidth*node.offsetHeight*pr*pr;if(area>15e6)pr*=Math.sqrt(15e6/area);
  const o={pixelRatio:pr,fontEmbedCSS:css,cacheBust:false};await snapCv(node,o,1);const cv=await snapCv(node,o);return cv.toDataURL('image/png');}
 /* 반반 두 장: 짧은 쪽 본문 밑을 늘려서 두 쪽 높이 맞추기 */
