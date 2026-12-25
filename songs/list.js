@@ -92,3 +92,14 @@ if (/(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) (f
 if (/(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) {
   (function () { var s = document.createElement('script'); s.src = 'https://tomycommander.github.io/xmas.js?v=2'; document.head.appendChild(s); })();
 }
+
+/* 처방전 심전도를 노래 음정대로 (처방전을 열 때 불러와요) — 지우면 예전 심전도로 돌아가요 */
+if (/(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) (function () {
+  function go() {
+    new MutationObserver(function () {
+      if (!document.querySelector('.rx-dim #rxCv')) return; if (window.rxPitch) return window.rxPitch();
+      if (go.on) return; go.on = 1; var s = document.createElement('script'); s.src = 'https://tomycommander.github.io/songs/ecg.js?v=1'; s.onerror = function () { go.on = 0; }; document.head.appendChild(s);
+    }).observe(document.body, { childList: true });
+  }
+  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+})();
