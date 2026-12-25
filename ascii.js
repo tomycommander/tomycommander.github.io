@@ -248,7 +248,7 @@ window.shapeArt=function(img,o){const cols=+o.cols||70,OW=1000,fs=Math.max(10,Ma
 (()=>{const X=['hatch','spiral','engrave','stipple','halftone','stars','cross','petal','matrix','glitch','typewriter','mosaic','ecg','stitch'];
 const base=window.asciiArt;
 window.asciiArt=function(img,o){if(!X.includes(o.mode))return base(img,o);
- const cols=+o.cols||70,cell=o.cell||8,OW=Math.round(cols*cell*.62),iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,OH=Math.round(OW*ih/iw),k=OW/270;
+ const cols=+o.cols||70,cell=o.cell||8,OW=Math.round(cols*cell*.62),iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,OH=Math.round(OW*ih/iw),k=OW/(270*(o.fine||1));
  const sc=document.createElement('canvas');sc.width=OW;sc.height=OH;const sg=sc.getContext('2d',{willReadFrequently:true});sg.fillStyle='#fff';sg.fillRect(0,0,OW,OH);sg.drawImage(img,0,0,OW,OH);const d=sg.getImageData(0,0,OW,OH).data;
  const N=OW*OH,L=new Float32Array(N);const h=new Uint32Array(256);for(let i=0;i<N;i++){const v=Math.round(d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114);L[i]=v;h[v]++;}
  let lo=0,hi=255,c=0;for(;lo<255&&(c+=h[lo])<N*.01;lo++);c=0;for(;hi>0&&(c+=h[hi])<N*.01;hi--);
@@ -317,9 +317,21 @@ window.asciiArt=function(img,o){if(!X.includes(o.mode))return base(img,o);
       q('.la-rp').hidden = !from; draw();
     }
     function free() { return /^s-/.test(A.mode) && A.mode !== 's-photo'; }
-    function make(wide) {
+    /* 옆으로 긴 사진(배너)은 줄이 너무 적어지지 않게 글자를 더 촘촘히 */
+    function colsNow() { var r = im ? im.naturalWidth / im.naturalHeight : 1; return Math.round(A.cols * Math.min(5, Math.max(1, r / 1.5))); }
+    /* 완성본: 원본 사진과 가로·세로가 똑같게. 작은 사진은 몇 배로 또렷하게 그리고 보이는 크기만 원본에 맞춰요 */
+    function final() {
+      if (!im || free()) return { cv: make(12), w: 0 };
+      var W = im.naturalWidth, H = im.naturalHeight, cap = A.bg === 'none' ? 6e6 : 12e6, k = Math.max(1, Math.ceil(1200 / Math.max(W, H * .6)));
+      k = Math.min(k, Math.sqrt(cap / (W * H)), 15000 / Math.max(W, H)); var w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+      var t = make(6), r = make(Math.min(60, Math.max(3, 6 * w / t.width))), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h;
+      if (A.bg !== 'none') { g.fillStyle = A.bg; g.fillRect(0, 0, w, h); }
+      if (A.mode === 's-photo') { var s = Math.min(w / r.width, h / r.height), rw = r.width * s, rh = r.height * s; g.drawImage(r, (w - rw) / 2, (h - rh) / 2, rw, rh); } else g.drawImage(r, 0, 0, w, h);
+      return { cv: c, w: W };
+    }
+    function make(cell) {
       var m = A.mode, f = FONT[A.font][1], ink = A.ink === 'custom' ? A.custom : A.ink === 'photo' ? '#111111' : A.ink, k = 1.5 - A.dens / 100;
-      var o = { cols: +A.cols, contrast: A.contrast / 10, cut: A.cut / 100, weight: A.weight * 100, cell: wide ? Math.max(7, Math.min(22, wide / (A.cols * .6))) : 6, font: f, tfont: f, sfont: f, ink: ink, bg: A.bg, invert: !!+A.inv, color: A.ink === 'photo' }, tx = A.text.trim() ? A.text : DEF.text;
+      var o = { cols: colsNow(), fine: colsNow() / 70, contrast: A.contrast / 10, cut: A.cut / 100, weight: A.weight * 100, cell: cell || 6, font: f, tfont: f, sfont: f, ink: ink, bg: A.bg, invert: !!+A.inv, color: A.ink === 'photo' }, tx = A.text.trim() ? A.text : DEF.text;
       if (/^s-/.test(m)) { o.shape = m.slice(2); o.shade = A.ink === 'photo' ? 'color' : 'tone'; o.text = tx; o.over = 'shrink'; o.fit = 'repeat'; return shapeArt(im, o); }
       if (m === 'body') { o.mode = 'text'; o.text = api.body || tx; } else if (m === 'custom') { o.mode = 'ramp'; o.ramp = A.ramp || DEF.ramp; }
       else if (/^o-/.test(m)) { o.mode = 'outline'; o.set = m.slice(2); o.text = tx; o.density = .04 + A.dens / 100 * .24; }
@@ -349,8 +361,9 @@ window.asciiArt=function(img,o){if(!X.includes(o.mode))return base(img,o);
       if (busy) return; busy = true; q('.la-go').disabled = q('.la-rp').disabled = true; msg.textContent = '그려서 올리는 중…';
       try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e) {}
       setTimeout(function () {
-        new Promise(function (ok, no) { make(1300).toBlob(function (b) { b ? ok(b) : no(new Error('blob')); }, 'image/png'); })
-          .then(function (b) { return api.put(new File([b], 'ascii.png', { type: 'image/png' }), rep); })
+        var F, jpg = A.bg !== 'none';
+        new Promise(function (ok, no) { F = final(); F.cv.toBlob(function (b) { b ? ok(b) : no(new Error('blob')); }, jpg ? 'image/jpeg' : 'image/png', .93); })
+          .then(function (b) { return api.put(new File([b], jpg ? 'ascii.jpg' : 'ascii.png', { type: b.type }), rep, F.w); })
           .then(function () { d.remove(); }, function () { busy = false; msg.textContent = '올리지 못했어요. 다시 눌러 주세요'; draw(); });
       }, 40);
     }

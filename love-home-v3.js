@@ -904,7 +904,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1226-1</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1226-2</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
@@ -1375,17 +1375,17 @@
     function ascBox() {
       function open() {
         window.lhAscii({ modal: modal, esc: esc, body: (ed.innerText || '').replace(/\s+/g, ' ').trim(), pics: $$('img', ed).filter(function (i) { return !i.closest('[data-lh-html]') && i.getAttribute('src'); }),
-          put: function (file, rep) { return upload(file).then(function (url) {
-            record(); if (rep && ed.contains(rep)) { rep.src = url; ['srcset', 'data-src', 'data-origin-width', 'data-origin-height', 'width', 'height'].forEach(function (k) { rep.removeAttribute(k); }); after(); return; }
+          put: function (file, rep, w) { return upload(file, 16000, true).then(function (url) { /* 방금 그린 그림이라 지울 정보가 없어요. 크기는 원본 그대로 */
+            record(); if (rep && ed.contains(rep)) { rep.src = url; ['srcset', 'data-src', 'data-origin-width', 'data-origin-height', 'width', 'height'].forEach(function (k) { rep.removeAttribute(k); }); if (w && !rep.style.width) { rep.style.width = w + 'px'; rep.style.maxWidth = '100%'; rep.style.height = 'auto'; } after(); return; }
             restore(); var s6 = getSelection(), at = s6.rangeCount && ed.contains(s6.anchorNode) ? s6.anchorNode : null, f = document.createElement('figure'), np = document.createElement('p');
-            f.className = 'imageblock alignCenter'; f.innerHTML = '<span><img src="' + url + '" alt=""></span><figcaption></figcaption>'; np.innerHTML = '<br>';
+            f.className = 'imageblock alignCenter'; f.innerHTML = '<span><img src="' + url + '" alt=""' + (w ? ' style="width:' + (+w) + 'px;max-width:100%;height:auto"' : '') + '></span><figcaption></figcaption>'; np.innerHTML = '<br>';
             while (at && at.parentNode !== ed) at = at.parentNode;
             if (at && at.nodeType === 1 && blank(at)) at.replaceWith(f); else if (at) at.after(f); else ed.appendChild(f);
             if (!f.nextElementSibling) f.after(np); after(); setTimeout(function () { f.scrollIntoView({ block: 'center' }); }, 60);
           }); } });
       }
       if (window.lhAscii) return open(); msg.textContent = '아스키 도구 여는 중…';
-      var s = document.createElement('script'); s.src = 'https://tomycommander.github.io/ascii.js?v=1'; s.onload = function () { msg.textContent = ''; open(); }; s.onerror = function () { s.remove(); msg.textContent = '아스키 도구를 못 열었어요. 다시 눌러 주세요'; }; document.head.appendChild(s);
+      var s = document.createElement('script'); s.src = 'https://tomycommander.github.io/ascii.js?v=2'; s.onload = function () { msg.textContent = ''; open(); }; s.onerror = function () { s.remove(); msg.textContent = '아스키 도구를 못 열었어요. 다시 눌러 주세요'; }; document.head.appendChild(s);
     }
     /* 영상 넣기: 파일 또는 유튜브 링크 */
     function putFig(inner) {
