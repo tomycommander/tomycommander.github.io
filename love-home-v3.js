@@ -904,7 +904,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1225-18</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1226-1</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
@@ -1348,7 +1348,7 @@
         '<button type="button" data-pop="hl" data-tg="t" class="lh-cvb" title="형광펜"><span>형광</span><i class="lh-cv" id="lhCvH" style="background:#f3d27a"></i></button>' +
         '<button type="button" data-pop="size" data-tg="t">가 크기</button><button type="button" data-pop="font" data-tg="t">글꼴</button><button type="button" data-c="spo" data-tg="t">숨김</button><button type="button" data-c="clear" data-tg="t">지우개</button>' +
         '<button type="button" data-pop="align" data-tg="p">≡ 정렬</button><button type="button" data-c="h3" data-tg="p">제목</button><button type="button" data-c="quote" data-tg="p">❝ 인용</button><button type="button" data-c="fold" data-tg="p">▾ 접은글</button><button type="button" data-c="hr" data-tg="p">— 구분선</button><button type="button" data-c="act" data-tg="p">*지문*</button>' +
-        '<button type="button" data-c="img" data-tg="i">📷 사진</button><button type="button" data-c="pics" data-tg="i">사진 나란히</button><button type="button" data-c="vid" data-tg="i">▶ 영상</button><button type="button" data-c="sms" data-tg="d">문자 대화창</button><button type="button" data-c="k:call" data-tg="d">통화 화면</button><button type="button" data-c="k:pick" data-tg="d">선택지</button><button type="button" data-c="k:song" data-tg="d">플리 노래</button><button type="button" data-c="am" data-tg="d">노래 링크</button><button type="button" data-c="link" data-tg="d">링크 카드</button><button type="button" data-pop="kao" data-tg="i">( ˘ω˘ ) 얼굴문자</button><button type="button" data-c="hb" data-tg="i">‹/› HTML 조각</button><button type="button" data-c="nb" data-tg="i">📋 공지 칸</button>' +
+        '<button type="button" data-c="img" data-tg="i">📷 사진</button><button type="button" data-c="pics" data-tg="i">사진 나란히</button><button type="button" data-c="asc" data-tg="i">✦ 아스키</button><button type="button" data-c="vid" data-tg="i">▶ 영상</button><button type="button" data-c="sms" data-tg="d">문자 대화창</button><button type="button" data-c="k:call" data-tg="d">통화 화면</button><button type="button" data-c="k:pick" data-tg="d">선택지</button><button type="button" data-c="k:song" data-tg="d">플리 노래</button><button type="button" data-c="am" data-tg="d">노래 링크</button><button type="button" data-c="link" data-tg="d">링크 카드</button><button type="button" data-pop="kao" data-tg="i">( ˘ω˘ ) 얼굴문자</button><button type="button" data-c="hb" data-tg="i">‹/› HTML 조각</button><button type="button" data-c="nb" data-tg="i">📋 공지 칸</button>' +
       '</div><div class="lh-pop" hidden></div><button type="button" class="lh-nbbar" hidden>📋 <b>공지 칸 편집</b><small>항목 추가 · 삭제 · 순서 바꾸기</small><i>→</i></button><p class="lh-tip">사진 아래 칸에 설명을 쓸 수 있어요. 로그 글에서 설명을 <b>프사: 이름</b>으로 쓰면 그 사람 프사가 돼요.</p>' +
       '<input type="file" accept="image/*" multiple class="e-file" hidden><input type="file" accept="video/*" class="e-vfile" hidden>' +
       '<div class="lh-tools lh-nmr"><button type="button" data-nm="미나진" class="mj">미나진:</button><button type="button" data-nm="바이퍼" class="vp">바이퍼:</button><button type="button" data-nm="*">*지문*</button><button type="button" data-pop="rep" class="rp">⇄ 단어 치환</button><span class="lh-tsp"></span><button type="button" data-nm="alt" class="al" title="엔터를 치면 상대 이름이 저절로 나와요">↵ 번갈아</button></div>' +
@@ -1370,6 +1370,22 @@
       msg.textContent = '사진 올리는 중… 📷';
       [].reduce.call(files, function (pr, f) { return pr.then(function () { return upload(f).then(function (url) { restore(); document.execCommand('insertHTML', false, '<figure class="imageblock alignCenter"><span><img src="' + url + '" alt=""></span><figcaption></figcaption></figure><p><br></p>'); }); }); }, Promise.resolve())
         .then(function () { msg.textContent = ''; after(); }).catch(function () { msg.textContent = '사진을 올리지 못했어요'; });
+    }
+    /* 아스키 아트 (ascii.js 를 누를 때 불러와요) */
+    function ascBox() {
+      function open() {
+        window.lhAscii({ modal: modal, esc: esc, body: (ed.innerText || '').replace(/\s+/g, ' ').trim(), pics: $$('img', ed).filter(function (i) { return !i.closest('[data-lh-html]') && i.getAttribute('src'); }),
+          put: function (file, rep) { return upload(file).then(function (url) {
+            record(); if (rep && ed.contains(rep)) { rep.src = url; ['srcset', 'data-src', 'data-origin-width', 'data-origin-height', 'width', 'height'].forEach(function (k) { rep.removeAttribute(k); }); after(); return; }
+            restore(); var s6 = getSelection(), at = s6.rangeCount && ed.contains(s6.anchorNode) ? s6.anchorNode : null, f = document.createElement('figure'), np = document.createElement('p');
+            f.className = 'imageblock alignCenter'; f.innerHTML = '<span><img src="' + url + '" alt=""></span><figcaption></figcaption>'; np.innerHTML = '<br>';
+            while (at && at.parentNode !== ed) at = at.parentNode;
+            if (at && at.nodeType === 1 && blank(at)) at.replaceWith(f); else if (at) at.after(f); else ed.appendChild(f);
+            if (!f.nextElementSibling) f.after(np); after(); setTimeout(function () { f.scrollIntoView({ block: 'center' }); }, 60);
+          }); } });
+      }
+      if (window.lhAscii) return open(); msg.textContent = '아스키 도구 여는 중…';
+      var s = document.createElement('script'); s.src = 'https://tomycommander.github.io/ascii.js?v=1'; s.onload = function () { msg.textContent = ''; open(); }; s.onerror = function () { s.remove(); msg.textContent = '아스키 도구를 못 열었어요. 다시 눌러 주세요'; }; document.head.appendChild(s);
     }
     /* 영상 넣기: 파일 또는 유튜브 링크 */
     function putFig(inner) {
@@ -1811,7 +1827,7 @@
       if (c === 'hb') { hbBox(null); return; }
       if (c === 'nb') { nbOpen(); return; }
       if (/^k:/.test(c)) { cardBox(c.slice(2), null); return; }
-      if (c === 'sms') { smsBox(null); return; } if (c === 'pics') { picsBox(null); return; } if (c === 'link') { linkBox(null); return; } if (c === 'am') { amBox(null); return; }
+      if (c === 'asc') { ascBox(); return; } if (c === 'sms') { smsBox(null); return; } if (c === 'pics') { picsBox(null); return; } if (c === 'link') { linkBox(null); return; } if (c === 'am') { amBox(null); return; }
       restore();
       if (c === 'bold' || c === 'underline' || c === 'strikeThrough') document.execCommand(c);
       else if (c === 'act') { var s3 = getSelection(); if (!s3.rangeCount || s3.isCollapsed) { msg.textContent = '지문 글자를 골라 주세요'; return; } var t3 = s3.toString(); document.execCommand('insertText', false, '*' + t3.replace(/^\*|\*$/g, '') + '*'); }
