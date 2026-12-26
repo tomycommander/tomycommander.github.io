@@ -344,14 +344,107 @@
       ts[0].data = ts[0].data.replace(/^[\s\u00a0\u200b]*\*+[\s\u00a0]*/, ''); t = ts[ts.length - 1]; t.data = t.data.replace(/[\s\u00a0\u200b]*\*+[\s\u00a0\u200b]*$/, '');
     });
   }
+  /* ================================================================
+     글 스킨 더하기: 속마음 차트 · 음성 기록 · 머리말 직접 적기 · 글 글꼴 · 글 표지 · 색지
+     ================================================================ */
+  function byWho(n) { return whoC(n).trim() || 'xx'; }
+  function headDt(ac) { var a = ac.closest('article'), t = (($('.rec dd:not(.t)', a) || {}).textContent || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return t ? t[1] + '.' + p2(+t[2]) + '.' + p2(+t[3]) : ''; }
+  function headTi(ac) { return (($('.rec dd.t', ac.closest('article')) || {}).textContent || '').trim(); }
+  /* 속마음 차트: '미나진 속마음: …' 줄은 바로 윗줄 밑에 숨은 쪽지로 */
+  function mindRec(ac) {
+    if (ac.classList.contains('lh-ih')) return; ac.classList.remove('lg3', 'lg-box'); ac.classList.add('lh-ih'); loadFonts(['Nanum Pen Script']);
+    var h = document.createElement('div'), n = 0, last = null, seen = 0, dt = headDt(ac);
+    h.className = 'ih-hd'; h.innerHTML = '<b>진료 기록부</b><dl><dt>환자</dt><dd>VIPER</dd><dt>담당</dt><dd>Minajin</dd><dt>소견</dt><dd>특이 사항 없음</dd></dl>'; ac.insertBefore(h, ac.firstChild); last = h;
+    var ft = document.createElement('p'); ft.className = 'ih-ft';
+    function tell() { ft.textContent = !seen ? '숨긴 쪽지가 ' + n + '장 있어요' : seen >= n ? '숨긴 쪽지 ' + n + '장, 다 들켰어요' : '숨긴 쪽지 ' + n + '장 중에 ' + seen + '장 찾았어요'; }
+    [].slice.call(ac.children).forEach(function (x) {
+      if (x === h) return; var nm = x.classList.contains('lg-d') && $('.lg-nm', x), m = nm && nm.textContent.trim().match(/^(.{1,9}?)\s*(?:의\s*)?속마음$/);
+      if (!m) { last = x; return; }
+      var who = byWho(m[1]), nt = document.createElement('div'), b = document.createElement('button'), id = ++n; nt.className = 'ih-n ' + who; nt.hidden = true; nt.innerHTML = '<div>' + $('.lg-tx', x).innerHTML + '</div><i>' + esc(m[1]) + '</i>';
+      b.type = 'button'; b.className = 'ih-b ' + who; b.setAttribute('aria-label', m[1] + '의 숨긴 쪽지 보기'); b.setAttribute('aria-expanded', 'false'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v12.500L15.500 21H3z"/><path d="M21 15.500h-5.500V21" fill="#fff" fill-opacity=".45"/><path d="M12 15.200c-4.600-3.300-3.700-6.700-1.500-6.700.8 0 1.300.6 1.500 1.200.2-.6.7-1.200 1.500-1.200 2.200 0 3.100 3.400-1.500 6.700z" fill="#fff"/></svg>';
+      b.onclick = function (e) { e.preventDefault(); var o = nt.hidden; nt.hidden = !o; b.classList.toggle('on', o); b.setAttribute('aria-expanded', o); if (o && !b.dataset.s) { b.dataset.s = 1; seen++; tell(); } };
+      last.classList.add('ih-h'); var bx = $(':scope > .ih-bs', last); if (!bx) { bx = document.createElement('span'); bx.className = 'ih-bs'; last.appendChild(bx); } bx.appendChild(b); if (bx.children.length > 1) last.classList.add('ih-h2');
+      var at = last; while (at.nextElementSibling && at.nextElementSibling.classList.contains('ih-n')) at = at.nextElementSibling; x.remove(); at.after(nt);
+    });
+    if (n) { tell(); ac.appendChild(ft); }
+  }
+  /* 음성 기록: 대사 한 줄 = 녹음 한 개. 소리는 없고 파형만 움직여요 */
+  function voiceRec(ac) {
+    if (ac.classList.contains('lh-vr')) return; ac.classList.remove('lg3', 'lg-box'); ac.classList.add('lh-vr'); var t = 0, now = null;
+    function stop() { if (!now) return; clearTimeout(now.tm); now.el.classList.remove('on'); $('.vr-p', now.el).setAttribute('aria-label', '파형 움직이기'); now = null; }
+    [].slice.call(ac.children).forEach(function (x) {
+      if (x.classList.contains('lg-n')) { var s0 = document.createElement('time'); s0.textContent = p2(Math.floor(t / 60)) + ':' + p2(t % 60); x.insertBefore(s0, x.firstChild); t += 2; return; }
+      if (!x.classList.contains('lg-d')) return;
+      var tx = $('.lg-tx', x), nm = $('.lg-nm', x), s = tx.textContent.trim(), sec = Math.max(1, Math.min(59, Math.round(s.replace(/\s/g, '').length / 5.5))), h = 7, bars = '', N = Math.min(46, 16 + sec * 3), i;
+      for (i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      for (i = 0; i < N; i++) { h = (h * 1103515245 + 12345) >>> 0; var q = 3 + ((h >>> 16) % 100) / 100 * 17 * (0.45 + 0.55 * Math.abs(Math.sin(i * 0.55 + h % 3))); bars += '<rect x="' + i * 4 + '" y="' + (12 - q / 2).toFixed(1) + '" width="2.400" height="' + q.toFixed(1) + '" rx="1.200"/>'; }
+      var sv = '<svg viewBox="0 0 ' + (N * 4 - 1.6) + ' 24" preserveAspectRatio="none" aria-hidden="true">' + bars + '</svg>', r = document.createElement('div'); r.className = 'vr-r';
+      r.innerHTML = '<button type="button" class="vr-p" aria-label="파형 움직이기"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="a" d="M6 3.500v13l11-6.500z"/><path class="b" d="M5 4h3.500v12H5zM11.500 4H15v12h-3.500z"/></svg></button><span class="vr-w" style="max-width:' + N * 5 + 'px">' + sv + '<span class="f" style="--s:' + sec + 's">' + sv + '</span></span><time>0:' + p2(sec) + '</time>';
+      nm.after(r); t += sec + 1;
+      $('.vr-p', r).onclick = function (e) { e.preventDefault(); var me = now && now.el === x; stop(); if (me) return; x.classList.add('on'); this.setAttribute('aria-label', '멈추기'); now = { el: x, tm: setTimeout(stop, sec * 1000 + 150) }; };
+    });
+    var h1 = document.createElement('div'); h1.className = 'vr-hd'; h1.innerHTML = '<span class="rc">녹음</span><b>' + esc(headTi(ac) || '제목 없는 녹음') + '</b><small><span>' + headDt(ac) + '</span><span>' + p2(Math.floor(t / 60)) + ':' + p2(t % 60) + '</span></small>'; ac.insertBefore(h1, ac.firstChild);
+  }
+  /* 종이 스킨 머리말: [칸 이름, 원래 글자, 어디, 몇 번째] */
+  var HDF = {
+    '팔찌': [['환자', 'VIPER · 0413호', '.bedcard dd', 0], ['기록', '글 제목', '.bedcard dd', 1], ['담당', 'RN MINAJIN ♡', '.bedcard dd', 2], ['상태', '절대 안정 · 면회사절', '.bedcard dd', 3]],
+    '약봉투': [['환자', 'VIPER 님', '.bag-who dd', 0], ['조제', 'RN MINAJIN ♡', '.bag-who dd', 1], ['날짜', '글 쓴 날', '.bag-who dd', 2], ['복약 안내', '글 제목', '.bag-memo span', 0], ['맨 아래 주의', '※ 이 약은 단 한 사람에게만…', '.bag-warn', 0]],
+    '영수증': [['산 것', '글 제목', '.rc-item', 0], ['날짜', '글 쓴 날', '.rc-hd .rc-row span:last-child', 0], ['BED', '0413', '.rc-hd .rc-row span:last-child', 1], ['CASHIER', 'RN MINAJIN', '.rc-hd .rc-row span:last-child', 2], ['TOTAL', '♡ ∞', '.rc-tot span:last-child', 0], ['결제', '입맞춤 1회 (일시불)', '.rc-ft .rc-row span:last-child', 0], ['맨 아래 인사', '— 감사합니다 · 또 입원하세요 —', '.rc-thx', 0]],
+    '처방전': [['환자', 'VIPER', '.rx2-info dd', 0], ['병동', '0413호', '.rx2-info dd', 1], ['처방의', 'RN MINAJIN', '.rx2-info dd', 2], ['날짜', '글 쓴 날', '.rx2-info dd', 3], ['℞ 옆 이름', '글 제목', '.rx2-rx span', 0], ['용법', '하루 세 번, 식후 30분…', '.rx2-how span', 0], ['서명', 'Minajin', '.rx2-sign i', 0]],
+    '모니터': [['침대', 'BED 0413 · VIPER', '.mon2-bar span', 0], ['심박 (HR)', '128', '.mon2-v .hr em', 0], ['산소 (SpO₂)', '99', '.mon2-v .sp em', 0], ['혈압 (NIBP)', '130/85', '.mon2-v .bp em', 0], ['알람', 'LOVE SICK', '.mon2-al', 0], ['알람 옆 글', '글 제목', '.mon2-ti span', 1]],
+    '수액팩': [['약 이름', 'LOVE 0413 주', '.iv-nm b', 0], ['용량', '500 mL', '.iv-nm em', 0], ['환자', 'VIPER (0413호)', '.iv-info dd', 0], ['속도', '한 방울씩, 천천히 ♡', '.iv-info dd', 1], ['시작', '글 쓴 날', '.iv-info dd', 2], ['이름표 아래', '글 제목', '.iv-ti', 0]],
+    '속마음': [['차트 이름', '진료 기록부', '.ih-hd b', 0], ['환자', 'VIPER', '.ih-hd dd', 0], ['담당', 'Minajin', '.ih-hd dd', 1], ['소견', '특이 사항 없음', '.ih-hd dd', 2]],
+    '음성기록': [['녹음 제목', '글 제목', '.vr-hd b', 0], ['날짜', '글 쓴 날', '.vr-hd small span', 0]]
+  };
+  function skinName(ac) { return ac.classList.contains('lh-ih') ? '속마음' : ac.classList.contains('lh-vr') ? '음성기록' : { 4: '팔찌', 6: '약봉투', 7: '영수증', 8: '처방전', 9: '모니터', 10: '수액팩' }[ac.dataset.th] || ''; }
+  function optRead(root) { var x = $('[data-lh-opt]', root), o = {}; if (x) { try { o = JSON.parse(decodeURIComponent(x.getAttribute('data-lh-opt'))) || {}; } catch (e) {} $$('[data-lh-opt]', root).forEach(function (y) { y.remove(); }); } return o; }
+  function optHtml(o) { var k = {}; ['hd', 'ff', 'cv'].forEach(function (x) { if (o[x] && (typeof o[x] !== 'object' || Object.keys(o[x]).length)) k[x] = o[x]; }); return Object.keys(k).length ? '<div data-lh-html="1" data-lh-opt="' + encodeURIComponent(JSON.stringify(k)) + '" hidden=""></div>' : ''; }
+  function optHead(ac, o) { var k = skinName(ac), v = o.hd && o.hd[k]; if (v && HDF[k]) HDF[k].forEach(function (f, i) { if (v[i]) { var t = $$(f[2], ac)[f[3]]; if (t) t.textContent = v[i]; } }); }
+  function optFont(ac, f) { f = GFONTS.indexOf(f) >= 0 ? f : ''; ac.classList.toggle('lh-ff', !!f); if (f) { ac.style.setProperty('--ff', '"' + f + '"'); loadFonts([f]); } else ac.style.removeProperty('--ff'); }
+  /* 글 표지: 글 맨 위에 큰 사진 + 제목 */
+  function optCover(box, p, v) {
+    var o = $('.lh-cover', box); if (o) o.remove(); box.classList.toggle('lh-cvd', !!(v && v.u)); if (!v || !/^https:\/\//.test(v.u || '')) { box.classList.remove('lh-cvd'); return; }
+    var c = document.createElement('header'), d = new Date(p.created_at), cs = getComputedStyle(box); c.className = 'lh-cover s-' + (v.s === '아래' ? 'b' : 'o');
+    c.style.margin = '-' + cs.paddingTop + ' -' + cs.paddingRight + ' 18px -' + cs.paddingLeft; c.style.setProperty('--r', (v.w && v.h ? Math.min(1.9, Math.max(0.8, v.w / v.h)) : 1.4).toFixed(3)); c.style.setProperty('--y', { '위': '12%', '아래': '88%' }[v.y] || '50%');
+    c.innerHTML = '<img alt="" src="' + esc(v.u) + '"><div><small>' + esc([d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.', (p.category || '').split('/').pop()].filter(Boolean).join('   ')) + '</small><h1>' + esc(p.title || '') + '</h1>' + (v.t ? '<p>' + esc(v.t) + '</p>' : '') + '</div>'; box.insertBefore(c, box.firstChild);
+  }
+  /* 색지: 글 중간 한 부분만 다른 스킨으로. 바깥 스킨이랑 안 섞이게 따로 가둬서 그려요 */
+  function sheetTag(s) { return s === '기본 기록지' ? '' : s; }
+  function sheetDraw(w, v) {
+    if (w.lhS) { w.lhS = 0; w.textContent = ''; } var a = document.createElement('article'); a.className = 'chart lh-post lh-sheet'; a.style.cssText = 'position:absolute;left:-9999px;top:0;width:340px';
+    a.innerHTML = '<dl class="rec" hidden><dd class="t">' + esc(v.t || ' ') + '</dd></dl><div class="article-content"></div><div class="tags" hidden>' + (sheetTag(v.s) ? '<a>' + esc(sheetTag(v.s)) + '</a>' : '') + '</div>';
+    $('.article-content', a).innerHTML = String(v.m || '').split('\n').map(function (l) { return l.trim() ? '<p>' + esc(l.trim()).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') + '</p>' : ''; }).join('');
+    document.body.appendChild(a); try { window.postTheme(); } catch (e) {} var ac = $('.article-content', a);
+    $$(':scope > p', ac).forEach(function (x) { /* 두세 줄짜리 짧은 색지도 이름·대사 칸으로 */
+      var q = x.innerHTML.match(/^([^:：*<\n]{1,12}?)\s*[:：]\s*([\s\S]+)$/); if (!q || /^https?$/i.test(q[1])) return; ac.classList.add('lg');
+      var y = document.createElement('div'); y.className = 'lg-d lg-l lg-c0 ' + ({ vp: 'lg-vp', mj: 'lg-mj' }[whoC(q[1]).trim()] || ''); y.innerHTML = '<div class="lg-b"><b class="lg-nm">' + q[1] + '</b><div class="lg-tx">' + q[2].replace(/\*([^*]+)\*/g, '<em class="lg-act">$1</em>') + '</div></div>'; x.replaceWith(y);
+    });
+    try { starOff(ac); whiteRec(); decoPost(ac); } catch (e) {}
+    a.remove(); a.removeAttribute('style'); $$('.tags', a).forEach(function (x) { x.remove(); });
+    var h = document.createElement('div'); w.textContent = ''; w.appendChild(h); w.lhS = 1; var r = h.attachShadow ? h.attachShadow({ mode: 'open' }) : h, n = 0;
+    if (r !== h) $$('link[rel="stylesheet"],style', document).forEach(function (x) { var y = x.cloneNode(true); if (x.tagName === 'LINK') { n++; y.onload = y.onerror = function () { if (--n <= 0) a.style.visibility = ''; }; } r.appendChild(y); });
+    var st = document.createElement('style'); st.textContent = ':host{display:block}article.lh-sheet{display:block!important;margin:0!important;padding:10px 0!important;border:0!important;background:none!important;box-shadow:none!important}article.lh-sheet .rec{display:none!important}article.lh-sheet .article-content{margin:0 auto!important;zoom:1!important;text-align:left}'; r.appendChild(st);
+    if (n) { a.style.visibility = 'hidden'; setTimeout(function () { a.style.visibility = ''; }, 3000); } r.appendChild(a);
+    r.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('.lh-spo'); if (x) x.classList.toggle('on'); });
+  }
+  /* 스킨에 박힌 LOVE WARD 글자를 LOVE DENTAL로 (글 본문·댓글은 안 건드려요) */
+  function dental(root) {
+    if (!root || root.nodeType !== 1 || (root.textContent || '').indexOf('LOVE WARD') < 0) return;
+    var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), t, L = []; while ((t = tw.nextNode())) if (t.data.indexOf('LOVE WARD') >= 0 && !t.parentNode.closest('script,style,textarea,.cmts,.lh-ed,[contenteditable="true"]')) L.push(t);
+    L.forEach(function (x) { if (!x.parentNode.closest('.article-content') || x.parentNode.closest('.bag-hd,.rc-hd,.rx2-hd')) x.data = x.data.replace(/LOVE WARD/g, 'LOVE DENTAL'); });
+  }
+  new MutationObserver(function (m) { m.forEach(function (x) { [].forEach.call(x.addedNodes, dental); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  if (document.body) dental(document.body); document.addEventListener('DOMContentLoaded', function () { dental(document.body); });
+  try { var ft0 = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t) { if (typeof t === 'string' && t.indexOf('LOVE WARD') >= 0) arguments[0] = t.replace(/LOVE WARD/g, 'LOVE DENTAL'); return ft0.apply(this, arguments); }; } catch (e) {}
   /* 글 스킨 '하얀기록지' (발췌 사이트의 진료 대화 기록지 · 흰 종이판): 기본 기록지로 그린 다음 모양만 바꿔 입혀요 */
   function whiteRec() {
     $$('article.chart:not(.notice):not(.protected) .tags a').forEach(function (a) {
-      if (!/^#*\s*(하얀|흰)\s*기록지$/.test(a.textContent.trim())) return;
+      var nw = (a.textContent.trim().match(/^#*\s*(?:((?:하얀|흰)\s*기록지)|(속마음(?:\s*차트)?)|(음성\s*기록))$/) || 0); if (!nw) return;
       var art = a.closest('article'), ac = $('.article-content', art), nx = a.nextSibling, pv = a.previousSibling, tg = a.parentNode; if (!ac || !ac.dataset.th || ac.dataset.th === 'song') return;
       if (nx && nx.nodeType === 3 && /^[\s,]*$/.test(nx.nodeValue)) nx.remove(); else if (pv && pv.nodeType === 3 && /^[\s,]*$/.test(pv.nodeValue)) pv.remove(); a.remove();
       if (!$('a', tg)) tg.style.display = 'none';
       if (ac.dataset.th !== 'log' || !ac.classList.contains('lg3')) return; /* 종이 태그랑 같이 달면 종이가 먼저 */
+      if (nw[2]) { starOff(ac); mindRec(ac); return; } if (nw[3]) { starOff(ac); voiceRec(ac); return; }
       ac.classList.add('lh-rcl'); if ($('.lh-rclh', ac)) return;
       var h = document.createElement('div'); h.className = 'lh-rclh'; h.innerHTML = '<span>✚ 진료 대화 기록지</span><i>CONVERSATION RECORD</i>'; ac.insertBefore(h, ac.firstChild);
     });
@@ -367,7 +460,7 @@
       });
     });
     $$('.lh-px.sl', root).forEach(slCount);
-    $$('.lh-cd[data-v]', root).forEach(function (w) { var k = (w.className.match(/\bc-([a-z]+)/) || [])[1]; if (CARDS[k]) try { w.innerHTML = CARDS[k].h(JSON.parse(w.getAttribute('data-v'))); } catch (e) {} });
+    $$('.lh-cd[data-v]', root).forEach(function (w) { var k = (w.className.match(/\bc-([a-z]+)/) || [])[1]; if (CARDS[k]) try { var cv = JSON.parse(w.getAttribute('data-v')); if (k === 'sheet' && window.postTheme) sheetDraw(w, cv); else w.innerHTML = CARDS[k].h(cv); } catch (e) {} });
     if ($('.c-diag', root) && !document.getElementById('lhMj')) { var lk = document.createElement('link'); lk.id = 'lhMj'; lk.rel = 'stylesheet'; lk.href = 'https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap'; document.head.appendChild(lk); }
     if ($('.lh-cd [data-song]', root)) { songBind(); setTimeout(songBind, 1500); }
   }
@@ -417,6 +510,9 @@
       h: function (v) { return '<div class="pp' + whoC(v.w) + '"><div class="hd"><span>✚ LOVE DENTAL</span><span>MEMO</span></div><div class="tx">' + esc(v.m).replace(/\n/g, '<br>') + (v.w ? '<small>' + esc(v.w) + '</small>' : '') + '</div></div>'; } },
     pick: { t: '선택지', tip: '문진표처럼 나와요. 누른 칸에 체크가 되고 그 내용만 펼쳐져요. 내용에는 <b>미나진: 대사</b>, <b>*지문*</b>도 쓸 수 있어요.', f: [['q', '질문 (안 써도 돼요)', 'text', '', '예: 새벽 세 시, 누가 문을 두드린다.'], ['a1', '선택 1', 'text', '', '예: 문을 연다', 1], ['c1', '선택 1을 누르면', 'area', '', '예: 미나진: 오빠~ 보고 싶어서 왔어요!', 1], ['a2', '선택 2', 'text', '', '예: 안 연다', 1], ['c2', '선택 2를 누르면', 'area', '', '예: *문고리가 천천히 돌아간다.*', 1], ['a3', '선택 3 (안 써도 돼요)', 'text', ''], ['c3', '선택 3을 누르면', 'area', '']],
       h: function (v) { var o = [1, 2, 3].filter(function (i) { return v['a' + i]; }); return '<div class="hd"><span>문 진 표</span><small>하나만 고르세요</small></div>' + (v.q ? '<div class="q">' + esc(v.q) + '</div>' : '') + '<div class="os">' + o.map(function (i) { return '<button type="button" data-pk="' + i + '"><i><svg viewBox="0 0 30 26" aria-hidden="true"><path d="M4 13c3 3 5 6 7 10C15 13 20 7 28 2" fill="none" stroke="#e2364a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>' + esc(v['a' + i]) + '</span></button>'; }).join('') + '</div>' + o.map(function (i) { return '<div class="cs" data-pc="' + i + '">' + talk(v['c' + i]) + '</div>'; }).join(''); } },
+    cut: { t: '장면 전환', f: [['k', '모양', 'seg', '심전도', ['심전도', '멈춘 심장', '암전']], ['m', '글자 (안 써도 돼요)', 'text', '', '예: 3시간 뒤']],
+      h: function (v) { var t = v.m ? '<b>' + esc(v.m) + '</b>' : '', L = '<svg viewBox="0 0 160 34" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="' + (v.k === '멈춘 심장' ? 'M0 17H160' : 'M0 17H86l5-6 5 6h8l4 5 6-20 7 29 5-14h10l5-5 5 5H160') + '"/></svg>'; return v.k === '암전' ? '<div class="cu k">' + t + '</div>' : '<div class="cu">' + L + t + (v.k === '멈춘 심장' || !t ? L : L.replace('xMaxYMid', 'xMinYMid').replace(/d="[^"]*"/, 'd="M0 17H160"')) + '</div>'; } },
+    sheet: { t: '색지', f: [], h: function (v) { return '<div class="shp"><small>색지: ' + esc(v.s) + '</small>' + talk(v.m) + '</div>'; } },
     am: { t: '애플뮤직 노래', f: [],
       h: function (v) { var u = amUrl(v.u), g = amArt(v.g); return '<button type="button" class="ab' + (v.nc ? ' nc' : '') + '" data-am="' + esc(amPrev(v.p)) + '" data-emb="' + esc(u ? u.emb : '') + '" aria-label="노래 듣기">' + (v.nc ? '' : '<i class="cv"' + (g ? ' style="background-image:url(&quot;' + esc(g) + '&quot;)"' : '') + '></i>') + '<span class="tx"><b>' + esc(v.t) + '</b><span class="ar">' + esc(v.a || '') + '</span></span><span class="go"></span><span class="pg"><i></i></span></button>' + (u ? '<a class="aml" href="' + esc(u.url) + '" target="_blank" rel="noopener">' + (u.yt ? 'YouTube' : 'Apple Music') + '</a>' : ''); } },
     song: { t: '노래', tip: '글을 읽는 사람이 누르면 그 노래가 나와요. 새 노래는 플리에 먼저 있어야 해요.', f: [['s', '노래', 'song', '', '', 1], ['m', '작은 글씨', 'text', '이 글의 노래']],
@@ -499,7 +595,7 @@
     if (p.category) cd.innerHTML = '<a href="' + catLink(p.category) + '">' + esc(p.category.split('/').pop()) + '</a>';
     else { cd.style.display = 'none'; $('.lh-cat-dt', art).style.display = 'none'; }
     var bd = $('.lh-body', art); bd.className = 'article-content lh-body' + (p.is_notice ? ' notice-content' : ''); delete bd.dataset.th; /* 빈 칸일 때 붙은 글 스킨 떼기 */
-    bd.innerHTML = body || ''; if (!p.is_notice && !/prompt|프롬프트/i.test(p.category || '')) toLines(bd); shutNotice(bd); fonts(bd); noEmojiCross(bd);
+    bd.innerHTML = body || ''; var opt = optRead(bd); if (!p.is_notice && !/prompt|프롬프트/i.test(p.category || '')) toLines(bd); shutNotice(bd); fonts(bd); noEmojiCross(bd);
     var tg = String(p.tags || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean), tw = $('.lh-tags', art);
     if (tg.length) { tw.innerHTML = tg.map(function (t) { return '<a href="/tag/' + encodeURIComponent(t) + '" rel="tag">' + esc(t) + '</a>'; }).join(', '); tw.style.display = ''; }
     /* 공지·프롬프트는 티스토리처럼 (댓글 없이) */
@@ -510,6 +606,7 @@
     if (window.postTheme) try { window.postTheme(); } catch (e) {}
     if (!p.is_notice) { starOff(bd); whiteRec(); }
     if (!/prompt|프롬프트/i.test(p.category || '')) try { decoPost(bd); } catch (e) {} /* 프롬프트 글의 ||a|b|| 문법은 그대로 */
+    if (!p.is_notice && !/prompt|프롬프트/i.test(p.category || '')) { optHead(bd, opt); optFont(bd, opt.ff); optCover(art, p, opt.cv); }
     $$('.lh-body img[data-src]', art).forEach(function (i) { i.src = i.getAttribute('data-src'); });
     document.title = (p.title || '') + ' :: ' + (document.title.split('::').pop() || '').trim();
     if (isAdmin()) $('.lh-admin', art).style.display = '';
@@ -909,7 +1006,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1227-2</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1227-3</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
@@ -1104,12 +1201,12 @@
   var GUIDE = "<p class=\"gi\">헷갈릴 때 펼쳐 보기 ♡ 제목을 누르면 열리고 닫혀요.</p>\n<details><summary>✚ 1. 글쓰기 칸 버튼</summary>\n<p>도구 줄 왼쪽의 <b>글자 · 문단 · 넣기</b>를 눌러 버튼 묶음을 바꿔요. 먼저 <b>글자를 고르고</b> 버튼을 눌러요.</p>\n<table><tr><th>글자</th><td><b>B</b> 굵게 · <u>U</u> 밑줄 · <s>S</s> 취소선 · <b>A</b> 글자색 · <b>형광</b> 형광펜 · <b>가 크기</b> 고른 글자만 크게/작게 · <b>글꼴</b> · <b>지우개</b> 꾸밈 다 빼기</td></tr>\n<tr><th>문단</th><td><b>≡ 정렬</b> · <b>제목</b> 소제목 · <b>❝ 인용</b> · <b>▾ 접은글</b> · <b>— 구분선</b> · <b>*지문*</b> 고른 글자를 *지문*으로</td></tr>\n<tr><th>넣기</th><td><b>📷 사진</b> · <b>( ˘ω˘ ) 얼굴문자</b> · <b>‹/› HTML 조각</b></td></tr>\n<tr><th>↶ ↷</th><td>되돌리기 · 다시하기 (바꾸기·HTML로 고친 것도 돼요)</td></tr>\n<tr><th>HTML</th><td>글 전체를 코드로 보기. 한 번 더 누르면 원래 화면으로 돌아와요. 코드 화면일 땐 다른 버튼은 잠겨요.</td></tr>\n<tr><th>작은 버튼</th><td>글이 길어져서 위 도구가 안 보이면 오른쪽 아래에 <b>가</b> 버튼이 떠요. 누르면 그 자리에서 도구가 열려요.</td></tr>\n<tr><th>새 꾸밈</th><td><b>숨김</b> 고른 글자를 가려요. 읽는 사람이 누르면 보여요. 직접 ||이렇게|| 써도 돼요.<br><b>꾸밈</b> 탭: 문자 대화창, 통화 화면, 선택지, 노래, 링크 카드가 있어요. 칸만 채우면 돼요.<br><b>문자 대화창</b> 둘이 주고받은 문자 화면 · <b>사진 나란히</b> 옆으로 붙이기, 한 장씩 넘겨 보기 · <b>링크 카드</b> 누를 수 있는 주소 카드. 한 번 누르면 옮기기, 두 번 누르면 고치기예요.</td></tr>\n<tr><th>이름</th><td><b>⇄ 단어 치환</b> 제목과 글 전체에서 낱말을 한꺼번에 바꿔요.<br><b>미나진: · 바이퍼:</b> 누르면 이름이 붙은 줄이 생겨요. 여러 줄을 고르고 누르면 한꺼번에 붙어요. <b>↵ 번갈아</b>가 켜져 있으면 엔터를 칠 때 상대 이름이 저절로 나와요. 필요 없으면 엔터나 지우기를 한 번 더 눌러요.</td></tr></table>\n</details>\n<details><summary>✚ 2. HTML 칸 세 가지</summary>\n<p><b>통째로</b> — 오른쪽 위 <b>HTML</b> 버튼 → 글 전체 코드가 나와요 → 고치거나 통째로 붙여 넣기 → 다시 <b>HTML</b> 눌러서 돌아오기.</p>\n<p><b>고른 곳만</b> — 글에서 고칠 부분을 고르기 (커서만 둬도 그 문단) → 오른쪽 위 <b>‹/›</b> → 그 부분 코드만 나와요 → 고치고 <b>적용</b>.</p>\n<p><b>새 조각 넣기</b> — 넣을 자리에 커서 두기 → <b>넣기</b> 탭 → <b>‹/› HTML 조각</b> → 코드 붙여 넣기 → <b>넣기</b>.</p>\n<p>조각은 빨간 점선 칸으로 보여요. 칸을 누르면 그 조각만 다시 고치거나 <b>조각 지우기</b>로 뺄 수 있어요. 올린 글에선 점선 없이 코드 모양 그대로 나와요.</p>\n</details>\n<details><summary>✚ 3. 단어 바꾸기 · 검열</summary>\n<p>글 칸 바로 위 <b>⇄ 단어 치환</b> → 왼쪽 칸에 찾을 말, 오른쪽 칸에 바꿀 말 → <b>모두 바꾸기</b>. 제목까지 같이 바뀌어요.</p>\n<p><b>＋ 바꿀 말 추가</b>로 여러 줄을 한꺼번에 바꿀 수 있어요. 줄 앞 체크를 빼면 그 줄은 건너뛰어요. <b>⇄ 전체 뒤집기</b>는 찾을 말과 바꿀 말 자리를 바꿔요.</p>\n<p><b>조사 자동 맞춤</b>: ‘당신이 → 미나진’이면 ‘미나진이’, ‘바이퍼’면 ‘바이퍼가’로 알아서 맞춰요.<br><b>다른 단어 일부 제외</b>: ‘하늘’을 바꿀 때 ‘하늘색’은 안 건드려요.</p>\n<p><b>▒ 검열로 가리기</b>: 찾은 말을 까만 줄로 가려요. 글쓰기 칸에선 회색 점선으로 보이고, 올린 글에서만 까맣게 가려져요.</p>\n<p>잘못 바꿨으면 <b>↶</b>. 적어 둔 목록은 이 기기에 남아요.</p>\n</details>\n<details open><summary>✚ 4. 태그로 글 모양 고르기 (실제 화면)</summary>\n<p>위쪽 <b>글 스킨</b>을 누르면 고를 수 있어요. 아래 이름을 누르면 <b>지금 블로그 스킨 그대로</b> 예시 글이 그려져요.</p>\n<div class=\"lh-gchips\"></div>\n<p class=\"lh-gdesc\"></p>\n<div class=\"lh-gprev\"></div>\n<p>※ 종이 태그(차트지~수액팩)는 <b>하나만</b>. 로그 태그(대본·기록지·소설)랑은 같이 달아도 돼요. <b>하얀기록지</b>는 혼자만 달아요. 예: <code>일지, 대본</code><br>※ 모니터는 심박모니터, 수액팩은 수액·링거라고 달아도 돼요.<br>※ 공지랑 프롬프트 글엔 꾸밈이 안 들어가요.</p>\n</details>\n<details><summary>✚ 5. 로그 쓰는 법</summary>\n<p>한 줄에 하나씩, 엔터로 줄을 나눠요.</p>\n<table><tr><th>*병실 문이 열렸다.*</th><td>지문 (별표로 감싼 줄)</td></tr>\n<tr><th>미나진: 환자분~</th><td>대사 (이름 + 쌍점 + 대사)</td></tr>\n<tr><th>미나진: 여기요. *생긋*</th><td>대사 안의 작은 행동</td></tr>\n<tr><th>\"오늘 어디 안 가?\"</th><td>바이퍼 대사 (태그 없는 글에서 따옴표로 시작)</td></tr>\n<tr><th>그냥 문장</th><td>태그 없는 글이면 ※ 관찰, 종이 태그 글이면 일반 글</td></tr></table>\n<pre>*새벽 세 시. 병실 문이 살짝 열렸다.*\n미나진: 환자분~ 아직 안 주무세요?\n바이퍼: …안 자.\n미나진: 그럼 업어줘! *생긋 웃는다*\n바이퍼: …이리 와.</pre>\n<p>· 이름 뒤엔 꼭 쌍점(:) · 이름은 12글자 이내 · 지문은 줄 맨 앞을 별표(*)로<br>· 이름 색: 바이퍼 군청, 미나진 빨강 (VIPER, Minajin도 같음)<br>· 태그 있는 글은 대사가 2줄 이상이고 같은 사람이 2번 이상 말해야 로그로 바뀌어요 (지문이 있으면 1줄도 OK)<br>· <b>*지문*</b> 버튼으로 고른 글자를 바로 *지문*으로 만들 수 있어요</p>\n</details>\n<details><summary>✚ 6. 프사 정하는 법</summary>\n<p>글마다 다르게 할 수 있어요.</p>\n<p>① 글 맨 앞에 <b>📷 사진</b>으로 프사 사진 넣기<br>② 사진 아래 설명 칸에 <code>프사: 미나진</code><br>③ 사람마다 사진 하나씩, 똑같이 (<code>프사: 바이퍼</code>)</p>\n<p>· 이름은 대사에 쓴 이름이랑 똑같이<br>· 프사로 쓴 사진은 글에서 자동으로 숨겨져요<br>· 프사를 안 달면 프사 없이 이름 · 대사만 나와요</p>\n</details>\n<details><summary>✚ 7. 접은글 · 사진</summary>\n<p><b>▾ 접은글</b>을 넣으면 첫 줄에 <code># 접은글 제목</code>이 있어요. # 뒤를 바꾸면 그게 접은글 버튼 이름이 돼요. 첫 줄을 지우면 버튼 이름은 ‘더보기’.</p>\n<p>사진은 여러 장 한꺼번에 골라도 돼요. 큰 사진은 알아서 줄여서 올려요. 사진 아래 칸은 사진 설명 (비워 두면 안 나와요).</p>\n</details>\n<details><summary>✚ 8. 공개 설정 · 공지 · 저장</summary>\n<table><tr><th>공개</th><td>누구나 볼 수 있어요</td></tr>\n<tr><th>보호</th><td>비밀번호를 넣어야 보여요 (“진료 기록 열람” 화면). 처음엔 비밀번호 꼭 적기 · 힌트는 선택. 고칠 땐 바꿀 때만 비밀번호 칸을 채워요</td></tr>\n<tr><th>비공개</th><td>나만 보여요</td></tr></table>\n<p><b>공지로 올리기</b>를 체크하면 공지 글이 돼요.<br><b>임시저장</b>은 나만 보이게 저장, <b>발행</b>을 눌러야 올라가요. 임시저장 글을 발행하면 날짜가 발행한 때로 바뀌어요.<br>쓴 글 다시 고치기: 왼쪽 아래 <b>✚</b> → <b>📋 내 진료 기록 목록</b> → 글 누르기.</p>\n<p>비밀번호는 여기에 적지 말고 따로 기억하기 ♡</p>\n</details>";
 
   /* 설명서: 태그별 실제 스킨 예시 (블로그 스킨의 postTheme 로 그림) */
-  var GSKINS = [["", "기본 (태그 없음)", "진료 대화 기록지. 빨간 머리줄, 한 줄마다 프사 · 이름 · 대사가 칸칸이. 지문은 ※ 관찰. 줄글로 써도 자동으로 바뀌어요."], ["하얀기록지", "하얀기록지", "발췌 사이트의 흰 종이 기록지. 테두리 없이 빨간 줄 하나, 왼쪽에 이름 · 관찰, 오른쪽에 글. 프사는 안 나와요."], ["대본", "대본", "검은 테두리 상자, 맨 위 SCRIPT · LOVE WARD #0413. 왼쪽 이름, 점선 너머 대사. 지문은 분홍 세로줄 + 기울어진 글씨."], ["소설", "소설", "크림색 편지지. 이름은 대사 위 작은 글씨, 대사는 분홍 “ ” 안에. 지문은 들여쓴 소설 문장."], ["차트지", "차트지", "연분홍 줄 노트 + 빨간 여백선 + 클립. 사진은 폴라로이드, 인용은 노란 메모지, 굵은 글씨는 분홍 형광펜."], ["팔찌", "팔찌", "글 맨 위에 병상 카드(BED CARD) 자동. 사진에 환자 팔찌, 소제목은 빨간 알약 모양."], ["일지", "일지", "스프링 점 노트 간호 일지. 소제목·인용·사진 설명이 손글씨, 사진은 반창고로 붙어요."], ["약봉투", "약봉투", "톱니 모양 약봉투. 환자·조제·날짜 자동, 아침·점심·저녁·자기 전 칸, 글 제목이 복약 안내 줄에."], ["영수증", "영수증", "원무과 감열지 영수증. 글 제목이 ■ 품목, 맨 아래 TOTAL ♡ ∞ · 바코드."], ["처방전", "처방전", "処方箋 처방전. 큰 ℞ 옆에 글 제목, 아래 용법 · 서명 · 빨간 직인."], ["모니터", "모니터", "검정 화면 심박 모니터. 심전도 + HR · SpO₂ · NIBP, LOVE SICK 경보 옆에 글 제목."], ["수액팩", "수액팩", "링거에 매단 수액팩. 빨간 라벨에 글 제목, 오른쪽 눈금, 아래 분홍 수액."], ["일지, 대본", "일지 + 대본", "종이 태그 하나 + 로그 태그 하나를 같이 단 예시."]];
+  var GSKINS = [["", "기본 (태그 없음)", "진료 대화 기록지. 빨간 머리줄, 한 줄마다 프사 · 이름 · 대사가 칸칸이. 지문은 ※ 관찰. 줄글로 써도 자동으로 바뀌어요."], ["하얀기록지", "하얀기록지", "발췌 사이트의 흰 종이 기록지. 테두리 없이 빨간 줄 하나, 왼쪽에 이름 · 관찰, 오른쪽에 글. 프사는 안 나와요."], ["속마음", "속마음 차트", "겉은 평범한 진료 기록부예요. ‘미나진 속마음: …’, ‘바이퍼 속마음: …’으로 쓴 줄은 바로 윗줄 옆 작은 쪽지로 숨고, 누르면 손글씨가 나와요."], ["음성기록", "음성 기록", "대사 한 줄이 녹음 한 개로 나와요. 누르면 파형이 움직여요. 진짜 소리는 안 나요."], ["대본", "대본", "검은 테두리 상자, 맨 위 SCRIPT · LOVE DENTAL #0413. 왼쪽 이름, 점선 너머 대사. 지문은 분홍 세로줄 + 기울어진 글씨."], ["소설", "소설", "크림색 편지지. 이름은 대사 위 작은 글씨, 대사는 분홍 “ ” 안에. 지문은 들여쓴 소설 문장."], ["차트지", "차트지", "연분홍 줄 노트 + 빨간 여백선 + 클립. 사진은 폴라로이드, 인용은 노란 메모지, 굵은 글씨는 분홍 형광펜."], ["팔찌", "팔찌", "글 맨 위에 병상 카드(BED CARD) 자동. 사진에 환자 팔찌, 소제목은 빨간 알약 모양."], ["일지", "일지", "스프링 점 노트 간호 일지. 소제목·인용·사진 설명이 손글씨, 사진은 반창고로 붙어요."], ["약봉투", "약봉투", "톱니 모양 약봉투. 환자·조제·날짜 자동, 아침·점심·저녁·자기 전 칸, 글 제목이 복약 안내 줄에."], ["영수증", "영수증", "원무과 감열지 영수증. 글 제목이 ■ 품목, 맨 아래 TOTAL ♡ ∞ · 바코드."], ["처방전", "처방전", "処方箋 처방전. 큰 ℞ 옆에 글 제목, 아래 용법 · 서명 · 빨간 직인."], ["모니터", "모니터", "검정 화면 심박 모니터. 심전도 + HR · SpO₂ · NIBP, LOVE SICK 경보 옆에 글 제목."], ["수액팩", "수액팩", "링거에 매단 수액팩. 빨간 라벨에 글 제목, 오른쪽 눈금, 아래 분홍 수액."], ["일지, 대본", "일지 + 대본", "종이 태그 하나 + 로그 태그 하나를 같이 단 예시."]];
   var GPHOTO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#fde3ea"/><path d="M270 160h60v30h30v60h-30v30h-60v-30h-30v-60h30z" fill="#e2364a"/><text x="300" y="350" font-size="28" text-anchor="middle" fill="#e2364a" font-family="sans-serif" font-weight="900">예시 사진</text></svg>');
   function gSample(tag) {
-    var paper = tag && !/^(대본|소설|기록지|하얀기록지)$/.test(tag);
+    var paper = tag && !/^(대본|소설|기록지|하얀기록지|속마음|음성기록)$/.test(tag);
     var body = (paper ? '<h3>소제목은 이렇게</h3><p>그냥 쓰는 일반 문장이에요. <b>굵은 글씨</b>는 이렇게 보여요.</p><blockquote>인용은 이렇게 보여요.</blockquote><figure class="imageblock alignCenter"><span><img src="' + GPHOTO + '" alt=""></span><figcaption>사진 설명</figcaption></figure>' : '') +
-      '<p>*새벽 세 시. 병실 문이 살짝 열렸다.*</p><p>미나진: 환자분~ 아직 안 주무세요?</p><p>바이퍼: …안 자.</p><p>미나진: 그럼 업어줘! *생긋 웃는다*</p><p>바이퍼: …이리 와.</p>';
+      '<p>*새벽 세 시. 병실 문이 살짝 열렸다.*</p><p>미나진: 환자분~ 아직 안 주무세요?</p><p>바이퍼: …안 자.</p>' + (tag === '속마음' ? '<p>바이퍼 속마음: 올 때까지 기다렸다.</p>' : '') + '<p>미나진: 그럼 업어줘! *생긋 웃는다*</p><p>바이퍼: …이리 와.</p>';
     var tags = (tag || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean);
     return '<article class="card chart lh-post lh-gsample"><div class="h2"><span class="lh-h2">MEDICAL CHART</span></div>' +
       '<dl class="rec"><dt>진료 기록</dt><dd class="t">사랑니가 났어요</dd><dt>입원일</dt><dd>2026년 12월 20일</dd></dl>' +
@@ -1342,7 +1439,7 @@
      보내는 모양: viper.html#rqin=<1=접음|0=그대로><base64url JSON {t:제목, h:글, r:방(1 絶対常数), l:[빠진 것]}> */
   var EXU = 'https://tomycommander.github.io/viper.html', EXK = 'lh_pick';
   function exConvert(html) {
-    var src = new DOMParser().parseFromString('<body>' + String(html || ''), 'text/html').body, out = document.createElement('div'), p = null, lost = {};
+    var src = new DOMParser().parseFromString('<body>' + String(html || ''), 'text/html').body, out = document.createElement('div'), p = null, lost = {}; optRead(src);
     var INL = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', STRIKE: 's', DEL: 's', SUP: 'sup', SUB: 'sub' }, BLK = /^(DIV|P|LI|UL|OL|BLOCKQUOTE|H[1-6]|SECTION|ARTICLE|DETAILS|SUMMARY|FIGURE|FIGCAPTION|TABLE|TBODY|THEAD|TR|TD|TH|HR|PRE)$/;
     var KEEP = ['color', 'background-color', 'font-size', 'font-weight', 'font-style', 'text-decoration-line', 'font-family'], PLAIN = /^(#000|#000000|black|rgb\(0, 0, 0\)|#fff|#ffffff|white|rgb\(255, 255, 255\)|transparent|inherit|initial)$/i;
     function miss(k) { lost[k] = (lost[k] || 0) + 1; }
@@ -1357,6 +1454,7 @@
     function card(c) { /* 꾸밈 칸: 사진 나란히는 사진만, 얼굴문자는 글자로, 나머지는 빠진 것에 적기 */
       if ($('.lh-px', c) || c.matches('.lh-px')) { $$('img', c).forEach(img); return; }
       var k = $('.lh-cd', c) || (c.matches('.lh-cd') ? c : null), kd = k && (k.className.match(/\bc-([a-z]+)/) || [])[1];
+      if (kd === 'sheet' || kd === 'cut') { var kv = {}; try { kv = JSON.parse(k.getAttribute('data-v')) || {}; } catch (e) {} p = null; if (kd === 'cut' && !kv.m) { out.appendChild(document.createElement('hr')); return; } String(kv.m || '').split('\n').forEach(function (l) { if (!l.trim()) return; line(kd === 'cut' ? 'center' : '').textContent = l.trim(); }); p = null; return; }
       if (kd) miss(kd === 'am' || kd === 'song' ? '노래' : CARDS[kd] ? CARDS[kd].t : '꾸밈 칸'); else if ($('.lh-lk', c) || c.matches('.lh-lk')) miss('링크 카드'); else if ($('.lh-sms', c) || c.matches('.lh-sms')) miss('문자 대화창');
       else if (c.children.length === 1 && c.firstElementChild.tagName === 'PRE') pre(c.textContent); else if ($('video,iframe', c)) miss('영상'); else miss('HTML 조각');
     }
@@ -1432,6 +1530,30 @@
     if (location.hash === '#lhpick') { try { sessionStorage.setItem(EXK, String(Date.now())); history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} }
     if (exWant()) { if (document.readyState === 'complete') setTimeout(exPick, 350); else window.addEventListener('load', function () { setTimeout(exPick, 350); }); }
   })();
+  (function () { var s = document.createElement('style'), A = '.article-content', V = '#1f2d6e', M = '#e2364a'; s.textContent =
+    /* 보완: 모니터 이름 색, 약봉투 이름표 색, 기록지 제목 한 줄 */
+    A + '.th9.lg .lg-d.lg-vp .lg-nm{color:#8db2ff!important}' + A + '.th9.lg .lg-d.lg-mj .lg-nm{color:#ff7f90!important}' +
+    A + '.th6.lg .lg-d.lg-vp .lg-nm{border-color:' + V + '!important;color:' + V + '!important}' + A + '.th6.lg .lg-d.lg-vp .lg-nm::before{background:' + V + '!important}' + A + '.th6.lg .lg-d.lg-mj .lg-nm{border-color:' + M + '!important;color:' + M + '!important}' + A + '.th6.lg .lg-d.lg-mj .lg-nm::before{background:' + M + '!important}' +
+    A + '.lg.lg-box.lg2:before{content:"SCRIPT · LOVE DENTAL #0413"!important}' + A + '.lg.lg-box.lg2:before,' + A + '.lg.lg-box.lg3:before,' + A + ' .bag-s,' + A + ' .rx2-top small,' + A + ' .lh-rclh *{white-space:nowrap}' +
+    '@media(max-width:480px){' + A + '.lg.lg-box.lg3:before{letter-spacing:.2px;font-size:10.5px}' + A + '.lg.lg-box.lg2:before{letter-spacing:1.4px}' + A + ' .bag-s,' + A + ' .rx2-top small{letter-spacing:.6px!important}}' +
+    [0, 1, 2, 3, 4, 5, 6].map(function (i) { return 'html.lh-z' + i + ' ' + A; }).map(function (z) { return z + '.lg.lg-box.lg3:not(.lh-rcl):before{content:"✚ 진료 대화 기록지"!important}' + z + '.lg.lg-box.lg2:before{content:"SCRIPT · #0413"!important}' + z + ' .lh-rclh i{display:none}' + z + ' .bag-s,' + z + ' .rx2-top small{white-space:normal}'; }).join('') +
+    /* 속마음 차트 */
+    A + '.lh-ih{padding:0!important;border:1.5px solid #222!important;border-radius:0!important;background:#fff!important;color:#222}' + A + '.lh-ih>*{margin:0!important}.lh-ih .ih-hd{position:relative;padding:14px 14px 0}.lh-ih .ih-hd>b{display:block;font-size:19px;font-weight:900;letter-spacing:.16em}.lh-ih .ih-hd dl{display:flex;flex-wrap:wrap;margin:10px -14px 0;border-top:1.5px solid #222;border-bottom:1.5px solid #222;font-size:12.5px;line-height:1.5}.lh-ih .ih-hd dt{padding:6px 0 6px 12px;color:#777}.lh-ih .ih-hd dd{margin:0;padding:6px 12px 6px 7px;font-weight:700;border-right:1px solid #ccc}.lh-ih .ih-hd dd:last-child{border:0;flex:1}' +
+    '.lh-ih>.lg-d{display:block!important;position:relative;padding:10px 14px!important;border:0!important;border-bottom:1px solid #ddd!important}.lh-ih>.lg-d .lg-b{display:grid!important;grid-template-columns:52px 1fr;gap:8px;align-items:baseline}.lh-ih .lg-av{display:none!important}.lh-ih .lg-nm{font-size:12.5px;font-weight:800;color:#222}.lh-ih .lg-tx{font-size:14.5px;line-height:1.75}.lh-ih>.lg-n{position:relative;padding:10px 14px!important;border-bottom:1px solid #ddd!important;font-size:13.5px;line-height:1.75;color:#666}.lh-ih>p,.lh-ih>.lg-t,.lh-ih>figure{padding:10px 14px!important;border-bottom:1px solid #ddd}.lh-ih>.ih-h:not(.ih-hd){padding-right:52px!important}.lh-ih>.ih-h.ih-h2:not(.ih-hd){padding-right:90px!important}.lh-ih .ih-bs{position:absolute;right:8px;top:6px;display:flex;gap:2px}.lh-ih>[data-lh-html]{padding:2px 12px!important}' +
+    '.lh-ih .ih-b{all:unset;box-sizing:border-box;width:38px;height:34px;display:grid;place-items:center;cursor:pointer;color:' + M + ';-webkit-tap-highlight-color:transparent}.lh-ih .ih-b.vp{color:' + V + '}.lh-ih .ih-b.xx{color:#555}.lh-ih .ih-b svg{width:20px;height:20px;fill:currentColor;transform:rotate(5deg);transition:transform .2s}.lh-ih .ih-b.on svg{transform:rotate(-8deg) scale(1.15)}.lh-ih .ih-b:focus-visible{outline:2px solid currentColor}.lh-ih .ih-n{padding:12px 16px 10px!important;background:#fdeef0;color:#b3182f;font:23px/1.4 "Nanum Pen Script",cursive;border-bottom:1px solid #ddd;animation:ihIn .28s ease-out}.lh-ih .ih-n.vp{background:#edf0fa;color:' + V + '}.lh-ih .ih-n.xx{background:#f3f3f3;color:#333}.lh-ih .ih-n[hidden]{display:none}.lh-ih .ih-n i{display:block;text-align:right;font-style:normal;font-size:18px;opacity:.75}@keyframes ihIn{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}.lh-ih .ih-ft{padding:9px 14px!important;font-size:12px!important;color:#777;border:0!important;text-align:right}.lh-ih .ih-n+.ih-ft{border:0}' +
+    /* 음성 기록 */
+    A + '.lh-vr{padding:0!important;border:0!important;background:none!important;color:#111}' + A + '.lh-vr .vr-hd{margin:0 0 8px;padding:0 0 12px;border-bottom:2px solid #111}.lh-vr .vr-hd .rc{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:' + M + '}.lh-vr .vr-hd .rc:before{content:"";width:9px;height:9px;border-radius:50%;background:' + M + '}.lh-vr .vr-hd b{display:block;font-size:19px;font-weight:900;line-height:1.4;overflow-wrap:anywhere}.lh-vr .vr-hd small{display:flex;justify-content:space-between;font-size:13px;color:#666;font-variant-numeric:tabular-nums}' +
+    '.lh-vr>.lg-d{display:block!important;margin:0!important;padding:13px 0!important;border:0!important}.lh-vr .lg-b{display:block!important}.lh-vr .lg-av{display:none!important}.lh-vr .lg-nm{display:block;font-size:13px;font-weight:900;color:#444}.lh-vr .lg-vp .lg-nm{color:' + V + '!important}.lh-vr .lg-mj .lg-nm{color:' + M + '!important}.lh-vr .lg-d{--c:#444}.lh-vr .lg-vp{--c:' + V + '}.lh-vr .lg-mj{--c:' + M + '}.lh-vr .vr-r{display:flex;align-items:center;gap:10px;margin:5px 0 4px}.lh-vr .vr-p{all:unset;flex:none;width:40px;height:40px;border-radius:50%;background:var(--c);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}.lh-vr .vr-p:focus-visible{outline:2px solid #111;outline-offset:2px}.lh-vr .vr-p svg{width:18px;height:18px;fill:#fff}.lh-vr .vr-p .b,.lh-vr .on .vr-p .a{display:none}.lh-vr .on .vr-p .b{display:block}' +
+    '.lh-vr .vr-w{position:relative;flex:1;min-width:0;height:30px}.lh-vr .vr-w svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--c);opacity:.32}.lh-vr .vr-w .f{position:absolute;inset:0;clip-path:inset(0 100% 0 0)}.lh-vr .vr-w .f svg{opacity:1}.lh-vr .on .vr-w .f{animation:vrGo var(--s) linear forwards}@keyframes vrGo{to{clip-path:inset(0)}}.lh-vr time{flex:none;font-size:12px;color:#777;font-variant-numeric:tabular-nums}.lh-vr .lg-tx{font-size:14.5px;line-height:1.75}.lh-vr>.lg-n{display:flex;gap:12px;margin:0!important;padding:9px 0!important;font-size:13.5px;line-height:1.75;color:#666;border:0!important}.lh-vr>.lg-n time{line-height:2}.lh-vr>.lg-n span{flex:1}' +
+    /* 글 글꼴 · 장면 전환 · 색지 */
+    A + '.lh-ff p,' + A + '.lh-ff .lg-tx,' + A + '.lh-ff .lg-n,' + A + '.lh-ff .lg-t,' + A + '.lh-ff blockquote{font-family:var(--ff),sans-serif!important}' +
+    '.lh-cd.c-cut,.lh-cd.c-sheet{max-width:none;color:inherit}.c-cut .cu{display:flex;align-items:center;gap:12px;padding:20px 0;color:' + M + '}.c-cut .cu svg{flex:1;min-width:0;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.c-cut .cu b{flex:none;max-width:62%;font-size:14px;font-weight:800;text-align:center;overflow-wrap:anywhere}.c-cut .cu.k{justify-content:center;min-height:92px;padding:14px;box-sizing:border-box;background:#000;color:#fff}.lg.lg-box.lg3 [data-lh-html] .c-cut .cu:not(.k){padding:18px 12px}' +
+    '.c-sheet .shp{padding:12px 14px;border:1.5px dashed #888;font-size:14px}.c-sheet .shp>small{display:block;font-weight:800;color:' + M + '}.c-sheet .shp .l{margin:3px 0}.c-sheet .shp .l b{margin-right:8px}.c-sheet .shp .l.n{color:#777}' +
+    /* 글 표지 */
+    '.lh-cvd>.h2,.lh-cvd>.stamp,.lh-cvd>.rec,.lh-cvd>.stk{display:none!important}.lh-cover{position:relative;overflow:hidden;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;background:#111}.lh-cover img{display:block;width:100%;aspect-ratio:var(--r);max-height:72vh;object-fit:cover;object-position:50% var(--y)}.lh-cover h1{margin:4px 0 0!important;font-size:clamp(25px,6.6vw,38px)!important;font-weight:900!important;line-height:1.28!important;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere;color:inherit!important;text-wrap:balance}.lh-cover p{margin:8px 0 0!important;font-size:15px;line-height:1.6}.lh-cover small{font-size:13px;white-space:pre}.lh-cover.s-o>div{position:absolute;left:0;right:0;bottom:0;padding:90px 20px 20px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72))}.lh-cover.s-b{background:none}.lh-cover.s-b>div{padding:18px 18px 16px;margin:0;color:#111;border-bottom:2px solid #111}.lh-cover.s-b small{color:#666}' +
+    /* 글쓰기 칸 */
+    '.lh-ops{display:flex;gap:8px;margin-top:-2px}.lh-ops button{all:unset;box-sizing:border-box;flex:1;min-height:42px;padding:0 12px;border:2px solid #111;border-radius:10px;font-size:14px;font-weight:800;text-align:center;cursor:pointer;background:#fff;color:#111}.lh-ops button.on{color:' + M + ';border-color:' + M + '}.lh-ops button[hidden],.lh-nmr [data-in][hidden]{display:none!important}.lh-ops button:focus-visible{outline:2px solid ' + M + ';outline-offset:2px}.lh-my{display:flex;flex-wrap:wrap;gap:8px}.lh-my>span{display:inline-flex;border:2px solid #111;border-radius:10px;overflow:hidden}.lh-my button{all:unset;box-sizing:border-box;min-height:38px;padding:0 13px;font-size:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center}.lh-my .z{padding:0 11px;border-left:1.5px solid #ddd;color:#888}.lh-my .sv{border:2px dashed #111;border-radius:10px}.lh-cvp{position:relative;overflow:hidden;border-radius:10px}.lh-cvp .lh-cover{margin:0!important}.lh-cvp .lh-cover img{max-height:300px}.lh-cvp .lh-cover h1{font-size:23px!important}.lh-shv{border:1px solid #ddd;padding:0 10px;max-height:300px;overflow:auto}' +
+    '@media(prefers-reduced-motion:reduce){.lh-ih .ih-n{animation:none}}'; (document.head || document.documentElement).appendChild(s); })();
   function openEditor(id, add) { /* add: 발췌에서 온 글 {t, h} */
     var cats = categories();
     var d = modal('<div class="lh-bh"><b>' + (id ? '진료 기록 고치기' : '새 진료 기록') + '</b><span>NEW CHART</span><button class="lh-help" type="button">? 설명서</button><button class="x" type="button">✕</button></div>' +
@@ -1440,7 +1562,7 @@
       '<div class="lh-row"><label class="f">진료과 (카테고리)<select class="e-cat"><option value="">없음</option>' + cats.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c.replace(/\//g, ' › ')) + '</option>'; }).join('') + '</select></label>' +
       '<label class="f">공개 설정<div class="lh-seg e-vis"><button type="button" data-v="public" class="on">공개</button><button type="button" data-v="protected">보호</button><button type="button" data-v="private">비공개</button></div></label></div>' +
       '<div class="lh-row e-pwrow" style="display:none"><label class="f">글 비밀번호<input type="text" class="e-pw" placeholder="새 비밀번호" autocomplete="off"></label><label class="f">힌트<input type="text" class="e-hint" placeholder="예: 계정 생일"></label></div>' +
-      '<label class="f">글 스킨<button type="button" class="lh-skb"><b></b><span>고르기</span></button></label>' +
+      '<label class="f">글 스킨<button type="button" class="lh-skb"><b></b><span>고르기</span></button></label><div class="lh-ops"><button type="button" data-op="hd" hidden></button><button type="button" data-op="cv"></button><input type="hidden" class="e-opt"></div>' +
       '<label class="f">태그 <small style="font-weight:700;letter-spacing:0">쉼표로 나눠요</small><input type="text" class="e-tg" placeholder="예: 크리스마스, 로그"><input type="hidden" class="e-tags"></label>' +
       '<label class="lh-chk"><input type="checkbox" class="e-notice"> 공지로 올리기</label>' +
       '<div class="lh-tools"><div class="lh-tg"><button type="button" data-g="t" class="on">글자</button><button type="button" data-g="p">문단</button><button type="button" data-g="i">넣기</button><button type="button" data-g="d">꾸밈</button></div><span class="lh-tsp"></span><button type="button" data-c="undo" title="되돌리기">↶</button><button type="button" data-c="redo" title="다시하기">↷</button><button type="button" data-c="part" class="lh-srcb lh-partb" title="고른 부분만 코드로">‹/›</button><button type="button" data-c="src" class="lh-srcb" title="HTML로 통째로 보기">HTML</button></div>' +
@@ -1450,48 +1572,111 @@
         '<button type="button" data-pop="hl" data-tg="t" class="lh-cvb" title="형광펜"><span>형광</span><i class="lh-cv" id="lhCvH" style="background:#f3d27a"></i></button>' +
         '<button type="button" data-pop="size" data-tg="t">가 크기</button><button type="button" data-pop="font" data-tg="t">글꼴</button><button type="button" data-c="spo" data-tg="t">숨김</button><button type="button" data-c="clear" data-tg="t">지우개</button>' +
         '<button type="button" data-pop="align" data-tg="p">≡ 정렬</button><button type="button" data-c="h3" data-tg="p">제목</button><button type="button" data-c="quote" data-tg="p">❝ 인용</button><button type="button" data-c="fold" data-tg="p">▾ 접은글</button><button type="button" data-c="hr" data-tg="p">— 구분선</button><button type="button" data-c="act" data-tg="p">*지문*</button>' +
-        '<button type="button" data-c="img" data-tg="i">📷 사진</button><button type="button" data-c="pics" data-tg="i">사진 나란히</button><button type="button" data-c="asc" data-tg="i">✦ 아스키</button><button type="button" data-c="vid" data-tg="i">▶ 영상</button><button type="button" data-c="exc" data-tg="i">❞ 발췌로</button><button type="button" data-c="sms" data-tg="d">문자 대화창</button><button type="button" data-c="k:call" data-tg="d">통화 화면</button><button type="button" data-c="k:pick" data-tg="d">선택지</button><button type="button" data-c="k:song" data-tg="d">플리 노래</button><button type="button" data-c="am" data-tg="d">노래 링크</button><button type="button" data-c="link" data-tg="d">링크 카드</button><button type="button" data-pop="kao" data-tg="i">( ˘ω˘ ) 얼굴문자</button><button type="button" data-c="hb" data-tg="i">‹/› HTML 조각</button><button type="button" data-c="nb" data-tg="i">📋 공지 칸</button>' +
+        '<button type="button" data-c="img" data-tg="i">📷 사진</button><button type="button" data-c="pics" data-tg="i">사진 나란히</button><button type="button" data-c="asc" data-tg="i">✦ 아스키</button><button type="button" data-c="vid" data-tg="i">▶ 영상</button><button type="button" data-c="exc" data-tg="i">❞ 발췌로</button><button type="button" data-c="sheet" data-tg="d">색지</button><button type="button" data-c="k:cut" data-tg="d">장면 전환</button><button type="button" data-c="sms" data-tg="d">문자 대화창</button><button type="button" data-c="k:call" data-tg="d">통화 화면</button><button type="button" data-c="k:pick" data-tg="d">선택지</button><button type="button" data-c="k:song" data-tg="d">플리 노래</button><button type="button" data-c="am" data-tg="d">노래 링크</button><button type="button" data-c="link" data-tg="d">링크 카드</button><button type="button" data-pop="kao" data-tg="i">( ˘ω˘ ) 얼굴문자</button><button type="button" data-c="hb" data-tg="i">‹/› HTML 조각</button><button type="button" data-c="nb" data-tg="i">📋 공지 칸</button>' +
       '</div><div class="lh-pop" hidden></div><button type="button" class="lh-nbbar" hidden>📋 <b>공지 칸 편집</b><small>항목 추가 · 삭제 · 순서 바꾸기</small><i>→</i></button><p class="lh-tip">사진 아래 칸에 설명을 쓸 수 있어요. 로그 글에서 설명을 <b>프사: 이름</b>으로 쓰면 그 사람 프사가 돼요.</p>' +
       '<input type="file" accept="image/*" multiple class="e-file" hidden><input type="file" accept="video/*" class="e-vfile" hidden>' +
-      '<div class="lh-tools lh-nmr"><button type="button" data-nm="미나진" class="mj">미나진:</button><button type="button" data-nm="바이퍼" class="vp">바이퍼:</button><button type="button" data-nm="*">*지문*</button><button type="button" data-pop="rep" class="rp">⇄ 단어 치환</button><span class="lh-tsp"></span><button type="button" data-nm="alt" class="al" title="엔터를 치면 상대 이름이 저절로 나와요">↵ 번갈아</button></div>' +
+      '<div class="lh-tools lh-nmr"><button type="button" data-nm="미나진" class="mj">미나진:</button><button type="button" data-nm="바이퍼" class="vp">바이퍼:</button><button type="button" data-nm="*">*지문*</button><button type="button" data-in="미나진" class="mj" hidden>미나진 속마음</button><button type="button" data-in="바이퍼" class="vp" hidden>바이퍼 속마음</button><button type="button" data-pop="rep" class="rp">⇄ 단어 치환</button><span class="lh-tsp"></span><button type="button" data-nm="alt" class="al" title="엔터를 치면 상대 이름이 저절로 나와요">↵ 번갈아</button></div>' +
       '<div class="lh-ed" contenteditable="true"></div><textarea class="lh-src" hidden spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><p class="lh-msg"></p></div>' +
       '<div class="lh-bf">' + (id ? '<button type="button" class="lh-btn e-del" style="margin-right:auto">삭제</button>' : '') + '<button type="button" class="lh-btn e-pv">미리보기</button><button type="button" class="lh-btn e-draft">임시저장</button><button type="button" class="lh-btn e-sch">예약</button><button type="button" class="lh-btn r e-pub">발행</button></div>');
     $('.lh-help', d).onclick = openGuide;
     var ed = $('.lh-ed', d), msg = $('.lh-msg', d), vis = 'public', hadPw = false, cur = null;
     function setVis(v) { vis = v; $$('.e-vis button', d).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); }); $('.e-pwrow', d).style.display = v === 'protected' ? '' : 'none'; }
     /* 글 스킨은 눌러서 고르고, 저장은 예전처럼 태그로 (.e-tags = 스킨 + 태그) */
-    var SKA = { '차트': '차트지', '병상카드': '팔찌', '간호일지': '일지', '다이어리': '일지', '심박모니터': '모니터', '심박 모니터': '모니터', '수액': '수액팩', '링거': '수액팩', '대화기록지': '기록지', '편지지': '소설', '흰기록지': '하얀기록지', '흰 기록지': '하얀기록지', '하얀 기록지': '하얀기록지' };
-    var SKP = ['차트지', '팔찌', '일지', '약봉투', '영수증', '처방전', '모니터', '수액팩'], SKL = ['하얀기록지', '대본', '기록지', '소설'];
-    function tagSplit(v) { var o = { p: '', l: '', t: [] }; String(v || '').split(/[,，]/).forEach(function (x) { x = x.replace(/^\s*#+/, '').trim(); if (!x) return; var k = SKA[x] || x; if (SKP.indexOf(k) >= 0) o.p = o.p || k; else if (SKL.indexOf(k) >= 0) o.l = o.l || k; else o.t.push(x); }); if (o.p && o.l === '하얀기록지') o.l = ''; return o; }
+    var SKA = { '차트': '차트지', '병상카드': '팔찌', '간호일지': '일지', '다이어리': '일지', '심박모니터': '모니터', '심박 모니터': '모니터', '수액': '수액팩', '링거': '수액팩', '대화기록지': '기록지', '편지지': '소설', '흰기록지': '하얀기록지', '흰 기록지': '하얀기록지', '하얀 기록지': '하얀기록지', '속마음차트': '속마음', '속마음 차트': '속마음', '음성 기록': '음성기록' };
+    var SKP = ['차트지', '팔찌', '일지', '약봉투', '영수증', '처방전', '모니터', '수액팩'], SKL = ['하얀기록지', '속마음', '음성기록', '대본', '기록지', '소설'];
+    function tagSplit(v) { var o = { p: '', l: '', t: [] }; String(v || '').split(/[,，]/).forEach(function (x) { x = x.replace(/^\s*#+/, '').trim(); if (!x) return; var k = SKA[x] || x; if (SKP.indexOf(k) >= 0) o.p = o.p || k; else if (SKL.indexOf(k) >= 0) o.l = o.l || k; else o.t.push(x); }); if (o.p && /^(하얀기록지|속마음|음성기록)$/.test(o.l)) o.l = ''; return o; }
     function tagJoin(o) { return [o.p, o.l].concat(o.t).filter(Boolean).join(', '); }
     function tagUI() { var o = tagSplit($('.e-tags', d).value); $('.e-tg', d).value = o.t.join(', '); $('.lh-skb b', d).textContent = !o.p && (!o.l || o.l === '기록지') ? '기본 기록지' : [o.p, o.l && (o.p ? '대사는 ' + o.l : o.l)].filter(Boolean).join(' · '); }
     $('.e-tg', d).oninput = function () { var o = tagSplit($('.e-tags', d).value), n = tagSplit(this.value); o.t = n.t; if (n.p) o.p = n.p; if (n.l) o.l = n.l; $('.e-tags', d).value = tagJoin(o); };
-    $('.e-tg', d).onchange = tagUI; tagUI();
+    $('.e-tg', d).onchange = function () { tagUI(); optUI(); }; tagUI();
+    /* ---------- 글 전체 설정: 머리말 · 글꼴 · 표지 (글 맨 앞 안 보이는 칸에 같이 저장) ---------- */
+    function optGet() { try { return JSON.parse($('.e-opt', d).value) || {}; } catch (e) { return {}; } }
+    function optSet(o, quiet) { $('.e-opt', d).value = JSON.stringify(o); optUI(); if (!quiet) asTouch(); }
+    function skNow() { var o = tagSplit($('.e-tags', d).value); return o.p || o.l; }
+    function optUI() {
+      var o = optGet(), k = skNow(), h = $('[data-op=hd]', d), c = $('[data-op=cv]', d), n = $('.e-notice', d).checked || /prompt|프롬프트/i.test($('.e-cat', d).value);
+      h.hidden = n || !HDF[k]; h.classList.toggle('on', !!(o.hd && o.hd[k])); h.textContent = o.hd && o.hd[k] ? '머리말 적음 ✓' : '머리말 적기'; c.hidden = n; c.classList.toggle('on', !!o.cv); c.textContent = o.cv ? '글 표지 있음 ✓' : '글 표지 넣기'; $('.lh-ops', d).hidden = n;
+      $$('.lh-nmr [data-in]', d).forEach(function (b) { b.hidden = k !== '속마음'; });
+    }
+    function hdBox() {
+      var k = skNow(), F = HDF[k], o = optGet(), v = (o.hd || {})[k] || {}; if (!F) return;
+      var m = modal('<div class="lh-bh"><b>' + k + ' 머리말</b><button class="x" type="button" aria-label="닫기">✕</button></div><div class="lh-bb"><p class="lh-tip" style="margin:0">비워 두면 흐린 글자 그대로 나와요.</p>' + F.map(function (f, i) { return '<label class="f">' + esc(f[0]) + '<input type="text" maxlength="80" data-h="' + i + '" placeholder="' + esc(f[1]) + '" value="' + esc(v[i] || '') + '"></label>'; }).join('') + '</div><div class="lh-bf"><button class="lh-btn hz" type="button" style="margin-right:auto">다 비우기</button><button class="lh-btn r hk" type="button">이걸로 하기</button></div>', 'sm');
+      $('.hz', m).onclick = function () { $$('[data-h]', m).forEach(function (x) { x.value = ''; }); };
+      $('.hk', m).onclick = function () { var n = {}; $$('[data-h]', m).forEach(function (x) { if (x.value.trim()) n[x.dataset.h] = x.value.trim(); }); o = optGet(); o.hd = o.hd || {}; if (Object.keys(n).length) o.hd[k] = n; else delete o.hd[k]; optSet(o); m.remove(); };
+    }
+    function cvBox() {
+      var o = optGet(), v = JSON.parse(JSON.stringify(o.cv || { s: '사진 위', y: '가운데' })), busy = false;
+      function sg(k, a) { return '<div class="lh-seg" data-k="' + k + '">' + a.map(function (x) { return '<button type="button" data-o="' + x + '">' + x + '</button>'; }).join('') + '</div>'; }
+      var m = modal('<div class="lh-bh"><b>글 표지</b><button class="x" type="button" aria-label="닫기">✕</button></div><div class="lh-bb"><div class="lh-cvp"></div><button type="button" class="lh-btn cvf" style="width:100%;justify-content:center">사진 고르기</button><input type="file" accept="image/*" hidden><div class="cvo"><label class="f">제목 자리' + sg('s', ['사진 위', '아래']) + '</label><label class="f">사진에서 보일 곳' + sg('y', ['위', '가운데', '아래']) + '</label></div><label class="f">제목 밑에 한 줄 (안 써도 돼요)<input type="text" class="cvt" maxlength="80"></label><p class="lh-msg km"></p></div><div class="lh-bf">' + (o.cv ? '<button class="lh-btn cvx" type="button" style="margin-right:auto">표지 빼기</button>' : '') + '<button class="lh-btn r cvk" type="button">이걸로 하기</button></div>', 'sm'), km = $('.km', m);
+      function draw() { $$('.lh-seg button', m).forEach(function (b) { b.classList.toggle('on', v[b.parentNode.dataset.k] === b.dataset.o); }); $('.cvo', m).hidden = !v.u; $('.cvf', m).textContent = v.u ? '다른 사진 고르기' : '사진 고르기'; optCover($('.lh-cvp', m), { title: $('.e-title', d).value.trim() || '제목', created_at: cur ? cur.created_at : new Date().toISOString(), category: $('.e-cat', d).value }, v); }
+      $('.cvt', m).value = v.t || ''; draw(); $('.cvt', m).oninput = function () { v.t = this.value.trim(); draw(); };
+      m.addEventListener('click', function (e) { var b = e.target.closest('.lh-seg [data-o]'); if (b) { v[b.parentNode.dataset.k] = b.dataset.o; draw(); } });
+      $('.cvf', m).onclick = function () { if (!busy) $('input[type=file]', m).click(); };
+      $('input[type=file]', m).onchange = function () { var f = this.files[0]; this.value = ''; if (!f) return; busy = true; km.textContent = '사진 올리는 중…'; upload(f).then(function (u) { var i = new Image(); i.onload = i.onerror = function () { v.u = u; v.w = i.naturalWidth || 0; v.h = i.naturalHeight || 0; busy = false; km.textContent = ''; draw(); }; i.src = u; }).catch(function () { busy = false; km.textContent = '사진을 올리지 못했어요. 다시 해 주세요'; }); };
+      $('.cvk', m).onclick = function () { if (busy) { km.textContent = '사진이 다 올라갈 때까지 기다려 주세요'; return; } if (!v.u) { km.textContent = '사진을 먼저 골라 주세요'; return; } var n = optGet(); n.cv = v; optSet(n); m.remove(); };
+      var x = $('.cvx', m); if (x) x.onclick = function () { var n = optGet(); delete n.cv; optSet(n); m.remove(); };
+    }
+    $('.lh-ops', d).onclick = function (e) { var b = e.target.closest('[data-op]'); if (b) (b.dataset.op === 'hd' ? hdBox : cvBox)(); };
+    $('.e-notice', d).addEventListener('change', optUI); $('.e-cat', d).addEventListener('change', optUI); optUI();
+    /* 내 스킨: 로그인한 계정에 저장해서 아이폰·아이패드에서 같이 써요 */
+    function myGet() { return call('/auth/v1/user').then(function (u) { var L = u && u.user_metadata && u.user_metadata.lh_skins; return Array.isArray(L) ? L : []; }); }
+    function myPut(L) { return call('/auth/v1/user', { method: 'PUT', body: { data: { lh_skins: L } } }); }
+    /* 색지 */
+    function sheetBox(blk) {
+      var old = {}, w = blk && $('.lh-cd', blk); if (w) try { old = JSON.parse(w.getAttribute('data-v')) || {}; } catch (e) {}
+      var pick = '', keep = null; if (!blk) { var s0 = sel; if (s0 && !s0.collapsed && ed.contains(s0.commonAncestorContainer)) { keep = s0.cloneRange(); var bx = document.createElement('div'); bx.appendChild(s0.cloneContents()); $$('[data-lh-html],figure', bx).forEach(function (x) { x.remove(); }); $$('br', bx).forEach(function (x) { x.replaceWith('\n'); }); $$('p,div', bx).forEach(function (x) { x.append('\n'); }); pick = bx.textContent.replace(/\n{2,}/g, '\n').trim(); if (!pick) keep = null; } }
+      var ops = ['일지', '소설', '대본', '하얀기록지', '기본 기록지', '속마음', '음성기록', '차트지', '모니터', '처방전', '약봉투', '영수증', '팔찌', '수액팩'], cs = old.s || '일지';
+      var m = kBox('색지', '<p class="lh-tip">이 부분만 다른 스킨으로 나와요. ' + (keep ? '고른 줄을 가져왔어요. 넣으면 원래 줄은 색지로 바뀌어요.' : '글에서 줄을 먼저 고르고 누르면 그 줄이 들어와요.') + '</p><label class="f">스킨<select class="shs">' + ops.map(function (x) { return '<option' + (x === cs ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label><label class="f">내용<textarea class="lh-ta shm" style="min-height:150px;font-size:16px" placeholder="*3년 전, 겨울.*&#10;미나진: 처음 뵙겠습니다.&#10;바이퍼: …그래."></textarea></label><label class="f">종이에 찍힐 제목 (안 써도 돼요)<input type="text" class="sht" maxlength="60"></label><div class="lh-shv"></div>', blk), tm = null;
+      $('.shm', m).value = blk ? old.m || '' : pick; $('.sht', m).value = old.t || '';
+      function val() { return { s: $('.shs', m).value, m: $('.shm', m).value.trim(), t: $('.sht', m).value.trim() }; }
+      function show() { var v = val(), b = $('.lh-shv', m); b.hidden = !v.m; if (v.m) { b.innerHTML = '<div></div>'; sheetDraw(b.firstChild, v); } }
+      m.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(show, 350); }); show();
+      $('.kok', m).onclick = function () {
+        var v = val(); if (!v.m) { $('.km', m).textContent = '내용을 적어 주세요'; return; }
+        var code = '<div class="lh-cd c-sheet" data-v="' + esc(JSON.stringify(v)) + '">' + CARDS.sheet.h(v) + '</div>';
+        if (keep) { m.remove(); record(); var a = keep.startContainer, z = keep.endContainer; while (a.parentNode !== ed && a !== ed) a = a.parentNode; while (z.parentNode !== ed && z !== ed) z = z.parentNode; if (a === ed || z === ed) { restore(); putBlk(code, 'sheet'); return; }
+          keep.deleteContents(); var e2 = document.createElement('p'); e2.innerHTML = '<br>'; a.after(e2); if (z !== a && !z.textContent.trim() && !$('img,[data-lh-html]', z)) z.remove(); if (!a.textContent.trim() && !$('img,[data-lh-html]', a)) a.remove(); ed.focus(); var r = document.createRange(); r.setStart(e2, 0); r.collapse(true); sel = r; restore(); putBlk(code, 'sheet'); return; }
+        kPut(m, blk, 'sheet', code);
+      };
+    }
+
     $('.lh-skb', d).onclick = function () { skinBox(); };
     function skinBox() {
       if ($('.e-notice', d).checked || /prompt|프롬프트/i.test($('.e-cat', d).value)) { alertBox('공지랑 프롬프트 글에는 스킨이 안 들어가요'); return; }
-      var o = tagSplit($('.e-tags', d).value), src = document.createElement('div'), own = build().html; if (o.l === '기록지' && !o.p) o.l = '';
-      src.innerHTML = own; $$('iframe,video,script', src).forEach(function (x) { x.remove(); }); while (src.children.length > 9) src.lastElementChild.remove(); var mine = src.textContent.trim().length > 12 ? src.innerHTML : '';
-      var m = modal('<div class="lh-bh"><b>글 스킨 고르기</b><button class="x" type="button" aria-label="닫기">✕</button></div><div class="lh-bb lh-skx"><p class="lh-tip" style="margin:0">' + (mine ? '지금 쓰는 글로 미리 보여 줘요' : '예시 글로 미리 보여 줘요') + '</p><h4>기록지</h4><div class="lh-skg" data-g="l"></div><h4>병원 종이</h4><div class="lh-skg" data-g="p"></div></div><div class="lh-bf lh-skf"><div class="lh-seg lh-skl" hidden><button type="button" data-l="">자동</button><button type="button" data-l="대본">대본</button><button type="button" data-l="기록지">기록지</button><button type="button" data-l="소설">소설</button></div><button type="button" class="lh-btn r lh-sko">이걸로 하기</button></div>');
+      var o = tagSplit($('.e-tags', d).value), src = document.createElement('div'), own = build().html, op = optGet(), ff = op.ff || '', hd = op.hd || {}, my = []; if (o.l === '기록지' && !o.p) o.l = '';
+      src.innerHTML = own; optRead(src); $$('iframe,video,script', src).forEach(function (x) { x.remove(); }); while (src.children.length > 9) src.lastElementChild.remove(); var mine = src.textContent.trim().length > 12 ? src.innerHTML : '';
+      var m = modal('<div class="lh-bh"><b>글 스킨 고르기</b><button class="x" type="button" aria-label="닫기">✕</button></div><div class="lh-bb lh-skx"><p class="lh-tip" style="margin:0">' + (mine ? '지금 쓰는 글로 미리 보여 줘요' : '예시 글로 미리 보여 줘요') + '</p><h4>내 스킨</h4><div class="lh-my"></div><h4>글꼴</h4><select class="lh-skff" aria-label="글 전체 글꼴"></select><h4>기록지</h4><div class="lh-skg" data-g="l"></div><h4>병원 종이</h4><div class="lh-skg" data-g="p"></div></div><div class="lh-bf lh-skf"><div class="lh-seg lh-skl" hidden><button type="button" data-l="">자동</button><button type="button" data-l="대본">대본</button><button type="button" data-l="기록지">기록지</button><button type="button" data-l="소설">소설</button></div><button type="button" class="lh-btn r lh-sko">이걸로 하기</button></div>');
       function card(g, k, nm) { return '<button type="button" class="lh-skc" data-g="' + g + '" data-k="' + k + '" aria-label="' + nm + '"><span class="pv" aria-hidden="true"></span><b>' + nm + '</b></button>'; }
-      $('[data-g=l]', m).innerHTML = [['', '기본 기록지'], ['하얀기록지', '하얀기록지'], ['대본', '대본'], ['소설', '소설']].map(function (x) { return card('l', x[0], x[1]); }).join('');
+      $('[data-g=l]', m).innerHTML = [['', '기본 기록지'], ['하얀기록지', '하얀기록지'], ['속마음', '속마음 차트'], ['음성기록', '음성 기록'], ['대본', '대본'], ['소설', '소설']].map(function (x) { return card('l', x[0], x[1]); }).join('');
       $('[data-g=p]', m).innerHTML = SKP.map(function (x) { return card('p', x, x); }).join('');
       function paint(c, tags) {
         var pv = $('.pv', c), h = gSample(tags); pv.innerHTML = h; $$('a,button,input', pv).forEach(function (x) { x.setAttribute('tabindex', '-1'); }); if (mine) $('.article-content', pv).innerHTML = mine;
         $('.rec .t', pv).textContent = $('.e-title', d).value.trim() || '사랑니가 났어요';
-        if (window.postTheme) try { window.postTheme(); } catch (e) {} var ac = $('.article-content', pv); try { starOff(ac); whiteRec(); decoPost(ac); } catch (e) {}
+        if (window.postTheme) try { window.postTheme(); } catch (e) {} var ac = $('.article-content', pv); try { starOff(ac); whiteRec(); decoPost(ac); } catch (e) {} optHead(ac, { hd: hd }); optFont(ac, ff);
         var a = $('.lh-gsample', pv); a.style.setProperty('transform', 'scale(' + pv.clientWidth / 370 + ')', 'important');
       }
       function mark() {
         $$('.lh-skc', m).forEach(function (c) { var on = c.dataset.g === 'p' ? c.dataset.k === o.p : !o.p && c.dataset.k === o.l; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
         $('.lh-skl', m).hidden = !o.p; $$('.lh-skl button', m).forEach(function (b) { b.classList.toggle('on', b.dataset.l === o.l); });
       }
+      function all() { $$('.lh-skc', m).forEach(function (c) { paint(c, c.dataset.g === 'p' ? [c.dataset.k, o.p ? o.l : ''].filter(Boolean).join(', ') : c.dataset.k); }); }
+      var fs = $('.lh-skff', m); fs.innerHTML = FONTS.map(function (f) { return '<option value="' + esc(f[1]) + '">' + (f[1] ? esc(f[0]) : '스킨 글꼴 그대로') + '</option>'; }).join(''); fs.value = ff; fs.onchange = function () { ff = fs.value; $$('.lh-skc .article-content', m).forEach(function (a) { optFont(a, ff); }); };
+      function myUI() { $('.lh-my', m).innerHTML = my.map(function (x, i) { return '<span><button type="button" data-my="' + i + '">' + esc(x.n) + '</button><button type="button" class="z" data-mz="' + i + '" aria-label="' + esc(x.n) + ' 빼기">✕</button></span>'; }).join('') + (my.length < 10 ? '<button type="button" class="sv">＋ 지금 고른 걸 저장</button>' : ''); }
+      myUI(); myGet().then(function (L) { my = L; myUI(); }).catch(function () {});
+      function myErr() { alertBox('저장하지 못했어요. 잠시 뒤에 다시 해 주세요'); }
+      $('.lh-my', m).onclick = function (e) {
+        var a = e.target.closest('[data-my]'), z = e.target.closest('[data-mz]');
+        if (a) { var x = my[+a.dataset.my]; o.p = SKP.indexOf(x.p) >= 0 ? x.p : ''; o.l = SKL.indexOf(x.l) >= 0 ? x.l : ''; ff = x.f || ''; fs.value = ff; if (x.h) hd[o.p || o.l] = x.h; all(); mark(); var c = $('.lh-skc.on', m); if (c) c.scrollIntoView({ block: 'center' }); }
+        else if (z) confirmBox('「' + my[+z.dataset.mz].n + '」 내 스킨에서 뺄까요?', function () { var L = my.filter(function (y, i) { return i !== +z.dataset.mz; }); myPut(L).then(function () { my = L; myUI(); }).catch(myErr); });
+        else if (e.target.closest('.sv')) { var nb = modal('<div class="lh-bh"><b>내 스킨 저장</b><button class="x" type="button" aria-label="닫기">✕</button></div><div class="lh-bb"><label class="f">이름<input type="text" class="myn" maxlength="14" placeholder="예: 회상 장면"></label><p class="lh-tip" style="margin:0">스킨, 대사 모양, 글꼴, 머리말을 같이 기억해요.</p></div><div class="lh-bf"><button class="lh-btn r myk" type="button">저장</button></div>', 'sm'); setTimeout(function () { $('.myn', nb).focus(); }, 50);
+          $('.myk', nb).onclick = function () { var n = $('.myn', nb).value.trim() || (o.p || o.l || '기본 기록지'), x = { n: n, p: o.p, l: o.l, f: ff }, h = hd[o.p || o.l]; if (h) x.h = h; var L = my.filter(function (y) { return y.n !== n; }).concat(x); this.disabled = true; myPut(L).then(function () { my = L; myUI(); nb.remove(); }).catch(function () { nb.remove(); myErr(); }); }; }
+      };
       $$('.lh-skc', m).forEach(function (c) { paint(c, c.dataset.g === 'p' ? [c.dataset.k, o.p ? o.l : ''].filter(Boolean).join(', ') : c.dataset.k); }); fonts(m); mark();
       m.addEventListener('click', function (e) {
         var c = e.target.closest('.lh-skc'), l = e.target.closest('[data-l]');
         if (c) { if (c.dataset.g === 'p') { if (!o.p) o.l = ''; o.p = c.dataset.k; } else { o.p = ''; o.l = c.dataset.k; } mark(); }
         else if (l) { o.l = l.dataset.l; $$('.lh-skc[data-g=p]', m).forEach(function (x) { paint(x, [x.dataset.k, o.l].filter(Boolean).join(', ')); }); mark(); }
-        else if (e.target.closest('.lh-sko')) { o.t = tagSplit($('.e-tags', d).value).t; $('.e-tags', d).value = tagJoin(o); tagUI(); $('.e-tg', d).dispatchEvent(new Event('input', { bubbles: true })); m.remove(); }
+        else if (e.target.closest('.lh-sko')) { o.t = tagSplit($('.e-tags', d).value).t; $('.e-tags', d).value = tagJoin(o); tagUI(); var no = optGet(); no.ff = ff; no.hd = hd; optSet(no); $('.e-tg', d).dispatchEvent(new Event('input', { bubbles: true })); m.remove(); }
       });
       var on = $('.lh-skc.on', m); if (on && o.p) on.scrollIntoView({ block: 'center' });
     }
@@ -1607,7 +1792,7 @@
         blk2.after(np); var r4 = document.createRange(); r4.setStart(np, 0); r4.collapse(true); s4.removeAllRanges(); s4.addRange(r4);
         hbLock(); after();
     }
-    function kEdit(blk) { var k = blk.getAttribute('data-lh-k'); if (k === 'sms') smsBox(blk); else if (k === 'pics') picsBox(blk); else if (k === 'link') linkBox(blk); else if (k === 'am') amBox(blk); else if (CARDS[k]) cardBox(k, blk); else hbBox(blk); }
+    function kEdit(blk) { var k = blk.getAttribute('data-lh-k'); if (k === 'sms') smsBox(blk); else if (k === 'pics') picsBox(blk); else if (k === 'link') linkBox(blk); else if (k === 'am') amBox(blk); else if (k === 'sheet') sheetBox(blk); else if (CARDS[k]) cardBox(k, blk); else hbBox(blk); }
     function kBox(t, inner, blk) { return modal('<div class="lh-bh"><b>' + t + '</b><button class="x" type="button">✕</button></div><div class="lh-bb">' + inner + '<p class="lh-msg km"></p></div><div class="lh-bf"><button class="lh-btn x" type="button">취소</button><button class="lh-btn r kok" type="button">' + (blk ? '고치기' : '넣기') + '</button></div>', 'sm'); }
     function kPut(m, blk, kind, code) { m.remove(); if (blk) { record(); blk.innerHTML = code; after(); } else { restore(); record(); putBlk(code, kind); } }
     /* 문자 대화창 */
@@ -2001,6 +2186,7 @@
       if (c === 'part') { partBox(); return; }
       if (c === 'hb') { hbBox(null); return; }
       if (c === 'nb') { nbOpen(); return; }
+      if (c === 'sheet') { sheetBox(null); return; }
       if (/^k:/.test(c)) { cardBox(c.slice(2), null); return; }
       if (c === 'exc') { exSend(); return; } if (c === 'asc') { ascBox(); return; } if (c === 'sms') { smsBox(null); return; } if (c === 'pics') { picsBox(null); return; } if (c === 'link') { linkBox(null); return; } if (c === 'am') { amBox(null); return; }
       restore();
@@ -2090,6 +2276,7 @@
     function nmShow() { var s5 = getSelection(), n = s5.rangeCount && s5.anchorNode; n = n && (n.nodeType === 1 ? n : n.parentNode); if (n && n.scrollIntoView) n.scrollIntoView({ block: 'nearest' }); }
     nmr.addEventListener('click', function (e) {
       if (e.target.closest('[data-pop]')) { setTimeout(function () { if (!pop.hidden) pop.scrollIntoView({ block: 'center' }); }, 0); return; }
+      var bi = e.target.closest('[data-in]'); if (bi && !srcMode) { restore(); record(); var s5 = getSelection(), q5 = s5.rangeCount && ed.contains(s5.anchorNode) ? s5.anchorNode : null; while (q5 && q5.parentNode !== ed) q5 = q5.parentNode; var p5 = document.createElement('p'); p5.textContent = bi.dataset.in + ' 속마음: '; if (q5 && q5.nodeType === 1 && !q5.textContent.trim() && !q5.querySelector('img')) q5.replaceWith(p5); else if (q5) q5.after(p5); else ed.appendChild(p5); var r5 = document.createRange(); r5.selectNodeContents(p5); r5.collapse(false); s5.removeAllRanges(); s5.addRange(r5); after(); return; }
       var b = e.target.closest('[data-nm]'), nm = b && b.dataset.nm; if (!b || srcMode) return; closePop();
       if (nm === 'alt') { altOn = !altOn; b.classList.toggle('on', altOn); try { localStorage.setItem('lh_alt', altOn ? '1' : '0'); } catch (er) {} msg.textContent = altOn ? '엔터를 치면 상대 이름이 저절로 나와요' : '엔터를 쳐도 이름이 안 나와요'; return; }
       restore(); record(); var L = nmLines(), q = L.ps[0], ps = L.ps;
@@ -2132,7 +2319,7 @@
         cur = r && r[0]; if (!cur) { msg.textContent = '기록을 찾지 못했어요'; return; }
         $('.e-title', d).value = cur.title; $('.e-cat', d).value = cur.category;
         if (cur.category && $('.e-cat', d).value !== cur.category) { $('.e-cat', d).insertAdjacentHTML('beforeend', '<option value="' + esc(cur.category) + '">' + esc(cur.category) + '</option>'); $('.e-cat', d).value = cur.category; }
-        setVis(cur.visibility); $('.e-hint', d).value = cur.hint || ''; $('.e-tags', d).value = cur.tags || ''; tagUI(); $('.e-notice', d).checked = cur.is_notice; ed.innerHTML = cur.body; hbLock(); fonts(ed); hist = []; hi = -1; record(); nbSync(); hadPw = !!cur.pw_hash;
+        setVis(cur.visibility); $('.e-hint', d).value = cur.hint || ''; $('.e-tags', d).value = cur.tags || ''; tagUI(); $('.e-notice', d).checked = cur.is_notice; ed.innerHTML = cur.body; optSet(optRead(ed), true); hbLock(); fonts(ed); hist = []; hi = -1; record(); nbSync(); hadPw = !!cur.pw_hash;
         $('.e-pw', d).placeholder = hadPw ? '바꿀 때만 적기' : '비우면 기본 번호';
         msg.textContent = cur.is_draft ? '임시저장된 기록이에요' : '';
         if (cur.is_draft) schedAll().then(function (m) { schAt = m[cur.id] || null; schShow(); }).catch(function () {}); else $('.e-sch', d).style.display = 'none';
@@ -2148,7 +2335,7 @@
     function asSave() {
       clearTimeout(asT); asT = null; if (!asOn || !d.isConnected) return; asOn = false;
       var h = srcMode ? $('.lh-src', d).value : ed.innerHTML, ti = $('.e-title', d).value; if (!ti.trim() && !ed.textContent.trim() && !$('img,video,iframe,[data-lh-html]', ed)) { asDrop(asid); return; }
-      var L = asAll().filter(function (x) { return x.sid !== asid; }); L.unshift({ sid: asid, k: asKey(), t: Date.now(), title: ti, cat: $('.e-cat', d).value, tags: $('.e-tags', d).value, vis: vis, hint: $('.e-hint', d).value, ntc: $('.e-notice', d).checked, h: h });
+      var L = asAll().filter(function (x) { return x.sid !== asid; }); L.unshift({ sid: asid, k: asKey(), t: Date.now(), title: ti, cat: $('.e-cat', d).value, tags: $('.e-tags', d).value, vis: vis, hint: $('.e-hint', d).value, ntc: $('.e-notice', d).checked, opt: $('.e-opt', d).value, h: h });
       var ok = asPut(L.slice(0, 6)), n = new Date(); asMark.textContent = ok ? '자동 저장됨 ' + n.getHours() + ':' + p2(n.getMinutes()) : '자동 저장 못 함 (임시저장을 눌러 주세요)';
     }
     function asTouch() { asOn = true; clearTimeout(asT); asT = setTimeout(asSave, 1500); }
@@ -2160,7 +2347,7 @@
       $('.a', w).onclick = function () { asDrop(old.sid); asOffer(); };
       $('.b', w).onclick = function () {
         if (srcMode) setSrc(false); $('.e-title', d).value = old.title || ''; if (old.cat) $('.e-cat', d).value = old.cat; $('.e-tags', d).value = old.tags || ''; tagUI(); $('.e-hint', d).value = old.hint || ''; $('.e-notice', d).checked = !!old.ntc; if (old.vis) setVis(old.vis);
-        record(); ed.innerHTML = old.h; $$('.lh-hbsel', ed).forEach(function (x) { x.classList.remove('lh-hbsel'); }); hbLock(); after(); w.remove(); asDrop(old.sid); if (add) xAdd(); asOn = true; asSave(); if (!add) msg.textContent = '이어서 쓰면 돼요';
+        optSet((function () { try { return JSON.parse(old.opt) || {}; } catch (e) { return {}; } })(), true); record(); ed.innerHTML = old.h; $$('.lh-hbsel', ed).forEach(function (x) { x.classList.remove('lh-hbsel'); }); hbLock(); after(); w.remove(); asDrop(old.sid); if (add) xAdd(); asOn = true; asSave(); if (!add) msg.textContent = '이어서 쓰면 돼요';
       };
     }
     d.addEventListener('input', function (e) { if (!e.target.closest('.lh-pop,.e-pw')) asTouch(); });
@@ -2209,7 +2396,7 @@
       $$('figcaption', tmp).forEach(function (f) { if (!f.textContent.trim()) f.remove(); });
       $$("div[data-ke-type='moreLess']", tmp).forEach(function (x) { x.classList.remove('open'); x.removeAttribute('data-lh'); });
       var tags = $('.e-tags', d).value.split(/[,，]/).map(function (t) { return t.replace(/^#/, '').trim(); }).filter(Boolean).join(', ');
-      return { html: tmp.innerHTML, tags: tags };
+      return { html: ($('.e-notice', d).checked || /prompt|프롬프트/i.test($('.e-cat', d).value) ? '' : optHtml(optGet())) + tmp.innerHTML, tags: tags };
     }
     /* 미리보기: 진짜 글 화면을 그대로 띄워요 (저장·발행은 안 해요) */
     function preview() {
@@ -2484,7 +2671,7 @@
       '.lh-lk{margin:8px 0 0;font-size:13px;color:#666}.lh-lk b{color:#e2364a}.lh-lk[hidden]{display:none}html.is-prompt .lh-lk{display:none}' +
       '.lh-nb{display:grid;grid-template-columns:1fr 1fr;margin:22px 0 6px;border-top:2px solid #111;border-bottom:2px solid #111}.lh-nb>*{min-width:0;padding:13px 12px 13px 2px;color:#111;text-decoration:none;display:block;box-sizing:border-box}.lh-nb>.n{padding:13px 2px 13px 12px;border-left:2px solid #111;text-align:right}.lh-nb small{display:block;font-size:12px;font-weight:800;color:#e2364a}.lh-nb b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:3px 0;font-size:15px;line-height:1.45;font-weight:900;overflow-wrap:anywhere}.lh-nb em{font-style:normal;font-size:12px;color:#e2364a}.lh-nb i{font-style:normal;font-size:12px;color:#777}.lh-nb span small,.lh-nb span b{color:#777}.lh-nb span b{font-weight:600;font-size:14px}.lh-nb a:hover b{color:#e2364a}html.is-prompt .lh-nb{display:none}' +
       '.lh-eyb{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:max-content;min-height:36px;margin:12px 0 8px auto;padding:0 2px;font:800 12.5px/1 var(--font,sans-serif);color:#666;cursor:pointer}.lh-eyb svg{width:11px;height:11px;fill:#e2364a}.lh-eyb:focus-visible{outline:2px solid #e2364a}html.is-prompt .lh-eyb,html.is-notice .lh-eyb,html.lh-pv .lh-eyb{display:none}' +
-      EYE.map(function (r, i) { var z = 1 + r[1] / 100, s = 'html.lh-z' + i + ':not(.is-prompt):not(.is-notice) article.chart .article-content'; return s + '{zoom:' + z + '}' + s + ' pre{zoom:' + (1 / z).toFixed(4) + '}'; }).join('') +
+      EYE.map(function (r, i) { var z = 1 + r[1] / 100, s = 'html.lh-z' + i + ':not(.is-prompt):not(.is-notice) article.chart:not(.lh-sheet)>.article-content'; return s + '{zoom:' + z + '}' + s + ' pre{zoom:' + (1 / z).toFixed(4) + '}'; }).join('') +
       '.lh-eye{margin-left:30px;padding:10px 8px 8px;border:1.5px solid #111;background:#fff}.lh-eye button{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;width:100%;min-height:30px;padding:3px 0;cursor:pointer;color:#111;-webkit-tap-highlight-color:transparent}.lh-eye button.one{padding:0 0 4px}.lh-eye .ln{border-bottom:2px solid #111;padding-bottom:7px;margin-bottom:4px}.lh-eye i{position:absolute;left:-38px;top:50%;width:26px;transform:translateY(-50%);font:500 12px/1 var(--font,sans-serif);text-align:right;color:#666}.lh-eye span{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;width:100%;line-height:1.05}.lh-eye .one span{grid-template-columns:repeat(3,1fr)}.lh-eye b{display:flex;align-items:center;justify-content:center;font-weight:900}.lh-eye svg{display:block;width:.94em;height:.94em;fill:currentColor}.lh-eye .on{color:#e2364a}.lh-eye .on i{color:#e2364a;font-weight:900}.lh-eye button:focus-visible{outline:2px solid #e2364a;outline-offset:1px}.lh-eyr{margin:0;font-size:14.5px;line-height:1.5}.lh-eyr b{color:#e2364a}' +
       '#lhFab i{position:absolute;right:-8px;top:-8px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border:2px solid #fff;border-radius:11px;background:#111;color:#fff;font:800 12px/18px var(--font,sans-serif);text-align:center}#lhMenu{max-height:calc(100vh - 165px);overflow-y:auto}#lhMenu button em{font-style:normal;color:#e2364a}#lhMenu button u{text-decoration:none;font-weight:500;font-size:12px;color:#777}' +
       '.lh-al p{margin:0;color:#666}.lh-al>a,.lh-al>.tr{display:block;padding:12px 0;border-top:1.5px solid #111;color:#111;text-decoration:none}.lh-al>a:first-child,.lh-al>.tr:first-child{border-top:0}.lh-al b{font-size:15px;font-weight:900;overflow-wrap:anywhere}.lh-al b i{font:800 11px/1 var(--font,sans-serif);color:#e2364a;margin-right:6px}.lh-al b u{text-decoration:none;font-size:11.5px;color:#777}.lh-al span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:3px 0;font-size:14px;line-height:1.6;color:#333;overflow-wrap:anywhere}.lh-al small{display:block;font-size:12px;color:#777}.lh-al .tr p{display:flex;gap:8px;margin-top:9px}.lh-al .tr .lh-btn{height:38px;padding:0 15px;font-size:13.5px}';
