@@ -3014,7 +3014,13 @@ const vxTxt=n=>{const c=n.cloneNode(true);c.querySelectorAll('sup.bp-n,.bp-ini,.
 /* 그리기 전: 글자 간격·표시·채팅 테마 (자동 맞춤 전에 해야 크기가 맞아요) */
 /* 이름칸 폭: 가장 긴 이름이 안 잘리게 (글자 수로 어림, 넘치면 줄바꿈) */
 function nmW(out){let n=0;out.querySelectorAll('.bs-nm,.lg-nm').forEach(x=>{let w=0;for(const c of x.textContent.trim())w+=/\s/.test(c)?.32:/[\u0000-\u024f]/.test(c)?.64:.96;n=Math.max(n,w);});out.style.setProperty('--nmn',Math.min(13,n).toFixed(2));}
-function vxPre(out){if(!out)return;try{starRest(out);}catch(_){}try{nmW(out);}catch(_){}const v=VX();vxDyn.textContent=vxCssOf(v);card.classList.toggle('vx-nocm',!v.cm);
+/* 본문이 원래 두꺼운 스킨에서도 굵게 한 글자가 티 나게: 굵은 글자가 있으면 나머지 본문은 보통 두께로 */
+function bdW(out){const NM='.bs-nm,.lg-nm,.ibb-nm,.bs-ini,.lg-ini',L='.bs-body>p,.bs-body>blockquote,.bs-body>p>span,.lg-tx,.lg-n,.article-content>p,.bp-body>p,.ibb-b,.bs-body .st',w=e=>+getComputedStyle(e).fontWeight||400;
+ const B=[...out.querySelectorAll('b,strong,span[style*="font-weight"],font[style*="font-weight"]')].filter(x=>!x.matches(NM)&&!x.closest('.hx-bg,[contenteditable]')&&x.closest(L)&&x.textContent.trim()&&w(x)>=600);
+ if(!B.some(x=>{const q=x.closest(L);return w(q)>=550&&q.textContent.trim()!=x.textContent.trim();}))return;
+ const lit=out.matches('.bs-lyric,.bs-sub_')?'500':'400',N=[...out.querySelectorAll(NM)].map(x=>[x,w(x)]);
+ out.querySelectorAll(L).forEach(q=>{if(w(q)>=550)q.style.setProperty('font-weight',lit,'important');});N.forEach(([x,v])=>x.style.setProperty('font-weight',v,'important'));B.forEach(x=>x.style.setProperty('font-weight','800','important'));}
+function vxPre(out){if(!out)return;try{starRest(out);}catch(_){}try{nmW(out);}catch(_){}try{bdW(out);}catch(_){}const v=VX();vxDyn.textContent=vxCssOf(v);card.classList.toggle('vx-nocm',!v.cm);
  const tc=out.querySelector('.bp-body')||out.querySelector('.article-content')||out.querySelector('.bible')||out;tc.classList.add('vx-t');
  {const tw=document.createTreeWalker(tc,NodeFilter.SHOW_TEXT),L=[];let n;while(n=tw.nextNode())if(n.data.includes('((')&&n.data.includes('|'))L.push(n);
   L.forEach(n=>{const re=/\(\(([^()|]+)\|(?:(#[0-9a-fA-F]{3,8})\s*:)?([^()]*?)\)\)/g;if(!re.test(n.data))return;re.lastIndex=0;const f=document.createDocumentFragment();let i=0,m;
