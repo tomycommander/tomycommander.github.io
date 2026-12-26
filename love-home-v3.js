@@ -267,7 +267,7 @@
   /* ================================================================
      2) 개인 홈 글 보기 (/?note=번호)
      ================================================================ */
-  var main = $('main.main'), art = null, prot = null, POSTPW = null, POST = null;
+  var LK = null, newN = 0, main = $('main.main'), art = null, prot = null, POSTPW = null, POST = null;
 
   function cmtFormHtml() {
     return '<div class="lh-write">' + /* tt-area-write 를 쓰면 티스토리 댓글 모양(가로 배치)이 끼어들어서 뺐어요 */
@@ -286,23 +286,12 @@
       '<div class="admin lh-admin" style="display:none"><a href="#" class="lh-edit">수정</a><a href="#" class="lh-del">삭제</a></div>' +
       '<div class="article-content lh-body"><p class="lh-wait">진료 기록을 꺼내 오는 중이에요… ♡</p></div>' +
       '<div class="tags lh-tags" style="display:none"></div>' +
-      '<div class="postbtns"><button type="button" class="pb pb-like cap"><i class="a">♥ 욱신</i><i class="b"><b class="n" data-like-n>♥</b></i></button><button type="button" class="pb pb-cmt cap c"><i class="a">✚ 진료 상담</i><i class="b"><b class="n" data-cmt-n>✚</b></i></button></div>' +
+      '<div class="postbtns"><button type="button" class="pb pb-like cap"><i class="a">♥ 욱신</i><i class="b"><b class="n" data-like-n>♥</b></i></button><button type="button" class="pb pb-cmt cap c"><i class="a">✚ 진료 상담</i><i class="b"><b class="n" data-cmt-n>✚</b></i></button></div><p class="lh-lk" hidden></p>' +
       '<div class="container_postbtn lh-fake" hidden><button type="button" class="btn_post uoc-icon"></button><span class="uoc-count">0</span></div>' +
       '<div class="cmts"><div class="tt-comment-cont"><div class="tt-box-total"><span>댓글 <b class="lh-cnt">0</b></span></div><ul class="tt-list-reply lh-list"></ul>' + cmtFormHtml() + '</div></div>' +
       '<div class="nav2"><a href="#" class="lh-prev">PREV</a><a href="#" class="lh-next">NEXT</a></div>';
     main.insertBefore(art, main.firstChild);
-    /* 욱신: 이 브라우저에만 기억 */
-    var fake = $('.lh-fake .btn_post', art);
-    fake.addEventListener('click', function () {
-      var k = 'lh_like_' + NOTE, on = !localStorage.getItem(k);
-      try { if (on) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch (e) {}
-      likeSync();
-    });
-  }
-  function likeSync() {
-    var on = false; try { on = !!localStorage.getItem('lh_like_' + NOTE); } catch (e) {}
-    var b = $('.lh-fake .btn_post', art); if (b) b.classList.toggle('like_on', on);
-    var c = $('.lh-fake .uoc-count', art); if (c) c.textContent = on ? '1' : '0';
+    $('.lh-fake .btn_post', art).addEventListener('click', likeTap); /* 욱신 수는 창고에 모아요 */
   }
 
 
@@ -525,16 +514,10 @@
     document.title = (p.title || '') + ' :: ' + (document.title.split('::').pop() || '').trim();
     if (isAdmin()) $('.lh-admin', art).style.display = '';
     if (p.visibility === 'private' || p.is_draft) { var t = $('.lh-title', art); t.insertAdjacentHTML('beforeend', ' <small class="lh-badge">' + (p.is_draft ? '임시저장' : '비공개') + '</small>'); }
-    if (!PV) likeSync();
+    if (!PV) likeLoad();
     if (window.promptCopy) try { window.promptCopy(); } catch (e) {}
     if (PV) return;
-    /* 앞뒤 글 */
-    getList().then(function (v) {
-      var i = -1; v.forEach(function (x, k) { if (String(x.id) === String(p.id)) i = k; });
-      var pv = $('.lh-prev', art), nx = $('.lh-next', art);
-      if (i > -1 && v[i + 1]) pv.href = noteLink(v[i + 1].id); else pv.removeAttribute('href');
-      if (i > 0) nx.href = noteLink(v[i - 1].id); else nx.removeAttribute('href');
-    }).catch(function () {});
+    postEnd(p);
     loadCmts();
   }
   /* 접은글: 첫 줄이 "# 제목"이면 제목으로 (스킨과 같은 규칙) */
@@ -670,7 +653,7 @@
     $('.lh-edit', art).addEventListener('click', function (e) { e.preventDefault(); if (POST) openEditor(POST.id); });
     $('.lh-del', art).addEventListener('click', function (e) {
       e.preventDefault(); if (!POST) return;
-      confirmBox('「' + POST.title + '」 진료 기록을 지울까요? 되돌릴 수 없어요.', function () {
+      confirmBox('「' + POST.title + '」 진료 기록을 지울까요? 30일 동안은 의료 폐기물 통에서 되살릴 수 있어요.', function () {
         call('/rest/v1/posts?id=eq.' + POST.id, { method: 'DELETE' }).then(function () { try { localStorage.removeItem(LIST_KEY); } catch (er) {} location.href = '/'; }).catch(function () { alertBox('지우지 못했어요'); });
       });
     });
@@ -922,15 +905,15 @@
   function fab() {
     if (!isAdmin() || $('#lhFab')) return;
     var b = document.createElement('button'); b.id = 'lhFab'; b.type = 'button'; b.textContent = '✚'; b.title = '관리자';
-    document.body.appendChild(b);
+    document.body.appendChild(b); if (newN) cmtBadge(newN);
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1226-6</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1227-1</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="rank">💗 제일 아픈 글 (욱신 순위)</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
-        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'exc') window.open('https://tomycommander.github.io/viper.html', '_blank', 'noopener'); else if (k === 'door') doorMenu(); else if (k === 'imp') importNotice(); else if (k === 'meta') cleanAll(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
+        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'cmt') openCmts(); else if (k === 'rank') openRank(); else if (k === 'trash') openTrash(); else if (k === 'bak') backup(); else if (k === 'exc') window.open('https://tomycommander.github.io/viper.html', '_blank', 'noopener'); else if (k === 'door') doorMenu(); else if (k === 'imp') importNotice(); else if (k === 'meta') cleanAll(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
     };
   }
   function categories() {
@@ -2269,7 +2252,7 @@
     $('.e-draft', d).onclick = function () { save(true); };
     $('.e-pub', d).onclick = function () { save(false); };
     var del = $('.e-del', d);
-    if (del) del.onclick = function () { confirmBox('이 진료 기록을 지울까요? 되돌릴 수 없어요.', function () { call('/rest/v1/posts?id=eq.' + id, { method: 'DELETE' }).then(function () { try { localStorage.removeItem(LIST_KEY); } catch (e) {} location.href = '/'; }); }); };
+    if (del) del.onclick = function () { confirmBox('이 진료 기록을 지울까요? 30일 동안은 의료 폐기물 통에서 되살릴 수 있어요.', function () { call('/rest/v1/posts?id=eq.' + id, { method: 'DELETE' }).then(function () { try { localStorage.removeItem(LIST_KEY); } catch (e) {} location.href = '/'; }); }); };
     setTimeout(function () { $('.e-title', d).focus(); }, 60);
   }
 
@@ -2354,6 +2337,152 @@
     document.head.appendChild(st);
     function put() { var n = $('.nw-nav'); if (!n || $('.nw-find', n)) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'patch nw-find'; b.setAttribute('aria-label', '글 검색'); b.innerHTML = '<svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>'; b.onclick = openSearch; n.appendChild(b); }
     put(); document.addEventListener('DOMContentLoaded', put);
+  })();
+  /* ================================================================
+     욱신 수 · 이전/다음 환자분 · 시력 검사표(글자 크기)
+     ================================================================ */
+  function voter() { var v = null; try { v = localStorage.getItem('lh_voter'); } catch (e) {} if (!v) { v = window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); }); try { localStorage.setItem('lh_voter', v); } catch (e) {} } return v; }
+  function likePaint(k) {
+    LK = k; var b = $('.lh-fake .btn_post', art), c = $('.lh-fake .uoc-count', art), n = $('[data-like-n]', art), pb = $('.pb-like', art), ln = $('.lh-lk', art);
+    if (b) b.classList.toggle('like_on', k.m); if (c) c.textContent = k.t; if (n) n.textContent = k.t; if (pb) pb.classList.toggle('on', k.m);
+    if (ln) { ln.hidden = !k.d; ln.innerHTML = '오늘 욱신 <b>' + k.d + '명</b>'; }
+    try { if (k.m) localStorage.setItem('lh_like_' + NOTE, '1'); else localStorage.removeItem('lh_like_' + NOTE); } catch (e) {}
+  }
+  function likeAsk(on) { return rpc('like_post', { p_post_id: +POST.id, p_voter: voter(), p_on: on }).then(function (r) { r = r && r[0]; if (!r) throw new Error('x'); return { t: +r.total, d: +r.today, m: !!r.mine }; }); }
+  function likeLoad() {
+    var old = false; try { old = !!localStorage.getItem('lh_like_' + NOTE); } catch (e) {}
+    likeAsk(null).then(function (k) { return old && !k.m ? likeAsk(true) : k; }).then(likePaint).catch(function () {}); /* 예전에 이 기기에서 누른 욱신도 세어 줘요 */
+  }
+  function likeTap() {
+    if (!LK || LK.busy) return; var was = LK, on = !was.m;
+    likePaint({ t: Math.max(0, was.t + (on ? 1 : -1)), d: Math.max(0, was.d + (on ? 1 : -1)), m: on, busy: 1 });
+    likeAsk(on).then(likePaint, function (e) { likePaint(was); alertBox(/too_many/.test(e.message) ? '오늘은 욱신을 너무 많이 눌렀어요. 내일 다시 와 주세요' : '욱신을 접수하지 못했어요. 잠시 후 다시 눌러 주세요'); });
+  }
+
+  /* 티스토리 옛 글 목록 (10분 기억) */
+  function oldPage(n) {
+    var k = 'lh_tl' + n, c = null; try { c = JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) {}
+    if (c && Date.now() - c.t < 6e5) return Promise.resolve(c.v);
+    return fetch('/category?page=' + n, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('x'); return r.text(); }).then(function (h) {
+      var v = $$('section.plist:not(.cv) .rows > li', new DOMParser().parseFromString(h, 'text/html')).map(function (li) {
+        var a = $('a', li), t = $('.tt', li), sm = $('.sm', li); if (!a || !t) return null;
+        return { u: a.getAttribute('href'), n: t.textContent.trim(), t: parseDt(($('.dt', li) || {}).textContent), p: !!(sm && /보호되어\s*있는\s*글|보호된\s*글|protected/i.test(sm.textContent)) };
+      }).filter(Boolean);
+      try { sessionStorage.setItem(k, JSON.stringify({ t: Date.now(), v: v })); } catch (e) {} return v;
+    });
+  }
+  function pathOf(u) { try { return decodeURIComponent(new URL(u, location.href).pathname).replace(/\/$/, ''); } catch (e) { return u; } }
+  function neighbours(box, me, at) { /* me: 지금 글 주소, at: 지금 글 시간(옛 글은 목록에서 찾아요) */
+    var nav = $('.nav2', box), pb = $('.postbtns', box); if (!nav || !pb) return;
+    var old = [], seen = {}, home = [];
+    function step(n) {
+      return oldPage(n).then(function (v) {
+        var fresh = v.filter(function (x) { var p = pathOf(x.u); if (seen[p]) return false; seen[p] = 1; return true; }); if (!fresh.length) return;
+        old = old.concat(fresh.filter(function (x) { return !/^\/entry\/prompt$/i.test(pathOf(x.u)); }));
+        if (at == null) old.forEach(function (x) { if (pathOf(x.u) === me) at = x.t; });
+        var low = Math.min.apply(null, fresh.map(function (x) { return x.t || Infinity; }));
+        if ((at == null || low >= at) && n < 15) return step(n + 1);
+      });
+    }
+    Promise.all([getList().then(function (v) { home = v.filter(function (p) { return !p.is_notice && !/prompt|프롬프트/i.test(p.category || ''); }).map(function (p) { return { u: noteLink(p.id), n: p.title, t: new Date(p.created_at).getTime(), p: p.visibility === 'protected', id: p.id }; }); }).catch(function () {}), step(1).catch(function () {})]).then(function () {
+      var L = home.concat(old).filter(function (x) { return x.t; }).sort(function (a, b) { return b.t - a.t; }), i = -1;
+      L.forEach(function (x, k) { if (x.id ? noteLink(x.id) === me : pathOf(x.u) === me) i = k; }); if (i < 0) return;
+      function card(x, c, lb, none) { return x ? '<a class="' + c + '" href="' + esc(x.u) + '"><small>' + lb + '</small><b>' + (x.p ? '보호된 기록 <em>마취 중</em>' : esc(x.n || '(제목 없음)')) + '</b><i>' + new Date(x.t).getFullYear() + '. ' + (new Date(x.t).getMonth() + 1) + '. ' + new Date(x.t).getDate() + '.</i></a>' : '<span class="' + c + '"><small>' + lb + '</small><b>' + none + '</b></span>'; }
+      nav.className = 'lh-nb'; nav.innerHTML = card(L[i + 1], 'p', '이전 환자분', '여기가 첫 진료예요') + card(L[i - 1], 'n', '다음 환자분', '아직 대기 중이에요');
+      var af = $('.lh-lk', box) || pb; af.parentNode.insertBefore(nav, af.nextSibling);
+    });
+  }
+
+  /* 시력 검사표로 글자 크기 고르기 (이 기기에 기억) */
+  function eyeSet(z) { var H = document.documentElement; [1, 2, 3, 4].forEach(function (k) { H.classList.toggle('lh-z' + k, k === z); }); }
+  function eyeGet() { try { return Math.min(4, Math.max(0, parseInt(localStorage.getItem('lh_eye'), 10) || 0)); } catch (e) { return 0; } }
+  function eyeOpen() {
+    var R = [['사', 58, '0.1', 4, 50], ['랑 니', 41, '0.3', 3, 35], ['아 파 요', 29, '0.5', 2, 20], ['왜 이 제 와', 20, '0.8', 1, 10], ['매 일 온 다 면 서 요', 14, '1.0', 0, 0]];
+    var d = modal('<div class="lh-bh"><b>시력 검사표</b><button class="x" type="button" aria-label="닫기">✕</button></div><div class="lh-bb"><p style="margin:0">편하게 읽히는 줄 중에 <b>제일 아래</b>를 눌러 주세요.</p><div class="lh-eye">' + R.map(function (r) { return '<button type="button" data-z="' + r[3] + '"><i>' + r[2] + '</i><b style="font-size:' + r[1] + 'px">' + r[0] + '</b></button>'; }).join('') + '</div><p class="lh-eyr" aria-live="polite"></p></div><div class="lh-bf"><button class="lh-btn r x" type="button">다 봤어요</button></div>', 'sm');
+    function paint() { var z = eyeGet(), r = R.filter(function (x) { return x[3] === z; })[0]; $$('[data-z]', d).forEach(function (b) { b.classList.toggle('on', +b.dataset.z === z); b.setAttribute('aria-pressed', +b.dataset.z === z); }); var e = $('.lh-eyr', d); e.style.fontSize = 15 * (1 + r[4] / 100) + 'px'; e.textContent = r[4] ? '글자를 이만큼 키워 드렸어요.' : '원래 크기로 보여 드릴게요.'; }
+    $('.lh-eye', d).onclick = function (e) { var b = e.target.closest('[data-z]'); if (!b) return; try { localStorage.setItem('lh_eye', b.dataset.z); } catch (er) {} eyeSet(+b.dataset.z); paint(); }; paint();
+  }
+  function eyeChip(box) {
+    var bd = $('.article-content', box); if (!bd || $('.lh-eyb', box)) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'lh-eyb'; b.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h10v2H3.500v2H10v2H3.500v2H11v2H1z"/></svg>글자 크기'; b.onclick = eyeOpen; bd.parentNode.insertBefore(b, bd);
+  }
+  function postEnd(p) { if (p.is_notice || /prompt|프롬프트/i.test(p.category || '')) return; eyeChip(art); eyeSet(eyeGet()); neighbours(art, noteLink(p.id), new Date(p.created_at).getTime()); }
+  if (NOTE == null) { var oldPost = function () { /* 티스토리 옛 글 */
+    var a = $('main.main article.chart:not(.protected):not(.notice):not(.lh-post)'), P = pathOf(location.href); if (!a || !/^\/(\d+|entry\/.+)$/.test(P) || /^\/entry\/prompt$/i.test(P) || document.documentElement.classList.contains('is-prompt')) return;
+    eyeChip(a); eyeSet(eyeGet()); neighbours(a, P, null);
+  }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', oldPost); else oldPost(); }
+
+  /* ================================================================
+     원장실: 새 진료 상담 · 욱신 순위 · 의료 폐기물 통 · 전체 백업
+     ================================================================ */
+  function cmtBadge(n) { var f = $('#lhFab'); if (!f) return; var s = $('i', f); if (!n) { if (s) s.remove(); return; } if (!s) { s = document.createElement('i'); f.appendChild(s); } s.textContent = n > 99 ? '99+' : n; f.setAttribute('aria-label', '관리자 메뉴, 새 진료 상담 ' + n + '개'); }
+  function cmtCheck() { if (!isAdmin() || PV) return; rpc('new_comments').then(function (r) { newN = r && r.n || 0; cmtBadge(newN); }).catch(function () {}); }
+  function win(t, tip) { return modal('<div class="lh-bh"><b>' + t + '</b><button class="x" type="button" aria-label="닫기">✕</button></div><div class="lh-bb">' + (tip ? '<p class="lh-tip" style="margin:0">' + tip + '</p>' : '') + '<div class="lh-al">불러오는 중…</div></div>'); }
+  function openCmts() {
+    var d = win('진료 상담', ''), al = $('.lh-al', d);
+    rpc('new_comments').then(function (r) {
+      var v = r && r.items || [], sn = new Date(r.seen).getTime();
+      al.innerHTML = v.length ? v.map(function (c) { return '<a href="' + noteLink(c.post_id) + '"><b>' + (new Date(c.created_at).getTime() > sn ? '<i>NEW</i>' : '') + esc(c.name) + (c.is_secret ? ' <u>비밀</u>' : '') + '</b><span>' + esc(c.body) + '</span><small>' + esc(c.title || '(제목 없음)') + ' · ' + fmt(c.created_at) + '</small></a>'; }).join('') : '<p>아직 진료 상담이 없어요</p>';
+      if (v.length) rpc('new_comments', { p_seen: v[0].created_at }).then(function () { newN = 0; cmtBadge(0); }).catch(function () {});
+    }).catch(function () { al.textContent = '불러오지 못했어요. 다시 로그인해 주세요.'; });
+  }
+  function openRank() {
+    var al = $('.lh-al', win('제일 아픈 글', ''));
+    rpc('like_rank').then(function (v) { al.innerHTML = v && v.length ? v.map(function (p, i) { return '<a class="rk" href="' + noteLink(p.id) + '"><em>' + (i + 1) + '</em><b>' + esc(p.title || '(제목 없음)') + '</b><small>욱신 <strong>' + p.total + '</strong>' + (+p.today ? ' · 오늘 ' + p.today : '') + '</small></a>'; }).join('') : '<p>아직 욱신이 없어요</p>'; })
+      .catch(function () { al.textContent = '불러오지 못했어요. 다시 로그인해 주세요.'; });
+  }
+  function openTrash() {
+    var d = win('의료 폐기물 통', '지운 글이 30일 동안 있어요. 댓글이랑 욱신도 같이 되살아나요.'), al = $('.lh-al', d);
+    function load() { return rpc('trash_list').then(function (v) {
+      al.innerHTML = v && v.length ? v.map(function (p) { var left = Math.max(1, 30 - Math.floor((Date.now() - new Date(p.deleted_at)) / 864e5)); return '<div class="tr" data-id="' + p.id + '"><b>' + esc(p.title || '(제목 없음)') + '</b><small>' + left + '일 남았어요' + (p.comment_count ? ' · 댓글 ' + p.comment_count : '') + '</small><p><button type="button" class="lh-btn r" data-k="r">되살리기</button><button type="button" class="lh-btn" data-k="x">영영 지우기</button></p></div>'; }).join('') : '<p>통이 비어 있어요</p>';
+    }).catch(function () { al.textContent = '불러오지 못했어요. 다시 로그인해 주세요.'; }); }
+    al.onclick = function (e) { var b = e.target.closest('[data-k]'); if (!b) return; var id = +b.closest('.tr').dataset.id, t = $('b', b.closest('.tr')).textContent;
+      function run(fn, ok) { $$('button', al).forEach(function (x) { x.disabled = true; }); rpc(fn, { p_id: id }).then(function (r) { if (!r) throw new Error('x'); try { localStorage.removeItem(LIST_KEY); } catch (er) {} listP = null; alertBox(ok); }).catch(function () { alertBox('못 했어요. 잠시 뒤에 다시 해 주세요'); }).then(load); }
+      if (b.dataset.k === 'r') run('trash_restore', '「' + t + '」 되살렸어요'); else confirmBox('「' + t + '」 영영 지울까요? 이건 되돌릴 수 없어요.', function () { run('trash_purge', '영영 지웠어요'); });
+    }; load();
+  }
+  function allRows(path) { var out = []; return (function go(o) { return call(path + '&limit=500&offset=' + o).then(function (v) { out = out.concat(v || []); return v && v.length === 500 ? go(o + 500) : out; }); })(0); }
+  function backup() {
+    var d = modal('<div class="lh-bh"><b>전체 백업</b><button class="x" type="button" aria-label="닫기">✕</button></div><div class="lh-bb"><p class="lh-bkm" style="margin:0" aria-live="polite">글을 모으는 중…</p><p class="lh-tip" style="margin:0">개인홈 글, 댓글, 사진을 파일 하나에 담아요. 보호글도 <b>잠금 없이</b> 들어 있으니까 혼자만 갖고 있어 주세요.</p></div><div class="lh-bf"><button type="button" class="lh-btn r lh-bks" disabled>파일로 저장</button></div>', 'sm'), ms = $('.lh-bkm', d), bt = $('.lh-bks', d);
+    Promise.all([allRows('/rest/v1/posts?select=id,blog,title,category,body,visibility,hint,is_draft,is_notice,tags,thumb_url,src_no,created_at,updated_at&blog=eq.lovedental&order=created_at.desc,id.desc'),
+      allRows('/rest/v1/comments?select=id,post_id,parent_id,name,body,tag,is_secret,by_admin,created_at,posts!inner(blog)&posts.blog=eq.lovedental&order=id'), schedAll()]).then(function (r) {
+      var P = r[0], C = r[1].map(function (c) { delete c.posts; return c; }), docs = P.map(function (p) { return new DOMParser().parseFromString('<body>' + (p.body || ''), 'text/html').body; }), U = {}, list = [], big = 0, miss = 0, n = 0;
+      if (!P.length) throw new Error('none');
+      docs.forEach(function (b) { $$('script', b).forEach(function (x) { x.remove(); }); $$('img', b).forEach(function (i) { var s = i.getAttribute('data-src') || i.getAttribute('src') || ''; if (/^https?:/.test(s) && !(s in U)) { U[s] = null; list.push(s); } }); });
+      function one() { var u = list.shift(); if (!u) return Promise.resolve(); if (!d.isConnected) return Promise.reject(new Error('closed'));
+        return (big > 9e7 ? Promise.reject() : fetch(u).then(function (x) { if (!x.ok) throw 0; return x.blob(); }).then(function (b) { if (!/^image\//.test(b.type)) throw 0; big += b.size; return new Promise(function (ok, no) { var f = new FileReader(); f.onload = function () { U[u] = f.result; ok(); }; f.onerror = no; f.readAsDataURL(b); }); })).catch(function () { miss++; })
+          .then(function () { ms.textContent = '사진을 담는 중… ' + (++n) + ' / ' + Object.keys(U).length; return one(); }); }
+      return Promise.all([one(), one(), one()]).then(function () {
+        var now = new Date(), day = now.getFullYear() + '-' + p2(now.getMonth() + 1) + '-' + p2(now.getDate());
+        var html = '<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LOVE DENTAL 백업 ' + day + '</title><style>body{max-width:680px;margin:0 auto;padding:24px 18px 80px;font:15px/1.85 sans-serif;color:#111;word-break:keep-all;overflow-wrap:anywhere}h1{font-size:22px}summary{padding:14px 0;border-top:1.5px solid #111;font-weight:800;cursor:pointer}summary small,.c small{color:#666;font-weight:400;margin-left:6px}img,video,iframe{max-width:100%!important;height:auto}.c{padding:8px 0 8px 12px;border-left:3px solid #e2364a;margin:10px 0}</style><h1>LOVE DENTAL 백업</h1><p>' + fmt(now) + '에 담았어요. 글 ' + P.length + '개, 댓글 ' + C.length + '개</p>';
+        var parts = [html];
+        P.forEach(function (p, i) {
+          $$('img', docs[i]).forEach(function (m) { var s = m.getAttribute('data-src') || m.getAttribute('src') || ''; m.removeAttribute('data-src'); m.removeAttribute('srcset'); m.setAttribute('src', U[s] || s); });
+          var st = p.is_draft ? '임시저장' : p.visibility === 'protected' ? '보호' : p.visibility === 'private' ? '비공개' : '';
+          parts.push('<details><summary>' + esc(p.title || '(제목 없음)') + '<small>' + esc([fmt(p.created_at), p.category, p.is_notice ? '공지' : '', st].filter(Boolean).join(' / ')) + '</small></summary><div>', docs[i].innerHTML, '</div>' + C.filter(function (c) { return c.post_id === p.id; }).map(function (c) { return '<div class="c"><b>' + esc(c.name) + '</b><small>' + fmt(c.created_at) + (c.is_secret ? ' 비밀' : '') + '</small><br>' + esc(c.body).replace(/\n/g, '<br>') + '</div>'; }).join('') + '</details>');
+        });
+        parts.push('<script type="application/json" id="lh-backup">' + JSON.stringify({ v: 1, blog: 'lovedental', at: now.toISOString(), posts: P, comments: C, schedule: r[2] }).replace(/</g, '\\u003c') + '</' + 'script></html>');
+        var file = new File(parts, 'LOVE DENTAL 백업 ' + day + '.html', { type: 'text/html' }), mb = file.size / 1048576;
+        ms.innerHTML = '다 모았어요! 글 <b>' + P.length + '개</b>, 댓글 <b>' + C.length + '개</b>, 사진 <b>' + (Object.keys(U).length - miss) + '장</b> (' + (mb < 0.1 ? '0.1' : mb.toFixed(1)) + 'MB)' + (miss ? '<br>사진 ' + miss + '장은 못 담아서 주소만 넣었어요.' : ''); bt.disabled = false;
+        bt.onclick = function () {
+          function done() { try { localStorage.setItem('lh_bak', day); } catch (e) {} ms.innerHTML = '저장했어요 ✓'; }
+          function down() { var a = document.createElement('a'), u = URL.createObjectURL(file); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); done(); }
+          var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          if (ios && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).then(done, function (e) { if (e && e.name !== 'AbortError') down(); }); else down();
+        };
+      });
+    }).catch(function (e) { ms.textContent = e && e.message === 'none' ? '백업할 글을 못 찾았어요. 다시 로그인하고 해 주세요.' : '글을 다 모으지 못했어요. 다시 로그인하고 해 주세요.'; });
+  }
+  (function () {
+    var st = document.createElement('style'); st.textContent =
+      '.lh-lk{margin:8px 0 0;font-size:13px;color:#666}.lh-lk b{color:#e2364a}.lh-lk[hidden]{display:none}html.is-prompt .lh-lk{display:none}' +
+      '.lh-nb{display:grid;grid-template-columns:1fr 1fr;margin:22px 0 6px;border-top:2px solid #111;border-bottom:2px solid #111}.lh-nb>*{min-width:0;padding:13px 12px 13px 2px;color:#111;text-decoration:none;display:block;box-sizing:border-box}.lh-nb>.n{padding:13px 2px 13px 12px;border-left:2px solid #111;text-align:right}.lh-nb small{display:block;font-size:12px;font-weight:800;color:#e2364a}.lh-nb b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:3px 0;font-size:15px;line-height:1.45;font-weight:900;overflow-wrap:anywhere}.lh-nb em{font-style:normal;font-size:12px;color:#e2364a}.lh-nb i{font-style:normal;font-size:12px;color:#777}.lh-nb span small,.lh-nb span b{color:#777}.lh-nb span b{font-weight:600;font-size:14px}.lh-nb a:hover b{color:#e2364a}html.is-prompt .lh-nb{display:none}' +
+      '.lh-eyb{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:max-content;min-height:36px;margin:12px 0 8px auto;padding:0 2px;font:800 12.5px/1 var(--font,sans-serif);color:#666;cursor:pointer}.lh-eyb svg{width:11px;height:11px;fill:#e2364a}.lh-eyb:focus-visible{outline:2px solid #e2364a}html.is-prompt .lh-eyb,html.is-notice .lh-eyb,html.lh-pv .lh-eyb{display:none}' +
+      [1.1, 1.2, 1.35, 1.5].map(function (z, i) { var s = 'html.lh-z' + (i + 1) + ':not(.is-prompt):not(.is-notice) article.chart .article-content'; return s + '{zoom:' + z + '}' + s + ' pre{zoom:' + (1 / z).toFixed(4) + '}'; }).join('') +
+      '.lh-eye{display:flex;flex-direction:column;border:2px solid #111}.lh-eye button{all:unset;box-sizing:border-box;position:relative;min-height:46px;padding:5px 44px;text-align:center;cursor:pointer;border-top:1px solid #ddd}.lh-eye button:first-child{border-top:0}.lh-eye b{font-weight:900;line-height:1.15;color:#111}.lh-eye i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font:700 12px/1 var(--font,sans-serif);color:#777}.lh-eye .on{background:#e2364a}.lh-eye .on b,.lh-eye .on i{color:#fff}.lh-eye button:focus-visible{outline:2px solid #111;outline-offset:-4px}.lh-eyr{margin:0;min-height:2.6em;line-height:1.5}' +
+      '#lhFab i{position:absolute;right:-8px;top:-8px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border:2px solid #fff;border-radius:11px;background:#111;color:#fff;font:800 12px/18px var(--font,sans-serif);text-align:center}#lhMenu{max-height:calc(100vh - 165px);overflow-y:auto}#lhMenu button em{font-style:normal;color:#e2364a}#lhMenu button u{text-decoration:none;font-weight:500;font-size:12px;color:#777}' +
+      '.lh-al p{margin:0;color:#666}.lh-al>a,.lh-al>.tr{display:block;padding:12px 0;border-top:1.5px solid #111;color:#111;text-decoration:none}.lh-al>a:first-child,.lh-al>.tr:first-child{border-top:0}.lh-al b{font-size:15px;font-weight:900;overflow-wrap:anywhere}.lh-al b i{font:800 11px/1 var(--font,sans-serif);color:#e2364a;margin-right:6px}.lh-al b u{text-decoration:none;font-size:11.5px;color:#777}.lh-al span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:3px 0;font-size:14px;line-height:1.6;color:#333;overflow-wrap:anywhere}.lh-al small{display:block;font-size:12px;color:#777}.lh-al .tr p{display:flex;gap:8px;margin-top:9px}.lh-al .tr .lh-btn{height:38px;padding:0 15px;font-size:13.5px}.lh-al .rk{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:baseline}.lh-al .rk em{font-style:normal;font-weight:900;color:#e2364a}.lh-al .rk strong{color:#e2364a;font-size:15px}';
+    document.head.appendChild(st); cmtCheck();
   })();
   window.LH = { openEditor: openEditor, openLogin: openLogin, accMerge: accMerge, call: call, upload: upload, isAdmin: isAdmin };
 })();
