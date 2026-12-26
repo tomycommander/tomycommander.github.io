@@ -1006,7 +1006,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1227-3</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1227-4</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
@@ -2604,10 +2604,25 @@
     var bd = $('.article-content', box); if (!bd || $('.lh-eyb', box)) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'lh-eyb'; b.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h10v2H3.500v2H10v2H3.500v2H11v2H1z"/></svg>글자 크기'; b.onclick = eyeOpen; bd.parentNode.insertBefore(b, bd);
   }
-  function postEnd(p) { if (p.is_notice || /prompt|프롬프트/i.test(p.category || '')) return; eyeChip(art); eyeSet(eyeGet()); neighbours(art, noteLink(p.id), new Date(p.created_at).getTime()); }
+  /* 사랑니 진행 표시: 글을 읽어 내려가면 화면 맨 위 잇몸에서 사랑니가 자라요 (한 화면에 다 보이는 짧은 글은 안 나와요) */
+  function toothRead(box) {
+    var bd = $('.article-content', box); if (!bd || $('#lhGrow')) return;
+    var st = document.createElement('style'); st.textContent = '#lhGrow{position:fixed;left:0;right:0;top:0;height:64px;z-index:60;overflow:hidden;pointer-events:none;transform:translateY(-100%);transition:transform .35s ease}#lhGrow.on{transform:none}#lhGrow:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:#f8cdd3}#lhGrow .g{position:absolute;left:0;right:0;top:0;height:5px;background:#e2364a;transform:scaleX(0);transform-origin:0 0}#lhGrow svg{position:absolute;right:10px;top:0;width:52px;height:60px;overflow:hidden}#lhGrow .t{transition:transform .12s linear}#lhGrow .h{transform:scale(0);transform-origin:26px 30px;transition:transform .35s cubic-bezier(.3,1.9,.5,1)}#lhGrow.done .h{transform:none}#lhGrow.done .w{animation:lhWob .55s ease-out}#lhGrow .w{transform-origin:26px 4px}@keyframes lhWob{25%{transform:rotate(-9deg)}55%{transform:rotate(6deg)}80%{transform:rotate(-3deg)}}@media print{#lhGrow{display:none}}@media(prefers-reduced-motion:reduce){#lhGrow,#lhGrow *{transition:none!important;animation:none!important}}';
+    document.head.appendChild(st); var g = document.createElement('div'); g.id = 'lhGrow'; g.setAttribute('aria-hidden', 'true');
+    g.innerHTML = '<div class="g"></div><svg viewBox="0 0 52 60"><g class="w"><g class="t"><path d="M10-6C7 8 5 18 6.500 29c1.200 9 4.500 16.500 10 16.500 4 0 5.500-3.500 9.500-3.500s5.500 3.500 9.500 3.500c5.500 0 8.800-7.500 10-16.500C47 18 45 8 42-6z" fill="#fff" stroke="#111" stroke-width="2.600" stroke-linejoin="round"/><path d="M12.500 17c-.8 5-.7 9 .3 13" fill="none" stroke="#dcdfe6" stroke-width="3" stroke-linecap="round"/><path class="h" d="M26 37.500C15.500 30 17.500 21.500 22 21.500c2 0 3.300 1.300 4 3 .7-1.700 2-3 4-3 4.500 0 6.500 8.500-4 16z" fill="#e2364a"/></g></g><path d="M0-2H52V5C46 5 45 11 39 11.500 34 12 32 9 26 9s-8 3-13 2.500C7 11 6 5 0 5z" fill="#e2364a"/></svg>';
+    document.body.appendChild(g); var bar = $('.g', g), t = $('.t', g), q = 0;
+    function draw() {
+      q = 0; if (!bd.isConnected) return; var r = bd.getBoundingClientRect(), vh = innerHeight, len = r.height - vh * 0.85 + 40, p = len > 0 ? Math.min(1, Math.max(0, (40 - r.top) / len)) : 0;
+      g.classList.toggle('on', r.height > vh * 1.1 && r.top < 40 && r.bottom > 90); g.classList.toggle('done', p >= 1);
+      bar.style.transform = 'scaleX(' + p.toFixed(4) + ')'; t.setAttribute('transform', 'translate(0 ' + ((p - 1) * 41).toFixed(1) + ')');
+    }
+    function soon() { if (!q) q = requestAnimationFrame(draw); }
+    window.addEventListener('scroll', soon, { passive: true }); window.addEventListener('resize', soon); if (window.ResizeObserver) new ResizeObserver(soon).observe(bd); draw();
+  }
+  function postEnd(p) { if (p.is_notice || /prompt|프롬프트/i.test(p.category || '')) return; eyeChip(art); eyeSet(eyeGet()); toothRead(art); neighbours(art, noteLink(p.id), new Date(p.created_at).getTime()); }
   if (NOTE == null) { var oldPost = function () { /* 티스토리 옛 글 */
     var a = $('main.main article.chart:not(.protected):not(.notice):not(.lh-post)'), P = pathOf(location.href); if (!a || !/^\/(\d+|entry\/.+)$/.test(P) || /^\/entry\/prompt$/i.test(P) || document.documentElement.classList.contains('is-prompt')) return;
-    eyeChip(a); eyeSet(eyeGet()); neighbours(a, P, null);
+    eyeChip(a); eyeSet(eyeGet()); toothRead(a); neighbours(a, P, null);
   }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', oldPost); else oldPost(); }
 
   /* ================================================================
