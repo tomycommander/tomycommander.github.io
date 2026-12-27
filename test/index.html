@@ -43,6 +43,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .se .q{display:flex}.se .ls,.se .md{display:none}
 .q input{flex:1;min-width:0;font:max(16px,calc(var(--u)*15)) PK,sans-serif;border:0;border-bottom:1px solid #161517;border-radius:0;background:none;padding:8px 0;outline:0}
 .q button{font-family:PK;font-size:calc(var(--u)*13);padding:10px 0 10px 18px}
+.dp{display:none;padding-top:calc(var(--u)*12)}
+.on.dm .sh{height:calc(var(--u)*170)}.dm .dp{display:block}.dm .ls,.dm .md{display:none}
+.ct{display:grid;grid-template-columns:1fr 1fr}
+.ct a{display:flex;align-items:center;height:calc(var(--u)*29);font-size:calc(var(--u)*13.5);color:#3a383b;text-decoration:none;white-space:nowrap}
+.ct i{font-style:normal;font-size:calc(var(--u)*10);width:calc(var(--u)*22);color:#a3a1a5}
+.ct a:active{background:rgba(111,139,179,.2)}
+#od{display:block;width:100%;margin-top:calc(var(--u)*8);font-family:PK,sans-serif}
+#od g{cursor:pointer}#od g:active path{fill:#d5deeb}
 #to{position:fixed;left:50%;bottom:calc(var(--u)*175);transform:translateX(-50%);font:14px PK,sans-serif;background:#161517;color:#fff;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;white-space:nowrap}
 #to.o{opacity:1}
 :focus-visible{outline:1px solid #6f8bb3;outline-offset:2px}
@@ -56,6 +64,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <button id="hu" aria-label="검색" style="left:27%;top:85.8%;width:48%;height:5.6%"></button></div></div></div>
 <div class="bar" id="bar"><div class="in">
 <div class="sh" id="sh" inert><ul class="ls" id="ls"></ul><div class="md"><button id="rp" title="반복">繰返</button><button id="sf" title="섞어 듣기">順不同</button></div>
+<div class="dp"><nav class="ct" id="ct" aria-label="진료과"></nav><svg id="od" viewBox="0 0 342 58" role="group" aria-label="치아 차트"></svg></div>
 <form class="q" action="https://viper.kr/search/" id="q"><input id="qi" type="search" placeholder="어디가 아프세요?" aria-label="검색"><button>찾기</button></form></div>
 <canvas id="sy" role="button" tabindex="0" aria-label="재생, 멈춤. 밀면 옮기기"></canvas>
 <div class="rw"><button id="ti" aria-expanded="false"></button><button class="k" id="pv" aria-label="이전 곡">前</button><button class="k" id="pp" aria-label="재생">始</button><button class="k" id="nx" aria-label="다음 곡">次</button></div>
@@ -74,10 +83,10 @@ function tog(){a.paused?go():a.pause()}
 function step(d){var n=i+d;if(shf&&L.length>1&&d>0){do n=Math.floor(Math.random()*L.length);while(n===i)}set(n,true)}
 function show(){$('ti').textContent=L[i].title;[].forEach.call($('ls').children,function(e,k){e.className=k===i?'c':''});draw()}
 L.forEach(function(s,k){var l=document.createElement('li'),n=document.createElement('i'),t=document.createElement('span');n.textContent=num(k+1);t.textContent=s.title;l.append(n,t);l.onclick=function(){k===i&&a.src?tog():set(k,true)};$('ls').append(l)});
-function open(m){var b=$('bar'),on=!!m;b.classList.toggle('on',on);if(on)b.classList.toggle('se',m==='q');$('sh').inert=!on;$('ti').setAttribute('aria-expanded',m==='l');if(m==='l'){var c=$('ls').children[i];$('ls').scrollTop=c?c.offsetTop-$('ls').firstChild.offsetTop:0}if(m==='q')$('qi').focus({preventScroll:true})}
-$('ti').onclick=function(){var b=$('bar').classList;open(b.contains('on')&&!b.contains('se')?'':'l')};
+function open(m){var b=$('bar'),on=!!m;b.classList.toggle('on',on);if(on){b.classList.toggle('se',m==='q');b.classList.toggle('dm',m==='d')}$('sh').inert=!on;$('ti').setAttribute('aria-expanded',m==='l');if(m==='l'){var c=$('ls').children[i];$('ls').scrollTop=c?c.offsetTop-$('ls').firstChild.offsetTop:0}if(m==='q')$('qi').focus({preventScroll:true})}
+$('ti').onclick=function(){var b=$('bar').classList;open(b.contains('on')&&!b.contains('se')&&!b.contains('dm')?'':'l')};
 $('vw').addEventListener('click',function(e){if(e.target.id==='hu')return;if($('bar').classList.contains('on')){e.preventDefault();open('')}},true);
-$('hu').onclick=function(){open('q')};$('hm').onclick=function(e){e.preventDefault()};
+$('hu').onclick=function(){open('q')};$('hm').onclick=function(e){e.preventDefault();open('d')};
 $('q').onsubmit=function(e){e.preventDefault();var v=$('qi').value.trim();if(v)window.open('https://viper.kr/search/'+encodeURIComponent(v),'_blank','noopener')};
 $('pp').onclick=tog;$('pv').onclick=function(){step(-1)};$('nx').onclick=function(){step(1)};
 function md(){$('rp').className=rep==='off'?'':'o';$('rp').textContent=rep==='one'?'繰返 一':'繰返';$('sf').className=shf?'o':''}
@@ -88,6 +97,13 @@ a.ontimeupdate=a.onloadedmetadata=function(){draw()};
 a.onended=function(){if(rep==='one'){a.currentTime=0;go()}else if(rep==='off'&&!shf&&i===L.length-1){a.currentTime=0;draw()}else step(1)};
 var tt;function say(t){$('to').textContent=t;$('to').classList.add('o');clearTimeout(tt);tt=setTimeout(function(){$('to').classList.remove('o')},1600)}
 document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){say('시험판이라 아직 안 돼요')}});
+/* 진료과 · 치아 차트 (say ah) */
+[['絶対常数',''],['この歯は','어렵다. 당신에 관한 모든 것은'],['抜かないで','알려줘. 당신의 남편이 되는 법을'],['貴方が','MY L♡V3！'],['生えてる','나의 지휘관에게']].forEach(function(c,k){var l=document.createElement('a'),n=document.createElement('i');n.textContent=k?num(k):'全';l.href='https://viper.kr/category'+(c[1]?'/'+encodeURIComponent(c[1]):'');l.target='_blank';l.rel='noopener';l.append(n,c[0]);$('ct').append(l)});
+var up=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],h='';
+function tooth(n,k,lo){var w=n%10===8,x=k*21+3,c=w?'#7d97bd':'#8f8d91',y=lo?31:0;
+ return '<g data-n="'+n+'" transform="translate('+x+' '+y+')"><rect width="21" height="27" fill="none" pointer-events="all"/><path transform="'+(lo?'matrix(1 0 0 -1 0 27)':'')+'" d="M6.500 9V3M14.500 9V3M3 13Q3 8.500 6.500 8.500 9 8.500 10.500 10.500 12 8.500 14.500 8.500 18 8.500 18 13L17.300 20.500Q16.500 24.500 10.500 24.500 4.500 24.500 3.700 20.500z" fill="'+(w?c:'#fbfbfc')+'" stroke="'+c+'" stroke-width=".8" stroke-linecap="round"/><text x="10.500" y="'+(lo?13.5:19.5)+'" text-anchor="middle" font-size="7.500" fill="'+(w?'#fff':'#77757a')+'">'+n+'</text></g>'}
+up.forEach(function(n,k){h+=tooth(n,k,0)});up.forEach(function(n,k){h+=tooth(n<20?n+30:n+10,k,1)});$('od').innerHTML=h;
+$('od').onclick=function(e){var g=e.target.closest('g');if(g)say(g.dataset.n+'번 치아 기록은 블로그에 붙이면 열려요')};
 /* 점 주사기 */
 function rb(x,y,x0,y0,x1,y1,r){var dx=Math.max(x0+r-x,x-x1+r,0),dy=Math.max(y0+r-y,y-y1+r,0);return dx||dy?Math.hypot(dx,dy)-r:-Math.min(x-x0,x1-x,y-y0,y1-y)}
 var cv=$('sy'),P=[],s=2.7;
