@@ -1,5 +1,5 @@
 /* What's in my bag? : 사진 속 물건을 누르면 스티커처럼 떠오르고 아래에 설명이 나와요.
-   쓰는 법: lhBag(넣을 칸). 사진 두 장은 어디서나 양옆에 같이 나오고, 폰에서는 설명이 사진 밑에 넓게 나와요. 글을 고치려면 아래 BAGS에서 n(이름) s(브랜드) d(설명) u(주소)만 바꾸면 돼요. */
+   쓰는 법: lhBag(넣을 칸). 사진 두 장이 어디서나 양옆에 같이 나오고, 두 사람 물건을 하나씩 동시에 띄울 수 있어요. 글을 고치려면 아래 BAGS에서 n(이름) s(브랜드) d(설명) u(주소)만 바꾸면 돼요. */
 (function(){
 if(window.lhBag)return;
 const BASE=(document.currentScript&&document.currentScript.src||'https://tomycommander.github.io/bag/bag.js').replace(/[^/]*$/,'');
@@ -64,26 +64,22 @@ const css=`
 .lhbag .say a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 .lhbag .bg>svg{border:2.5px solid #111;border-radius:16px}
 .lhbag .wh{display:flex;align-items:center;justify-content:center;height:40px;margin-top:12px;padding:0;border:2.5px solid #111;border-radius:20px;background:#fff;color:#111;font:800 15px "Noto Sans KR",sans-serif!important}
-.lhbag .bg.cur .wh{background:#111;color:#fff}.lhbag .bg.cur.p0 .wh{background:#1f2d6e;border-color:#1f2d6e}.lhbag .bg.cur.p1 .wh{background:#e2364a;border-color:#e2364a}
+.lhbag .bg.p0 .wh{background:#1f2d6e;border-color:#1f2d6e;color:#fff}.lhbag .bg.p1 .wh{background:#e2364a;border-color:#e2364a;color:#fff}
 .lhbag .nm{font:900 21px/1.4 "Noto Sans JP","Noto Sans KR","Noto Sans CJK KR",sans-serif!important;letter-spacing:-.04em}
 .lhbag .sp,.lhbag .ds,.lhbag .tip{font-family:"Noto Sans KR",sans-serif!important}
 .lhbag .say a{min-height:44px;margin-top:12px;padding:0 18px;border:2.5px solid #111;border-radius:22px;background:#fff;color:#111;font:800 14px "Noto Sans KR",sans-serif!important;text-decoration:none}
-@media(max-width:640px){.lhbag .bt{margin-bottom:14px}.lhbag .bs{gap:0 8px}
-.lhbag .bg{display:contents}.lhbag .bg>svg{grid-row:1;border-radius:12px}.lhbag .wh{grid-row:2;margin-top:8px}
-.lhbag .say{grid-row:3;grid-column:1/-1;min-height:236px;padding-top:15px}.lhbag .bg:not(.cur) .say{display:none}
-.lhbag .rim{stroke-width:22}}
-@media(min-width:641px){.lhbag .bg.p0 .wh{background:#1f2d6e;border-color:#1f2d6e;color:#fff}.lhbag .bg.p1 .wh{background:#e2364a;border-color:#e2364a;color:#fff}}
+@media(max-width:640px){.lhbag .bt{margin-bottom:14px}.lhbag .bs{gap:10px}.lhbag .bg>svg{border-radius:12px}.lhbag .rim{stroke-width:22}
+.lhbag .wh{height:36px;margin-top:8px;font-size:14px!important}.lhbag .say{min-height:330px;padding-top:12px}.lhbag .nm{font-size:17px!important}.lhbag .sp{margin:3px 0 9px;font-size:12px}.lhbag .ds,.lhbag .tip{font-size:14px;line-height:1.7}
+.lhbag .say a{min-height:40px;padding:0 14px;border-radius:20px;font-size:13px!important}}
 @media(prefers-reduced-motion:reduce){.lhbag .up{transition:none}}`;
 let uid=0;
 window.lhBag=function(host){
   if(!document.getElementById('lhbagcss')){const s=el('style');s.id='lhbagcss';s.textContent=css;document.head.append(s);
     const l=el('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@900&family=Noto+Sans+KR:wght@400;700;800;900&display=swap';document.head.append(l)}
-  host.textContent='';const root=el('div','lhbag',host);el('div','bt',root,'What’s in my bag?');const row=el('div','bs',root),phone=matchMedia('(max-width:640px)'),clr=[];
-  /* 폰에서는 방금 누른 사람 설명만 밑에 넓게 */
-  const cur=n=>[...row.children].forEach((b,i)=>b.classList.toggle('cur',i===n));
+  host.textContent='';const root=el('div','lhbag',host);el('div','bt',root,'What’s in my bag?');const row=el('div','bs',root);
   BAGS.forEach((b,n)=>{
     const id='lhb'+(++uid),items=b.items.map(i=>({...i})),box=el('div','bg p'+n,row),s=mk('svg',{viewBox:'0 0 864 1152',role:'group','aria-label':b.alt},box);
-    el('div','wh',box,b.who).onclick=()=>{if(phone.matches){cur(n);clr.forEach((f,i)=>i!==n&&f())}};const say=el('div','say',box);say.setAttribute('aria-live','polite');
+    el('div','wh',box,b.who);const say=el('div','say',box);say.setAttribute('aria-live','polite');
     const defs=mk('defs',{},s),f=mk('filter',{id:id+'s',x:'-30%',y:'-30%',width:'160%',height:'170%'},defs);mk('feDropShadow',{dx:0,dy:7,stdDeviation:8,'flood-color':'#000','flood-opacity':n?.3:.55},f);
     mk('image',{href:BASE+b.img,width:864,height:1152},s);
     const lift=mk('g',{},s),hits=mk('g',{},s);let on=null;
@@ -103,17 +99,15 @@ window.lhBag=function(host){
     }
     items.forEach(i=>{const two=i.n==='만년필'||i.n==='무선 이어폰';i.el=mk('path',{class:'hit',d:two?i.p:'M'+i.p.split('M')[1],tabindex:0,role:'button','aria-label':i.n,'aria-pressed':'false'},hits);
       i.seg=i.p.split('M').filter(Boolean).map(t=>t.match(/[\d.]+,[\d.]+/g).map(q=>q.split(',').map(Number)));
-      i.el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cur(n);pick(i)}})});
+      i.el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}})});
     /* 물건을 바로 누르면 그 물건, 살짝 빗나가면 제일 가까운 물건 */
     s.addEventListener('click',e=>{
       let t=items.find(i=>i.el===e.target);
       if(!t){const r=s.getBoundingClientRect(),z=864/r.width,x=(e.clientX-r.left)*z,y=(e.clientY-r.top)*z;let m=18*z;
         items.forEach(i=>i.seg.forEach(L=>L.forEach((q,k)=>{const w=L[(k+1)%L.length],vx=w[0]-q[0],vy=w[1]-q[1],h=Math.max(0,Math.min(1,((x-q[0])*vx+(y-q[1])*vy)/(vx*vx+vy*vy||1))),d=Math.hypot(q[0]+vx*h-x,q[1]+vy*h-y);if(d<m){m=d;t=i}})))}
-      if(t){cur(n);if(phone.matches)clr.forEach((f,i)=>i!==n&&f())}
       pick(t||null)});
-    clr[n]=()=>on&&pick(null);tip();
+    tip();
   });
-  cur(0);
 };
 document.querySelectorAll('[data-lhbag]').forEach(window.lhBag);
 })();
