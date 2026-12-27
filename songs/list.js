@@ -88,11 +88,6 @@ if (/(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) (f
   var keep; try { Object.defineProperty(window, 'RQ_MP_AUDIO', { configurable: true, get: function () { return keep; }, set: function (a) { keep = a; if (a && a.addEventListener) hook(a); } }); } catch (e) {}
 })();
 
-/* 크리스마스 오븐 버튼 불러오기 (블로그에서만, 1월 1일부터는 저절로 꺼짐) — 지워도 노래에는 영향 없음 */
-if (/(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) {
-  (function () { var s = document.createElement('script'); s.src = 'https://tomycommander.github.io/xmas.js?v=2'; document.head.appendChild(s); })();
-}
-
 /* 처방전 심전도를 노래 음정대로 (처방전을 열 때 불러와요) — 지우면 예전 심전도로 돌아가요 */
 if (/(^|\.)viper\.kr$|^tomycommander\.tistory\.com$/.test(location.hostname)) (function () {
   function go() {
