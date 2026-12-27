@@ -48,7 +48,7 @@ const el=(t,c,p,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=
 const css=`
 .lhbag{margin:0;color:inherit;font-size:15px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere;text-align:left;text-indent:0;letter-spacing:-.02em}
 .lhbag *{box-sizing:border-box;min-width:0}
-.lhbag .bt{margin:0 0 18px;text-align:center;font:400 clamp(32px,8vw,50px)/1.05 "Instrument Serif",serif;letter-spacing:-.02em}
+.lhbag .bt{margin:0 0 18px;text-align:center;font:italic 500 clamp(40px,10.6vw,68px)/1.08 "Bodoni Moda","Didot","Bodoni 72",serif!important;font-optical-sizing:none;font-variation-settings:"opsz" 20;letter-spacing:-.03em}
 .lhbag .bs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 .lhbag svg{display:block;width:100%;height:auto;margin:0;border-radius:3px;background:#ddd;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .lhbag .hit{fill:transparent;stroke:none;pointer-events:all;outline:none}
@@ -62,15 +62,17 @@ const css=`
 .lhbag .sp{margin:2px 0 8px;font-size:13.5px;line-height:1.6;opacity:.62}
 .lhbag .ds:empty{display:none}.lhbag .tip{opacity:.62}
 .lhbag .say a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.lhbag .wh,.lhbag .nm{font-family:"Song Myung","Gowun Batang",serif!important;font-weight:400;font-size:20px;letter-spacing:0}
+.lhbag .sp,.lhbag .ds,.lhbag .tip,.lhbag .say a{font-family:"Gowun Batang","Noto Serif KR",serif!important;letter-spacing:-.01em}
 @media(max-width:640px){.lhbag .bt{margin-bottom:14px}.lhbag .bs{gap:0 6px}
-.lhbag .bg{display:contents}.lhbag svg{grid-row:1}.lhbag .wh{grid-row:2;padding:10px 0 8px;font-size:15px}.lhbag .bg:not(.cur) .wh{color:inherit;opacity:.5}
+.lhbag .bg{display:contents}.lhbag svg{grid-row:1}.lhbag .wh{grid-row:2;padding:10px 0 8px;font-size:18px}.lhbag .bg:not(.cur) .wh{color:inherit;opacity:.5}
 .lhbag .say{grid-row:3;grid-column:1/-1;min-height:215px}.lhbag .bg:not(.cur) .say{display:none}
-.lhbag .rim{stroke-width:22}.lhbag .nm{font-size:17px}}
+.lhbag .rim{stroke-width:22}.lhbag .nm{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.lhbag .up{transition:none}}`;
 let uid=0;
 window.lhBag=function(host){
   if(!document.getElementById('lhbagcss')){const s=el('style');s.id='lhbagcss';s.textContent=css;document.head.append(s);
-    const l=el('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap';document.head.append(l)}
+    const l=el('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Gowun+Batang:wght@400;700&family=Song+Myung&display=swap';document.head.append(l)}
   host.textContent='';const root=el('div','lhbag',host);el('div','bt',root,'What’s in my bag?');const row=el('div','bs',root),phone=matchMedia('(max-width:640px)'),clr=[];
   /* 폰에서는 방금 누른 사람 설명만 밑에 넓게 */
   const cur=n=>[...row.children].forEach((b,i)=>b.classList.toggle('cur',i===n));
