@@ -415,7 +415,7 @@
   function bagDraw(w) {
     var ac = w.closest('.article-content'); if (ac) { var cp = ac.cloneNode(true); $$('[data-lh-k="bag"],[data-lh-opt]', cp).forEach(function (x) { x.remove(); }); if (!cp.textContent.replace(/[\s\u200b\u00a0]/g, '') && !$('img,iframe,video,audio,.lh-cd', cp)) ac.classList.add('lh-bagonly'); }
     if (window.lhBag) { window.lhBag(w); return; } w.innerHTML = '<p style="opacity:.6">가방 여는 중…</p>';
-    var s = document.createElement('script'); s.src = BAGU + 'bag.js?v=4'; s.onload = function () { if (window.lhBag) window.lhBag(w); }; s.onerror = function () { w.innerHTML = CARDS.bag.h(); }; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = BAGU + 'bag.js?v=5'; s.onload = function () { if (window.lhBag) window.lhBag(w); }; s.onerror = function () { w.innerHTML = CARDS.bag.h(); }; document.head.appendChild(s);
   }
   function sheetDraw(w, v) {
     if (w.lhS) { w.lhS = 0; w.textContent = ''; } var a = document.createElement('article'); a.className = 'chart lh-post lh-sheet'; a.style.cssText = 'position:absolute;left:-9999px;top:0;width:340px';
@@ -1014,7 +1014,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1227-8</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1227-9</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');

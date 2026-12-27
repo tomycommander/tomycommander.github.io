@@ -48,7 +48,7 @@ const el=(t,c,p,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=
 const css=`
 .lhbag{margin:0;color:inherit;font-size:15px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere;text-align:left;text-indent:0;letter-spacing:-.02em}
 .lhbag *{box-sizing:border-box;min-width:0}
-.lhbag .bt{margin:0 0 18px;text-align:center;font:italic 500 clamp(40px,10.6vw,68px)/1.08 "Bodoni Moda","Didot","Bodoni 72",serif!important;font-optical-sizing:none;font-variation-settings:"opsz" 20;letter-spacing:-.03em}
+.lhbag .bt{margin:0 0 18px;text-align:center;font:italic 500 clamp(40px,10.6vw,68px)/1.08 "Bodoni Moda","Didot","Bodoni 72",serif!important;font-optical-sizing:none!important;font-variation-settings:"opsz" 20!important;letter-spacing:-.035em}
 .lhbag .bs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 .lhbag svg{display:block;width:100%;height:auto;margin:0;border-radius:3px;background:#ddd;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .lhbag .hit{fill:transparent;stroke:none;pointer-events:all;outline:none}
