@@ -30,6 +30,16 @@
   catPaint(); document.addEventListener('DOMContentLoaded', function () { catPaint(); });
   /* 치아 차트의 '내원 D+' : 2026년 3월 23일이 1일 (스킨에는 숫자가 고정돼 있어서 여기서 날마다 다시 세요) */
   function dday() { var b = document.getElementById('nwDday'), n = new Date(); if (!b) return; n.setHours(0, 0, 0, 0); b.textContent = 'D+' + (Math.round((n - new Date(2026, 2, 23)) / 864e5) + 1); }
+  /* 치아 차트 맨 아래 한 줄: '발치 거부'의 이유 */
+  function whyLine() {
+    var o = $('.odo2 .of'); if (!o || $('.odo2 .lh-why')) return;
+    var st = document.createElement('style'), d = document.createElement('div');
+    st.textContent = '.odo2 .lh-why{margin:0 -14px;padding:10px 12px 11px;border-top:1px solid #ddd;font:700 10.5px/1.5 "Noto Sans KR",sans-serif;color:#888}.odo2 .lh-why b{display:inline-block;font-weight:700;font-size:13.5px;color:#111;margin-left:7px}.odo2 .lh-why i{font-style:normal;color:#e2364a}';
+    document.head.appendChild(st);
+    d.className = 'lh-why'; d.lang = 'ja'; d.innerHTML = '拒否理由<b>親も知らない<i>歯</i>が貴方を知っている</b>';
+    o.parentNode.insertBefore(d, o.nextSibling);
+  }
+  whyLine(); document.addEventListener('DOMContentLoaded', whyLine);
   dday(); document.addEventListener('DOMContentLoaded', dday); document.addEventListener('visibilitychange', function () { if (!document.hidden) dday(); });
   function catLink(c) { return '/category/' + String(c).split('/').map(encodeURIComponent).join('/'); }
   function noteLink(id) { return '/?note=' + id; }
@@ -1026,7 +1036,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1228-5</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="vis">🧭 유입 경로 (어디서 왔나)</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1228-6</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="vis">🧭 유입 경로 (어디서 왔나)</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
