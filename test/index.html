@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>絶対常数 시험판</title>
+<style>
+@font-face{font-family:SM;src:url(SM.woff)}@font-face{font-family:SB;src:url(SB.woff)}@font-face{font-family:PK;src:url(PK.woff)}
+:root{--u:calc(min(100vw,560px)/390)}
+*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;background:#fafafb}
+body{font-family:SM,serif;color:#161517;padding-bottom:calc(var(--u)*150 + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.st{position:relative;width:calc(var(--u)*390);margin:0 auto}
+.st img{display:block;width:100%;aspect-ratio:1170/2130;-webkit-mask:linear-gradient(#000 94%,transparent);mask:linear-gradient(#000 94%,transparent)}
+@media(min-width:561px){.st img{-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}}
+.st a,.st button{position:absolute;display:block;transition:background .2s}
+.st a:active,.st button:active{background:rgba(111,139,179,.2)}
+.bar{position:fixed;left:0;right:0;bottom:0;padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(rgba(250,250,251,0),#fafafb calc(var(--u)*26));z-index:5}
+.bar.on{background:#fbfbfc;border-top:1px solid #8f8d91}
+.in{position:relative;width:calc(var(--u)*390);margin:0 auto;padding:0 calc(var(--u)*24)}
+.sh{height:0;overflow:hidden;transition:height .3s;position:relative}
+.on .sh{height:calc(var(--u)*110)}
+.ls{height:calc(var(--u)*99);margin-top:calc(var(--u)*11);overflow-y:auto;overscroll-behavior:contain;list-style:none;padding:0;scrollbar-width:none}
+.ls::-webkit-scrollbar{display:none}
+.ls li{display:flex;align-items:center;height:calc(var(--u)*33);font-size:calc(var(--u)*13.5);color:#77757a;cursor:pointer;white-space:nowrap}
+.ls li span{overflow:hidden;text-overflow:ellipsis;max-width:calc(var(--u)*230)}
+.ls li i{flex:none;font-style:normal;font-size:calc(var(--u)*10);width:calc(var(--u)*28);color:#a3a1a5}
+.ls li.c{color:#161517}
+.md{position:absolute;right:0;top:calc(var(--u)*11);text-align:right;font-size:calc(var(--u)*11);color:#a3a1a5}
+.md button{display:block;margin-left:auto;height:calc(var(--u)*33)}
+.md .o{color:#161517}
+#sy{display:block;width:100%;height:calc(var(--u)*46);touch-action:none;cursor:pointer}
+.rw{display:flex;align-items:center;height:calc(var(--u)*36)}
+#ti{flex:1;min-width:0;text-align:left;font-size:calc(var(--u)*12);height:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3a383b}
+.rw .k{width:calc(var(--u)*42);height:100%;font-size:calc(var(--u)*14);color:#4a484b;text-align:right}
+.rw #pp{font-family:SB;font-size:calc(var(--u)*18);color:#161517}
+.ft{display:flex;justify-content:space-between;font:calc(var(--u)*11.5)/1 PK,sans-serif;color:#4a484b;padding:calc(var(--u)*10) 0 calc(var(--u)*16)}
+.q{display:none;height:calc(var(--u)*110);align-items:center}
+.se .q{display:flex}.se .ls,.se .md{display:none}
+.q input{flex:1;min-width:0;font:max(16px,calc(var(--u)*15)) PK,sans-serif;border:0;border-bottom:1px solid #161517;border-radius:0;background:none;padding:8px 0;outline:0}
+.q button{font-family:PK;font-size:calc(var(--u)*13);padding:10px 0 10px 18px}
+#to{position:fixed;left:50%;bottom:calc(var(--u)*175);transform:translateX(-50%);font:14px PK,sans-serif;background:#161517;color:#fff;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;white-space:nowrap}
+#to.o{opacity:1}
+:focus-visible{outline:1px solid #6f8bb3;outline-offset:2px}
+</style></head><body>
+<div class="st" id="st"><img src="main.webp" alt="絶対常数">
+<a href="#" id="hm" aria-label="홈" style="left:5%;top:23.5%;width:27%;height:6%"></a>
+<a href="https://viper.kr/notice" target="_blank" rel="noopener" aria-label="공지" style="left:55.5%;top:28.3%;width:39%;height:5.5%"></a>
+<a href="https://viper.kr/entry/PROMPT" target="_blank" rel="noopener" aria-label="프롬프트" style="left:5%;top:48.6%;width:31.5%;height:5.5%"></a>
+<a href="https://viper.kr/guestbook" target="_blank" rel="noopener" aria-label="면회" style="left:67%;top:72.5%;width:23%;height:5.5%"></a>
+<button id="hu" aria-label="검색" style="left:27%;top:85.8%;width:48%;height:5.6%"></button></div>
+<div class="bar" id="bar"><div class="in">
+<div class="sh" id="sh" inert><ul class="ls" id="ls"></ul><div class="md"><button id="rp" title="반복">繰返</button><button id="sf" title="섞어 듣기">順不同</button></div>
+<form class="q" action="https://viper.kr/search/" id="q"><input id="qi" type="search" placeholder="어디가 아프세요?" aria-label="검색"><button>찾기</button></form></div>
+<canvas id="sy" role="button" tabindex="0" aria-label="재생, 멈춤. 밀면 옮기기"></canvas>
+<div class="rw"><button id="ti" aria-expanded="false"></button><button class="k" id="pv" aria-label="이전 곡">前</button><button class="k" id="pp" aria-label="재생">始</button><button class="k" id="nx" aria-label="다음 곡">次</button></div>
+<div class="ft"><button data-t>조제실</button><button data-t>치위생사 호출</button></div>
+</div></div><div id="to" role="status"></div>
+<script src="../songs/list.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},L=window.MP_SONGS||[],a=new Audio(),i=0,rep='all',shf=false,N='一二三四五六七八九十',drag=null;
+a.preload='none';
+function num(n){return n<=10?N[n-1]:'十'+(n<20?N[n-11]:'')}
+function src(){a.src='../songs/'+L[i].file}
+function set(n,play){i=(n+L.length)%L.length;src();show();if(play)go()}
+function go(){var p=a.play();if(p)p.catch(function(e){if(e.name!=='AbortError')say('노래를 못 불러왔어요')})}
+function tog(){a.paused?go():a.pause()}
+function step(d){var n=i+d;if(shf&&L.length>1&&d>0){do n=Math.floor(Math.random()*L.length);while(n===i)}set(n,true)}
+function show(){$('ti').textContent=L[i].title;[].forEach.call($('ls').children,function(e,k){e.className=k===i?'c':''});draw()}
+L.forEach(function(s,k){var l=document.createElement('li'),n=document.createElement('i'),t=document.createElement('span');n.textContent=num(k+1);t.textContent=s.title;l.append(n,t);l.onclick=function(){k===i&&a.src?tog():set(k,true)};$('ls').append(l)});
+function open(m){var b=$('bar'),on=!!m;b.classList.toggle('on',on);if(on)b.classList.toggle('se',m==='q');$('sh').inert=!on;$('ti').setAttribute('aria-expanded',m==='l');if(m==='l'){var c=$('ls').children[i];$('ls').scrollTop=c?c.offsetTop-$('ls').firstChild.offsetTop:0}if(m==='q')$('qi').focus({preventScroll:true})}
+$('ti').onclick=function(){var b=$('bar').classList;open(b.contains('on')&&!b.contains('se')?'':'l')};
+$('st').addEventListener('click',function(e){if(e.target.id==='hu')return;if($('bar').classList.contains('on')){e.preventDefault();open('')}},true);
+$('hu').onclick=function(){open('q')};$('hm').onclick=function(e){e.preventDefault();scrollTo({top:0,behavior:'smooth'})};
+$('q').onsubmit=function(e){e.preventDefault();var v=$('qi').value.trim();if(v)window.open('https://viper.kr/search/'+encodeURIComponent(v),'_blank','noopener')};
+$('pp').onclick=tog;$('pv').onclick=function(){step(-1)};$('nx').onclick=function(){step(1)};
+function md(){$('rp').className=rep==='off'?'':'o';$('rp').textContent=rep==='one'?'繰返 一':'繰返';$('sf').className=shf?'o':''}
+$('rp').onclick=function(){rep=rep==='all'?'one':rep==='one'?'off':'all';md();say(rep==='all'?'전체 반복':rep==='one'?'한 곡 반복':'반복 끔')};
+$('sf').onclick=function(){shf=!shf;md();say(shf?'섞어 듣기':'순서대로 듣기')};
+a.onplay=a.onpause=function(){$('pp').textContent=a.paused?'始':'止';$('pp').setAttribute('aria-label',a.paused?'재생':'멈춤')};
+a.ontimeupdate=a.onloadedmetadata=function(){draw()};
+a.onended=function(){if(rep==='one'){a.currentTime=0;go()}else if(rep==='off'&&!shf&&i===L.length-1){a.currentTime=0;draw()}else step(1)};
+var tt;function say(t){$('to').textContent=t;$('to').classList.add('o');clearTimeout(tt);tt=setTimeout(function(){$('to').classList.remove('o')},1600)}
+document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){say('시험판이라 아직 안 돼요')}});
+/* 점 주사기 */
+function rb(x,y,x0,y0,x1,y1,r){var dx=Math.max(x0+r-x,x-x1+r,0),dy=Math.max(y0+r-y,y-y1+r,0);return dx||dy?Math.hypot(dx,dy)-r:-Math.min(x-x0,x1-x,y-y0,y1-y)}
+var cv=$('sy'),P=[],s=2.7;
+for(var r=0;r<16;r++)for(var m=0;m<128;m++){var x=m*s+(r%2?s/2:0),y=(r-7.5)*s*.866,D=0,b=0,e;
+ if(rb(x,y,0,-11,9,11,3)<=0)D=.95;else if(rb(x,y,9,-2.5,30,2.5,0)<=0)D=.62;else if(rb(x,y,30,-16,35,16,2)<=0)D=.95;
+ else if((e=rb(x,y,35,-12.5,286,12.5,3))<=0){if(e>-2.4)D=.9;else{b=1;D=.055+.1*Math.pow(Math.abs(y)/10,2)+((x-40)%30.25<1.4&&y<-3?.55:0)}}
+ else if(rb(x,y,286,-4.5,298,4.5,1)<=0)D=.95;else if(x>298&&x<344&&Math.abs(y)<1.4)D=.42;
+ if(D)P.push([x,y,D,b])}
+function draw(){var w=cv.clientWidth,h=cv.clientHeight,d=Math.min(3,devicePixelRatio||1);if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+ var c=cv.getContext('2d'),k=cv.width/346,p=drag!=null?drag:(a.duration?a.currentTime/a.duration:0),xx=40+p*242;c.setTransform(k,0,0,k,0,cv.height/2);c.clearRect(0,-50,346,100);c.fillStyle='#7d97bd';c.beginPath();
+ P.forEach(function(q){var D=q[2];if(q[3]&&p>0){if(q[0]<xx-7)D=.54+.036*Math.abs(q[1]);else if(q[0]<xx)D=1}var R=s*.55*Math.sqrt(Math.min(D,1));c.moveTo(q[0]+R,q[1]);c.arc(q[0],q[1],R,0,7)});c.fill()}
+var x0,mv;function pos(e){var b=cv.getBoundingClientRect();return Math.max(0,Math.min(.999,((e.clientX-b.left)/b.width*346-40)/242))}
+cv.onpointerdown=function(e){x0=e.clientX;mv=false;cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=function(e){if(x0==null)return;if(Math.abs(e.clientX-x0)>6)mv=true;if(mv&&a.duration){drag=pos(e);draw()}};
+cv.onpointerup=function(){if(x0==null)return;x0=null;if(mv){if(drag!=null)a.currentTime=drag*a.duration;drag=null}else tog();draw()};
+cv.onpointercancel=function(){x0=drag=null;draw()};
+cv.onkeydown=function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();tog()}};
+addEventListener('resize',draw);
+if(L.length){src();show()}md();
+if(document.fonts)document.fonts.ready.then(draw);
+})();
+</script></body></html>
