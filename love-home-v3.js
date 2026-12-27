@@ -20,7 +20,7 @@
   function fmt(iso) { var d = new Date(iso); return d.getFullYear() + '. ' + p2(d.getMonth() + 1) + '. ' + p2(d.getDate()) + '. ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
   function catPath() { var m = location.pathname.match(/^\/category\/(.+)$/); if (!m) return null; try { return decodeURIComponent(m[1]).replace(/\/+$/, ''); } catch (e) { return m[1]; } }
   /* 진료과 이름: 티스토리에 있는 이름(주소·분류에 쓰는 값)은 그대로 두고 화면에 보이는 글자만 바꿔요. 이름을 또 바꾸려면 오른쪽 글자만 고치면 돼요 */
-  var CATN = [[/^어렵다\.?\s*당신에 관한 모든 것은$/, 'all that'], [/^알려줘\.?\s*당신의 남편이 되는 법을$/, 'concerns'], [/^MY\s*L[♡♥]V3\s*[!！]?$/i, 'him'], [/^나의 지휘관에게$/, 'eludes me']];
+  var CATN = [[/^어렵다\.?\s*당신에 관한 모든 것은$/, 'この歯は'], [/^알려줘\.?\s*당신의 남편이 되는 법을$/, '抜かないで'], [/^MY\s*L[♡♥]V3\s*[!！]?$/i, '貴方が'], [/^나의 지휘관에게$/, '生えてる']];
   function catN(c) { var t = String(c || '').split('/').pop().trim(); for (var i = 0; i < CATN.length; i++) if (CATN[i][0].test(t)) return CATN[i][1]; return t; }
   function catPaint(root) {
     [].forEach.call((root || document).querySelectorAll('#cat2 a,.cat2 a,#listName,a[href*="/category/"]'), function (a) {
@@ -1023,7 +1023,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1228-1</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="vis">🧭 유입 경로 (어디서 왔나)</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1228-2</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="vis">🧭 유입 경로 (어디서 왔나)</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
