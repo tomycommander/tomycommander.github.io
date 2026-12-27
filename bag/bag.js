@@ -48,7 +48,8 @@ const el=(t,c,p,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=
 const css=`
 .lhbag{margin:0;color:inherit;font-size:15px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere;text-align:left;text-indent:0;letter-spacing:-.02em}
 .lhbag *{box-sizing:border-box;min-width:0}
-.lhbag .bt{margin:0 0 18px;text-align:center;font:italic 500 clamp(40px,10.6vw,68px)/1.08 "Bodoni Moda","Didot","Bodoni 72",serif!important;font-optical-sizing:none!important;font-variation-settings:"opsz" 20!important;letter-spacing:-.035em}
+.lhbag .bt{display:flex;align-items:center;justify-content:center;gap:.22em;margin:0 0 20px;font:900 clamp(29px,7.9vw,60px)/1.1 "Noto Sans JP","Noto Sans CJK JP","Noto Sans KR",sans-serif!important;letter-spacing:-.045em;white-space:nowrap}
+.lhbag .bt svg{flex:none;width:1.25em;height:auto;margin:0;border:0;border-radius:0;background:none;cursor:auto;overflow:visible}
 .lhbag .bs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 .lhbag svg{display:block;width:100%;height:auto;margin:0;border-radius:3px;background:#ddd;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .lhbag .hit{fill:transparent;stroke:none;pointer-events:all;outline:none}
@@ -62,23 +63,30 @@ const css=`
 .lhbag .sp{margin:2px 0 8px;font-size:13.5px;line-height:1.6;opacity:.62}
 .lhbag .ds:empty{display:none}.lhbag .tip{opacity:.62}
 .lhbag .say a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
-.lhbag .wh,.lhbag .nm{font-family:"Song Myung","Gowun Batang",serif!important;font-weight:400;font-size:20px;letter-spacing:0}
-.lhbag .sp,.lhbag .ds,.lhbag .tip,.lhbag .say a{font-family:"Gowun Batang","Noto Serif KR",serif!important;letter-spacing:-.01em}
-@media(max-width:640px){.lhbag .bt{margin-bottom:14px}.lhbag .bs{gap:0 6px}
-.lhbag .bg{display:contents}.lhbag svg{grid-row:1}.lhbag .wh{grid-row:2;padding:10px 0 8px;font-size:18px}.lhbag .bg:not(.cur) .wh{color:inherit;opacity:.5}
-.lhbag .say{grid-row:3;grid-column:1/-1;min-height:215px}.lhbag .bg:not(.cur) .say{display:none}
-.lhbag .rim{stroke-width:22}.lhbag .nm{font-size:20px}}
+.lhbag .bg>svg{border:2.5px solid #111;border-radius:16px}
+.lhbag .wh{display:flex;align-items:center;justify-content:center;height:40px;margin-top:12px;padding:0;border:2.5px solid #111;border-radius:20px;background:#fff;color:#111;font:800 15px "Noto Sans KR",sans-serif!important}
+.lhbag .bg.cur .wh{background:#111;color:#fff}.lhbag .bg.cur.p0 .wh{background:#1f2d6e;border-color:#1f2d6e}.lhbag .bg.cur.p1 .wh{background:#e2364a;border-color:#e2364a}
+.lhbag .nm{font:900 21px/1.4 "Noto Sans JP","Noto Sans KR","Noto Sans CJK KR",sans-serif!important;letter-spacing:-.04em}
+.lhbag .sp,.lhbag .ds,.lhbag .tip{font-family:"Noto Sans KR",sans-serif!important}
+.lhbag .say a{min-height:44px;margin-top:12px;padding:0 18px;border:2.5px solid #111;border-radius:22px;background:#fff;color:#111;font:800 14px "Noto Sans KR",sans-serif!important;text-decoration:none}
+@media(max-width:640px){.lhbag .bt{margin-bottom:14px}.lhbag .bs{gap:0 8px}
+.lhbag .bg{display:contents}.lhbag .bg>svg{grid-row:1;border-radius:12px}.lhbag .wh{grid-row:2;margin-top:8px}
+.lhbag .say{grid-row:3;grid-column:1/-1;min-height:236px;padding-top:15px}.lhbag .bg:not(.cur) .say{display:none}
+.lhbag .rim{stroke-width:22}}
+@media(min-width:641px){.lhbag .bg.p0 .wh{background:#1f2d6e;border-color:#1f2d6e;color:#fff}.lhbag .bg.p1 .wh{background:#e2364a;border-color:#e2364a;color:#fff}}
 @media(prefers-reduced-motion:reduce){.lhbag .up{transition:none}}`;
 let uid=0;
 window.lhBag=function(host){
   if(!document.getElementById('lhbagcss')){const s=el('style');s.id='lhbagcss';s.textContent=css;document.head.append(s);
-    const l=el('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Gowun+Batang:wght@400;700&family=Song+Myung&display=swap';document.head.append(l)}
-  host.textContent='';const root=el('div','lhbag',host);el('div','bt',root,'What’s in my bag?');const row=el('div','bs',root),phone=matchMedia('(max-width:640px)'),clr=[];
+    const l=el('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@900&family=Noto+Sans+KR:wght@400;700;800;900&display=swap';document.head.append(l)}
+  host.textContent='';const root=el('div','lhbag',host);const bt=el('div','bt',root),cap=mk('svg',{viewBox:'0 0 64 30','aria-hidden':'true'},bt);
+  /* 블로그 제목 옆 간호사 캡이랑 같은 그림 */
+  mk('path',{d:'M3 25Q32 31 61 25L56 5Q32-1 8 5Z',fill:'#fff',stroke:'#111','stroke-width':3.5,'stroke-linejoin':'round'},cap);mk('path',{d:'M29.5 6.5h5v5h5v5h-5v5h-5v-5h-5v-5h5z',fill:'#e2364a'},cap);el('span','',bt,'What’s in my bag?');const row=el('div','bs',root),phone=matchMedia('(max-width:640px)'),clr=[];
   /* 폰에서는 방금 누른 사람 설명만 밑에 넓게 */
   const cur=n=>[...row.children].forEach((b,i)=>b.classList.toggle('cur',i===n));
   BAGS.forEach((b,n)=>{
-    const id='lhb'+(++uid),items=b.items.map(i=>({...i})),box=el('div','bg',row),s=mk('svg',{viewBox:'0 0 864 1152',role:'group','aria-label':b.alt},box);
-    el('div','wh',box,b.who);const say=el('div','say',box);say.setAttribute('aria-live','polite');
+    const id='lhb'+(++uid),items=b.items.map(i=>({...i})),box=el('div','bg p'+n,row),s=mk('svg',{viewBox:'0 0 864 1152',role:'group','aria-label':b.alt},box);
+    el('div','wh',box,b.who).onclick=()=>{if(phone.matches){cur(n);clr.forEach((f,i)=>i!==n&&f())}};const say=el('div','say',box);say.setAttribute('aria-live','polite');
     const defs=mk('defs',{},s),f=mk('filter',{id:id+'s',x:'-30%',y:'-30%',width:'160%',height:'170%'},defs);mk('feDropShadow',{dx:0,dy:7,stdDeviation:8,'flood-color':'#000','flood-opacity':n?.3:.55},f);
     mk('image',{href:BASE+b.img,width:864,height:1152},s);
     const lift=mk('g',{},s),hits=mk('g',{},s);let on=null;
