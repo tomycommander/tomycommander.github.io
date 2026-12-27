@@ -19,6 +19,15 @@
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function fmt(iso) { var d = new Date(iso); return d.getFullYear() + '. ' + p2(d.getMonth() + 1) + '. ' + p2(d.getDate()) + '. ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
   function catPath() { var m = location.pathname.match(/^\/category\/(.+)$/); if (!m) return null; try { return decodeURIComponent(m[1]).replace(/\/+$/, ''); } catch (e) { return m[1]; } }
+  /* 진료과 이름: 티스토리에 있는 이름(주소·분류에 쓰는 값)은 그대로 두고 화면에 보이는 글자만 바꿔요. 이름을 또 바꾸려면 오른쪽 글자만 고치면 돼요 */
+  var CATN = [[/^어렵다\.?\s*당신에 관한 모든 것은$/, 'all that'], [/^알려줘\.?\s*당신의 남편이 되는 법을$/, 'concerns'], [/^MY\s*L[♡♥]V3\s*[!！]?$/i, 'him'], [/^나의 지휘관에게$/, 'eludes me']];
+  function catN(c) { var t = String(c || '').split('/').pop().trim(); for (var i = 0; i < CATN.length; i++) if (CATN[i][0].test(t)) return CATN[i][1]; return t; }
+  function catPaint(root) {
+    [].forEach.call((root || document).querySelectorAll('#cat2 a,.cat2 a,#listName,a[href*="/category/"]'), function (a) {
+      var w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT), t; while ((t = w.nextNode())) { var o = t.data.trim(), n = o && catN(o); if (o && o.indexOf('/') < 0 && n !== o) t.data = t.data.replace(o, n); }
+    });
+  }
+  catPaint(); document.addEventListener('DOMContentLoaded', function () { catPaint(); });
   function catLink(c) { return '/category/' + String(c).split('/').map(encodeURIComponent).join('/'); }
   function noteLink(id) { return '/?note=' + id; }
   function q(name) { var m = location.search.match(new RegExp('[?&]' + name + '(?:=([^&]*))?(?:&|$)')); return m ? (m[1] == null ? '' : decodeURIComponent(m[1])) : null; }
@@ -209,7 +218,7 @@
         var b = $(k[0], s); if (!b) return; b.dataset.b = 1;
         b.onclick = function () { var o = $('.nw-bar ' + k[1]); if (o) o.click(); };
       });
-      var mm = $('main.main'); mm.insertBefore(s, mm.firstChild);
+      var mm = $('main.main'); mm.insertBefore(s, mm.firstChild); catPaint(s);
       plist = s; var pg = $('.pager', s); origPager = pg ? pg.outerHTML : null;
       protRows();
       var go = function (v) { if (v) mergeRows(v); renumber(); repage(); };
@@ -407,7 +416,7 @@
     var o = $('.lh-cover', box); if (o) o.remove(); box.classList.toggle('lh-cvd', !!(v && v.u)); if (!v || !/^https:\/\//.test(v.u || '')) { box.classList.remove('lh-cvd'); return; }
     var c = document.createElement('header'), d = new Date(p.created_at), cs = getComputedStyle(box); c.className = 'lh-cover s-' + (v.s === '아래' ? 'b' : 'o');
     c.style.margin = '-' + cs.paddingTop + ' -' + cs.paddingRight + ' 18px -' + cs.paddingLeft; c.style.setProperty('--r', (v.w && v.h ? Math.min(1.9, Math.max(0.8, v.w / v.h)) : 1.4).toFixed(3)); c.style.setProperty('--y', { '위': '12%', '아래': '88%' }[v.y] || '50%');
-    c.innerHTML = '<img alt="" src="' + esc(v.u) + '"><div><small>' + esc([d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.', (p.category || '').split('/').pop()].filter(Boolean).join('   ')) + '</small><h1>' + esc(p.title || '') + '</h1>' + (v.t ? '<p>' + esc(v.t) + '</p>' : '') + '</div>'; box.insertBefore(c, box.firstChild);
+    c.innerHTML = '<img alt="" src="' + esc(v.u) + '"><div><small>' + esc([d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.', catN(p.category)].filter(Boolean).join('   ')) + '</small><h1>' + esc(p.title || '') + '</h1>' + (v.t ? '<p>' + esc(v.t) + '</p>' : '') + '</div>'; box.insertBefore(c, box.firstChild);
   }
   /* 색지: 글 중간 한 부분만 다른 스킨으로. 바깥 스킨이랑 안 섞이게 따로 가둬서 그려요 */
   function sheetTag(s) { return s === '기본 기록지' ? '' : s; }
@@ -600,7 +609,7 @@
     var d = new Date(p.created_at); $('.lh-date', art).textContent = d.getFullYear() + '년 ' + p2(d.getMonth() + 1) + '월 ' + p2(d.getDate()) + '일';
     if (p.is_notice) { $('.lh-h2', art).textContent = 'NOTICE'; art.classList.add('notice'); noticeHead(p); markNoticeNav(); if (!PV) try { localStorage.setItem(NID_KEY, String(p.id)); } catch (e) {} }
     var cd = $('.lh-cat', art);
-    if (p.category) cd.innerHTML = '<a href="' + catLink(p.category) + '">' + esc(p.category.split('/').pop()) + '</a>';
+    if (p.category) cd.innerHTML = '<a href="' + catLink(p.category) + '">' + esc(catN(p.category)) + '</a>';
     else { cd.style.display = 'none'; $('.lh-cat-dt', art).style.display = 'none'; }
     var bd = $('.lh-body', art); bd.className = 'article-content lh-body' + (p.is_notice ? ' notice-content' : ''); delete bd.dataset.th; /* 빈 칸일 때 붙은 글 스킨 떼기 */
     bd.innerHTML = body || ''; var opt = optRead(bd); if (!p.is_notice && !/prompt|프롬프트/i.test(p.category || '')) toLines(bd); shutNotice(bd); fonts(bd); noEmojiCross(bd);
@@ -1014,7 +1023,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1227-13</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="vis">🧭 유입 경로 (어디서 왔나)</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1228-1</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="vis">🧭 유입 경로 (어디서 왔나)</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
@@ -1570,7 +1579,7 @@
     var d = modal('<div class="lh-bh"><b>' + (id ? '진료 기록 고치기' : '새 진료 기록') + '</b><span>NEW CHART</span><button class="lh-help" type="button">? 설명서</button><button class="x" type="button">✕</button></div>' +
       '<div class="lh-bb">' +
       '<label class="f">제목<input type="text" class="e-title" maxlength="200"></label>' +
-      '<div class="lh-row"><label class="f">진료과 (카테고리)<select class="e-cat"><option value="">없음</option>' + cats.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c.replace(/\//g, ' › ')) + '</option>'; }).join('') + '</select></label>' +
+      '<div class="lh-row"><label class="f">진료과 (카테고리)<select class="e-cat"><option value="">없음</option>' + cats.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c.split('/').map(catN).join(' › ')) + '</option>'; }).join('') + '</select></label>' +
       '<label class="f">공개 설정<div class="lh-seg e-vis"><button type="button" data-v="public" class="on">공개</button><button type="button" data-v="protected">보호</button><button type="button" data-v="private">비공개</button></div></label></div>' +
       '<div class="lh-row e-pwrow" style="display:none"><label class="f">글 비밀번호<input type="text" class="e-pw" placeholder="새 비밀번호" autocomplete="off"></label><label class="f">힌트<input type="text" class="e-hint" placeholder="예: 계정 생일"></label></div>' +
       '<label class="f">글 스킨<button type="button" class="lh-skb"><b></b><span>고르기</span></button></label><div class="lh-ops"><button type="button" data-op="hd" hidden></button><button type="button" data-op="cv"></button><input type="hidden" class="e-opt"></div>' +
@@ -2332,7 +2341,7 @@
       call('/rest/v1/posts?select=*&blog=eq.lovedental&id=eq.' + id).then(function (r) {
         cur = r && r[0]; if (!cur) { msg.textContent = '기록을 찾지 못했어요'; return; }
         $('.e-title', d).value = cur.title; $('.e-cat', d).value = cur.category;
-        if (cur.category && $('.e-cat', d).value !== cur.category) { $('.e-cat', d).insertAdjacentHTML('beforeend', '<option value="' + esc(cur.category) + '">' + esc(cur.category) + '</option>'); $('.e-cat', d).value = cur.category; }
+        if (cur.category && $('.e-cat', d).value !== cur.category) { $('.e-cat', d).insertAdjacentHTML('beforeend', '<option value="' + esc(cur.category) + '">' + esc(catN(cur.category)) + '</option>'); $('.e-cat', d).value = cur.category; }
         setVis(cur.visibility); $('.e-hint', d).value = cur.hint || ''; $('.e-tags', d).value = cur.tags || ''; tagUI(); $('.e-notice', d).checked = cur.is_notice; ed.innerHTML = cur.body; optSet(optRead(ed), true); hbLock(); fonts(ed); hist = []; hi = -1; record(); nbSync(); hadPw = !!cur.pw_hash;
         $('.e-pw', d).placeholder = hadPw ? '바꿀 때만 적기' : '비우면 기본 번호';
         msg.textContent = cur.is_draft ? '임시저장된 기록이에요' : '';
@@ -2516,7 +2525,7 @@
       clearTimeout(tm); var k = inp.value.trim(); if (k === last) return; last = k; var me = ++no;
       if (k.length < 2) { out.innerHTML = k ? '<p class="e">두 글자부터 찾을 수 있어요</p>' : ''; return; }
       var bad = false;
-      var a = rpc('search_posts', { p_q: k }).then(function (r) { return (r || []).map(function (x) { return { id: x.id, u: noteLink(x.id), t: x.title, c: x.category, d: new Date(x.created_at), v: x.is_draft ? '임시저장' : x.visibility === 'protected' ? '보호' : x.visibility === 'private' ? '비공개' : '', dr: x.is_draft, s: x.snippet }; }); }).catch(function () { bad = true; return []; });
+      var a = rpc('search_posts', { p_q: k }).then(function (r) { return (r || []).map(function (x) { return { id: x.id, u: noteLink(x.id), t: x.title, c: x.category && x.category.split('/').map(catN).join('/'), d: new Date(x.created_at), v: x.is_draft ? '임시저장' : x.visibility === 'protected' ? '보호' : x.visibility === 'private' ? '비공개' : '', dr: x.is_draft, s: x.snippet }; }); }).catch(function () { bad = true; return []; });
       var b = fetch('/search/' + encodeURIComponent(k), { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
         var D = new DOMParser().parseFromString(h, 'text/html'), n = D.querySelector('.plist #listName'); if (!n || n.textContent.toLowerCase().indexOf(k.toLowerCase()) < 0) return [];
         return $$('.plist .rows > li > a', D).map(function (x) { var t = x.querySelector('.tt'), y = x.querySelector('.dt'); return { u: x.getAttribute('href'), t: t ? t.textContent.trim() : '', dt: y ? y.textContent.trim() : '' }; }).filter(function (x) { return x.t && x.u; });
@@ -2674,7 +2683,7 @@
   }
   function openVisits() {
     var d = win('유입 경로', ''), al = $('.lh-al', d), days = 7; al.classList.add('lh-vs');
-    function pg(v) { return v.post_id ? v.title || '(제목 없음)' : !v.page || v.page === '/' ? '메인 화면' : v.page.replace(/^\/category\/?/, '분류: ').replace(/^\/(\d+)$/, '티스토리 글 $1'); }
+    function pg(v) { return v.post_id ? v.title || '(제목 없음)' : !v.page || v.page === '/' ? '메인 화면' : v.page.replace(/^\/category\/?(.*)$/, function (m, c) { return '분류: ' + catN(c); }).replace(/^\/(\d+)$/, '티스토리 글 $1'); }
     function load() {
       rpc('visit_stats', { p_days: days }).then(function (r) {
         var m = {}, L = []; (r.src || []).forEach(function (x) { var n = srcName(x.src); if (!(n in m)) { m[n] = 0; L.push(n); } m[n] += +x.n; }); L.sort(function (a, b) { return m[b] - m[a]; });
