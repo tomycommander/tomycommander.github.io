@@ -1,5 +1,5 @@
 /* What's in my bag? : 사진 속 물건을 누르면 스티커처럼 떠오르고 아래에 설명이 나와요.
-   쓰는 법: lhBag(넣을 칸). 패드·컴은 사진 두 장이 양옆에 붙고, 폰은 한 장씩 크게 나와서 옆으로 넘겨요. 글을 고치려면 아래 BAGS에서 n(이름) s(브랜드) d(설명) u(주소)만 바꾸면 돼요. */
+   쓰는 법: lhBag(넣을 칸). 사진 두 장은 어디서나 양옆에 같이 나오고, 폰에서는 설명이 사진 밑에 넓게 나와요. 글을 고치려면 아래 BAGS에서 n(이름) s(브랜드) d(설명) u(주소)만 바꾸면 돼요. */
 (function(){
 if(window.lhBag)return;
 const BASE=(document.currentScript&&document.currentScript.src||'https://tomycommander.github.io/bag/bag.js').replace(/[^/]*$/,'');
@@ -62,32 +62,25 @@ const css=`
 .lhbag .sp{margin:2px 0 8px;font-size:13.5px;line-height:1.6;opacity:.62}
 .lhbag .ds:empty{display:none}.lhbag .tip{opacity:.62}
 .lhbag .say a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
-.lhbag .tb{display:none}
-@media(max-width:640px){.lhbag .bt{margin-bottom:14px}
-.lhbag .tb{display:flex;gap:22px;margin:0 0 10px}
-.lhbag .tb button{min-height:44px;margin:0;padding:0;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:inherit;font:inherit;font-size:17px;font-weight:700;opacity:.38;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.lhbag .tb button[aria-pressed=true]{opacity:1;border-bottom-color:currentColor}
-.lhbag .bs{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative}
-.lhbag .bs::-webkit-scrollbar{display:none}
-.lhbag .bg{flex:0 0 88%;scroll-snap-align:start}.lhbag .bg:last-child{scroll-snap-align:end}
-.lhbag .say{transition:opacity .2s}.lhbag .bg:not(.cur) .say{opacity:0;pointer-events:none}.lhbag .wh{display:none}.lhbag .rim{stroke-width:16}.lhbag .say{min-height:230px}.lhbag .nm{font-size:17px}}
+@media(max-width:640px){.lhbag .bt{margin-bottom:14px}.lhbag .bs{gap:0 6px}
+.lhbag .bg{display:contents}.lhbag svg{grid-row:1}.lhbag .wh{grid-row:2;padding:10px 0 8px;font-size:15px}.lhbag .bg:not(.cur) .wh{color:inherit;opacity:.5}
+.lhbag .say{grid-row:3;grid-column:1/-1;min-height:215px}.lhbag .bg:not(.cur) .say{display:none}
+.lhbag .rim{stroke-width:22}.lhbag .nm{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.lhbag .up{transition:none}}`;
 let uid=0;
 window.lhBag=function(host){
   if(!document.getElementById('lhbagcss')){const s=el('style');s.id='lhbagcss';s.textContent=css;document.head.append(s);
     const l=el('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap';document.head.append(l)}
-  host.textContent='';const root=el('div','lhbag',host);el('div','bt',root,'What’s in my bag?');const tb=el('div','tb',root),row=el('div','bs',root),tabs=[];
-  /* 폰: 이름을 누르거나 옆으로 넘기면 그 사람 가방으로 */
-  const go=n=>row.scrollTo({left:n?row.scrollWidth:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-  const mark=()=>{const n=row.scrollLeft>(row.scrollWidth-row.clientWidth)/2&&row.scrollWidth>row.clientWidth+4?1:0;tabs.forEach((t,i)=>t.setAttribute('aria-pressed',i===n));[...row.children].forEach((b,i)=>b.classList.toggle('cur',i===n))};
-  BAGS.forEach((b,n)=>{const t=el('button','',tb,b.who);t.type='button';t.onclick=()=>go(n);tabs.push(t)});row.addEventListener('scroll',mark,{passive:true});mark();
+  host.textContent='';const root=el('div','lhbag',host);el('div','bt',root,'What’s in my bag?');const row=el('div','bs',root),phone=matchMedia('(max-width:640px)'),clr=[];
+  /* 폰에서는 방금 누른 사람 설명만 밑에 넓게 */
+  const cur=n=>[...row.children].forEach((b,i)=>b.classList.toggle('cur',i===n));
   BAGS.forEach((b,n)=>{
     const id='lhb'+(++uid),items=b.items.map(i=>({...i})),box=el('div','bg',row),s=mk('svg',{viewBox:'0 0 864 1152',role:'group','aria-label':b.alt},box);
     el('div','wh',box,b.who);const say=el('div','say',box);say.setAttribute('aria-live','polite');
     const defs=mk('defs',{},s),f=mk('filter',{id:id+'s',x:'-30%',y:'-30%',width:'160%',height:'170%'},defs);mk('feDropShadow',{dx:0,dy:7,stdDeviation:8,'flood-color':'#000','flood-opacity':n?.3:.55},f);
     mk('image',{href:BASE+b.img,width:864,height:1152},s);
     const lift=mk('g',{},s),hits=mk('g',{},s);let on=null;
-    const tip=()=>{say.textContent='';el('div','tip',say,b.who+'의 물건을 눌러 보세요')};
+    const tip=()=>{say.textContent='';el('div','tip',say,'물건을 눌러 보세요')};
     function pick(i){
       if(on){const o=on.g;on.i.el.setAttribute('aria-pressed','false');o.classList.add('off');setTimeout(()=>o.remove(),300)}
       if(!i||on&&on.i===i){on=null;tip();return}
@@ -103,17 +96,17 @@ window.lhBag=function(host){
     }
     items.forEach(i=>{const two=i.n==='만년필'||i.n==='무선 이어폰';i.el=mk('path',{class:'hit',d:two?i.p:'M'+i.p.split('M')[1],tabindex:0,role:'button','aria-label':i.n,'aria-pressed':'false'},hits);
       i.seg=i.p.split('M').filter(Boolean).map(t=>t.match(/[\d.]+,[\d.]+/g).map(q=>q.split(',').map(Number)));
-      i.el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}})});
+      i.el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cur(n);pick(i)}})});
     /* 물건을 바로 누르면 그 물건, 살짝 빗나가면 제일 가까운 물건 */
     s.addEventListener('click',e=>{
       let t=items.find(i=>i.el===e.target);
       if(!t){const r=s.getBoundingClientRect(),z=864/r.width,x=(e.clientX-r.left)*z,y=(e.clientY-r.top)*z;let m=18*z;
         items.forEach(i=>i.seg.forEach(L=>L.forEach((q,k)=>{const w=L[(k+1)%L.length],vx=w[0]-q[0],vy=w[1]-q[1],h=Math.max(0,Math.min(1,((x-q[0])*vx+(y-q[1])*vy)/(vx*vx+vy*vy||1))),d=Math.hypot(q[0]+vx*h-x,q[1]+vy*h-y);if(d<m){m=d;t=i}})))}
-      if(row.scrollWidth>row.clientWidth+4&&tabs[n].getAttribute('aria-pressed')!=='true')go(n);
+      if(t){cur(n);if(phone.matches)clr.forEach((f,i)=>i!==n&&f())}
       pick(t||null)});
-    tip();
+    clr[n]=()=>on&&pick(null);tip();
   });
-  mark();addEventListener('resize',mark);
+  cur(0);
 };
 document.querySelectorAll('[data-lhbag]').forEach(window.lhBag);
 })();
