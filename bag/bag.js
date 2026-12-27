@@ -48,8 +48,7 @@ const el=(t,c,p,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=
 const css=`
 .lhbag{margin:0;color:inherit;font-size:15px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere;text-align:left;text-indent:0;letter-spacing:-.02em}
 .lhbag *{box-sizing:border-box;min-width:0}
-.lhbag .bt{display:flex;align-items:center;justify-content:center;gap:.22em;margin:0 0 20px;font:900 clamp(29px,7.9vw,60px)/1.1 "Noto Sans JP","Noto Sans CJK JP","Noto Sans KR",sans-serif!important;letter-spacing:-.045em;white-space:nowrap}
-.lhbag .bt svg{flex:none;width:1.25em;height:auto;margin:0;border:0;border-radius:0;background:none;cursor:auto;overflow:visible}
+.lhbag .bt{margin:0 0 20px;text-align:center;font:900 clamp(32px,9.4vw,64px)/1.1 "Noto Sans JP","Noto Sans CJK JP","Noto Sans KR",sans-serif!important;letter-spacing:-.045em;white-space:nowrap}
 .lhbag .bs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 .lhbag svg{display:block;width:100%;height:auto;margin:0;border-radius:3px;background:#ddd;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .lhbag .hit{fill:transparent;stroke:none;pointer-events:all;outline:none}
@@ -79,9 +78,7 @@ let uid=0;
 window.lhBag=function(host){
   if(!document.getElementById('lhbagcss')){const s=el('style');s.id='lhbagcss';s.textContent=css;document.head.append(s);
     const l=el('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@900&family=Noto+Sans+KR:wght@400;700;800;900&display=swap';document.head.append(l)}
-  host.textContent='';const root=el('div','lhbag',host);const bt=el('div','bt',root),cap=mk('svg',{viewBox:'0 0 64 30','aria-hidden':'true'},bt);
-  /* 블로그 제목 옆 간호사 캡이랑 같은 그림 */
-  mk('path',{d:'M3 25Q32 31 61 25L56 5Q32-1 8 5Z',fill:'#fff',stroke:'#111','stroke-width':3.5,'stroke-linejoin':'round'},cap);mk('path',{d:'M29.5 6.5h5v5h5v5h-5v5h-5v-5h-5v-5h5z',fill:'#e2364a'},cap);el('span','',bt,'What’s in my bag?');const row=el('div','bs',root),phone=matchMedia('(max-width:640px)'),clr=[];
+  host.textContent='';const root=el('div','lhbag',host);el('div','bt',root,'What’s in my bag?');const row=el('div','bs',root),phone=matchMedia('(max-width:640px)'),clr=[];
   /* 폰에서는 방금 누른 사람 설명만 밑에 넓게 */
   const cur=n=>[...row.children].forEach((b,i)=>b.classList.toggle('cur',i===n));
   BAGS.forEach((b,n)=>{
