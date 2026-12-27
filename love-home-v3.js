@@ -28,6 +28,9 @@
     });
   }
   catPaint(); document.addEventListener('DOMContentLoaded', function () { catPaint(); });
+  /* 치아 차트의 '내원 D+' : 2026년 3월 23일이 1일 (스킨에는 숫자가 고정돼 있어서 여기서 날마다 다시 세요) */
+  function dday() { var b = document.getElementById('nwDday'), n = new Date(); if (!b) return; n.setHours(0, 0, 0, 0); b.textContent = 'D+' + (Math.round((n - new Date(2026, 2, 23)) / 864e5) + 1); }
+  dday(); document.addEventListener('DOMContentLoaded', dday); document.addEventListener('visibilitychange', function () { if (!document.hidden) dday(); });
   function catLink(c) { return '/category/' + String(c).split('/').map(encodeURIComponent).join('/'); }
   function noteLink(id) { return '/?note=' + id; }
   function q(name) { var m = location.search.match(new RegExp('[?&]' + name + '(?:=([^&]*))?(?:&|$)')); return m ? (m[1] == null ? '' : decodeURIComponent(m[1])) : null; }
@@ -1023,7 +1026,7 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1228-4</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="vis">🧭 유입 경로 (어디서 왔나)</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1228-5</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="vis">🧭 유입 경로 (어디서 왔나)</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
