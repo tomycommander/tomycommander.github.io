@@ -1014,11 +1014,11 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1227-12</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1227-13</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="vis">🧭 유입 경로 (어디서 왔나)</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
-        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'cmt') openCmts(); else if (k === 'trash') openTrash(); else if (k === 'bak') backup(); else if (k === 'exc') window.open('https://tomycommander.github.io/viper.html', '_blank', 'noopener'); else if (k === 'door') doorMenu(); else if (k === 'imp') importNotice(); else if (k === 'meta') cleanAll(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
+        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'cmt') openCmts(); else if (k === 'trash') openTrash(); else if (k === 'vis') openVisits(); else if (k === 'bak') backup(); else if (k === 'exc') window.open('https://tomycommander.github.io/viper.html', '_blank', 'noopener'); else if (k === 'door') doorMenu(); else if (k === 'imp') importNotice(); else if (k === 'meta') cleanAll(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
     };
   }
   function categories() {
@@ -2653,6 +2653,42 @@
       if (v.length) rpc('new_comments', { p_seen: v[0].created_at }).then(function () { newN = 0; cmtBadge(0); }).catch(function () {});
     }).catch(function () { al.textContent = '불러오지 못했어요. 다시 로그인해 주세요.'; });
   }
+  /* 유입 경로: 들어온 사이트 이름, 처음 연 글, 기기 종류만 적어요. IP·이름·방문자 번호는 안 적어요 */
+  var SRC = [['(^|\\.)(twitter\\.com|x\\.com|t\\.co)$|^app:x$|twitter\\.android', '트위터 (X)'], ['google\\.', '구글 검색'], ['search\\.naver\\.com$', '네이버 검색'], ['blog\\.naver\\.com$', '네이버 블로그'], ['cafe\\.naver\\.com$', '네이버 카페'], ['naver\\.|^app:naver$', '네이버'], ['daum\\.net$', '다음 검색'], ['bing\\.com$', '빙 검색'], ['altairwith\\.me$', '알테어 블로그'], ['tomycommander\\.github\\.io$', '발췌 사이트'], ['kakao|^app:kakao$', '카카오톡'], ['instagram|^app:instagram$', '인스타그램'], ['facebook|^app:facebook$', '페이스북'], ['discord', '디스코드'], ['postype', '포스타입'], ['youtube|youtu\\.be', '유튜브'], ['tumblr', '텀블러'], ['pinterest', '핀터레스트'], ['bsky', '블루스카이'], ['threads\\.', '스레드'], ['crepe', '크레페'], ['tistory\\.com$', '다른 티스토리']];
+  function srcName(k) {
+    if (!k) return '주소 직접 · 모름'; if (k.indexOf('from:') === 0) return k.slice(5);
+    for (var i = 0; i < SRC.length; i++) if (new RegExp(SRC[i][0]).test(k)) return SRC[i][1] + (SRC[i][1] === '다른 티스토리' ? ' (' + k.replace('.tistory.com', '') + ')' : ''); return k.replace(/^www\./, '');
+  }
+  function visitLog() {
+    try {
+      var ua = navigator.userAgent, q = new URLSearchParams(location.search); if (isAdmin() || PV || NOTE === 'preview' || window.top !== window || navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse|facebookexternalhit|kakaotalk-scrap/i.test(ua) || q.has('admin') || /^\/manage/.test(location.pathname)) return;
+      var h = '', fr = (q.get('from') || q.get('utm_source') || '').trim().slice(0, 40); try { h = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; } catch (e) {}
+      var own = h === location.hostname || /(^|\.)viper\.kr$|^(m\.)?tomycommander\.tistory\.com$/.test(h), last = sessionStorage.getItem('lh_vs'); if (own && !fr) return;
+      var app = /KAKAOTALK/i.test(ua) ? 'app:kakao' : /Instagram/i.test(ua) ? 'app:instagram' : /FBAN|FBAV/.test(ua) ? 'app:facebook' : /Twitter/i.test(ua) ? 'app:x' : /NAVER\(/i.test(ua) ? 'app:naver' : '';
+      var src = fr ? 'from:' + fr : h || app, pid = /^\d+$/.test(NOTE || '') ? +NOTE : null, page = pid ? '' : location.pathname, key = src + '|' + (pid || page);
+      if (last === key || (last && !h && !fr)) return; sessionStorage.setItem('lh_vs', key);
+      if (!pid && page !== '/') try { page = decodeURIComponent(page); } catch (e) {}
+      var tab = /iPad|Tablet/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (/Android/i.test(ua) && !/Mobile/i.test(ua));
+      setTimeout(function () { rpc('log_visit', { p_src: src, p_post: pid, p_page: page, p_dev: tab ? '패드' : /Mobi|iPhone|Android/i.test(ua) ? '폰' : '컴' }).catch(function () {}); }, 1500);
+    } catch (e) {}
+  }
+  function openVisits() {
+    var d = win('유입 경로', ''), al = $('.lh-al', d), days = 7; al.classList.add('lh-vs');
+    function pg(v) { return v.post_id ? v.title || '(제목 없음)' : !v.page || v.page === '/' ? '메인 화면' : v.page.replace(/^\/category\/?/, '분류: ').replace(/^\/(\d+)$/, '티스토리 글 $1'); }
+    function load() {
+      rpc('visit_stats', { p_days: days }).then(function (r) {
+        var m = {}, L = []; (r.src || []).forEach(function (x) { var n = srcName(x.src); if (!(n in m)) { m[n] = 0; L.push(n); } m[n] += +x.n; }); L.sort(function (a, b) { return m[b] - m[a]; });
+        var mx = L.length ? m[L[0]] : 1;
+        al.innerHTML = '<div class="lh-seg">' + [[1, '오늘'], [7, '7일'], [30, '30일']].map(function (x) { return '<button type="button" data-d="' + x[0] + '"' + (x[0] === days ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
+          (+r.n ? '<p class="t"><b>' + r.n + '번</b> 들어왔어요</p><h4>어디서 왔나</h4>' + L.slice(0, 15).map(function (n) { return '<div class="b"><span>' + esc(n) + '</span><i><u style="width:' + Math.max(2, m[n] / mx * 100) + '%"></u></i><em>' + m[n] + '</em></div>'; }).join('') +
+            '<h4>처음 연 화면</h4>' + r.pages.map(function (v) { return '<div class="p"><span>' + esc(pg(v)) + '</span><em>' + v.n + '</em></div>'; }).join('') +
+            '<h4>최근에 들어온 순서</h4>' + r.recent.map(function (v) { return '<div class="v"><b>' + esc(srcName(v.src)) + '</b><span>' + esc(pg(v)) + '</span><small>' + fmt(v.at) + (v.dev ? ' ' + esc(v.dev) : '') + '</small></div>'; }).join('')
+            : '<p class="t">' + (r.first ? '이 기간에는 들어온 사람이 없어요' : '아직 적힌 게 없어요. 지금부터 들어오는 사람부터 적혀요') + '</p>') +
+          '<h4>링크마다 따로 세기</h4><p>주소 뒤에 <b>?from=이름</b>을 붙여서 걸면 그 이름으로 나와요.<br>예: viper.kr/?from=트위터프로필<br>글 주소는 viper.kr/?note=5&amp;from=홍보</p>';
+      }).catch(function () { al.textContent = '불러오지 못했어요. 다시 로그인해 주세요.'; });
+    }
+    al.onclick = function (e) { var b = e.target.closest('[data-d]'); if (b && +b.dataset.d !== days) { days = +b.dataset.d; load(); } }; load();
+  }
   function openTrash() {
     var d = win('의료 폐기물 통', '지운 글이 30일 동안 있어요. 댓글이랑 욱신도 같이 되살아나요.'), al = $('.lh-al', d);
     function load() { return rpc('trash_list').then(function (v) {
@@ -2703,8 +2739,9 @@
       EYE.map(function (r, i) { var z = 1 + r[1] / 100, s = 'html.lh-z' + i + ':not(.is-prompt):not(.is-notice) article.chart:not(.lh-sheet)>.article-content'; return s + '{zoom:' + z + '}' + s + ' pre{zoom:' + (1 / z).toFixed(4) + '}'; }).join('') +
       '.lh-eye{margin-left:30px;padding:10px 8px 8px;border:1.5px solid #111;background:#fff}.lh-eye button{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;width:100%;min-height:30px;padding:3px 0;cursor:pointer;color:#111;-webkit-tap-highlight-color:transparent}.lh-eye button.one{padding:0 0 4px}.lh-eye .ln{border-bottom:2px solid #111;padding-bottom:7px;margin-bottom:4px}.lh-eye i{position:absolute;left:-38px;top:50%;width:26px;transform:translateY(-50%);font:500 12px/1 var(--font,sans-serif);text-align:right;color:#666}.lh-eye span{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;width:100%;line-height:1.05}.lh-eye .one span{grid-template-columns:repeat(3,1fr)}.lh-eye b{display:flex;align-items:center;justify-content:center;font-weight:900}.lh-eye svg{display:block;width:.94em;height:.94em;fill:currentColor}.lh-eye .on{color:#e2364a}.lh-eye .on i{color:#e2364a;font-weight:900}.lh-eye button:focus-visible{outline:2px solid #e2364a;outline-offset:1px}.lh-eyr{margin:0;font-size:14.5px;line-height:1.5}.lh-eyr b{color:#e2364a}' +
       '#lhFab i{position:absolute;right:-8px;top:-8px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border:2px solid #fff;border-radius:11px;background:#111;color:#fff;font:800 12px/18px var(--font,sans-serif);text-align:center}#lhMenu{max-height:calc(100vh - 165px);overflow-y:auto}#lhMenu button em{font-style:normal;color:#e2364a}#lhMenu button u{text-decoration:none;font-weight:500;font-size:12px;color:#777}' +
+      '.lh-vs .lh-seg{margin:0 0 14px}.lh-vs h4{margin:20px 0 6px;font-size:14px;font-weight:900}.lh-vs p.t{color:#111;font-size:15px}.lh-vs p.t b{font-size:24px;color:#e2364a}.lh-vs p{font-size:13px;line-height:1.7}.lh-vs p b{font-size:13px}.lh-vs .b,.lh-vs .p{display:flex;align-items:center;gap:10px;min-height:32px;font-size:14px}.lh-vs .b span{flex:0 0 40%;display:block!important;font-weight:700;overflow-wrap:anywhere}.lh-vs .b i{flex:1;height:12px;background:#f1f1f1;border-radius:6px;overflow:hidden}.lh-vs .b u{display:block;height:100%;background:#e2364a;border-radius:6px}.lh-vs em{flex:none;min-width:26px;text-align:right;font-style:normal;font-weight:900}.lh-vs .p{border-top:1px solid #e2e2e2}.lh-vs .p span{flex:1;min-width:0;display:block!important;overflow-wrap:anywhere}.lh-vs .v{padding:9px 0;border-top:1px solid #e2e2e2}.lh-vs .v b{font-size:14px}.lh-vs .v span{display:block!important;font-size:13px}.lh-vs .v small{color:#777;font-size:12px}' +
       '.lh-al p{margin:0;color:#666}.lh-al>a,.lh-al>.tr{display:block;padding:12px 0;border-top:1.5px solid #111;color:#111;text-decoration:none}.lh-al>a:first-child,.lh-al>.tr:first-child{border-top:0}.lh-al b{font-size:15px;font-weight:900;overflow-wrap:anywhere}.lh-al b i{font:800 11px/1 var(--font,sans-serif);color:#e2364a;margin-right:6px}.lh-al b u{text-decoration:none;font-size:11.5px;color:#777}.lh-al span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:3px 0;font-size:14px;line-height:1.6;color:#333;overflow-wrap:anywhere}.lh-al small{display:block;font-size:12px;color:#777}.lh-al .tr p{display:flex;gap:8px;margin-top:9px}.lh-al .tr .lh-btn{height:38px;padding:0 15px;font-size:13.5px}';
-    document.head.appendChild(st); cmtCheck();
+    document.head.appendChild(st); cmtCheck(); visitLog();
   })();
   window.LH = { openEditor: openEditor, openLogin: openLogin, accMerge: accMerge, call: call, upload: upload, isAdmin: isAdmin };
 })();
