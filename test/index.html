@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #ti{flex:1;min-width:0;text-align:left;font-size:calc(var(--u)*12);height:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3a383b}
 .rw .k{width:calc(var(--u)*42);height:100%;font-size:calc(var(--u)*14);color:#4a484b;text-align:right}
 .rw #pp{font-family:SB;font-size:calc(var(--u)*18);color:#161517}
-.ft{display:flex;justify-content:space-between;font:calc(var(--u)*11.5)/1 PK,sans-serif;color:#4a484b;height:calc(var(--u)*32)}.ft button{padding:0 0 calc(var(--u)*8)}
+.ft{display:flex;align-items:center;justify-content:space-between;font:calc(var(--u)*11.5)/1 PK,sans-serif;color:#4a484b;height:calc(var(--u)*32)}.ft button{padding:0 0 calc(var(--u)*8)}
 .q{display:none;height:calc(var(--u)*110);align-items:center}
 .se .q{display:flex}.se .ls,.se .md{display:none}
 .q input{flex:1;min-width:0;font:max(16px,calc(var(--u)*15)) PK,sans-serif;border:0;border-bottom:1px solid #161517;border-radius:0;background:none;padding:8px 0;outline:0}
@@ -48,6 +48,28 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .st .ct a{position:static;display:flex;align-items:center;height:calc(var(--u)*22);padding-left:calc(var(--u)*7);font-size:calc(var(--u)*11.5);color:#3a383b;text-decoration:none;white-space:nowrap}
 .ct i{font-style:normal;font-size:calc(var(--u)*8.5);width:calc(var(--u)*17);color:#a3a1a5}
 .ct a:active{background:rgba(111,139,179,.2)}
+/* 두 사람 고르기 */
+.ft{position:relative}.tg{position:absolute;left:50%;top:0;height:100%;align-items:center;transform:translateX(-50%);display:flex;font-family:PT,sans-serif;font-size:calc(var(--u)*10.5)}
+.tg button{padding:0 calc(var(--u)*7) calc(var(--u)*8)!important;color:#949296}.tg .o{color:#5b7aa8}.tg .o span{border-bottom:1.5px solid #6f8bb3;padding-bottom:3px}
+#mn{position:fixed;inset:0;background:#fff;z-index:20;overflow:auto;display:none}.mn #mn{display:block}
+#mn div{position:relative;width:min(100vw,430px);margin:0 auto}#mn img{display:block;width:100%}#mn button{position:absolute;left:57%;top:1%;width:40%;height:8%}
+/* 글 목록 · 글 */
+.pg{position:fixed;inset:0 0 calc(var(--u)*108 + var(--sb));background:#fafafb;overflow-y:auto;z-index:4;display:none;font-family:PT,sans-serif;-webkit-overflow-scrolling:touch}
+.li #li,.po #po{display:block}
+.pi{position:relative;max-width:640px;min-height:100%;margin:0 auto;padding:24px 24px 40px;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.th{position:absolute;right:-26px;top:16px;width:148px;opacity:.3;mix-blend-mode:multiply;pointer-events:none;-webkit-mask:linear-gradient(200deg,#000 40%,transparent 92%);mask:linear-gradient(200deg,#000 40%,transparent 92%)}
+.lg{position:relative;display:inline-flex;align-items:baseline;height:40px;font-family:SM;font-size:19px;color:#3a383b;text-decoration:none}.lg b{font-family:SB;font-weight:400}.lg b:last-child{font-size:14px}
+.pi h1{position:relative;font:400 34px/1.2 SB,serif;letter-spacing:-.03em;margin:34px 0 6px}
+.cn{position:relative;font-size:12px;color:#77757a}
+.tb{position:relative;display:flex;flex-wrap:wrap;gap:0 18px;margin:26px 0 10px;font-family:SM;font-size:13.5px}
+.tb a{color:#8a888d;text-decoration:none;padding:9px 0}.tb .o{color:#161517;box-shadow:inset 0 -1px #161517}
+.ro{list-style:none;padding:0;position:relative}
+.ro a{display:grid;grid-template-columns:34px 1fr auto;align-items:center;min-height:54px;color:#161517;text-decoration:none;font-size:15px;border-bottom:.8px solid #dcdbde}
+.ro i{font:400 12px SM;color:#6f8bb3}.ro time{font-size:11.5px;color:#949296;margin-left:14px}.ro .lk{color:#949296}.ro a:active{background:rgba(111,139,179,.12)}
+.nv{display:flex;justify-content:space-between;align-items:center;margin-top:24px;font-family:SM;font-size:16px;color:#4a484b}.nv button,.nv a{color:inherit;text-decoration:none;padding:10px 0;min-width:44px;text-align:left}.nv :last-child{text-align:right}.nv span{font:12px PT;color:#77757a;text-align:center}
+#po h1{font:400 25px/1.4 PT,sans-serif;letter-spacing:-.02em;margin-top:40px}
+#po .k{font-family:SM;font-size:14px;color:#5b7aa8;text-decoration:none;position:relative;display:inline-block;padding:8px 0;margin-top:26px}#po .k+h1{margin-top:4px}
+.bd{position:relative;margin:34px 0 46px;font-size:16px;line-height:1.95;color:#262428}.bd p+p{margin-top:1.4em}
 #to{position:fixed;left:50%;bottom:calc(var(--u)*175);transform:translateX(-50%);font:14px PK,sans-serif;background:#161517;color:#fff;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;white-space:nowrap}
 #to.o{opacity:1}
 :focus-visible{outline:1px solid #6f8bb3;outline-offset:2px}
@@ -60,12 +82,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <a href="https://viper.kr/guestbook" target="_blank" rel="noopener" aria-label="면회" style="left:67%;top:72.5%;width:23%;height:5.5%"></a>
 <nav class="ct" id="ct" aria-label="진료과"></nav>
 <button id="hu" aria-label="검색" style="left:27%;top:85.8%;width:48%;height:5.6%"></button></div></div></div>
+<section class="pg" id="li"><div class="pi"><img class="th" src="tooth.webp" alt=""><a class="lg" href="#" aria-label="메인으로"><b>絶</b>対常<b>数</b></a><h1 id="lt"></h1><p class="cn" id="lc"></p><nav class="tb" id="lb"></nav><ul class="ro" id="lr"></ul><div class="nv"><button data-t>前</button><span>1 / 1</span><button data-t>次</button></div></div></section>
+<section class="pg" id="po"><div class="pi"><img class="th" src="tooth.webp" alt=""><a class="lg" href="#" aria-label="메인으로"><b>絶</b>対常<b>数</b></a><br><a class="k" id="pk"></a><h1 id="pt"></h1><p class="cn">2026. 12. 28. 03:30</p><div class="bd"><p>여기에 글이 나와요.</p><p>글 안의 글꼴, 색지, 글 스킨, 사진은 지금 블로그에 쓴 그대로 보여요. 새 디자인으로 바뀌는 건 글 둘레뿐이에요.</p><p>글자 크기와 줄 사이는 폰에서 읽기 편하게 넉넉히 잡았어요.</p></div><div class="nv"><a href="#" id="p0">前</a><a href="#" id="pl">目次</a><a href="#" id="p1">次</a></div></div></section>
+<div id="mn"><div><img src="minajin.webp" alt="미나진 메인"><button id="gv" aria-label="VIPER로 바꾸기"></button></div></div>
 <div class="bar" id="bar"><div class="in">
 <div class="sh" id="sh" inert><ul class="ls" id="ls"></ul><div class="md"><button id="rp" title="반복">繰返</button><button id="sf" title="섞어 듣기">順不同</button></div>
 <form class="q" action="https://viper.kr/search/" id="q"><input id="qi" type="search" placeholder="어디가 아프세요?" aria-label="검색"><button>찾기</button></form></div>
 <canvas id="sy" role="button" tabindex="0" aria-label="재생, 멈춤. 밀면 옮기기"></canvas>
 <div class="rw"><button id="ti" aria-expanded="false"></button><button class="k" id="pv" aria-label="이전 곡">前</button><button class="k" id="pp" aria-label="재생">始</button><button class="k" id="nx" aria-label="다음 곡">次</button></div>
-<div class="ft"><button data-t>조제실</button><button data-t>치위생사 호출</button></div>
+<div class="ft"><button data-t>조제실</button><div class="tg" role="group" aria-label="메인 고르기"><button class="o" aria-pressed="true"><span>VIPER</span></button><button id="gm" aria-pressed="false"><span>MINAJIN</span></button></div><button data-t>치위생사 호출</button></div>
 </div></div><div id="to" role="status"></div>
 <script src="../songs/list.js"></script>
 <script>
@@ -96,7 +121,18 @@ a.onended=function(){if(rep==='one'){a.currentTime=0;go()}else if(rep==='off'&&!
 var tt;function say(t){$('to').textContent=t;$('to').classList.add('o');clearTimeout(tt);tt=setTimeout(function(){$('to').classList.remove('o')},1600)}
 document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){say('시험판이라 아직 안 돼요')}});
 /* 진료과 (say ah) */
-[['絶対常数',''],['この歯は','어렵다. 당신에 관한 모든 것은'],['抜かないで','알려줘. 당신의 남편이 되는 법을'],['貴方が','MY L♡V3！'],['生えてる','나의 지휘관에게']].forEach(function(c,k){var l=document.createElement('a'),n=document.createElement('i');n.textContent=k?num(k):'全';l.href='https://viper.kr/category'+(c[1]?'/'+encodeURIComponent(c[1]):'');l.target='_blank';l.rel='noopener';l.append(n,c[0]);$('ct').append(l)});
+var C=[];[['絶対常数',''],['この歯は','어렵다. 당신에 관한 모든 것은'],['抜かないで','알려줘. 당신의 남편이 되는 법을'],['貴方が','MY L♡V3！'],['生えてる','나의 지휘관에게']].forEach(function(c,k){var l=document.createElement('a'),n=document.createElement('i');n.textContent=k?num(k):'全';l.href='#c'+k;C.push(c[0]);l.append(n,c[0]);$('ct').append(l)});
+/* 목록 · 글 (예시 글) */
+var T=[18,28,38,48,11,21],S=['첫 번째 글 제목','두 번째 글 제목','조금 긴 글 제목은 이렇게 두 줄까지 자연스럽게 내려가요','보호된 기록','다섯 번째 글 제목','여섯 번째 글 제목'],cur=0;
+function rt(){var m=location.hash.match(/^#([cp])(\d)/),c=document.body.classList;c.toggle('li',!!m&&m[1]==='c');c.toggle('po',!!m&&m[1]==='p');pop(false);open('');if(!m)return;var n=+m[2];
+ if(m[1]==='c'){cur=Math.min(n,C.length-1);$('lt').textContent=C[cur];$('lc').textContent='진료 기록 '+S.length+'건';$('lb').innerHTML='';C.forEach(function(x,k){var a=document.createElement('a');a.href='#c'+k;a.textContent=x;if(k===cur)a.className='o';$('lb').append(a)});
+  $('lr').innerHTML=S.map(function(x,k){return '<li><a href="#p'+k+'"'+(k===3?' class="lk"':'')+'><i>'+T[k]+'</i><span>'+x+(k===3?' · 마취 중':'')+'</span><time>12. '+(28-k*2)+'</time></a></li>'}).join('');$('li').scrollTop=0}
+ else{n=Math.min(n,S.length-1);$('pk').textContent=C[cur];$('pk').href=$('pl').href='#c'+cur;$('pt').textContent=S[n];$('p0').href='#p'+Math.max(0,n-1);$('p1').href='#p'+Math.min(S.length-1,n+1);$('po').scrollTop=0}}
+addEventListener('hashchange',rt);
+document.querySelectorAll('.lg').forEach(function(a){a.onclick=function(e){e.preventDefault();location.hash=''}});
+/* VIPER / MINAJIN */
+function who(m){document.body.classList.toggle('mn',m);try{localStorage.setItem('vmWho',m?'m':'v')}catch(e){}}
+$('gm').onclick=function(){who(true)};$('gv').onclick=function(){who(false)};try{if(localStorage.getItem('vmWho')==='m')who(true)}catch(e){}
 /* 점 주사기 */
 function rb(x,y,x0,y0,x1,y1,r){var dx=Math.max(x0+r-x,x-x1+r,0),dy=Math.max(y0+r-y,y-y1+r,0);return dx||dy?Math.hypot(dx,dy)-r:-Math.min(x-x0,x1-x,y-y0,y1-y)}
 var cv=$('sy'),P=[],s=2.7;
@@ -115,7 +151,7 @@ cv.onpointerup=function(){if(x0==null)return;x0=null;if(mv){if(drag!=null)a.curr
 cv.onpointercancel=function(){x0=drag=null;draw()};
 cv.onkeydown=function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();tog()}};
 addEventListener('resize',draw);
-if(L.length){src();show()}md();
+if(L.length){src();show()}md();rt();
 if(document.fonts)document.fonts.ready.then(draw);
 })();
 </script></body></html>
