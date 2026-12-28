@@ -2,7 +2,7 @@
    글 · 댓글 · 노래 · 조제실은 원래 블로그 것을 그대로 쓰고 겉모습만 덧입혀요. */
 (function () {
   if (window.VP) return;
-  var D = document, H = D.documentElement, B = D.currentScript.src.replace(/vp\.js.*$/, ''), VER = '?v=1', KEY = 'vmWho', FKEY = 'vmFont';
+  var D = document, H = D.documentElement, B = D.currentScript.src.replace(/vp\.js.*$/, ''), VER = '?v=2', KEY = 'vmWho', FKEY = 'vmFont';
   function $(s, r) { return (r || D).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || D).querySelectorAll(s)); }
   function el(t, c, h) { var e = D.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
