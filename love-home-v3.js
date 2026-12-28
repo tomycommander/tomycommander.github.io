@@ -161,30 +161,6 @@
         .catch(function () { paint('바꾸지 못했어요. 다시 로그인하고 해 주세요'); });
     }; });
   }
-  /* 새 디자인(VIPER 옷): 끄기 'off' / 나만 보기 'me' / 모두 'all'. 켜졌을 때만 vp/vp.js 를 불러와요 */
-  var LOOK = null, LOOK_KEY = 'lh_look', lookOk = !(NOTE === 'preview' || window.top !== window && !(window.frameElement && window.frameElement.id === 'rqShell'));
-  function lookGo(v) {
-    if (!lookOk) return; LOOK = v; var H = document.documentElement, on = v === 'all' || v === 'me' && isAdmin();
-    if (window.VP) { window.VP.allow(on); H.classList.remove('vp-w'); return; }
-    if (!on || lookGo.s) return; lookGo.s = 1;
-    var mj = false; try { mj = localStorage.getItem('vmWho') === 'm'; } catch (e) {}
-    if (!mj) { var st = document.createElement('style'); st.textContent = 'html.vp-w .page,html.vp-w .nw-bar{visibility:hidden}'; document.head.appendChild(st); H.classList.add('vp-w'); setTimeout(function () { H.classList.remove('vp-w'); }, 2500); }
-    var s = document.createElement('script'); s.src = 'https://tomycommander.github.io/vp/vp.js?v=2'; s.onload = function () { lookGo(LOOK); }; s.onerror = function () { H.classList.remove('vp-w'); }; document.head.appendChild(s);
-  }
-  (function () {
-    if (!lookOk) return; var c = null; try { c = localStorage.getItem(LOOK_KEY); } catch (e) {} if (c) lookGo(c);
-    rpc('look_status', { p_blog: 'lovedental' }).then(function (v) { if (v !== 'off' && v !== 'me' && v !== 'all') return; try { localStorage.setItem(LOOK_KEY, v); } catch (e) {} if (v !== LOOK || !lookGo.s) lookGo(v); }, function () {});
-  })();
-  function lookMenu() {
-    var d = modal('<div class="lh-bh"><b>새 디자인</b><button class="x" type="button">✕</button></div><div class="lh-bb"><p style="margin:0">사랑니 화면(VIPER)이에요. 켜면 VIPER / MINAJIN을 고를 수 있어요. 끄면 지금 블로그 그대로예요.</p><div class="lh-door2"><button type="button" class="lh-btn" style="padding:0;font-size:14.5px;white-space:nowrap" data-l="off">끄기</button><button type="button" class="lh-btn" style="padding:0;font-size:14.5px;white-space:nowrap" data-l="me">나만 보기</button><button type="button" class="lh-btn" style="padding:0;font-size:14.5px;white-space:nowrap" data-l="all">모두 켜기</button></div><p class="lh-msg dm">확인하는 중…</p></div>', 'sm'), ms = $('.dm', d), now = null, T = { off: '지금 꺼져 있어요', me: '지금 나한테만 보여요', all: '지금 모두에게 보여요' };
-    function paint(t) { $$('[data-l]', d).forEach(function (b) { b.classList.toggle('r', now === b.dataset.l); b.disabled = false; }); ms.textContent = t || T[now] || ''; }
-    rpc('look_status', { p_blog: 'lovedental' }).then(function (v) { now = v; paint(); }, function () { paint('지금 상태를 못 불러왔어요. 눌러서 바꿀 수는 있어요'); });
-    $$('[data-l]', d).forEach(function (b) { b.onclick = function () {
-      var v = b.dataset.l; $$('[data-l]', d).forEach(function (x) { x.disabled = true; }); ms.textContent = '바꾸는 중…';
-      rpc('set_look', { p_blog: 'lovedental', p_look: v }).then(function (x) { if (x !== v) throw new Error('x'); now = v; try { localStorage.setItem(LOOK_KEY, v); } catch (e) {} paint(v === 'off' ? '껐어요 ✓' : v === 'me' ? '나만 보기로 했어요 ✓' : '모두에게 켰어요 ✓'); lookGo(v); })
-        .catch(function () { paint('바꾸지 못했어요. 다시 로그인하고 해 주세요'); });
-    }; });
-  }
   var PV = null; /* PV: 글쓰기 화면의 미리보기 창 안에서만 채워져요 */
   if (NOTE === 'preview') { try { PV = window.parent !== window && window.parent.__lhPv || null; } catch (e) {} document.documentElement.classList.add('lh-pv'); }
   var plist = $('section.plist:not(.cv)');
@@ -1062,11 +1038,11 @@
     b.onclick = function () {
       var m = $('#lhMenu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.id = 'lhMenu';
-      m.innerHTML = '<small>원장실 · ADMIN · 1228-11</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="vis">🧭 유입 경로 (어디서 왔나)</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="look">🦷 새 디자인 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
+      m.innerHTML = '<small>원장실 · ADMIN · 1228-12</small><button type="button" data-a="new">✚ 새 진료 기록 쓰기</button><button type="button" data-a="list">📋 내 진료 기록 목록</button><button type="button" data-a="cmt">💬 진료 상담' + (newN ? ' <em>새 댓글 ' + newN + '</em>' : '') + '</button><button type="button" data-a="vis">🧭 유입 경로 (어디서 왔나)</button><button type="button" data-a="exc">✂️ 발췌 사이트 가기</button><button type="button" data-a="door">🔒 메인 잠금화면 켜기 · 끄기</button><button type="button" data-a="imp">📌 티스토리 공지 옮기기</button><button type="button" data-a="trash">🗑️ 의료 폐기물 통 (지운 글)</button><button type="button" data-a="bak">💾 전체 백업' + (function () { try { var b = localStorage.getItem('lh_bak'); return b ? ' <u>마지막 ' + esc(b.slice(5).replace('-', '/')) + '</u>' : ''; } catch (e) { return ''; } })() + '</button><button type="button" data-a="meta">🧹 올린 사진 메타데이터 지우기</button>' + (pinRec() ? '<button type="button" data-a="pin">🔢 번호 로그인 끄기</button>' : '') + '<button type="button" data-a="out">🚪 로그아웃</button>';
       document.body.appendChild(m);
       m.onclick = function (e) { var a = e.target.closest('[data-a]'); if (!a) return; m.remove();
         var k = a.getAttribute('data-a');
-        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'cmt') openCmts(); else if (k === 'trash') openTrash(); else if (k === 'vis') openVisits(); else if (k === 'bak') backup(); else if (k === 'exc') window.open('https://tomycommander.github.io/viper.html', '_blank', 'noopener'); else if (k === 'door') doorMenu(); else if (k === 'look') lookMenu(); else if (k === 'imp') importNotice(); else if (k === 'meta') cleanAll(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
+        if (k === 'new') openEditor(null); else if (k === 'list') openMine(); else if (k === 'cmt') openCmts(); else if (k === 'trash') openTrash(); else if (k === 'vis') openVisits(); else if (k === 'bak') backup(); else if (k === 'exc') window.open('https://tomycommander.github.io/viper.html', '_blank', 'noopener'); else if (k === 'door') doorMenu(); else if (k === 'imp') importNotice(); else if (k === 'meta') cleanAll(); else if (k === 'pin') confirmBox('이 기기의 번호 로그인을 끌까요? 다음엔 이메일로 들어가요.', function () { try { localStorage.removeItem(PIN_KEY); } catch (er) {} alertBox('번호 로그인을 껐어요'); }); else { setSess(null); location.reload(); } };
     };
   }
   function categories() {
