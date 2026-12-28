@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         발췌 버튼
 // @description  케이브덕·티팟·로판AI에서 긁은 글을 발췌 사이트로 바로 보내요
-// @version      1.0.0
+// @version      1.1.0
 // @match        *://*.caveduck.io/*
 // @match        *://*.teapotchat.com/*
 // @match        *://*.rofan.ai/*
@@ -102,22 +102,27 @@
   [cut, neu, add, del].forEach(b => { b.type = 'button'; }); del.setAttribute('aria-label', '담은 글 비우기');
   bar.append(cut, neu, add, del);
 
-  let count = 0, tm;
+  /* 평소엔 숨어 있다가 글을 긁었을 때, 담아 둔 글이 있을 때만 보임 */
+  let count = 0, tm, hid, sel = false, say = false;
+  const see = () => { bar.style.display = sel || count || say ? 'flex' : 'none'; };
   const paint = msg => {
     clearTimeout(tm);
     cut.textContent = msg || (count ? '❝ ' + (count > 1 ? count + '개 ' : '') + '담았어요' : '❝ 발췌');
     [neu, add, del].forEach(b => { b.style.display = count && !msg ? 'block' : 'none'; });
+    say = !!msg; see();
     if (msg) tm = setTimeout(paint, 1900);
     requestAnimationFrame(keepIn);
   };
   const place = (x, y) => { const r = bar.getBoundingClientRect(); bar.style.left = Math.max(6, Math.min(innerWidth - r.width - 6, x)) + 'px'; bar.style.top = Math.max(6, Math.min(innerHeight - r.height - 6, y)) + 'px'; bar.style.bottom = 'auto'; };
-  const keepIn = () => { const r = bar.getBoundingClientRect(); if (r.right > innerWidth - 4 || r.bottom > innerHeight || r.top < 0) place(r.left, r.top); };
+  const keepIn = () => { if (bar.style.display === 'none') return; const r = bar.getBoundingClientRect(); if (r.right > innerWidth - 4 || r.bottom > innerHeight || r.top < 0) place(r.left, r.top); };
   addEventListener('resize', keepIn);
 
   /* 버튼을 누르는 순간 선택이 풀려도 되도록 마지막 선택을 기억 */
   let kept = null, at = 0;
   const now = () => { const s = getSelection(); if (!s || !s.rangeCount || s.isCollapsed) return null; const r = s.getRangeAt(0); return bar.contains(r.commonAncestorContainer) ? null : r.cloneRange(); };
-  document.addEventListener('selectionchange', () => { const r = now(); if (r) kept = r; else if (kept && !at) at = Date.now(); if (r) at = 0; });
+  document.addEventListener('selectionchange', () => { const r = now(); if (r) kept = r; else if (kept && !at) at = Date.now(); if (r) at = 0;
+    clearTimeout(hid);
+    if (r && String(getSelection()).trim()) { if (!sel) { sel = true; see(); keepIn(); } } else hid = setTimeout(() => { sel = false; see(); }, 1200); });
   const take = () => now() || (kept && (!at || Date.now() - at < 1200) ? kept : null);
 
   /* 끌면 옮겨지고, 톡 누르면 눌림 */
@@ -137,7 +142,7 @@
     try { L = read(r); } catch (e) { console.warn('발췌', e); }
     if (!L.length) return paint('글을 못 읽었어요');
     try { const v = await load(); v.push(L); await save(v); count = v.length; } catch (e) { return paint('담지 못했어요'); }
-    kept = null; getSelection().removeAllRanges(); paint();
+    kept = null; sel = false; getSelection().removeAllRanges(); paint();
   };
   const go = m => { window.open(HOME + '#box=' + m + '-' + Date.now(), 'excerptHome'); count = 0; setTimeout(sync, 2500); paint(); };
   neu.onclick = () => go('new'); add.onclick = () => go('add');
@@ -147,6 +152,6 @@
 
   const put = () => { if (document.body && !bar.isConnected) document.body.append(bar); };
   put(); setInterval(put, 1500);
-  try { const p = JSON.parse(localStorage.getItem('excerpt-btn')); if (p) place(p[0], p[1]); } catch (e) { }
+  try { const p = JSON.parse(localStorage.getItem('excerpt-btn')); if (p) { bar.style.left = p[0] + 'px'; bar.style.top = p[1] + 'px'; bar.style.bottom = 'auto'; } } catch (e) { }
   paint(); sync();
 })();
