@@ -1554,6 +1554,41 @@ img.tfi{display:inline-block!important;height:calc(1.25em*var(--w,1))!important;
 .fdb{width:100%;font-size:16px;padding:11px 13px;border:1.5px solid #0003;border-radius:11px;background:#fff;color:#111;box-sizing:border-box}
 .fdl{display:flex;flex-direction:column;gap:0;margin-top:8px;max-height:58vh;overflow:auto;-webkit-overflow-scrolling:touch}.fdl button{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 6px;border:0;border-bottom:1px solid #0001;background:none;color:inherit;text-align:left;font-size:14.5px}.fdl button small{flex:none;opacity:.55;font-size:11.5px}.fdl p{opacity:.6;font-size:13px;text-align:center;padding:18px 0}
 .fdhit{animation:fdhit 1.8s ease-out 1}@keyframes fdhit{0%,60%{outline:3px solid #ffb02e;outline-offset:3px;background-color:#ffb02e33}100%{outline:3px solid transparent;outline-offset:3px}}
+
+/* ===== 큰 탭 › 작은 탭 ===== */
+#dtabs2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;overflow:visible;padding:2px 0 8px}
+html[data-room] #dtabs2 button{padding:0;min-width:0;height:40px;font-size:13.5px;letter-spacing:-.02em}
+@media(max-width:350px){html[data-room] #dtabs2 button{font-size:12px}}
+html[data-room="0"] #dtabs2 button::before{display:none}
+.dsub{display:flex;flex-wrap:wrap;gap:2px 4px;padding:4px 10px 6px;border:1px solid #2c2927;border-bottom:0;border-radius:4px 4px 0 0;background:#0b0a0a}
+.dsub[hidden]{display:none}
+.dsub button{min-height:38px;padding:0 8px;font:500 13.5px "Pretendard","Noto Sans KR",sans-serif;color:#a69f94;border-bottom:2px solid transparent;white-space:nowrap}
+.dsub button[aria-pressed=true]{color:#f3e9d8;font-weight:700;border-bottom-color:#c0392b}
+html[data-room] .dsub:not([hidden])+.dtabs+.dpanel{border-top-left-radius:0;border-top-right-radius:0}
+html[data-room="1"] .dsub{background:#fff6f8;border:1.5px solid #e2e2e2;border-bottom:0;border-radius:14px 14px 0 0}
+html[data-room="1"] .dsub button{color:#8a5f69}html[data-room="1"] .dsub button[aria-pressed=true]{color:#d22f3c;border-bottom-color:#d22f3c}
+#dpanel.one .dkh{display:none!important}
+#dpanel.one>.dk{padding-top:8px}
+#bsCh .bs-g{width:100%;font:700 12.5px "Pretendard",sans-serif;color:var(--mu);margin:10px 0 0}#bsCh .bs-g:first-child{margin-top:0}
+#bsCh .bs-go{width:100%;justify-content:center;margin-top:12px;font-weight:700}
+html[data-sub=bs] #bsCh>.bs-sub{display:none}html[data-sub=bso] #bsCh>:not(.bs-sub){display:none}
+html[data-sub=as1] #ascSec>[data-av]:not([data-av="1"]),html[data-sub=as2] #ascSec>[data-av]:not([data-av="2"]),html[data-sub=as3] #ascSec>[data-av]:not([data-av="3"]),html[data-sub=as4] #ascSec>[data-av]:not([data-av="4"]){display:none!important}
+.fkind{display:flex;gap:4px;margin:6px 0 4px}.fkind button{flex:1 1 auto;min-height:36px;padding:0 8px;font:600 12.5px "Pretendard",sans-serif;color:var(--mu);border:1px solid var(--ln);white-space:nowrap}
+.fkind button[aria-pressed=true]{color:var(--fg);border-color:var(--fg)}html[data-room="1"] .fkind button{border:1.5px solid #f2bcc5;border-radius:10px;color:#8a5f69}html[data-room="1"] .fkind button[aria-pressed=true]{border-color:#d22f3c;color:#d22f3c}
+.dk .chips>button[hidden]{display:none!important}
+/* 도구줄: 옆으로 밀지 않고 한눈에. 자판이 올라오면 한 줄로 */
+.top:not(.kbfix) .tools{flex-wrap:wrap;height:auto;overflow:visible;padding:4px 0;row-gap:2px}
+.tools .tfix{order:-1}.tools .tlab{display:none}
+html[data-tg=i] .top:not(.kbfix) .tools .tlab{display:block;flex:none;font:700 12px "Pretendard",sans-serif;color:var(--mu);padding:0 4px}
+.tools .tbr{display:none}html[data-tg=i] .top:not(.kbfix) .tools .tbr{display:block;width:100%;height:0}
+@media(max-width:480px){.top:not(.kbfix) .tools .tb{min-width:33px;padding-left:7px;padding-right:7px}}
+.dk .row>.chips{flex-wrap:wrap!important;overflow:visible!important}
+.dk .row>b small{word-break:break-all}
+#dpanel .dk[data-t=font] .row{grid-template-columns:minmax(0,1fr);gap:4px}
+.fmap{padding:4px 12px 12px}.fmh{display:block;font:700 13px "Pretendard",sans-serif;margin:6px 0}.fmh small{font-weight:400;color:var(--mu);margin-left:4px}
+.fmr{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid var(--ln)}.fmr>b{font:700 12.5px/32px "Pretendard",sans-serif}.fmr>div{display:flex;flex-wrap:wrap;gap:2px 12px}
+.fmr button{min-height:32px;font:500 13px "Pretendard",sans-serif;color:var(--fg);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--mu)}
+html[data-room="1"] .fmr{border-color:#f6d3db}html[data-room="1"] .fmr>b,html[data-room="1"] .fmh{color:#d22f3c}
 </style>
 <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400;600&display=swap">
 <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;700&family=Gothic+A1:wght@400;700&family=Sunflower:wght@400;700&family=Orbit&family=Do+Hyeon&family=Black+Han+Sans&family=Nanum+Brush+Script&display=swap">
@@ -1608,10 +1643,11 @@ img.tfi{display:inline-block!important;height:calc(1.25em*var(--w,1))!important;
 <div class="panes" id="panes" data-m="w">
  <section class="pane-w">
   <details class="howto" id="howto"><summary><span class="only-s">✠ 쓰는 법</span><span class="only-z">✚ 쓰는 법</span></summary>
-  <div class="tip" id="tipB"><p><b>성경 모양</b> — 줄 하나에 <code>구절.</code> <code>구절 사랑 연인.</code> <code>구절 시편 23:4.</code> <code>시.</code> <code>시 사랑 이별.</code> 을 쓰면 그 자리에 무작위 구절·시가 들어가요.</p><p>줄 앞에 <code>=</code> 를 쓰면 번역줄, <code>~</code> 를 쓰면 번호 없는 줄. “따옴표 대사”는 붉게 나와요.</p><p><b>채팅 모양</b> — <code>이름: 대사</code> 로 쓰고 <code>*별표*</code> 는 지문이에요. 꾸미기 › 글 모양에서 ‘채팅’을 골라요.</p></div>
-  <div class="tip" id="tipL"><p>지문은 <code>*별표로 감싸기*</code>, 대사는 <code>이름: 대사</code>, 대사 안 <code>*별표*</code> 는 흐린 행동 글씨예요.</p><p>꾸미기 › 로그에서 ‘채팅’을 고르면 메신저 말풍선으로 나와요. 프사는 꾸미기 › 프사에서 넣어요.</p></div>
+  <div class="tip" id="tipB"><p><b>성경 모양</b> — 줄 하나에 <code>구절.</code> <code>구절 사랑 연인.</code> <code>구절 시편 23:4.</code> <code>시.</code> <code>시 사랑 이별.</code> 을 쓰면 그 자리에 무작위 구절·시가 들어가요.</p><p>줄 앞에 <code>=</code> 를 쓰면 번역줄, <code>~</code> 를 쓰면 번호 없는 줄. “따옴표 대사”는 붉게 나와요.</p><p><b>채팅 모양</b> — <code>이름: 대사</code> 로 쓰고 <code>*별표*</code> 는 지문이에요. 꾸미기 › 대화 › 채팅에서 켜요.</p></div>
+  <div class="tip" id="tipL"><p>지문은 <code>*별표로 감싸기*</code>, 대사는 <code>이름: 대사</code>, 대사 안 <code>*별표*</code> 는 흐린 행동 글씨예요.</p><p>꾸미기 › 대화 › 채팅을 켜면 메신저 말풍선으로 나와요. 프사는 꾸미기 › 대화 › 프사에서 넣어요.</p></div>
+  <div class="tip hcards"><p><b>글자를 고르고</b> 위 도구줄에서 굵기 · 색 · 가리기</p><p><b>사진을 누르면</b> 틀 · 크기 · 자르기 · 아스키로 바꾸기</p><p><b>꾸미기 화면에서 줄을 누르면</b> 말풍선 · 크기 · 인용 · 지우기</p><p><b>부서지기</b> 문단을 누르고 ✦ 효과 › 부서지기</p><p class="only-z"><b>심전도</b> ＋ 넣기 › 심전도 · 눌러서 박동 수 · 이름 바꾸기</p><p class="only-z"><b>혈액팩 스킨</b> 팩 안 혈액이 출렁여요 · 아래 🩸움짤로 저장</p><p><b>글 보관함</b> 맨 아래 보관함 · 쓴 글이 저절로 쌓여요</p></div>
+  <div class="fmap" id="fmap"></div>
   </details>
-  <div class="tip hcards"><p><b>✦ 아스키</b> 사진 누르기 › 아스키로 바꾸기 · 꾸미기 › 아스키 탭</p><p><b>⁂ 모양 글</b> ＋넣기 › 모양 글 (사진 없이도) · 사진 모양으로도</p><p><b>⠿ 부서지기</b> 문단 누르고 ✦효과 › 부서지기 (시작 위치·가루 줄)</p><p><b>( ˘ω˘ ) 얼굴문자·AA</b> ＋넣기 › 얼굴문자 · ★내 것에 저장</p><p><b>여백 그림</b> 꾸미기 › 장식 탭</p><p><b>기본 · 터미널 스킨</b> 꾸미기 › 스킨 맨 위</p><p><b>📚 글 보관함</b> 맨 아래 보관함 · 쓴 글이 저절로 쌓여요</p><p><b>👆 줄 고치기</b> 꾸미기 화면에서 줄을 누르기 (말풍선 · 크기 · 인용 · 지우기)</p><p><b>📱 화면 틀</b> 꾸미기 › 스킨 · <b>구분선</b> 꾸미기 › 장식 · <b>장 번호</b> 꾸미기 › 장 나누기</p><p><b>대사·지문 형식</b> 꾸미기 › 스킨 · <code>미:</code> <code>바:</code> 줄임 OK</p><p><b>사진 틀·크기·자르기</b> 사진을 누르기</p><p class="only-z"><b>💓 심전도</b> ＋넣기 › 심전도 · 눌러서 박동 수·이름 바꾸기</p><p class="only-z"><b>🩸 혈액팩 스킨</b> 꾸미기 › 스킨 맨 위 · 팩 안 혈액이 출렁이고 아래 🩸움짤로 저장</p></div>
   <div class="ptrow"><button type="button" class="chip" id="ptB">📋 복사한 글 넣기</button><button type="button" class="chip" id="ptH">↗ 다른 앱에서 바로 보내기</button></div>
   <div class="ainfo"><span id="dLbl">Liber :</span><span id="today"></span></div>
   <div class="wttl" id="ttl" contenteditable="true" data-ph="제목"></div>
@@ -1619,7 +1655,8 @@ img.tfi{display:inline-block!important;height:calc(1.25em*var(--w,1))!important;
  </section>
  <section class="pane-v">
   <div class="deck" id="deck">
-   <nav class="dtabs2" id="dtabs2"><button type="button" data-tab="skin">스킨</button><button type="button" data-tab="type">글꼴·크기</button><button type="button" data-tab="ascii">아스키</button><button type="button" data-tab="deco">장식</button><button type="button" data-tab="stk">스티커</button><button type="button" data-tab="page">장</button></nav>
+   <nav class="dtabs2" id="dtabs2"><button type="button" data-tab="skin">스킨</button><button type="button" data-tab="type">글자</button><button type="button" data-tab="page">카드·장</button><button type="button" data-tab="talk">대화</button><button type="button" data-tab="deco">장식</button><button type="button" data-tab="ascii">아스키</button></nav>
+   <nav class="dsub" id="dsub" hidden></nav>
    <nav class="dtabs" id="dtabs">
     <button type="button" data-t="skin">스킨</button>
     <button type="button" data-t="split">✂ 장 나누기</button>
@@ -1638,11 +1675,29 @@ img.tfi{display:inline-block!important;height:calc(1.25em*var(--w,1))!important;
    <div class="dpanel" id="dpanel">
    <section class="dk" data-t="skin">
     <div class="row" id="colsRow"><b>1단·2단</b><div class="chips" data-g="cols"></div></div>
-    <div class="as-h">기본 스킨 <small>두 방 같이 쓰는 단정한 스킨</small></div><div class="as-ch" id="bsCh"></div>
     <div class="row"><b>종이</b><div class="chips" data-g="skin"></div></div>
     <div class="row only-z"><b>로그</b><div class="chips" data-g="lg"></div></div>
     <div class="row only-z"><b>진료 정보</b><div class="chips" data-g="zinfo"></div></div>
     <div class="row only-z"><b>차트 장식<br><small>MEDICAL CHART·반창고·面会謝絶</small></b><div class="chips" data-g="zdeco"></div></div>
+   </section>
+   <section class="dk" data-t="bskin">
+    <div class="as-ch" id="bsCh"></div>
+   </section>
+   <section class="dk" data-t="marw">
+    <div class="slr"><span>카드 전체 여백</span><input type="range" id="cpR" min="30" max="250" step="10" aria-label="카드 전체 여백"><b id="cpO"></b></div>
+    <div class="kx"><button type="button" class="chip" id="cpX">↺ 스킨 기본으로</button></div>
+    <p class="tip">늘려도 글자 크기는 그대로예요. 글자는 <b>글자 › 글자 크기</b>에서 줄여요.</p>
+   </section>
+   <section class="dk" data-t="gsize">
+    <div class="slr gzs"><span>글자 크기</span><input type="range" id="gzR" min="8" max="40" step="0.5" aria-label="글자 크기"><b id="gzO"></b></div>
+    <div class="row only-s"><b>구절 크기</b><div class="chips" data-g="vsz"></div></div>
+    <p class="tip">일부 글자만 바꾸려면 쓰기 화면에서 글자를 고르고 <b>가− / 가＋</b>를 눌러요. 글이 모양보다 길면 카드가 아래로 늘어나요.</p>
+   </section>
+   <section class="dk" data-t="phx">
+    <div class="row"><b>책 사진 효과<br><small>저장할 때 찍은 사진처럼</small></b><div class="chips" id="phxCh"></div></div>
+<div id="phxMore"></div>
+   </section>
+   <section class="dk" data-t="ufont">
    </section>
    <section class="dk" data-t="code">
     <div class="hxbox" id="hxBox">
@@ -1655,7 +1710,7 @@ img.tfi{display:inline-block!important;height:calc(1.25em*var(--w,1))!important;
      <div class="slr"><span>양옆 여백</span><input type="range" id="hxR_s" min="0" max="160" data-hx="s" aria-label="양옆 여백"><b id="hxO_s"></b></div>
      <div class="row"><b>글자색</b><div class="chips" data-g="hxc"></div></div>
      <p class="tip">글은 여백 안쪽에 들어가요. 장식과 겹치면 여백을 늘려 주세요.</p>
-     <button type="button" class="chip hxgo" id="hxGoLib">▤ 이 코드를 스킨 보관함에 저장하러 가기 →</button>
+     <button type="button" class="chip hxgo" id="hxGoLib">▤ 이 코드를 내 스킨에 저장하러 가기 →</button>
     </div>
    </section>
    <section class="dk" data-t="lib">
@@ -1678,7 +1733,7 @@ img.tfi{display:inline-block!important;height:calc(1.25em*var(--w,1))!important;
     <div class="fld"><span>채팅방 이름 (비우면 제목)</span><input type="text" id="croomIn" placeholder="예: 0413호 🔒"></div>
     <p class="tip">대사는 <code>이름: 대사</code>, 지문은 <code>*별표*</code>. 사진은 쓰기 화면의 사진 버튼으로 대사 사이에 넣으면 바로 위 사람이 보낸 사진이 돼요. 사진을 누르면 지울 수 있어요.</p>
    </section>
-   <section class="dk" data-t="bg" id="bgSec">
+   <section class="dk only-z" data-t="bg" id="bgSec">
     <div class="row"><b>종류</b><div class="bgrow" data-bg="m"></div></div>
     <div class="bgpart" data-for="1">
      <div class="row"><b>색</b><div class="bgrow" data-bg="solid"></div></div>
@@ -1704,19 +1759,9 @@ img.tfi{display:inline-block!important;height:calc(1.25em*var(--w,1))!important;
     <p class="tip"><b>직접</b>: 쓰기 화면 도구줄의 <b>✂ 나누기</b>를 누른 자리에서 다음 장으로 넘어가요. <b>자동</b>: 정한 줄 수만큼씩 저절로 나눠요 (번역 줄 <b>=</b> 은 위 대사와 같은 장에 붙어 있어요). <b>📖 알아서</b>: 몇 장으로 나눌지만 고르면 돼요. A4처럼 <b>모양</b>을 정해 두면 왼쪽 단 → 오른쪽 단 → 다음 장 순서로 꽉 채우고, 글자 크기도 장 수에 맞춰요. 모양이 ‘글 길이대로’면 길이가 비슷하게 나눠요.</p>
    </section>
    <section class="dk" data-t="shape">
-    <div class="kh kh0">카드 크기</div>
     <div class="row only-s"><b>카드 폭</b><div class="chips" data-g="cw"></div></div>
     <div class="row only-s"><b>책 바깥 색</b><div class="chips" data-g="obg"></div></div>
     <div class="row"><b>모양</b><div class="chips" data-g="rat"></div></div>
-    <div class="row"><b>책 사진 효과<br><small>저장할 때 찍은 사진처럼</small></b><div class="chips" id="phxCh"></div></div>
-    <div class="kh">여백 <small>사방 흰 여백 넓이</small></div>
-    <div class="slr"><span>카드 전체 여백</span><input type="range" id="cpR" min="30" max="250" step="10" aria-label="카드 전체 여백"><b id="cpO"></b></div>
-    <div class="kx"><button type="button" class="chip" id="cpX">↺ 스킨 기본으로</button></div>
-    <p class="tip">늘려도 글자 크기는 그대로예요. 글자는 아래 <b>글자 크기</b>로 줄여요.</p>
-    <div class="kh">글자 크기</div>
-    <div class="slr gzs"><span>글자 크기</span><input type="range" id="gzR" min="8" max="40" step="0.5" aria-label="글자 크기"><b id="gzO"></b></div>
-    <div class="row only-s"><b>구절 크기</b><div class="chips" data-g="vsz"></div></div>
-    <p class="tip">일부 글자만 바꾸려면 쓰기 화면에서 글자를 고르고 <b>가− / 가＋</b>를 눌러요. 글이 모양보다 길면 카드가 아래로 늘어나요.</p>
    </section>
    <section class="dk" data-t="ascii" id="ascSec">
     <div class="as-pv"><canvas id="ascCv"></canvas><img id="ascOrig" alt=""><div class="as-empty" id="ascEmpty">글에 사진을 넣으면 여기서 아스키로 바꿀 수 있어요</div></div>
@@ -2002,7 +2047,7 @@ const spansOk=()=>{if(!(lastSpans&&lastSpans.length&&lastSpans.every(s=>s.isConn
 function selPct(){restore();if(spansOk())return Math.round(relOf(lastSpans[0],rootOf(lastSpans[0]))*100);const s=getSelection();if(!s.rangeCount||!inEd(s.anchorNode))return 100;
  let a=s.anchorNode;if(a.nodeType==3){const r=s.getRangeAt(0);a=r.startContainer.nodeType==3?r.startContainer.parentElement:r.startContainer;}return Math.round(relOf(a,rootOf(a))*100);}
 function stepSz(d){const ok=restore()&&!getSelection().isCollapsed;
- if(!ok)return toast('크기를 바꿀 글자를 먼저 골라 주세요 (글 전체 글자 크기는 꾸미기 › 글꼴·크기)');
+ if(!ok)return toast('크기를 바꿀 글자를 먼저 골라 주세요 (글 전체 글자 크기는 꾸미기 › 글자 › 글자 크기)');
  if(!spansOk())lastSpans=null;const cur=selPct();setSz(Math.round((cur+d*10)/5)*5);}
 function setSz(v){v=Math.max(SZMIN,Math.min(SZMAX,Math.round(v)));
  if(!spansOk()){const ok=restore()&&!getSelection().isCollapsed;if(!ok)return toast('먼저 글자를 골라 주세요');wrap({});lastSpans=lastMade.slice();if(!lastSpans.length)return;}
@@ -2019,7 +2064,7 @@ pop.addEventListener('click',e=>{if(pop.dataset.k=='pic'||pop.dataset.k=='kao')r
  if(d.ff){wrap({fontFamily:(S.e==1?zstack:stack)(d.ff)});$('fontB').textContent=b.textContent.split(' (')[0];}
  if(d.s){setSz(+d.s);return;}
  if(d.sd){setSz((+$('szR').value)+(+d.sd)*10);return;}
- if(b.hasAttribute('data-gzgo')){closePop();goShape();return;}
+ if(b.hasAttribute('data-gzgo')){closePop();goShape('gsize');return;}
  if(d.col)setColor(d.col);
  if(d.hl)setHL(d.hl);
  if(d.al)cmd(d.al);
@@ -2816,7 +2861,7 @@ function drawHxLib(){const it=(x,a,del)=>`<div class="hxi${hxUsing(x)?' on':''}"
  $('hxCnt').textContent=HXLIB.length?`(${HXLIB.length})`:'';
  $('hxList').innerHTML=HXLIB.length?HXLIB.map((x,i)=>it(x,`data-hxl="${i}"`,`<button type="button" class="x" data-hxd="${i}" aria-label="${esc(x.n)} 지우기">✕</button>`)).join(''):'<p class="none">아직 저장한 스킨이 없어요 · 위에서 이름을 쓰고 ＋ 저장을 눌러요</p>';}
 function hxApply(x){window.frDrop&&frDrop();HXCODE[S.e]=x.c;$('hxT').value=x.c;storeHX();const h=HX();h.t=x.t;h.b=x.b;h.s=x.s;h.c=x.k||0;hxOn(1);render();store();toast(`'${x.n}' 스킨으로 바꿨어요`);}
-$('hxGoLib').onclick=()=>{setTab('lib',1);setTimeout(()=>$('hxName').focus(),50);};
+$('hxGoLib').onclick=()=>{setTab('lib',2);setTimeout(()=>$('hxName').focus(),50);};
 $('hxName').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();$('hxSave').click();}});
 $('hxBase').addEventListener('click',e=>{const b=e.target.closest('[data-hxb]');if(b)hxApply(HXBASE[+b.dataset.hxb]);});
 $('hxExp').onclick=async()=>{if(!HXLIB.length)return toast('백업할 스킨이 없어요');const d=new Date(),nm=`skin-box-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
@@ -2849,11 +2894,30 @@ $('pfF').addEventListener('change',e=>{const f=e.target.files[0];e.target.value=
 const fillIns=()=>{$('croomIn').value=S.croom||'';$('wardIn').value=S.ward||'';$('obsIn').value=(S.z&&S.z.obs)||'';$('catIn').value=S.cat||'';$('noIn').value=S.no;$('sigIn').value=S.sig||'';$('iniTxtIn').value=S.iniTxt||'';$('ornIn').value=S.orn||'';$('ftIn').value=S.ft||'';};
 const setMode=m=>{$('panes').dataset.m=m;document.documentElement.dataset.m=m;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m==m));if(m=='v')render();};
 const TGRP={marg:'deco',dlg:'skin',ascii:'ascii',skin:'skin',chat:'skin',code:'skin',lib:'skin',bg:'skin',font:'type',shape:'type',ini:'deco',head:'deco',words:'deco',pf:'deco',stk:'stk',split:'page'};
-const DKH={marg:'여백 그림',dlg:'대사 · 지문',ascii:'',skin:'종이 · 스킨',chat:'채팅',code:'HTML 코드',lib:'스킨 보관함',bg:'배경 (분홍 칸)',font:'글꼴',shape:'모양 · 크기',ini:'첫 글자',head:'머리글 · 쪽수',words:'차트 문구',pf:'프사',stk:'스티커',split:'장 나누기'};
+const DKH={marg:'여백 그림',dlg:'대사 · 지문',ascii:'',skin:'종이 · 스킨',chat:'채팅 켜기 · 스킨',code:'HTML 코드',lib:'스킨 보관함',bg:'배경 (분홍 칸)',font:'글꼴',shape:'모양 · 크기',bskin:'스킨',marw:'여백',gsize:'글자 크기',phx:'사진',ufont:'내 폰트',ini:'첫 글자',head:'머리글 · 쪽수',words:'차트 문구',pf:'프사',stk:'스티커',split:'장 나누기'};
 document.querySelectorAll('.dk').forEach(d=>{const h=document.createElement('b');h.className='dkh';h.textContent=DKH[d.dataset.t]||'';d.prepend(h);});
-let TAB='';const setTab=(t,force)=>{const g=TGRP[t]||t;TAB=force?g:(TAB===g?'':g);document.documentElement.dataset.ct=TAB;document.querySelectorAll('#dtabs2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===TAB));document.querySelectorAll('.dk').forEach(s=>s.classList.toggle('on',TGRP[s.dataset.t]===TAB));$('dpanel').classList.toggle('on',!!TAB);if(force&&t!==g){const sec=document.querySelector(`.dk[data-t="${t}"]`);if(sec)setTimeout(()=>sec.scrollIntoView({block:'nearest'}),30);}};
+/* 큰 탭 › 작은 탭. [열쇠, 이름, 보일 칸들, 방(0 성경 · 1 병동 · 없으면 둘 다)] */
+const SUBS={skin:[['bs','스킨 고르기',['bskin']],['bso','고른 스킨 손보기',['bskin']],['skin','종이 · 단',['skin']],['vfr','화면 틀',['vfr']],['bg','배경 색',['bg'],1],['vbg','배경 무늬 · 사진',['vbg']],['lib','내 스킨',['lib']],['code','HTML 코드',['code']]],
+ type:[['font','글꼴',['font']],['gsize','글자 크기',['gsize']],['vtypo','간격 · 정렬',['vtypo']],['ufont','내 폰트',['ufont']]],
+ page:[['shape','카드 모양',['shape']],['marw','여백',['marw']],['split','장 나누기',['split']],['vpn','장 번호',['vpn']]],
+ talk:[['chat','채팅',['chat']],['vchat','채팅 테마 · 사람별',['vchat']],['dlg','대사 · 지문',['dlg']],['pf','프사',['pf']]],
+ deco:[['ini','첫 글자',['ini'],0],['head','머리글 · 쪽수',['head'],0],['words','차트 문구',['words'],1],['vcred','부제목 · 크레딧',['vcred']],['vhr','구분선',['vhr']],['marg','여백 그림',['marg']],['stk','스티커',['stk','vstk']],['phx','사진',['phx']]],
+ ascii:[['as1','사진',['ascii']],['as2','모양 · 무늬',['ascii']],['as3','글자',['ascii']],['as4','색 · 자리',['ascii']]]};
+let TAB='',SUB='',SUBM={};try{SUBM=JSON.parse(localStorage.getItem('excerpt-sub')||'{}')||{};}catch(e){}
+const subVis=g=>(SUBS[g]||[]).filter(a=>a[3]==null||a[3]==(S.e?1:0));
+const subFind=t=>{for(const g in SUBS){const a=SUBS[g].find(a=>a[0]==t)||SUBS[g].find(a=>a[2].includes(t));if(a)return[g,a[0]];}return null;};
+const setTab=(t,force)=>{let g=t,k='';if(t&&(!SUBS[t]||force==2)){const f=subFind(t);if(f)[g,k]=f;}
+ TAB=force?g:(TAB===g&&!k?'':g);const L=subVis(TAB),cur=L.find(a=>a[0]==k)||L.find(a=>a[0]==SUBM[TAB])||L[0];SUB=cur?cur[0]:'';
+ if(SUB){SUBM[TAB]=SUB;try{localStorage.setItem('excerpt-sub',JSON.stringify(SUBM));}catch(e){}}
+ const H=document.documentElement.dataset;H.ct=TAB=='page'?(/^(split|vpn)$/.test(SUB)?'page':'shape'):SUB=='stk'?'stk':TAB;H.sub=SUB;
+ document.querySelectorAll('#dtabs2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===TAB));
+ const n=$('dsub');n.hidden=!TAB;n.innerHTML=L.map(a=>`<button type="button" data-sub="${a[0]}" aria-pressed="${a[0]==SUB}">${a[1]}</button>`).join('');
+ document.querySelectorAll('.dk').forEach(s=>s.classList.toggle('on',!!cur&&cur[2].includes(s.dataset.t)));
+ const p=$('dpanel');p.classList.toggle('on',!!TAB);p.classList.toggle('one',!!cur&&cur[2].length<2);p.scrollTop=0;};
+$('dsub').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.sub,2);});
+new MutationObserver(()=>{if(TAB)setTab(TAB,1);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-room']});
 $('dtabs2').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab);});
-$('dtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t);});
+$('dtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t,2);});
 $('croomIn').addEventListener('input',e=>{S.croom=e.target.value;later();store();});
 $('setB2').onclick=()=>{setMode('v');if(!TAB)setTab('skin',1);setTimeout(()=>scrollTo({top:$('deck').getBoundingClientRect().top+scrollY-8,behavior:'smooth'}),60);};
 /* 絶対常数 카드 뒤 배경(약봉투·차트 뒤 분홍 칸): 원래(핑크 적십자) / 단색 / 그라데이션 */
@@ -2879,7 +2943,7 @@ $('bgSec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(d.bgm!=null)g.m=+d.bgm;else if(d.bgs!=null){g.c=BGSOLID[+d.bgs][1];g.m=1;}else if(d.bgg!=null){g.a=BGGRAD[+d.bgg][1];g.b=BGGRAD[+d.bgg][2];g.m=2;}else if(d.bgd!=null)g.d=+d.bgd;else if(d.bgx!=null)g.x=+d.bgx;else return;
  applyBg();drawBg();clearTimeout(tm);saveNow();});
 $('bgSec').addEventListener('input',e=>{const g=BG(),id=e.target.id;if(id=='bgC'){g.c=e.target.value;g.m=1;}else if(id=='bgA'){g.a=e.target.value;g.m=2;}else if(id=='bgB'){g.b=e.target.value;g.m=2;}else return;e.stopPropagation();applyBg();drawBg();clearTimeout(tm);saveNow();});
-function goShape(t){setMode('v');setTab(t||'shape',1);setTimeout(()=>scrollTo({top:$('deck').getBoundingClientRect().top+scrollY-8,behavior:'smooth'}),60);}
+function goShape(t){setMode('v');setTab(t||'shape',2);setTimeout(()=>scrollTo({top:$('deck').getBoundingClientRect().top+scrollY-8,behavior:'smooth'}),60);}
 $('saveB2').onclick=()=>$('saveB').click();
 $('newB2').onclick=()=>$('newB').click();
 $('rollB').onclick=()=>{S.shuf++;render();store();toast('새 구절을 뽑았어요');};
@@ -3466,7 +3530,7 @@ function autoToCuts(){/* 자동으로 나뉜 장을 ✂ 표시로 바꿔 그대�
  PAGES.slice(1).forEach(pg=>{const f=pg[0];if(f&&f.parentNode===ed&&!(f.previousElementSibling&&f.previousElementSibling.classList.contains('pgcut')))f.before(mkCut());});}
 function mkCut(){const d=document.createElement('div');d.className='pgcut';d.contentEditable='false';d.textContent='✂ 여기서 다음 장';return d;}
 let CUTB=null,CUTM=0;
-card.addEventListener('click',e=>{if(e.defaultPrevented||TAB!=='page')return;const b=cutFind(e);if(!b)return;
+card.addEventListener('click',e=>{if(e.defaultPrevented||document.documentElement.dataset.ct!=='page')return;const b=cutFind(e);if(!b)return;
  const all=[...ed.children].filter(x=>!x.classList.contains('pgcut')&&!isBlank(x));
  let pv=b.previousElementSibling;while(pv&&isBlank(pv)&&!pv.classList.contains('pgcut'))pv=pv.previousElementSibling;
  const s=b.textContent.replace(/\s+/g,' ').trim();$('cutQ').textContent=b.classList.contains('pic')?'🖼 사진':('“'+(s.length>50?s.slice(0,50)+'…':s)+'”');
@@ -3929,7 +3993,7 @@ function lnDraw(){const L=lnL();if(!L.length&&!LNU.length&&!LNMULTI){lnOff();ret
  box.innerHTML=(D.bb&&!hr?`<div class="lnr">${chipL(IBK,'data-lk',D.bb)}</div><div class="lnr"><input data-lnn value="${vxE(nm)}" placeholder="누구 말?" maxlength="12" aria-label="말하는 사람"><button type="button" data-lsd="l" class="${D.bs=='l'?'on':''}">← 왼쪽</button><button type="button" data-lsd="r" class="${D.bs=='r'?'on':''}">오른쪽 →</button><button type="button" data-lsd="" class="${D.bs?'':'on'}">자동</button><button type="button" data-ln="nobb">말풍선 풀기</button></div>`:'')+(hr&&hr<3?`<div class="lnr"><button type="button" data-lh="" class="${D.hs?'':'on'}">꾸미기 설정대로</button>${chipL(HRK,'data-lh',D.hs)}</div>`:'')+base;
  box.querySelectorAll('.lnr').forEach((x,i,a)=>{const o=sc[sc.length-a.length+i];if(o)x.scrollLeft=o;});}
 const lnSnap=()=>{LNU.push(ed.innerHTML);if(LNU.length>20)LNU.shift();},lnGo=()=>{after();render();lnDraw();};
-card.addEventListener('click',e=>{if(e.defaultPrevented||TAB=='page'||TAB=='deco'&&e.target.closest('[data-z]')||e.target.closest('.stkr,.lg-av,button,input,a,sup.fnn,figure,.cz,.vx-cmn'))return;
+card.addEventListener('click',e=>{if(e.defaultPrevented||document.documentElement.dataset.ct=='page'||TAB=='deco'&&e.target.closest('[data-z]')||e.target.closest('.stkr,.lg-av,button,input,a,sup.fnn,figure,.cz,.vx-cmn'))return;
  const x=e.target.closest('.ln-tap'),b=x&&x._b;if(!b||b.parentNode!==ed){if(lnSel.size&&!LNMULTI)lnOff();return;}
  if(LNMULTI){lnSel.has(b)?lnSel.delete(b):lnSel.add(b);}else{const was=lnSel.has(b)&&lnSel.size==1;lnSel.clear();if(was){lnOff();return;}lnSel.add(b);}
  card.querySelectorAll('.ln-tap').forEach(y=>y.classList.toggle('ln-sel',lnSel.has(y._b)));lnDraw();});
@@ -3940,7 +4004,7 @@ lnBar.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)retu
  if(a=='ed'){const b=L[0];lnOff();setMode('w');setTimeout(()=>{b.scrollIntoView({block:'center'});ed.focus();const r=document.createRange();r.selectNodeContents(b);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);},60);return;}
  lnSnap();
  if(t.dataset.lk){set('bb',t.dataset.lk);VX().ibK=t.dataset.lk;}else if(t.dataset.lsd!=null)set('bs',t.dataset.lsd);else if(t.dataset.lh!=null)set('hs',t.dataset.lh);
- else if(a=='bb'){if(isChat()){LNU.pop();return toast('채팅이 켜져 있으면 전부 말풍선이에요 · 꾸미기 › 채팅을 끄면 줄마다 정할 수 있어요');}set('bb',L[0].dataset.bb?'':VX().ibK||'kakao');}
+ else if(a=='bb'){if(isChat()){LNU.pop();return toast('채팅이 켜져 있으면 전부 말풍선이에요 · 꾸미기 › 대화 › 채팅을 끄면 줄마다 정할 수 있어요');}set('bb',L[0].dataset.bb?'':VX().ibK||'kakao');}
  else if(a=='nobb'){['bb','bs','bn'].forEach(k=>set(k,''));}
  else if(a=='sm'||a=='lg')L.forEach(b=>{if(hrOf(b.textContent))return;const z=Math.max(50,Math.min(300,(+b.dataset.lz||100)+(a=='sm'?-10:10)));if(z==100)delete b.dataset.lz;else b.dataset.lz=z;});
  else if(a=='al')set('la',{undefined:'c',c:'r',r:''}[L[0].dataset.la]);
@@ -4098,7 +4162,7 @@ if(!S.v11){S.fs0=11;S.v11=1;}
 loadRoom(S.e===1?1:0,true);
 
 /* ---------- 윗줄 · 도구줄 묶음 ---------- */
-const TGOF=b=>b.dataset.tg;{window.PG_=()=>({PAGES,PGI});Object.assign(window,{snapCv,fontCSS,setMode,setTab,render,after,toast,ed,stkAdd,S_:()=>S});const G={e:['tfB2','cz','disB'],i:['picB','verse','cutB','kaoB','shpB','covB','ecgB'],t:['tfB','fontB','sizeB','data-sz','wt','italic','underline','strikeThrough','hl','removeFormat'],p:['align','quote','tr','nn','act','repB']};
+const TGOF=b=>b.dataset.tg;{window.PG_=()=>({PAGES,PGI});Object.assign(window,{SUBS,subVis,goShape,TAB_:()=>TAB,snapCv,fontCSS,setMode,setTab,render,after,toast,ed,stkAdd,S_:()=>S});const G={e:['tfB2','cz','disB','shpB'],i:['picB','verse','cutB','kaoB','covB','ecgB','fnB'],t:['bold','color','tfB','fontB','sizeB','data-sz','wt','italic','underline','strikeThrough','hl','removeFormat'],p:['align','quote','tr','nn','act','repB']};
  const keyOf=b=>b.id||b.dataset.c||b.dataset.pop||(b.dataset.sz!=null?'data-sz':'');
  [...$('tools').children].forEach(b=>{if(b.classList.contains('sep'))return;const k=keyOf(b);for(const g in G)if(G[g].includes(k))b.dataset.tg=g;});
  const showG=g=>{document.documentElement.dataset.tg=g;document.querySelectorAll('#tgrp button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tg===g));};
@@ -4126,11 +4190,12 @@ const TGOF=b=>b.dataset.tg;{window.PG_=()=>({PAGES,PGI});Object.assign(window,{s
   const tb=$('tfB');if(tb)TFG.forEach(g=>g[1].forEach(k=>add(k[1],'글자 꾸미기 › '+g[0],tool(tb))));
   CZS.forEach(c=>{const b=document.querySelector('[data-pop=cz]');b&&add('가리기: '+c[0],'쓰기 › 가리기',tool(b));});
   const TN={};document.querySelectorAll('#dtabs2 button').forEach(b=>TN[b.dataset.tab]=b.textContent.trim());
-  document.querySelectorAll('#dpanel .dk').forEach(sec=>{if(!vis(sec))return;const g=TGRP[sec.dataset.t]||sec.dataset.t,w='꾸미기 › '+(TN[g]||'');
+  document.querySelectorAll('#dpanel .dk').forEach(sec=>{if(!vis(sec))return;const kOf=e=>e.closest('.bs-sub')?'bso':e.closest('[data-av]')?'as'+e.closest('[data-av]').dataset.av:sec.dataset.t,wOf=e=>{const f=subFind(kOf(e));return f?'꾸미기 › '+(TN[f[0]]||'')+' › '+SUBS[f[0]].find(a=>a[0]==f[1])[1]:'꾸미기';};
    const rowOf=e=>{const r=e.closest('.row');return r&&r.querySelector('b')?lab(r.querySelector('b')):'';},SEL='.row>b,.as-h,.slr>span,.hxh,summary,.chip,.opt,.as-ch button,.bs-sub button';
-   const go=(e0,row)=>{const T=lab(e0),q=rowOf(e0);return()=>{setMode('v');setTab(sec.dataset.t,1);setTimeout(()=>{let e=e0;if(!e.isConnected||!e.getClientRects().length){const A=[...sec.querySelectorAll(SEL)].filter(x=>x.getClientRects().length&&rowOf(x)==q);e=A.find(x=>lab(x)==T)||A[0]||e0;}if(row)e=e.closest('.row,.slr')||e;if(!e.getClientRects().length)e=[...sec.children].find(x=>x.getClientRects().length)||sec;let d=e.closest('details');while(d){d.open=true;d=d.parentElement.closest('details');}e.scrollIntoView({block:'center'});hit(e);},180);};};
-   sec.querySelectorAll('.row>b,.as-h,.slr>span,.hxh,summary').forEach(e=>{if(vis(e))add(lab(e),w,go(e,1));});
-   sec.querySelectorAll('.chip,.opt,.as-ch button,.bs-sub button').forEach(e=>{if(!vis(e))return;const r=e.closest('.row');const nm0=lab(e).replace(/^✓\s*/,''),rl=r&&r.querySelector('b')?lab(r.querySelector('b')):'';add(nm0.length<5&&rl?rl.slice(0,16)+': '+nm0:nm0,w+(r&&r.querySelector('b')?' › '+lab(r.querySelector('b')).slice(0,14):''),go(e),r&&r.querySelector('b')?lab(r.querySelector('b')):'');});});
+   const go=(e0,row)=>{const T=lab(e0),q=rowOf(e0);return()=>{setMode('v');setTab(kOf(e0),2);setTimeout(()=>{let e=e0;if(!e.isConnected||!e.getClientRects().length){const A=[...sec.querySelectorAll(SEL)].filter(x=>x.getClientRects().length&&rowOf(x)==q);e=A.find(x=>lab(x)==T)||A[0]||e0;}if(row)e=e.closest('.row,.slr')||e;if(!e.getClientRects().length)e=[...sec.children].find(x=>x.getClientRects().length)||sec;let d=e.closest('details');while(d){d.open=true;d=d.parentElement.closest('details');}e.scrollIntoView({block:'center'});hit(e);},180);};};
+   sec.querySelectorAll('.row>b,.as-h,.slr>span,.hxh,summary').forEach(e=>{if(vis(e))add(lab(e),wOf(e),go(e,1));});
+   sec.querySelectorAll('.chip,.opt,.as-ch button,.bs-sub button').forEach(e=>{if(!vis(e))return;const r=e.closest('.row');const nm0=lab(e).replace(/^✓\s*/,''),rl=r&&r.querySelector('b')?lab(r.querySelector('b')):'';add(nm0.length<5&&rl?rl.slice(0,16)+': '+nm0:nm0,wOf(e)+(r&&r.querySelector('b')?' › '+lab(r.querySelector('b')).slice(0,14):''),go(e),r&&r.querySelector('b')?lab(r.querySelector('b')):'');});});
+  Object.keys(SUBS).forEach(g=>subVis(g).forEach(a=>{const n=a[1],w='꾸미기 › '+TN[g];if(!L.some(x=>x.n==n&&x.w==w))L.unshift({n,w,go:()=>goShape(a[0]),k:nz(n+' '+syn(n))});}));
   [['이미지로 저장','saveB2'],['새 글','newB2']].forEach(a=>add(a[0],'맨 아래 단추',()=>{const b=$(a[1]);b.scrollIntoView({block:'nearest'});hit(b);}));
   return L;}
  const hit=e=>{e.classList.remove('fdhit');void e.offsetWidth;e.classList.add('fdhit');setTimeout(()=>e.classList.remove('fdhit'),1900);};
@@ -4956,7 +5021,10 @@ let busy=0;function swap(){const sp=mode()=='folk'&&cfg().sp;if(!sp&&card._sp){c
  if(busy||!mode())return;const o=card.firstElementChild;if(o&&o.classList.contains('bs-root'))return;busy=1;try{const r=build();if(sp){card._sp=1;card.style.width='720px';r.style.width='720px';}window.fnApply&&window.fnApply(r);card.replaceChildren(r);if(sp){try{window.lnPre&&lnPre(r,r.querySelector('.bs-body'));}catch(_){}spreadFit(r);}else{try{if(window.VXH)VXH.pre(r);if(typeof fitShape=='function')fitShape();if(window.VXH)VXH.post(card.firstChild);if(typeof fitCard=='function')fitCard();}catch(_){}}}finally{busy=0;}}
 window.__bsSwap=swap;new MutationObserver(swap).observe(card,{childList:true});
 function chips(){arTop();const m=mode(),el=document.getElementById('bsCh');if(!el)return;const C=cfg();
- el.innerHTML=(room()==1?'<button type="button" data-md="1" class="md">🩸 혈액팩 (MEDEVAC)</button>':'')+[['','끄기 (지금 스킨)'],['light','화이트'],['dark','블랙'],['custom','🎨 직접 색'],['term','⌨ 터미널'],['folk','📖 folklore 책'],['dict','📚 사전'],['rec','✚ 진료 대화 기록지'],['xmas','🎄 크리스마스 기록지'],...NSK.filter(a=>a[0]!='qa'||room()==0),...ARK].map(a=>`<button type="button" data-bs="${a[0]}" class="${m==a[0]?'on':''}">${a[1]}</button>`).join('')
+ el.innerHTML=(room()==1?'<small class="bs-g">움직이는 스킨</small><button type="button" data-md="1" class="md">🩸 혈액팩 (MEDEVAC)</button>':'')+(()=>{const A=[['','안 씀 (종이 스킨 그대로)'],['light','화이트'],['dark','블랙'],['custom','🎨 직접 색'],['term','⌨ 터미널'],['folk','📖 folklore 책'],['dict','📚 사전'],['rec','✚ 진료 대화 기록지'],['xmas','🎄 크리스마스 기록지'],...NSK.filter(a=>a[0]!='qa'||room()==0),...ARK],used=new Set(),B=a=>`<button type="button" data-bs="${a[0]}" class="${m==a[0]?'on':''}">${a[1]}</button>`;
+  const G=[['기본',['','light','dark','custom']],['책 · 문서',['folk','dict','rec','xmas','news','won','exam','award','qa']],['화면 · 영상',['subt','lock','call','lyric','term','y2k','board']],['글로 그린 그림',['rosa','vine','dots','frag','wall','drift','rain','inis']],['세로쓰기',['vhand','vnov','vkan','vgly']]].map(g=>[g[0],g[1].map(k=>A.find(a=>a[0]===k)).filter(a=>a&&used.add(a[0]))]);
+  const rest=A.filter(a=>!used.has(a[0]));if(rest.length)G.push(['그 밖에',rest]);
+  return G.map(g=>`<small class="bs-g">${g[0]}</small>`+g[1].map(B).join('')).join('')+(m?'<button type="button" class="bs-go" data-gosub="bso">고른 스킨 손보기 →</button>':'')+(m?'':'<div class="bs-sub"><small>아직 고른 스킨이 없어요. <b>스킨 고르기</b>에서 하나를 고르면 보이기 · 색 · 제목 글꼴 같은 세부 설정이 여기 나와요.</small></div>');})()
  +(m&&!/^(wall|drift|rain|vgly)$/.test(m)?'<div class="bs-sub"><small>보이기</small>'+SHOW.filter(a=>!AR(m)||a[0]=='t'&&/^(rosa|vine|dots|frag|vhand|vnov|vkan)$/.test(m)||a[0]=='s'&&/^(dots|inis)$/.test(m)).map(([k,t])=>`<button type="button" data-bsv="${k}" class="${C[k]?'on':''}">${C[k]?'✓ ':''}${t}</button>`).join('')+'</div>':'')
  +(m=='folk'?'<div class="bs-sub"><small>책</small>'+[['sp','펼친 두 쪽'],['eng','삽화 느낌 (옛 판화)'],['fi','본문 기울임'],['bl','핏자국']].map(([k,t])=>{const on=(k=='eng'||k=='fi')?C[k]!==0:!!C[k];return `<button type="button" data-bso="${k}" class="${on?'on':''}">${on?'✓ ':''}${t}</button>`;}).join('')+'</div><div class="bs-sub"><small>제목 밑 장식</small>'+ORNL.map(([k,t])=>`<button type="button" class="bs-o ${(C.orn||'vine')==k?'on':''}" data-bsorn="${k}">${k=='off'||k=='my'?'':ornSvg(k,'o')}${k=='my'&&C.oimg?`<img src="${C.oimg}" style="height:14px">`:''}${t}</button>`).join('')+'<input type="file" accept="image/*" id="bsOrnF" hidden></div>':'')
  +(/^(rec|xmas)$/.test(m)?'<div class="bs-sub"><small>사진 자리 (글에 넣은 첫 사진)</small>'+[['','넣은 자리'],['top','맨 위에 넓게'],['end','글 끝에 첨부'],['left','왼쪽 단 꽉 채워'],['bot','마지막 장 맨 아래']].map(([k,t])=>`<button type="button" data-bsph="${k}" class="${(C.ph||'')==k?'on':''}">${t}</button>`).join('')+(/^(top|left|bot)$/.test(C.ph||'')?`<label style="display:flex;align-items:center;gap:8px;width:100%;margin-top:6px"><small style="flex:none;width:auto">${C.ph!='left'?'보이는 곳 위 ↔ 아래':'보이는 곳 왼 ↔ 오른'}</small><input type="range" data-bspy min="0" max="100" value="${C.py??(C.ph!='left'?25:50)}" style="flex:1;min-width:0"></label>`:'')+'</div>':'')
@@ -4974,6 +5042,7 @@ function chips(){arTop();const m=mode(),el=document.getElementById('bsCh');if(!e
  +(m=='custom'||AR(m)&&nsO(C,m,'ak')=='c'?'<div class="bs-sub bs-cols"><small>색 (단색)</small>'+[['bg','배경'],['fg','글자'],['ac','강조']].map(([k,t])=>`<label class="as-col"><input type="color" data-bsc="${k}" value="${C[k]}">${t}</label>`).join('')
   +[['#ffffff','#111111','#9b1520'],['#000000','#f2f2f2','#d4a35a'],['#f6efe2','#2b1a08','#8a1a1a'],['#fff0f3','#2b1d20','#d22f3c'],['#0f1a2e','#e6ecf5','#7fb0ff'],['#eef3ea','#1e2a1c','#4f7a3a']].map(p=>`<button type="button" class="bs-pre" data-bsp="${p.join(',')}" style="background:${p[0]};color:${p[1]};border-color:${p[2]}">가</button>`).join('')+'</div>':'');}
 window.bsChips=()=>chips();const bsc=document.getElementById('bsCh');bsc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.gosub){setTab(b.dataset.gosub,2);return;}
  if(b.dataset.md){const o=get();o['m'+room()]='';set(o);const x=(window.HXBASE_||[]).find(v=>/MEDEVAC/.test(v.n));if(x)hxApply_(x);chips();return;}
  if(b.dataset.qadd)return qaAdd(b.dataset.qadd);
  if(b.dataset.ash){const m=mode(),C=cfg(),M=Object.assign({},C.mv||{});delete M[m];ASEL='';setC({['n_se_'+m]:b.dataset.ash=='0'?1:(+C['n_se_'+m]||1)+1,mv:M});}
@@ -5323,7 +5392,7 @@ sec.addEventListener('input',e=>{const t=e.target;if(t.dataset.s=='sz'){A.sz=+t.
  if(t.id=='ascText'){A.text=t.value;$a('ascTN').textContent=t.value.length?t.value.length+'자':'';draw();}if(t.id=='ascRamp'){A.ramp=t.value;draw();}if(t.id=='ascName'){A.name=t.value;draw();}
  if(t.id=='ascCol'){A.custom=t.value;A.ink='custom';draw();t.parentElement.classList.add('on');}
  if(t.id=='ascBgC'){A.bg=t.value;A.bgc=t.value;document.querySelectorAll('#ascBg button').forEach(x=>x.classList.remove('on'));t.parentElement.classList.add('on');draw();}});
-$a('ascGo').onclick=()=>{if((NEW||!P)&&A.mode=='shape'&&A.shape!='photo'){NEW=false;P=null;const r0=make(12);if(r0){const d=document.createElement('div');d.className='pic';d.contentEditable='false';d.innerHTML=`<img src="${r0.toDataURL('image/png')}">`;if(COV){const cut=document.createElement('div');cut.className='pgcut';ed.prepend(cut);ed.prepend(d);COV=false;toast('맨 앞에 표지 장을 넣었어요 · 꾸미기 › 장에서 \'직접\' 나누기로 보여요');}else{ed.appendChild(d);toast('모양 글을 글 끝에 넣었어요');}P=d;}}
+$a('ascGo').onclick=()=>{if((NEW||!P)&&A.mode=='shape'&&A.shape!='photo'){NEW=false;P=null;const r0=make(12);if(r0){const d=document.createElement('div');d.className='pic';d.contentEditable='false';d.innerHTML=`<img src="${r0.toDataURL('image/png')}">`;if(COV){const cut=document.createElement('div');cut.className='pgcut';ed.prepend(cut);ed.prepend(d);COV=false;toast('맨 앞에 표지 장을 넣었어요 · 꾸미기 › 카드·장 › 장 나누기에서 \'직접\' 나누기로 보여요');}else{ed.appendChild(d);toast('모양 글을 글 끝에 넣었어요');}P=d;}}
  if(!P){toast('먼저 글에 사진을 넣어 주세요');return;}const D=(ed.clientWidth||340)*Math.min(100,+(P.dataset.w||100))/100,pc=Math.max(8,Math.round(D*3/(+A.cols*.62)));const r=make(A.where=='plate'?Math.min(24,pc):(S_().e==1?9:10));if(!r){toast('사진을 아직 불러오는 중이에요');return;}
  let rr=r;if(A.where=='div'&&A.divcut=='band'){const bh=Math.min(r.height,Math.round(r.width/5));let y0=0;try{const d=r.getContext('2d').getImageData(0,0,r.width,r.height).data,rows=new Float64Array(r.height);const bgc=A.bg!='none';for(let y=0;y<r.height;y++){let t=0;for(let x=0;x<r.width;x+=3){const i=(y*r.width+x)*4;t+=bgc?(765-d[i]-d[i+1]-d[i+2])/765:d[i+3]/255;}rows[y]=t;}let best=-1,acc=0;for(let y=0;y<r.height;y++){acc+=rows[y];if(y>=bh)acc-=rows[y-bh];if(y>=bh-1&&acc>best){best=acc;y0=y-bh+1;}}}catch(e){y0=Math.round(r.height*.3);}rr=document.createElement('canvas');rr.width=r.width;rr.height=Math.min(bh,r.height);rr.getContext('2d').drawImage(r,0,-y0);}
  let w=rr;const MX=A.where=='plate'?1500:1000;if(rr.width>MX){w=document.createElement('canvas');w.width=MX;w.height=Math.round(rr.height*MX/rr.width);w.getContext('2d').drawImage(rr,0,0,w.width,w.height);}
@@ -5414,6 +5483,34 @@ document.getElementById('dtabs2').addEventListener('click',e=>{const b=e.target.
   if(!await pbIn(t,g.h,o.r==1?1:0))return;
   const L=(Array.isArray(o.l)?o.l.map(x=>String(x).slice(0,20)).slice(0,6):[]);if(g.bad)L.push('못 연 사진 '+g.bad+'장');toast('홈의 글을 새 글로 열었어요'+(L.length?' · 빠진 것: '+L.join(', '):''));}
  addEventListener('hashchange',hit);if(document.readyState=='complete')setTimeout(hit,300);else addEventListener('load',()=>setTimeout(hit,300));
+})();
+</script>
+<script>
+/* ===== 칸 정리: 섞여 있던 줄을 제 칸으로 옮기고, 도구줄 · 글꼴 · 기능 지도를 묶어요 ===== */
+(()=>{const q=(a,r)=>(r||document).querySelector(a),qa=(a,r)=>[...(r||document).querySelectorAll(a)],dk=t=>q('.dk[data-t="'+t+'"]');
+ /* 간격·정렬 칸에 섞여 있던 내 폰트 · 사진 모서리 */
+ const vt=dk('vtypo'),khs=qa(':scope>.kh',vt),kf=khs.find(x=>/내 폰트/.test(x.textContent));
+ if(kf){let n=kf.nextElementSibling;kf.remove();while(n&&!(n.matches('.tip')&&/제목/.test(n.textContent))){const x=n;n=n.nextElementSibling;dk('ufont').append(x);}}
+ const pr=q('[data-vk="prad"]',vt);if(pr)q('#phxMore').append(pr.closest('.slr'));
+ const kc=khs.find(x=>/코멘트/.test(x.textContent));if(kc)kc.textContent='코멘트';
+ /* 아스키 칸을 네 묶음으로 */
+ let v=1;const at={ascFill:2,ascText:3,ascSl:4};[...dk('ascii').children].forEach(x=>{if(x.matches('.dkh,.as-pv,#ascView,#ascTip,.as-bt'))return;
+  const nx=x.matches('.as-h')?x.nextElementSibling:x;for(const k in at)if(nx&&(nx.id==k||nx.querySelector&&nx.querySelector('#'+k)))v=at[k];x.dataset.av=v;});
+ /* 글꼴 갈래 */
+ const kind=t=>/그리스|영문/.test(t)?'e':/[가-힣]|Sans KR|Gothic A1/.test(t)?'k':/[\u3040-\u30ff\u4e00-\u9fff]|M PLUS|Sans JP|DotGothic/.test(t)?'j':'e';
+ const fd=dk('font'),fb=document.createElement('div');fb.className='fkind';let fk='k';
+ const fdraw=()=>{fb.innerHTML=[['k','한글'],['j','일본어'],['e','영문 · 그리스어'],['','전부']].map(a=>'<button type="button" data-f="'+a[0]+'" aria-pressed="'+(a[0]==fk)+'">'+a[1]+'</button>').join('');
+  qa('.chips>button',fd).forEach(b=>{b.hidden=!(!fk||b.classList.contains('on')||kind(b.textContent)==fk);});};
+ q('.dkh',fd).after(fb);fb.onclick=e=>{const b=e.target.closest('button');if(b){fk=b.dataset.f;fdraw();}};
+ qa('.chips',fd).forEach(c=>new MutationObserver(fdraw).observe(c,{childList:true}));fdraw();
+ /* 글자 바꾸기 도구줄: 넣기 묶음에 이름표 */
+ const T=q('#tools'),L=[['글에',['picB','kaoB','verse','fnB','vxCm','ecgB','kdB']],['나누기',['cutB','covB','vxHr','vxHr2']],['채팅',['vxDt','vxSy','vxTm']]],all=()=>qa(':scope>.tb',T);
+ L.forEach(([n,ids],i)=>{if(i){const r=document.createElement('span');r.className='tbr';r.dataset.tg='i';T.append(r);}const l=document.createElement('span');l.className='tlab';l.dataset.tg='i';l.textContent=n;T.append(l);ids.forEach(i=>{const b=document.getElementById(i)||all().find(b=>b.dataset.pop==i);if(b){b.dataset.tg='i';T.append(b);}});});
+ ['undo','redo'].forEach(c=>{const b=q('[data-c='+c+']',T);if(b)b.classList.add('tfix');});
+ /* 기능 지도: 누르면 그 칸이 열려요 */
+ const M=q('#fmap'),mdraw=()=>{M.innerHTML='<b class="fmh">어디에 뭐가 있나요 <small>누르면 바로 열려요</small></b>'+qa('#dtabs2 button').map(b=>{const g=b.dataset.tab;return '<div class="fmr"><b>'+b.textContent.trim()+'</b><div>'+subVis(g).map(a=>'<button type="button" data-go="'+a[0]+'">'+a[1]+'</button>').join('')+'</div></div>';}).join('');};
+ M.onclick=e=>{const b=e.target.closest('[data-go]');if(b)goShape(b.dataset.go);};
+ mdraw();new MutationObserver(mdraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-room']});
 })();
 </script>
 </body>
