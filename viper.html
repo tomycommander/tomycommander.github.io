@@ -5513,5 +5513,20 @@ document.getElementById('dtabs2').addEventListener('click',e=>{const b=e.target.
  mdraw();new MutationObserver(mdraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-room']});
 })();
 </script>
+<script>
+/* ===== 새 버전 알아채기: 폰에 남은 예전 화면이면 새로 열어요 (고친 시각을 서버와 견줘요) ===== */
+(()=>{if(!/^http/.test(location.protocol))return;const mine=Date.parse(document.lastModified),me=location.pathname;let used=0,bar,busy=0,last=0;
+ ['pointerdown','keydown','input'].forEach(t=>addEventListener(t,()=>used=1,{capture:true,passive:true}));
+ const go=async()=>{try{await(await fetch(me,{cache:'reload'})).text();}catch(e){}location.reload();};
+ const show=()=>{if(bar)return;bar=document.createElement('button');bar.type='button';bar.id='newVer';bar.textContent='사이트가 새로 바뀌었어요 · 눌러서 새 화면 열기';
+  bar.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 60px);z-index:1500;min-height:48px;padding:10px 14px;background:#b3141e;color:#fff;border:0;border-radius:12px;font:700 14px "Pretendard",-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4)';
+  bar.onclick=async()=>{bar.disabled=true;if(window.pbLeave&&!await pbLeave()){bar.disabled=false;return;}go();};document.body.append(bar);};
+ const check=async first=>{if(busy||Date.now()-last<20000)return;busy=1;last=Date.now();try{const r=await fetch(me+'?t='+Date.now(),{method:'HEAD',cache:'no-store'}),n=Date.parse(r.headers.get('last-modified')||'');
+  if(r.ok&&n&&mine&&n-mine>1500){let done='';try{done=sessionStorage.getItem('viper-ver');}catch(e){done='x';}
+   if(first&&!used&&!location.hash&&!done){try{sessionStorage.setItem('viper-ver',String(n));}catch(e){}await go();}else show();}
+  else if(r.ok)try{sessionStorage.removeItem('viper-ver');}catch(e){}}catch(e){}busy=0;};
+ setTimeout(()=>check(1),400);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});addEventListener('pageshow',e=>{if(e.persisted)check();});
+})();
+</script>
 </body>
 </html>
