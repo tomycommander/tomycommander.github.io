@@ -816,7 +816,7 @@ function glitDraw(g,L,a,k0){const M=glMask(L,a);const gq=GLCAP&&k0?Math.min(1,a.
 function glitPanel(L){const on=glOn(L),T=(L.glt||'dust,star').split(','),W=L.glw||'all';
  let h=`<div class="gh">✨ 반짝이 <small>블링기처럼 반짝반짝 · GIF·영상으로 저장하면 움직여요</small></div><div class="ch">${chip('gl',on?0:1,on?'✨ 반짝이 켜짐 (끄기)':'✨ 반짝이 켜기',on)}</div>`;
  if(!on)return h;
- h+=`<div class="gh">반짝이 종류 <small>여러 개 같이 켜도 돼요</small></div><div class="ch">${[['dust','✧ 반짝 가루'],['star','✦ 별 반짝'],['snow','❄ 눈 내림'],['fill','▒ 글리터 덮기']].map(a=>`<button type="button" data-glt="${a[0]}" class="${T.includes(a[0])?'on':''}">${T.includes(a[0])?'✓ ':''}${a[1]}</button>`).join('')}</div>`
+ h+=keepUI(1)+`<div class="gh">반짝이 종류 <small>여러 개 같이 켜도 돼요</small></div><div class="ch">${[['dust','✧ 반짝 가루'],['star','✦ 별 반짝'],['snow','❄ 눈 내림'],['fill','▒ 글리터 덮기']].map(a=>`<button type="button" data-glt="${a[0]}" class="${T.includes(a[0])?'on':''}">${T.includes(a[0])?'✓ ':''}${a[1]}</button>`).join('')}</div>`
   +`<div class="gh">반짝이 색</div><div class="ch">${[['rb','🌈 무지개'],['sv','은색'],['gd','금색'],['pk','분홍'],['rd','빨강'],['bl','파랑'],['pp','보라'],['x','직접 고르기']].map(a=>chip('glc',a[0],a[1],(L.glc||'rb')==a[0])).join('')}${(L.glc=='x')?`<input type="color" class="colI" data-c="glcc" value="${L.glcc||'#ff4fa3'}">`:''}</div>`
   +sl('gld','반짝이 양',5,100,1,+L.gld||50)+sl('glz','반짝이 크기',1,12,.5,+L.glz||5)+sl('glv','반짝 속도',1,3,1,+L.glv||1,v=>['','보통','빠르게','아주 빠르게'][v])
   +`<div class="gh">반짝일 곳</div><div class="ch">${[['all','사진 전체'],['per','👤 인물만'],['bg','🏞 배경만'],['paint','🖌 칠한 곳만'],['col','🎯 고른 색만']].map(a=>chip('glw',a[0],a[1],W==a[0])).join('')}</div>`;
@@ -1622,7 +1622,7 @@ const AFX=()=>{const G=D.L.some(l=>l.t=='img'&&(l.gl==1||l.gl=='1')),a=String(D.
 /* 비디오 모양의 줄·노이즈가 쓰는 장면 번호: 치지직이 꺼져 있으면 0 (멈춘 그림) */
 /* 사진 모양 지키기: 켜면 줄을 옆으로 미는 것(흔들림·찢어짐·아래 휨·글리치 조각)만 빼고 나머지 효과는 그대로 */
 const KEEP=()=>!!+D.afxk;
-const keepUI=()=>`<div class="vsub">사진 모양 <small>움짤 효과가 사진을 밀거나 휘게 할지 골라요</small></div><div class="ch"><button type="button" data-afxk="0" class="${KEEP()?'':'on'}">〰 변형되게</button><button type="button" data-afxk="1" class="${KEEP()?'on':''}">🔒 변형 안 되게</button></div>${KEEP()?'<p class="note">사진 모양과 크기는 그대로 두고 지글지글 · 줄무늬 · 깜빡임만 움직여요. 가로 흔들림 · 글자 찢어짐 · 아래 찌그러짐은 쉬어요.</p>':''}`;
+const keepUI=gl=>`<div class="${gl?'gh':'vsub'}">사진 모양 <small>${gl?'반짝일 때 사진이 휘거나 밀리지 않게 할지 골라요':'움짤 효과가 사진을 밀거나 휘게 할지 골라요'}</small></div><div class="ch"><button type="button" data-afxk="0" class="${KEEP()?'':'on'}">〰 변형되게</button><button type="button" data-afxk="1" class="${KEEP()?'on':''}">🔒 변형 안 되게</button></div>${KEEP()?`<p class="note">${gl?'사진 모양과 크기는 그대로 두고 반짝이만 얹어요. 비디오 효과가 걸려 있어도 휘지 않아요.':`사진 모양과 크기는 그대로 두고 지글지글 · 줄무늬 · 깜빡임만 움직여요. 가로 흔들림 · 글자 찢어짐 · 아래 찌그러짐은 쉬어요.`}</p>`:''}`;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-afxk]');if(!b)return;e.stopPropagation();const v=+b.dataset.afxk;if((D.afxk||0)==v)return;D.afxk=v;ART.clear();const a=ANIM;if(a)animStop();draw();commit();panelRe();toast(v?'사진 모양을 그대로 지켜요':'사진도 효과를 따라 변형돼요');if(a)animPlay();},true);
 const VV=()=>VFR&&AFX().includes('vhs')?VFR:0;
 const snowOn=()=>D.L.some(l=>!l.hid&&glOn(l)&&(l.glt||'').split(',').includes('snow')),FP=()=>glPure()?(GIFM?25:30):snowOn()?Math.max(20,AFPS):Math.max(1,AFPS);let GIFM=0;
@@ -1691,7 +1691,7 @@ let GLFC=null;
 function glLive(){const a=$('anim'),dp=Math.min(2,devicePixelRatio||1);let sc=1,st=null,sig='',n=0,sum=0,t0=0;const me=++ALV,key=()=>JSON.stringify(D.L)+D.bg+D.rat+AFPS;
  const set=()=>{const W=Math.max(200,Math.round(cv.clientWidth*dp*sc)),H=Math.round(W*BH()/BW);a.width=W;a.height=H;st=glStage(W,H);sig=key();n=0;sum=0;};
  set();a.style.display='block';const g=a.getContext('2d');ANIM=1;clearInterval(ATM);
- const tick=t=>{if(me!==ALV||!ANIM)return;if(!glPure()){animStop();animPlay();return;}if(!t0)t0=t;const b=performance.now();if(!document.hidden){if(n%20==19&&key()!==sig)set();glAt((t-t0)/1000,()=>st(g));const d=performance.now()-b;if(n>3)sum+=d;if(++n%180==0){if(sc>.6&&sum/180>14){sc*=.75;set();}sum=0;}else if(n==28&&sc>.6&&sum/24>14){sc*=.75;set();}}requestAnimationFrame(tick);};
+ const tick=t=>{if(me!==ALV||!ANIM)return;if(!glPure()){animStop();animPlay();return;}if(!t0)t0=t;const b=performance.now();if(!document.hidden){if(n%20==19&&key()!==sig)set();glAt((t-t0)/1000,()=>st(g));const d=performance.now()-b;if(n>3)sum+=d;if(++n%180==0){if(!KEEP()&&sc>.6&&sum/180>14){sc*=.75;set();}sum=0;}else if(n==28&&!KEEP()&&sc>.6&&sum/24>14){sc*=.75;set();}}requestAnimationFrame(tick);};
  requestAnimationFrame(tick);panelRe();}
 async function animPlay(){if(D.nz)nzCtx();if(glPure()){glLive();nzPlay();return;}toast('움짤 만드는 중…');AFR=await vhsFrames(AN,Math.round(cv.clientWidth*(devicePixelRatio||1)));const a=$('anim');a.width=AFR[0].width;a.height=AFR[0].height;a.style.display='block';const g=a.getContext('2d');let i=0;ANIM=1;nzPlay();clearInterval(ATM);ATM=setInterval(()=>{g.drawImage(AFR[i++%AFR.length],0,0);},1000/FP());panelRe();}
 function panelRe(){if(SEL)panel();else if(pn.querySelector('[data-bvhs]'))boardPanel();}
