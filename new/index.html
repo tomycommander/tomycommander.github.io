@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>絶対常数</title><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{box-sizing:border-box;margin:0}html{background:#fff;color-scheme:light}body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;color:#101012;font:16px "Helvetica Neue",Arial,sans-serif}form{width:230px}h1{font:900 26px "Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif}
+.f{display:flex;align-items:center;border-bottom:1.4px solid #101012;margin-top:26px}input{flex:1;min-width:0;font:400 26px "Helvetica Neue",Arial,sans-serif;letter-spacing:.3em;border:0;background:none;padding:8px 0;outline:none;color:inherit;border-radius:0}button{font:16px "Helvetica Neue",Arial,sans-serif;border:0;background:none;color:#e0162b;padding:12px 0 12px 14px;cursor:pointer}p{height:22px;margin-top:12px;font-size:14px;color:#8b8b90}</style></head>
+<body><form><h1>絶対常数</h1><div class="f"><input id="c" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="숫자 4자리" placeholder="0000"><button>open</button></div><p id="m"></p></form>
+<script>
+(function(){var d=fetch('data.txt',{cache:'no-cache'}).then(function(r){return r.text()}),m=document.getElementById('m'),i=document.getElementById('c'),busy=0;
+async function go(v,quiet){if(busy)return;busy=1;m.textContent='...';try{var t=atob(await d),a=new Uint8Array(t.length);for(var n=0;n<t.length;n++)a[n]=t.charCodeAt(n);
+var b=await crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveKey']),k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:a.slice(0,16),iterations:400000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['decrypt']),h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(16,28)},k,a.slice(28)));
+try{localStorage.setItem('newKey',v)}catch(e){}document.open();document.write(h);document.close()}catch(e){busy=0;m.textContent=quiet?'':'번호가 달라요';i.value=''}}
+document.querySelector('form').onsubmit=function(e){e.preventDefault();if(i.value.length===4)go(i.value)};i.oninput=function(){if(i.value.length===4)go(i.value)};
+var s;try{s=localStorage.getItem('newKey')}catch(e){}if(s)go(s,1)})();
+</script></body></html>
