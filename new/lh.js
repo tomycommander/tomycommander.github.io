@@ -422,7 +422,7 @@
   };
   function skinName(ac) { return ac.classList.contains('lh-ih') ? '속마음' : ac.classList.contains('lh-vr') ? '음성기록' : { 4: '팔찌', 6: '약봉투', 7: '영수증', 8: '처방전', 9: '모니터', 10: '수액팩' }[ac.dataset.th] || ''; }
   function optRead(root) { var x = $('[data-lh-opt]', root), o = {}; if (x) { try { o = JSON.parse(decodeURIComponent(x.getAttribute('data-lh-opt'))) || {}; } catch (e) {} $$('[data-lh-opt]', root).forEach(function (y) { y.remove(); }); } return o; }
-  function optHtml(o) { var k = {}; ['hd', 'ff', 'cv'].forEach(function (x) { if (o[x] && (typeof o[x] !== 'object' || Object.keys(o[x]).length)) k[x] = o[x]; }); return Object.keys(k).length ? '<div data-lh-html="1" data-lh-opt="' + encodeURIComponent(JSON.stringify(k)) + '" hidden=""></div>' : ''; }
+  function optHtml(o) { var k = {}; ['hd', 'ff', 'cv', 'tt'].forEach(function (x) { if (o[x] && (typeof o[x] !== 'object' || Object.keys(o[x]).length)) k[x] = o[x]; }); return Object.keys(k).length ? '<div data-lh-html="1" data-lh-opt="' + encodeURIComponent(JSON.stringify(k)) + '" hidden=""></div>' : ''; }
   function optHead(ac, o) { var k = skinName(ac), v = o.hd && o.hd[k]; if (v && HDF[k]) HDF[k].forEach(function (f, i) { if (v[i]) { var t = $$(f[2], ac)[f[3]]; if (t) t.textContent = v[i]; } }); }
   function optFont(ac, f) { f = GFONTS.indexOf(f) >= 0 ? f : ''; ac.classList.toggle('lh-ff', !!f); if (f) { ac.style.setProperty('--ff', '"' + f + '"'); loadFonts([f]); } else ac.style.removeProperty('--ff'); }
   /* 글 표지: 글 맨 위에 큰 사진 + 제목 */
@@ -1608,7 +1608,7 @@
       '<div class="lh-row"><label class="f">진료과 (카테고리)<select class="e-cat"><option value="">없음</option>' + cats.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c.split('/').map(catN).join(' › ')) + '</option>'; }).join('') + '</select></label>' +
       '<label class="f">공개 설정<div class="lh-seg e-vis"><button type="button" data-v="public" class="on">공개</button><button type="button" data-v="protected">보호</button><button type="button" data-v="private">비공개</button></div></label></div>' +
       '<div class="lh-row e-pwrow" style="display:none"><label class="f">글 비밀번호<input type="text" class="e-pw" placeholder="새 비밀번호" autocomplete="off"></label><label class="f">힌트<input type="text" class="e-hint" placeholder="예: 계정 생일"></label></div>' +
-      '<label class="f">글 스킨<button type="button" class="lh-skb"><b></b><span>고르기</span></button></label><div class="lh-ops"><button type="button" data-op="hd" hidden></button><button type="button" data-op="cv"></button><input type="hidden" class="e-opt"></div>' +
+      '<label class="f">글 스킨<button type="button" class="lh-skb"><b></b><span>고르기</span></button></label><div class="lh-ops"><button type="button" data-op="hd" hidden></button><button type="button" data-op="cv"></button><button type="button" data-op="tt"></button><input type="hidden" class="e-opt"></div>' +
       '<label class="f">태그 <small style="font-weight:700;letter-spacing:0">쉼표로 나눠요</small><input type="text" class="e-tg" placeholder="예: 크리스마스, 로그"><input type="hidden" class="e-tags"></label>' +
       '<label class="lh-chk"><input type="checkbox" class="e-notice"> 공지로 올리기</label>' +
       '<div class="lh-tools"><div class="lh-tg"><button type="button" data-g="t" class="on">글자</button><button type="button" data-g="p">문단</button><button type="button" data-g="i">넣기</button><button type="button" data-g="d">꾸밈</button></div><span class="lh-tsp"></span><button type="button" data-c="undo" title="되돌리기">↶</button><button type="button" data-c="redo" title="다시하기">↷</button><button type="button" data-c="part" class="lh-srcb lh-partb" title="고른 부분만 코드로">‹/›</button><button type="button" data-c="src" class="lh-srcb" title="HTML로 통째로 보기">HTML</button></div>' +
@@ -1641,7 +1641,7 @@
     function skNow() { var o = tagSplit($('.e-tags', d).value); return o.p || o.l; }
     function optUI() {
       var o = optGet(), k = skNow(), h = $('[data-op=hd]', d), c = $('[data-op=cv]', d), n = $('.e-notice', d).checked || /prompt|프롬프트/i.test($('.e-cat', d).value);
-      h.hidden = n || !HDF[k]; h.classList.toggle('on', !!(o.hd && o.hd[k])); h.textContent = o.hd && o.hd[k] ? '머리말 적음 ✓' : '머리말 적기'; c.hidden = n; c.classList.toggle('on', !!o.cv); c.textContent = o.cv ? '글 표지 있음 ✓' : '글 표지 넣기'; $('.lh-ops', d).hidden = n;
+      h.hidden = n || !HDF[k]; h.classList.toggle('on', !!(o.hd && o.hd[k])); h.textContent = o.hd && o.hd[k] ? '머리말 적음 ✓' : '머리말 적기'; c.hidden = n; c.classList.toggle('on', !!o.cv); c.textContent = o.cv ? '글 표지 있음 ✓' : '글 표지 넣기'; var tb = $('[data-op=tt]', d); tb.classList.toggle('on', !!o.tt); tb.textContent = o.tt ? '제목 글씨 ' + (o.tt.s || 100) + '% ✓' : '제목 글씨'; $('.lh-ops', d).hidden = n;
       $$('.lh-nmr [data-in]', d).forEach(function (b) { b.hidden = k !== '속마음'; });
     }
     function hdBox() {
@@ -1649,6 +1649,18 @@
       var m = modal('<div class="lh-bh"><b>' + k + ' 머리말</b><button class="x" type="button" aria-label="닫기">✕</button></div><div class="lh-bb"><p class="lh-tip" style="margin:0">비워 두면 흐린 글자 그대로 나와요.</p>' + F.map(function (f, i) { return '<label class="f">' + esc(f[0]) + '<input type="text" maxlength="80" data-h="' + i + '" placeholder="' + esc(f[1]) + '" value="' + esc(v[i] || '') + '"></label>'; }).join('') + '</div><div class="lh-bf"><button class="lh-btn hz" type="button" style="margin-right:auto">다 비우기</button><button class="lh-btn r hk" type="button">이걸로 하기</button></div>', 'sm');
       $('.hz', m).onclick = function () { $$('[data-h]', m).forEach(function (x) { x.value = ''; }); };
       $('.hk', m).onclick = function () { var n = {}; $$('[data-h]', m).forEach(function (x) { if (x.value.trim()) n[x.dataset.h] = x.value.trim(); }); o = optGet(); o.hd = o.hd || {}; if (Object.keys(n).length) o.hd[k] = n; else delete o.hd[k]; optSet(o); m.remove(); };
+    }
+    function ttBox() {
+      var v = optGet().tt || {}, sz = v.s || 100, w = v.w || '굵게', ff = v.f || '';
+      var m = modal('<div class="lh-bh"><b>제목 글씨</b><button class="x" type="button" aria-label="닫기">✕</button></div><div class="lh-bb"><div class="lh-ttp" aria-hidden="true"></div><label class="f">크기 <b class="tn"></b><div class="lh-tts"><button type="button" data-d="-5" aria-label="제목 작게">−</button><input type="range" min="40" max="160" step="5" aria-label="제목 크기"><button type="button" data-d="5" aria-label="제목 크게">＋</button></div></label><label class="f">굵기<div class="lh-seg ttw">' + ['얇게', '보통', '굵게'].map(function (x) { return '<button type="button" data-o="' + x + '">' + x + '</button>'; }).join('') + '</div></label><label class="f">글꼴<select class="ttf"><option value="">원래 글꼴</option>' + GFONTS.map(function (x) { return '<option value="' + x + '">' + x + '</option>'; }).join('') + '</select></label></div><div class="lh-bf"><button class="lh-btn ttz" type="button" style="margin-right:auto">처음대로</button><button class="lh-btn r ttk" type="button">이걸로 하기</button></div>', 'sm'), p = $('.lh-ttp', m), R = $('input[type=range]', m);
+      p.textContent = $('.e-title', d).value.trim() || '제목은 이렇게 보여요';
+      function draw() { R.value = sz; $('.tn', m).textContent = sz + '%'; $$('.ttw button', m).forEach(function (b) { b.classList.toggle('on', b.dataset.o === w); }); $('.ttf', m).value = ff; if (ff) loadFonts([ff]); p.style.cssText = 'font-size:' + 34 * sz / 100 + 'px;font-weight:' + ({ '얇게': 400, '보통': 700 }[w] || 900) + (ff ? ';font-family:"' + ff + '",sans-serif' : ''); }
+      R.oninput = function () { sz = +R.value; draw(); };
+      m.addEventListener('click', function (e) { var b = e.target.closest('[data-d],.ttw [data-o]'); if (!b) return; e.preventDefault(); if (b.dataset.d) sz = Math.max(40, Math.min(160, sz + +b.dataset.d)); else w = b.dataset.o; draw(); });
+      $('.ttf', m).onchange = function () { ff = this.value; draw(); };
+      $('.ttz', m).onclick = function () { sz = 100; w = '굵게'; ff = ''; draw(); };
+      $('.ttk', m).onclick = function () { var n = optGet(), t = {}; if (sz !== 100) t.s = sz; if (w !== '굵게') t.w = w; if (ff) t.f = ff; if (Object.keys(t).length) n.tt = t; else delete n.tt; optSet(n); m.remove(); };
+      draw();
     }
     function cvBox() {
       var o = optGet(), v = JSON.parse(JSON.stringify(o.cv || { s: '사진 위', y: '가운데' })), busy = false;
@@ -1662,7 +1674,7 @@
       $('.cvk', m).onclick = function () { if (busy) { km.textContent = '사진이 다 올라갈 때까지 기다려 주세요'; return; } if (!v.u) { km.textContent = '사진을 먼저 골라 주세요'; return; } var n = optGet(); n.cv = v; optSet(n); m.remove(); };
       var x = $('.cvx', m); if (x) x.onclick = function () { var n = optGet(); delete n.cv; optSet(n); m.remove(); };
     }
-    $('.lh-ops', d).onclick = function (e) { var b = e.target.closest('[data-op]'); if (b) (b.dataset.op === 'hd' ? hdBox : cvBox)(); };
+    $('.lh-ops', d).onclick = function (e) { var b = e.target.closest('[data-op]'); if (b) (b.dataset.op === 'hd' ? hdBox : b.dataset.op === 'tt' ? ttBox : cvBox)(); };
     $('.e-notice', d).addEventListener('change', optUI); $('.e-cat', d).addEventListener('change', optUI); optUI();
     /* 내 스킨: 로그인한 계정에 저장해서 아이폰·아이패드에서 같이 써요 */
     function myGet() { return call('/auth/v1/user').then(function (u) { var L = u && u.user_metadata && u.user_metadata.lh_skins; return Array.isArray(L) ? L : []; }); }
