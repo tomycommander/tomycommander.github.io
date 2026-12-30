@@ -1620,7 +1620,7 @@
         '<button type="button" data-c="img" data-tg="i">📷 사진</button><button type="button" data-c="pics" data-tg="i">사진 나란히</button><button type="button" data-c="asc" data-tg="i">✦ 아스키</button><button type="button" data-c="vid" data-tg="i">▶ 영상</button><button type="button" data-c="exc" data-tg="i">❞ 발췌로</button><button type="button" data-c="sheet" data-tg="d">색지</button><button type="button" data-c="bag" data-tg="d">가방 속</button><button type="button" data-c="k:cut" data-tg="d">장면 전환</button><button type="button" data-c="sms" data-tg="d">문자 대화창</button><button type="button" data-c="k:call" data-tg="d">통화 화면</button><button type="button" data-c="k:pick" data-tg="d">선택지</button><button type="button" data-c="k:song" data-tg="d">플리 노래</button><button type="button" data-c="am" data-tg="d">노래 링크</button><button type="button" data-c="link" data-tg="d">링크 카드</button><button type="button" data-pop="kao" data-tg="i">( ˘ω˘ ) 얼굴문자</button><button type="button" data-c="hb" data-tg="i">‹/› HTML 조각</button><button type="button" data-c="nb" data-tg="i">📋 공지 칸</button>' +
       '</div><div class="lh-pop" hidden></div><button type="button" class="lh-nbbar" hidden>📋 <b>공지 칸 편집</b><small>항목 추가 · 삭제 · 순서 바꾸기</small><i>→</i></button><p class="lh-tip">사진 아래 칸에 설명을 쓸 수 있어요. 로그 글에서 설명을 <b>프사: 이름</b>으로 쓰면 그 사람 프사가 돼요.</p>' +
       '<input type="file" accept="image/*" multiple class="e-file" hidden><input type="file" accept="video/*" class="e-vfile" hidden>' +
-      '<div class="lh-tools lh-nmr"><button type="button" data-nm="미나진" class="mj">미나진:</button><button type="button" data-nm="바이퍼" class="vp">바이퍼:</button><button type="button" data-nm="*">*지문*</button><button type="button" data-in="미나진" class="mj" hidden>미나진 속마음</button><button type="button" data-in="바이퍼" class="vp" hidden>바이퍼 속마음</button><button type="button" data-pop="rep" class="rp">⇄ 단어 치환</button><span class="lh-tsp"></span><button type="button" data-nm="alt" class="al" title="엔터를 치면 상대 이름이 저절로 나와요">↵ 번갈아</button></div>' +
+      '<div class="lh-tools lh-nmr"><button type="button" data-nm="미나진" class="mj">미나진:</button><button type="button" data-nm="바이퍼" class="vp">바이퍼:</button><button type="button" data-nm="minajin" class="mj">minajin:</button><button type="button" data-nm="viper" class="vp">viper:</button><button type="button" data-nm="*">*지문*</button><button type="button" data-in="미나진" class="mj" hidden>미나진 속마음</button><button type="button" data-in="바이퍼" class="vp" hidden>바이퍼 속마음</button><button type="button" data-pop="rep" class="rp">⇄ 단어 치환</button><span class="lh-tsp"></span><button type="button" data-nm="alt" class="al" title="엔터를 치면 상대 이름이 저절로 나와요">↵ 번갈아</button></div>' +
       '<div class="lh-ed" contenteditable="true"></div><textarea class="lh-src" hidden spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><p class="lh-msg"></p></div>' +
       '<div class="lh-bf">' + (id ? '<button type="button" class="lh-btn e-del" style="margin-right:auto">삭제</button>' : '') + '<button type="button" class="lh-btn e-pv">미리보기</button><button type="button" class="lh-btn e-draft">임시저장</button><button type="button" class="lh-btn e-sch">예약</button><button type="button" class="lh-btn r e-pub">발행</button></div>');
     $('.lh-help', d).onclick = openGuide;
@@ -2260,16 +2260,16 @@
     if (window.ResizeObserver) { var nro = new ResizeObserver(nmTop); nro.observe($('.lh-tr', d)); nro.observe($('.lh-tools', d)); } nmTop();
     /* 작은 도구 버튼: 위 도구 줄이 화면 밖으로 나가면 오른쪽 아래에 뜨고, 누르면 도구가 바로 그 자리에 열림 (키보드 위) */
     (function () {
-      var box = $('.lh-box', d), top0 = $('.e-notice', d).closest('label'), vv = window.visualViewport, open = false, hold = null;
+      var box = $('.lh-box', d), top0 = $('.e-notice', d).closest('label'), vv = null, open = false, hold = null;
       var fb = document.createElement('button'); fb.type = 'button'; fb.className = 'lh-tfab'; fb.hidden = true; fb.setAttribute('aria-label', '글쓰기 도구 열기'); fb.textContent = '가';
       var pn = document.createElement('div'); pn.className = 'lh-tpan'; pn.hidden = true; pn.innerHTML = '<div class="tb"><b>글쓰기 도구</b><button type="button" aria-label="도구 닫기">✕</button></div><div class="bd"></div>';
       box.appendChild(fb); box.appendChild(pn);
       function view() { return vv ? { t: vv.offsetTop, b: vv.offsetTop + vv.height } : { t: 0, b: innerHeight }; }
       function place() {
         if (!d.isConnected) { off(); return; }
-        var v = view(), gone = top0.getBoundingClientRect().bottom + 12 < v.t, up = Math.max(0, document.documentElement.clientHeight - v.b);
+        var kb = !!(window.frameElement && window.frameElement.dataset.kb); pn.classList.toggle('kb', kb); var v = view(), gone = top0.getBoundingClientRect().bottom + 12 < v.t, up = Math.max(0, document.documentElement.clientHeight - v.b);
         if (open && !gone) shut();
-        fb.hidden = !gone || open || !hbBar.hidden || !imBar.hidden; var ft = document.documentElement.clientHeight - $('.lh-bf', d).getBoundingClientRect().top; fb.style.bottom = Math.max(up + 16, ft + 10) + 'px'; /* 발행 줄은 안 가리게 */ pn.style.bottom = (up + 8) + 'px'; pn.style.maxHeight = Math.max(170, Math.round((v.b - v.t) * .62)) + 'px';
+        fb.hidden = !gone || open || !hbBar.hidden || !imBar.hidden; var ft = document.documentElement.clientHeight - $('.lh-bf', d).getBoundingClientRect().top; fb.style.bottom = Math.max(up + 16, ft + 10) + 'px'; /* 발행 줄은 안 가리게 */ pn.style.bottom = (up + 8) + 'px'; pn.style.maxHeight = Math.max(170, Math.round((v.b - v.t) * .62)) + 'px'; if (open) d.style.paddingBottom = (pn.offsetHeight + 40) + 'px';
       }
       function show() {
         var L = [$('.lh-tools', d), $('.lh-tr', d), pop, $('.lh-nbbar', d), nmr], h = nmr.getBoundingClientRect().bottom - L[0].getBoundingClientRect().top, sy = d.scrollTop;
@@ -2290,7 +2290,8 @@
       [fb, pn].forEach(function (x) { x.addEventListener('mousedown', function (e) { if (!e.target.closest('input,textarea,select')) e.preventDefault(); }); });
       fb.addEventListener('click', show); $('.tb button', pn).addEventListener('click', shut); $('.bd', pn).addEventListener('click', function () { setTimeout(function () { if (open) { place(); lift(); } }, 30); });
       var q9 = 0, soon = function () { if (!q9) q9 = requestAnimationFrame(function () { q9 = 0; place(); }); }, late = function () { soon(); setTimeout(place, 350); };
-      function off() { window.removeEventListener('scroll', soon, true); window.removeEventListener('resize', soon); document.removeEventListener('selectionchange', soon); if (vv) { vv.removeEventListener('resize', soon); vv.removeEventListener('scroll', soon); } }
+      var kbf = function () { place(); if (open) lift(); setTimeout(function () { place(); if (open) lift(); }, 60); }; window.addEventListener('lh-kb', kbf);
+      function off() { window.removeEventListener('lh-kb', kbf); window.removeEventListener('scroll', soon, true); window.removeEventListener('resize', soon); document.removeEventListener('selectionchange', soon); if (vv) { vv.removeEventListener('resize', soon); vv.removeEventListener('scroll', soon); } }
       window.addEventListener('scroll', soon, true); window.addEventListener('resize', soon); document.addEventListener('selectionchange', soon); if (vv) { vv.addEventListener('resize', soon); vv.addEventListener('scroll', soon); }
       d.addEventListener('click', late); ed.addEventListener('focus', late); ed.addEventListener('blur', late); place();
     })();
@@ -2386,7 +2387,7 @@
       if (tail && !(tail === '*' && rest.replace(/[^*]/g, '').length % 2 === 0)) return;
       if (!(m && altOn) && !tail) return;
       e.preventDefault(); record();
-      var nx = m && altOn ? (/미나진|minajin/i.test(m[1]) ? '바이퍼' : '미나진') : ''; var nq = nmNew(q, nx); nq.lhAuto = !!nx; after(); nmShow();
+      var nx = m && altOn ? (/미나진/.test(m[1]) ? '바이퍼' : /minajin/i.test(m[1]) ? (m[1] === 'MINAJIN' ? 'VIPER' : m[1] === 'Minajin' ? 'Viper' : 'viper') : /viper/i.test(m[1]) ? (m[1] === 'VIPER' ? 'MINAJIN' : m[1] === 'Viper' ? 'Minajin' : 'minajin') : '미나진') : ''; var nq = nmNew(q, nx); nq.lhAuto = !!nx; after(); nmShow();
     });
     if (id) {
       msg.textContent = '불러오는 중…';
