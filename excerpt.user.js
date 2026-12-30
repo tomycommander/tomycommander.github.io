@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         발췌 버튼
-// @description  케이브덕·티팟·로판AI에서 긁은 글을 발췌 사이트로 바로 보내요
-// @version      1.3.0
+// @description  케이브덕·티팟·로판AI에서 긁은 글을 발췌 사이트나 개인홈으로 바로 보내요
+// @version      1.4.0
 // @match        *://*.caveduck.io/*
 // @match        *://*.teapotchat.com/*
 // @match        *://*.rofan.ai/*
@@ -18,6 +18,8 @@
 (() => {
   'use strict';
   const HOME = 'https://tomycommander.github.io/viper.html', KEY = 'box', MAX = 60000;
+  /* 보낼 곳. 개인홈은 글을 접어서 주소 # 뒤에 넣어요 (발췌 사이트의 [홈으로]와 같은 방식) */
+  const TO = [['발췌', ''], ['Sang du Christ', 'https://altairwith.me/category#rqx='], ['絶対常数', 'https://viper.kr/#lhx=']];
   const load = async () => { try { return JSON.parse(await GM.getValue(KEY, '') || '[]'); } catch (e) { return []; } };
   const save = v => GM.setValue(KEY, JSON.stringify(v));
 
@@ -98,9 +100,11 @@
   const bar = mk('div', F + 'position:fixed;left:12px;bottom:150px;z-index:2147483000;display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:#fff;color:#111;box-shadow:0 2px 12px rgba(0,0,0,.28);touch-action:none;-webkit-touch-callout:none;');
   bar.setAttribute('data-excerpt-ui', '');
   const B = F + 'display:block;margin:0;border:0;border-radius:999px;min-height:36px;padding:0 13px;cursor:pointer;white-space:nowrap;';
-  const cut = mk('button', B + 'background:transparent;color:#111;', ''), neu = mk('button', B + 'background:#111;color:#fff;', '새 글로'), add = mk('button', B + 'background:#111;color:#fff;', '이어서'), del = mk('button', B + 'background:transparent;color:#777;padding:0 10px;', '✕');
-  [cut, neu, add, del].forEach(b => { b.type = 'button'; }); del.setAttribute('aria-label', '담은 글 비우기');
-  bar.append(cut, neu, add, del);
+  const cut = mk('button', B + 'background:transparent;color:#111;', ''), neu = mk('button', B + 'background:#111;color:#fff;', '새 글로'), add = mk('button', B + 'background:#111;color:#fff;', '이어서'), del = mk('button', B + 'background:transparent;color:#777;padding:0 10px;', '✕'), snd = mk('button', B + 'background:#111;color:#fff;flex:1;', '보내기');
+  /* 윗줄: 그림 · 보낼 곳 · ✕  /  아랫줄: 새 글로 · 이어서 (개인홈이면 보내기) */
+  const row = 'display:flex;align-items:center;gap:4px;', top = mk('div', row), bot = mk('div', row), pk = TO.map(t => mk('button', B, t[0]));
+  [cut, neu, add, del, snd, ...pk].forEach(b => { b.type = 'button'; }); del.setAttribute('aria-label', '담은 글 비우기');
+  top.append(cut, ...pk, del); bot.append(neu, add, snd); bar.append(top, bot);
 
   /* 사이트마다 다른 그림: 티팟 = ✠, 로판 = 꼭 안은 둘 (그림을 못 열면 빨간 십자), 케이브덕 = 오리 */
   const N = 'http://www.w3.org/2000/svg', RED = '#d22f3c';
@@ -126,7 +130,7 @@
   })();
 
   /* 평소엔 숨어 있다가 글을 긁었을 때, 담아 둔 글이 있을 때만 보임 */
-  let count = 0, tm, hid, sel = false, say = false;
+  let count = 0, tm, hid, sel = false, say = false, to = 0, sent = false;
   const see = () => { bar.style.display = sel || count || say ? 'flex' : 'none'; };
   const paint = msg => {
     clearTimeout(tm);
@@ -136,7 +140,12 @@
     cut.style.cssText = B + 'background:transparent;color:#111;' + (msg ? '' : 'display:flex;align-items:center;gap:6px;min-width:44px;min-height:44px;justify-content:center;padding:0 6px;');
     cut.setAttribute('aria-label', msg || (count ? count + '개 담았어요 · 더 담기' : '발췌'));
     bar.style.background = bare ? 'transparent' : '#fff'; bar.style.boxShadow = bare ? 'none' : '0 2px 12px rgba(0,0,0,.28)'; bar.style.padding = bare ? '0' : '4px';
-    [neu, add, del].forEach(b => { b.style.display = count && !msg ? 'block' : 'none'; });
+    const open = count && !msg;
+    bar.style.flexDirection = 'column'; bar.style.alignItems = 'stretch'; bar.style.borderRadius = open ? '24px' : '999px';
+    del.style.display = open ? 'block' : 'none'; bot.style.display = open ? 'flex' : 'none';
+    pk.forEach((b, i) => { b.style.cssText = B + 'padding:0 10px;font-size:13px;background:' + (i === to ? '#e9e9ec' : 'transparent') + ';color:' + (i === to ? '#111' : '#8a8a90') + ';' + (open ? '' : 'display:none;'); b.setAttribute('aria-pressed', i === to); });
+    neu.style.cssText = add.style.cssText = B + 'background:#111;color:#fff;flex:1;' + (to ? 'display:none;' : ''); snd.style.display = to ? 'block' : 'none';
+    snd.textContent = sent ? '보냈어요 · 다시 보내기' : TO[to][0] + '에 보내기';
     say = !!msg; see();
     if (msg) tm = setTimeout(paint, 1900);
     requestAnimationFrame(keepIn);
@@ -169,14 +178,33 @@
     let L = [];
     try { L = read(r); } catch (e) { console.warn('발췌', e); }
     if (!L.length) return paint('글을 못 읽었어요');
-    try { const v = await load(); v.push(L); await save(v); count = v.length; } catch (e) { return paint('담지 못했어요'); }
+    try { const v = await GM.getValue('sent', '') ? [] : await load(); if (!v.length) await GM.deleteValue('sent'); sent = false; v.push(L); await save(v); count = v.length; } catch (e) { return paint('담지 못했어요'); }
     kept = null; sel = false; getSelection().removeAllRanges(); paint();
   };
   /* 새 창 없이 보던 창에서 바로 (뒤로 가면 채팅으로) */
   const go = m => { location.assign(HOME + '#box=' + m + '-' + Date.now()); };
+  pk.forEach((b, i) => { b.onclick = async () => { to = i; sent = false; paint(); try { await GM.setValue('to', String(i)); } catch (e) { } }; });
+  /* 개인홈으로: 줄마다 굵기·기울임·색을 살려서 접어 보내요. 새 글로 쓸지 이어붙일지는 열린 홈에서 골라요 */
+  const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const line = l => '<div>' + (l.map(q => { let t = esc(String(q[0] || '')); if (/^#[0-9a-f]{6}$/.test(q[3])) t = '<span style="color:' + q[3] + '">' + t + '</span>'; if (q[2]) t = '<i>' + t + '</i>'; return q[1] ? '<b>' + t + '</b>' : t; }).join('') || '<br>') + '</div>';
+  snd.onclick = async () => {
+    const parts = await load(); if (!parts.length) { count = 0; return paint('담은 글이 없어요'); }
+    const raw = new TextEncoder().encode(JSON.stringify({ t: '', h: parts.map(p => p.map(line).join('')).join('<div><br></div>') }));
+    let u = raw, z = '0';
+    try { u = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); z = '1'; } catch (e) { }
+    let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+    const url = TO[to][1] + z + btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    if (url.length > 60000) return paint('너무 길어요 · 나눠서 보내 주세요');
+    await GM.setValue('sent', '1'); location.assign(url);
+  };
   neu.onclick = () => go('new'); add.onclick = () => go('add');
-  del.onclick = async () => { await GM.deleteValue(KEY); count = 0; paint(); };
-  const sync = async () => { count = (await load()).length; paint(); };
+  del.onclick = async () => { await GM.deleteValue(KEY); await GM.deleteValue('sent'); sent = false; count = 0; paint(); };
+  let fade;
+  const sync = async () => {
+    count = (await load()).length; sent = !!(count && await GM.getValue('sent', '')); to = Math.min(TO.length - 1, Math.max(0, +(await GM.getValue('to', '0')) || 0)); paint();
+    /* 개인홈에 보내고 돌아오면 잠깐만 떠 있다가 비워요 (안 갔으면 그 사이에 다시 보낼 수 있게) */
+    clearTimeout(fade); if (sent) fade = setTimeout(async () => { if (!sent) return; await GM.deleteValue(KEY); await GM.deleteValue('sent'); sent = false; count = 0; paint(); }, 15000);
+  };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
   addEventListener('pageshow', sync);
 

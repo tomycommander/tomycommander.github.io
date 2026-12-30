@@ -1552,7 +1552,7 @@
       try { sessionStorage.setItem('bl_ok', '1'); } catch (e) {} var lk = doorBox(); if (lk) lk.remove(); document.documentElement.style.overflow = ''; document.body.style.overflow = '';
       var d = modal('<div class="lh-bh"><b>발췌로 가져갈 글</b><button class="x" type="button" aria-label="발췌로 돌아가기">✕</button></div><div class="lh-bb"><p class="lh-tip" style="margin:0 0 10px">고르면 발췌 사이트에 새 글로 열려요. 여기 글은 그대로 있어요</p><div class="lh-sf"><input type="search" autocomplete="off" maxlength="50" placeholder="제목으로 찾기" aria-label="제목으로 찾기" style="width:100%;height:44px;padding:0 14px;border:2px solid #111;border-radius:12px;background:#fff;color:#111;font:inherit;font-size:16px;box-sizing:border-box;-webkit-appearance:none"></div><p class="lh-msg"></p><div class="lh-ls">불러오는 중…</div></div>');
       var ls = $('.lh-ls', d), q = $('input', d), ms = $('.lh-msg', d), all = [], busy = false;
-      $('.x', d).addEventListener('click', function () { exDone(); location.href = EXU; });
+      $('.x', d).addEventListener('click', function () { exDone(); window.top.location.href = EXU; });
       function draw() {
         var k = q.value.trim().toLowerCase(), v = all.filter(function (p) { return !k || String(p.title || '').toLowerCase().indexOf(k) >= 0; });
         ls.innerHTML = v.map(function (p) { return '<a href="#" data-id="' + p.id + '">' + (p.is_notice ? '<i class="r">공지</i>' : '') + (p.is_draft ? '<i class="r">임시저장</i>' : p.visibility === 'protected' ? '<i>보호</i>' : p.visibility === 'private' ? '<i>비공개</i>' : '') + '<span>' + esc(p.title || '(제목 없음)') + '</span><small>' + fmt(p.created_at) + '</small></a>'; }).join('') || (k ? '그런 제목이 없어요' : '아직 쓴 글이 없어요');
@@ -1561,7 +1561,7 @@
       ls.onclick = function (e) {
         var a = e.target.closest('a[data-id]'); if (!a) return; e.preventDefault(); if (busy) return; busy = true; ms.textContent = '글을 접는 중…';
         call('/rest/v1/posts?select=title,body&blog=eq.lovedental&id=eq.' + (+a.dataset.id)).then(function (v) { if (!v || !v[0]) throw new Error('글을 찾지 못했어요'); return exLink(v[0].title, v[0].body); })
-          .then(function (r) { exDone(); location.href = r.url; }, function (x) { busy = false; ms.textContent = x && /요/.test(x.message || '') ? x.message : '글을 불러오지 못했어요'; });
+          .then(function (r) { exDone(); window.top.location.href = r.url; }, function (x) { busy = false; ms.textContent = x && /요/.test(x.message || '') ? x.message : '글을 불러오지 못했어요'; });
       };
       call('/rest/v1/posts?select=id,title,is_draft,is_notice,visibility,created_at&blog=eq.lovedental&order=is_draft.desc,updated_at.desc').then(function (v) { all = v || []; draw(); }).catch(function () { ls.textContent = '글 목록을 불러오지 못했어요. 새로고침해 주세요'; });
     });
@@ -2812,7 +2812,7 @@
       '.lh-al p{margin:0;color:#666}.lh-al>a,.lh-al>.tr{display:block;padding:12px 0;border-top:1.5px solid #111;color:#111;text-decoration:none}.lh-al>a:first-child,.lh-al>.tr:first-child{border-top:0}.lh-al b{font-size:15px;font-weight:900;overflow-wrap:anywhere}.lh-al b i{font:800 11px/1 var(--font,sans-serif);color:#e2364a;margin-right:6px}.lh-al b u{text-decoration:none;font-size:11.5px;color:#777}.lh-al span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:3px 0;font-size:14px;line-height:1.6;color:#333;overflow-wrap:anywhere}.lh-al small{display:block;font-size:12px;color:#777}.lh-al .tr p{display:flex;gap:8px;margin-top:9px}.lh-al .tr .lh-btn{height:38px;padding:0 15px;font-size:13.5px}';
     document.head.appendChild(st); zoomFix(); cmtCheck(); visitLog();
   })();
-  window.LH = { skShow: skShow, openMine: openMine, openCmts: openCmts, openTrash: openTrash, openVisits: openVisits, backup: backup, doorMenu: doorMenu, importNotice: importNotice, cleanAll: cleanAll, confirmBox: confirmBox, alertBox: alertBox, decoPost: decoPost, fonts: fonts, openEditor: openEditor, openLogin: openLogin, accMerge: accMerge, call: call, upload: upload, isAdmin: isAdmin };
+  window.LH = { xBox: xBox, exPick: exPick, skShow: skShow, openMine: openMine, openCmts: openCmts, openTrash: openTrash, openVisits: openVisits, backup: backup, doorMenu: doorMenu, importNotice: importNotice, cleanAll: cleanAll, confirmBox: confirmBox, alertBox: alertBox, decoPost: decoPost, fonts: fonts, openEditor: openEditor, openLogin: openLogin, accMerge: accMerge, call: call, upload: upload, isAdmin: isAdmin };
 })();
 
 /* the post skins of the old blog, unchanged */
