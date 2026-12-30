@@ -1234,8 +1234,16 @@
   var GUIDE = "<p class=\"gi\">헷갈릴 때 펼쳐 보기 ♡ 제목을 누르면 열리고 닫혀요.</p>\n<details><summary>✚ 1. 글쓰기 칸 버튼</summary>\n<p>도구 줄 왼쪽의 <b>글자 · 문단 · 넣기</b>를 눌러 버튼 묶음을 바꿔요. 먼저 <b>글자를 고르고</b> 버튼을 눌러요.</p>\n<table><tr><th>글자</th><td><b>B</b> 굵게 · <u>U</u> 밑줄 · <s>S</s> 취소선 · <b>A</b> 글자색 · <b>형광</b> 형광펜 · <b>가 크기</b> 고른 글자만 크게/작게 · <b>글꼴</b> · <b>지우개</b> 꾸밈 다 빼기</td></tr>\n<tr><th>문단</th><td><b>≡ 정렬</b> · <b>제목</b> 소제목 · <b>❝ 인용</b> · <b>▾ 접은글</b> · <b>— 구분선</b> · <b>*지문*</b> 고른 글자를 *지문*으로</td></tr>\n<tr><th>넣기</th><td><b>📷 사진</b> · <b>( ˘ω˘ ) 얼굴문자</b> · <b>‹/› HTML 조각</b></td></tr>\n<tr><th>↶ ↷</th><td>되돌리기 · 다시하기 (바꾸기·HTML로 고친 것도 돼요)</td></tr>\n<tr><th>HTML</th><td>글 전체를 코드로 보기. 한 번 더 누르면 원래 화면으로 돌아와요. 코드 화면일 땐 다른 버튼은 잠겨요.</td></tr>\n<tr><th>작은 버튼</th><td>글이 길어져서 위 도구가 안 보이면 오른쪽 아래에 <b>가</b> 버튼이 떠요. 누르면 그 자리에서 도구가 열려요.</td></tr>\n<tr><th>새 꾸밈</th><td><b>숨김</b> 고른 글자를 가려요. 읽는 사람이 누르면 보여요. 직접 ||이렇게|| 써도 돼요.<br><b>꾸밈</b> 탭: 문자 대화창, 통화 화면, 선택지, 노래, 링크 카드가 있어요. 칸만 채우면 돼요.<br><b>문자 대화창</b> 둘이 주고받은 문자 화면 · <b>사진 나란히</b> 옆으로 붙이기, 한 장씩 넘겨 보기 · <b>링크 카드</b> 누를 수 있는 주소 카드. 한 번 누르면 옮기기, 두 번 누르면 고치기예요.</td></tr>\n<tr><th>이름</th><td><b>⇄ 단어 치환</b> 제목과 글 전체에서 낱말을 한꺼번에 바꿔요.<br><b>미나진: · 바이퍼:</b> 누르면 이름이 붙은 줄이 생겨요. 써 둔 대사를 고르고 누르면 그 앞에 이름이 붙고, 한 줄에서 일부만 고르면 그 말만 따로 떼서 붙여요. 여러 줄을 고르면 한꺼번에 붙어요. <b>↵ 번갈아</b>가 켜져 있으면 엔터를 칠 때 상대 이름이 저절로 나와요. 필요 없으면 엔터나 지우기를 한 번 더 눌러요.</td></tr></table>\n</details>\n<details><summary>✚ 2. HTML 칸 세 가지</summary>\n<p><b>통째로</b> — 오른쪽 위 <b>HTML</b> 버튼 → 글 전체 코드가 나와요 → 고치거나 통째로 붙여 넣기 → 다시 <b>HTML</b> 눌러서 돌아오기.</p>\n<p><b>고른 곳만</b> — 글에서 고칠 부분을 고르기 (커서만 둬도 그 문단) → 오른쪽 위 <b>‹/›</b> → 그 부분 코드만 나와요 → 고치고 <b>적용</b>.</p>\n<p><b>새 조각 넣기</b> — 넣을 자리에 커서 두기 → <b>넣기</b> 탭 → <b>‹/› HTML 조각</b> → 코드 붙여 넣기 → <b>넣기</b>.</p>\n<p>조각은 빨간 점선 칸으로 보여요. 칸을 누르면 그 조각만 다시 고치거나 <b>조각 지우기</b>로 뺄 수 있어요. 올린 글에선 점선 없이 코드 모양 그대로 나와요.</p>\n</details>\n<details><summary>✚ 3. 단어 바꾸기 · 검열</summary>\n<p>글 칸 바로 위 <b>⇄ 단어 치환</b> → 왼쪽 칸에 찾을 말, 오른쪽 칸에 바꿀 말 → <b>모두 바꾸기</b>. 제목까지 같이 바뀌어요.</p>\n<p><b>＋ 바꿀 말 추가</b>로 여러 줄을 한꺼번에 바꿀 수 있어요. 줄 앞 체크를 빼면 그 줄은 건너뛰어요. <b>⇄ 전체 뒤집기</b>는 찾을 말과 바꿀 말 자리를 바꿔요.</p>\n<p><b>조사 자동 맞춤</b>: ‘당신이 → 미나진’이면 ‘미나진이’, ‘바이퍼’면 ‘바이퍼가’로 알아서 맞춰요.<br><b>다른 단어 일부 제외</b>: ‘하늘’을 바꿀 때 ‘하늘색’은 안 건드려요.</p>\n<p><b>▒ 검열로 가리기</b>: 찾은 말을 까만 줄로 가려요. 글쓰기 칸에선 회색 점선으로 보이고, 올린 글에서만 까맣게 가려져요.</p>\n<p>잘못 바꿨으면 <b>↶</b>. 적어 둔 목록은 이 기기에 남아요.</p>\n</details>\n<details open><summary>✚ 4. 태그로 글 모양 고르기 (실제 화면)</summary>\n<p>위쪽 <b>글 스킨</b>을 누르면 고를 수 있어요. 아래 이름을 누르면 <b>지금 블로그 스킨 그대로</b> 예시 글이 그려져요.</p>\n<div class=\"lh-gchips\"></div>\n<p class=\"lh-gdesc\"></p>\n<div class=\"lh-gprev\"></div>\n<p>※ 종이 태그(차트지~수액팩)는 <b>하나만</b>. 로그 태그(대본·기록지·소설)랑은 같이 달아도 돼요. <b>하얀기록지</b>는 혼자만 달아요. 예: <code>일지, 대본</code><br>※ 모니터는 심박모니터, 수액팩은 수액·링거라고 달아도 돼요.<br>※ 공지랑 프롬프트 글엔 꾸밈이 안 들어가요.</p>\n</details>\n<details><summary>✚ 5. 로그 쓰는 법</summary>\n<p>한 줄에 하나씩, 엔터로 줄을 나눠요.</p>\n<table><tr><th>*병실 문이 열렸다.*</th><td>지문 (별표로 감싼 줄)</td></tr>\n<tr><th>미나진: 환자분~</th><td>대사 (이름 + 쌍점 + 대사)</td></tr>\n<tr><th>미나진: 여기요. *생긋*</th><td>대사 안의 작은 행동</td></tr>\n<tr><th>\"오늘 어디 안 가?\"</th><td>바이퍼 대사 (태그 없는 글에서 따옴표로 시작)</td></tr>\n<tr><th>그냥 문장</th><td>태그 없는 글이면 ※ 관찰, 종이 태그 글이면 일반 글</td></tr></table>\n<pre>*새벽 세 시. 병실 문이 살짝 열렸다.*\n미나진: 환자분~ 아직 안 주무세요?\n바이퍼: …안 자.\n미나진: 그럼 업어줘! *생긋 웃는다*\n바이퍼: …이리 와.</pre>\n<p>· 이름 뒤엔 꼭 쌍점(:) · 이름은 12글자 이내 · 지문은 줄 맨 앞을 별표(*)로<br>· 이름 색: 바이퍼 군청, 미나진 빨강 (VIPER, Minajin도 같음)<br>· 태그 있는 글은 대사가 2줄 이상이고 같은 사람이 2번 이상 말해야 로그로 바뀌어요 (지문이 있으면 1줄도 OK)<br>· <b>*지문*</b> 버튼으로 고른 글자를 바로 *지문*으로 만들 수 있어요</p>\n</details>\n<details><summary>✚ 6. 프사 정하는 법</summary>\n<p>글마다 다르게 할 수 있어요.</p>\n<p>① 글 맨 앞에 <b>📷 사진</b>으로 프사 사진 넣기<br>② 사진 아래 설명 칸에 <code>프사: 미나진</code><br>③ 사람마다 사진 하나씩, 똑같이 (<code>프사: 바이퍼</code>)</p>\n<p>· 이름은 대사에 쓴 이름이랑 똑같이<br>· 프사로 쓴 사진은 글에서 자동으로 숨겨져요<br>· 프사를 안 달면 프사 없이 이름 · 대사만 나와요</p>\n</details>\n<details><summary>✚ 7. 접은글 · 사진</summary>\n<p><b>▾ 접은글</b>을 넣으면 첫 줄에 <code># 접은글 제목</code>이 있어요. # 뒤를 바꾸면 그게 접은글 버튼 이름이 돼요. 첫 줄을 지우면 버튼 이름은 ‘더보기’.</p>\n<p>사진은 여러 장 한꺼번에 골라도 돼요. 큰 사진은 알아서 줄여서 올려요. 사진 아래 칸은 사진 설명 (비워 두면 안 나와요).</p>\n</details>\n<details><summary>✚ 8. 공개 설정 · 공지 · 저장</summary>\n<table><tr><th>공개</th><td>누구나 볼 수 있어요</td></tr>\n<tr><th>보호</th><td>비밀번호를 넣어야 보여요 (“진료 기록 열람” 화면). 처음엔 비밀번호 꼭 적기 · 힌트는 선택. 고칠 땐 바꿀 때만 비밀번호 칸을 채워요</td></tr>\n<tr><th>비공개</th><td>나만 보여요</td></tr></table>\n<p><b>공지로 올리기</b>를 체크하면 공지 글이 돼요.<br><b>임시저장</b>은 나만 보이게 저장, <b>발행</b>을 눌러야 올라가요. 임시저장 글을 발행하면 날짜가 발행한 때로 바뀌어요.<br>쓴 글 다시 고치기: 왼쪽 아래 <b>✚</b> → <b>📋 내 진료 기록 목록</b> → 글 누르기.</p>\n<p>비밀번호는 여기에 적지 말고 따로 기억하기 ♡</p>\n</details>";
 
   /* 설명서: 태그별 실제 스킨 예시 (블로그 스킨의 postTheme 로 그림) */
-  var GSKINS = [["", "기본", "새 블로그 모양 그대로예요. 이름은 대사 위에 작게, 지문은 회색으로 나와요."], ["기록지", "기록지", "빨간 테두리 진료 대화 기록지. 한 줄마다 이름표 · 이름 · 대사가 칸칸이, 지문은 분홍 칸에 ※ 관찰."], ["하얀기록지", "하얀기록지", "흰 종이 기록지. 테두리 없이 빨간 줄 하나, 왼쪽에 이름 · 관찰, 오른쪽에 글."]];
-  function skPaint(ac, h, tag) { var x; try { x = parent.__sk(h, tag); } catch (e) { return; } ac.className = 'article-content skv ' + x.c; ac.setAttribute('style', x.s); ac.innerHTML = x.h; }
+  var GSKINS = [["", "기본", "새 블로그 모양 그대로예요. 이름은 대사 위에 작게, 지문은 회색으로 나와요."], ["기록지", "기록지", "빨간 테두리 진료 대화 기록지. 한 줄마다 이름표 · 이름 · 대사가 칸칸이, 지문은 분홍 칸에 ※ 관찰."], ["하얀기록지", "하얀기록지", "발췌 사이트의 흰 종이 기록지. 테두리 없이 빨간 줄 하나, 왼쪽에 이름 · 관찰, 오른쪽에 글. 프사는 안 나와요."], ["속마음", "속마음 차트", "겉은 평범한 진료 기록부예요. ‘미나진 속마음: …’, ‘바이퍼 속마음: …’으로 쓴 줄은 바로 윗줄 옆 작은 쪽지로 숨고, 누르면 손글씨가 나와요."], ["음성기록", "음성 기록", "대사 한 줄이 녹음 한 개로 나와요. 누르면 파형이 움직여요. 진짜 소리는 안 나요."], ["대본", "대본", "검은 테두리 상자, 맨 위 SCRIPT · LOVE DENTAL #0413. 왼쪽 이름, 점선 너머 대사. 지문은 분홍 세로줄 + 기울어진 글씨."], ["소설", "소설", "크림색 편지지. 이름은 대사 위 작은 글씨, 대사는 분홍 “ ” 안에. 지문은 들여쓴 소설 문장."], ["차트지", "차트지", "연분홍 줄 노트 + 빨간 여백선 + 클립. 사진은 폴라로이드, 인용은 노란 메모지, 굵은 글씨는 분홍 형광펜."], ["팔찌", "팔찌", "글 맨 위에 병상 카드(BED CARD) 자동. 사진에 환자 팔찌, 소제목은 빨간 알약 모양."], ["일지", "일지", "스프링 점 노트 간호 일지. 소제목·인용·사진 설명이 손글씨, 사진은 반창고로 붙어요."], ["약봉투", "약봉투", "톱니 모양 약봉투. 환자·조제·날짜 자동, 아침·점심·저녁·자기 전 칸, 글 제목이 복약 안내 줄에."], ["영수증", "영수증", "원무과 감열지 영수증. 글 제목이 ■ 품목, 맨 아래 TOTAL ♡ ∞ · 바코드."], ["처방전", "처방전", "処方箋 처방전. 큰 ℞ 옆에 글 제목, 아래 용법 · 서명 · 빨간 직인."], ["모니터", "모니터", "검정 화면 심박 모니터. 심전도 + HR · SpO₂ · NIBP, LOVE SICK 경보 옆에 글 제목."], ["수액팩", "수액팩", "링거에 매단 수액팩. 빨간 라벨에 글 제목, 오른쪽 눈금, 아래 분홍 수액."], ["일지, 대본", "일지 + 대본", "종이 태그 하나 + 로그 태그 하나를 같이 단 예시."]];
+  function skNew(tag) { return /^(기록지|하얀기록지|)$/.test(tag || ''); }
+  function skOld(ac) { if (window.postTheme) try { window.postTheme(); } catch (e) {} try { starOff(ac); whiteRec(); decoPost(ac); } catch (e) {} }
+  function skPaint(ac, h, tag) { var x; try { x = parent.__sk(h, tag); } catch (e) { return; } ac.className = 'article-content skv ' + x.c; ac.dataset.th = 'new'; ac.setAttribute('style', x.s); ac.innerHTML = x.h; }
+  /* 옛 글 스킨을 새 홈 글 화면에: 예전 글 화면(fillPost)이랑 같은 순서로 */
+  function skShow(a, p) {
+    art = a; var d = new Date(p.d); a.innerHTML = '<dl class="rec" hidden style="display:none!important"><dd class="t">' + esc(p.t || '') + '</dd><dd>' + d.getFullYear() + '년 ' + p2(d.getMonth() + 1) + '월 ' + p2(d.getDate()) + '일</dd></dl><div class="article-content lh-body"></div><div class="tags" hidden style="display:none!important">' + String(p.g || '').split(/[,，]/).map(function (t) { return t.trim() ? '<a>' + esc(t.trim()) + '</a>' : ''; }).filter(Boolean).join(', ') + '</div>';
+    var bd = $('.lh-body', a); bd.innerHTML = p.h || ''; $$('script,style,meta', bd).forEach(function (x) { x.remove(); }); var opt = optRead(bd); toLines(bd); shutNotice(bd); fonts(bd); noEmojiCross(bd); foldInit(); skOld(bd); optHead(bd, opt); optFont(bd, opt.ff);
+    $$('img[data-src]', bd).forEach(function (i) { i.src = i.getAttribute('data-src'); }); return bd;
+  }
   var GPHOTO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#fde3ea"/><path d="M270 160h60v30h30v60h-30v30h-60v-30h-30v-60h30z" fill="#e2364a"/><text x="300" y="350" font-size="28" text-anchor="middle" fill="#e2364a" font-family="sans-serif" font-weight="900">예시 사진</text></svg>');
   function gSample(tag) {
     var paper = tag && !/^(대본|소설|기록지|하얀기록지|속마음|음성기록)$/.test(tag);
@@ -1252,7 +1260,7 @@
     ch.innerHTML = GSKINS.map(function (k, i) { return '<button type="button" data-gi="' + i + '">' + esc(k[1]) + '</button>'; }).join('');
     function show(i) {
       var k = GSKINS[i]; $$('button', ch).forEach(function (b) { b.classList.toggle('on', +b.dataset.gi === i); });
-      ds.textContent = k[2]; pv.innerHTML = gSample(k[0]); var ga = $('.article-content', pv); skPaint(ga, ga.innerHTML, k[0]);
+      ds.textContent = k[2]; pv.innerHTML = gSample(k[0]); var ga = $('.article-content', pv); if (skNew(k[0])) skPaint(ga, ga.innerHTML, k[0]); else skOld(ga);
       
       fonts(pv);
     }
@@ -1682,15 +1690,15 @@
       if ($('.e-notice', d).checked || /prompt|프롬프트/i.test($('.e-cat', d).value)) { alertBox('공지랑 프롬프트 글에는 스킨이 안 들어가요'); return; }
       var o = tagSplit($('.e-tags', d).value), src = document.createElement('div'), own = build().html, op = optGet(), ff = op.ff || '', hd = op.hd || {}, my = [];
       src.innerHTML = own; optRead(src); $$('iframe,video,script', src).forEach(function (x) { x.remove(); }); while (src.children.length > 9) src.lastElementChild.remove(); var mine = src.textContent.trim().length > 12 ? src.innerHTML : '';
-      var m = modal('<div class="lh-bh"><b>글 스킨 고르기</b><button class="x" type="button" aria-label="닫기">✕</button></div><div class="lh-bb lh-skx"><p class="lh-tip" style="margin:0">' + (mine ? '지금 쓰는 글로 미리 보여 줘요' : '예시 글로 미리 보여 줘요') + '</p><h4>내 스킨</h4><div class="lh-my"></div><h4>글꼴</h4><select class="lh-skff" aria-label="글 전체 글꼴"></select><h4>스킨</h4><div class="lh-skg" data-g="l"></div><div class="lh-skg" data-g="p" hidden></div></div><div class="lh-bf lh-skf"><div class="lh-seg lh-skl" hidden><button type="button" data-l="">자동</button><button type="button" data-l="대본">대본</button><button type="button" data-l="기록지">기록지</button><button type="button" data-l="소설">소설</button></div><button type="button" class="lh-btn r lh-sko">이걸로 하기</button></div>');
+      var m = modal('<div class="lh-bh"><b>글 스킨 고르기</b><button class="x" type="button" aria-label="닫기">✕</button></div><div class="lh-bb lh-skx"><p class="lh-tip" style="margin:0">' + (mine ? '지금 쓰는 글로 미리 보여 줘요' : '예시 글로 미리 보여 줘요') + '</p><h4>내 스킨</h4><div class="lh-my"></div><h4>글꼴</h4><select class="lh-skff" aria-label="글 전체 글꼴"></select><h4>스킨</h4><div class="lh-skg" data-g="l"></div><h4>병원 종이</h4><div class="lh-skg" data-g="p"></div></div><div class="lh-bf lh-skf"><div class="lh-seg lh-skl" hidden><button type="button" data-l="">자동</button><button type="button" data-l="대본">대본</button><button type="button" data-l="기록지">기록지</button><button type="button" data-l="소설">소설</button></div><button type="button" class="lh-btn r lh-sko">이걸로 하기</button></div>');
       function card(g, k, nm) { return '<div role="button" tabindex="0" class="lh-skc" data-g="' + g + '" data-k="' + k + '" aria-label="' + nm + '"><div class="pv" aria-hidden="true"></div><b>' + nm + '</b></div>'; } /* 아이폰 사파리에서 <button> 안에 줄인 그림이 안 보여서 div로 */
-      $('[data-g=l]', m).innerHTML = [['', '기본'], ['기록지', '기록지'], ['하얀기록지', '하얀기록지']].map(function (x) { return card('l', x[0], x[1]); }).join('');
-      
+      $('[data-g=l]', m).innerHTML = [['', '기본'], ['기록지', '기록지'], ['하얀기록지', '하얀기록지'], ['속마음', '속마음 차트'], ['음성기록', '음성 기록'], ['대본', '대본'], ['소설', '소설']].map(function (x) { return card('l', x[0], x[1]); }).join('');
+      $('[data-g=p]', m).innerHTML = SKP.map(function (x) { return card('p', x, x); }).join('');
       function fit(c) { var pv = $('.pv', c), a = $('.lh-gsample', pv), w = pv.getBoundingClientRect().width || (Math.min(innerWidth, 720) - 90) / 2; if (a) { a.style.setProperty('zoom', (w - 4) / 370, 'important'); a.style.setProperty('-webkit-text-size-adjust', document.documentElement.classList.contains('lh-zt') ? Math.round((w - 4) / 3.7) + '%' : 'auto', 'important'); } }
       function paint(c, tags) {
         var pv = $('.pv', c), h = gSample(tags); pv.innerHTML = h; $$('a,button,input', pv).forEach(function (x) { x.setAttribute('tabindex', '-1'); }); if (mine) $('.article-content', pv).innerHTML = mine;
         $('.rec .t', pv).textContent = $('.e-title', d).value.trim() || '사랑니가 났어요';
-        var ac = $('.article-content', pv); skPaint(ac, ac.innerHTML, tags); try { decoPost(ac); } catch (e) {} optFont(ac, ff);
+        var ac = $('.article-content', pv); if (skNew(tags)) { skPaint(ac, ac.innerHTML, tags); try { decoPost(ac); } catch (e) {} } else { skOld(ac); optHead(ac, { hd: hd }); } optFont(ac, ff);
         fit(c);
       }
       function mark() {
@@ -2804,5 +2812,187 @@
       '.lh-al p{margin:0;color:#666}.lh-al>a,.lh-al>.tr{display:block;padding:12px 0;border-top:1.5px solid #111;color:#111;text-decoration:none}.lh-al>a:first-child,.lh-al>.tr:first-child{border-top:0}.lh-al b{font-size:15px;font-weight:900;overflow-wrap:anywhere}.lh-al b i{font:800 11px/1 var(--font,sans-serif);color:#e2364a;margin-right:6px}.lh-al b u{text-decoration:none;font-size:11.5px;color:#777}.lh-al span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:3px 0;font-size:14px;line-height:1.6;color:#333;overflow-wrap:anywhere}.lh-al small{display:block;font-size:12px;color:#777}.lh-al .tr p{display:flex;gap:8px;margin-top:9px}.lh-al .tr .lh-btn{height:38px;padding:0 15px;font-size:13.5px}';
     document.head.appendChild(st); zoomFix(); cmtCheck(); visitLog();
   })();
-  window.LH = { openMine: openMine, openCmts: openCmts, openTrash: openTrash, openVisits: openVisits, backup: backup, doorMenu: doorMenu, importNotice: importNotice, cleanAll: cleanAll, confirmBox: confirmBox, alertBox: alertBox, decoPost: decoPost, fonts: fonts, openEditor: openEditor, openLogin: openLogin, accMerge: accMerge, call: call, upload: upload, isAdmin: isAdmin };
+  window.LH = { skShow: skShow, openMine: openMine, openCmts: openCmts, openTrash: openTrash, openVisits: openVisits, backup: backup, doorMenu: doorMenu, importNotice: importNotice, cleanAll: cleanAll, confirmBox: confirmBox, alertBox: alertBox, decoPost: decoPost, fonts: fonts, openEditor: openEditor, openLogin: openLogin, accMerge: accMerge, call: call, upload: upload, isAdmin: isAdmin };
 })();
+
+/* the post skins of the old blog, unchanged */
+(function(){'use strict';function chPhotos(){}
+  /* ---------- 일반 글 꾸미기 (공지·프롬프트 제외)
+     · 로그: '*지문*' 줄과 '이름: 대사' 줄을 자동으로 꾸밈 — 기본은 대본, 태그 '기록지' = 진료 대화 기록지, 태그 '소설' = 소설/편지지
+     · 종이: 태그 '차트지' / '팔찌' / '일지'
+     · 프사: 글에 사진을 넣고 사진 설명(캡션)에 '프사: 이름' 이라고 쓰면 그 사진이 그 사람 프로필이 되고, 사진은 글에서 숨겨져요
+             (사진 여러 장을 한 줄로 넣었으면 '프사: 미나진, 바이퍼' 처럼 순서대로) ---------- */
+  var LG_SKIN = { '바이퍼': 'viper', 'viper': 'viper', '미나진': 'minajin', 'minajin': 'minajin' };
+  function lgEsc(t) { return t.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function lgInl(h) { return h.replace(/\*([^*]+)\*/g, '<em class="lg-act">$1</em>'); }
+  function lgProfiles(ac) {
+    var pf = {}, kill = [];
+    var take = function (fig, names) {
+      var ims = fig.querySelectorAll('img');
+      names.split(/[,，\/]+/).forEach(function (nm, i) { nm = nm.trim(); var im = ims[i] || ims[0]; if (nm && im) pf[nm.toLowerCase()] = im.currentSrc || im.getAttribute('src') || im.src; });
+      kill.push(fig);
+    };
+    [].forEach.call(ac.querySelectorAll('figure'), function (fig) {
+      var cap = fig.querySelector('figcaption'), t = cap ? (cap.textContent || '').trim() : '', m = t.match(/^프사\s*[:：]?\s*(.+)$/);
+      if (m) { take(fig, m[1]); return; }
+      var nx = fig.nextElementSibling, nt = nx ? (nx.textContent || '').trim() : '', m2 = nt.match(/^프사\s*[:：]?\s*(.+)$/);
+      if (nx && nx.tagName === 'P' && m2) { take(fig, m2[1]); kill.push(nx); }
+    });
+    kill.forEach(function (e) { e.remove(); });
+    return pf;
+  }
+  function lgParse(ac, pf) {
+    var order = [], found = 0;
+    var lineOf = function (html) {
+      var tmp = document.createElement('div'); tmp.innerHTML = html; var txt = (tmp.textContent || '').replace(/ /g, ' ').trim(); if (!txt) return null;
+      if (/^\*/.test(txt)) return { k: 'n', h: lgInl(lgEsc(txt)).replace(/^<em class="lg-act">([\s\S]*)<\/em>$/, '$1').replace(/^\*|\*$/g, '') };
+      var m = txt.match(/^([^:：*\n]{1,12})\s*[:：]\s*([\s\S]*)$/);
+      if (m && !/^https?$/i.test(m[1].trim())) { var nm = m[1].trim(), i = order.indexOf(nm); if (i < 0) { order.push(nm); i = order.length - 1; } return { k: 'd', n: nm, idx: i, h: lgInl(lgEsc(m[2])) }; }
+      return null;
+    };
+    /* 먼저 세어 보고, 진짜 로그처럼 보일 때만 꾸밈 (대사 2줄 이상 + 같은 사람이 2번 이상, 또는 지문 1줄 이상 + 대사 1줄 이상) */
+    var cnt = {}, nd = 0, nn = 0;
+    [].forEach.call(ac.children, function (p) { if (p.tagName !== 'P') return; p.innerHTML.split(/<br\s*\/?>/i).forEach(function (h) { var L = lineOf(h); if (!L) return; if (L.k === 'n') nn++; else { nd++; cnt[L.n] = (cnt[L.n] || 0) + 1; } }); });
+    order = [];
+    var mx = 0; for (var k in cnt) mx = Math.max(mx, cnt[k]);
+    if (!((nd >= 2 && mx >= 2) || (nn >= 1 && nd >= 1))) return;
+    [].slice.call(ac.children).forEach(function (p) {
+      if (p.tagName !== 'P') return;
+      var out = [], ok = false;
+      p.innerHTML.split(/<br\s*\/?>/i).forEach(function (h) { var L = lineOf(h); if (L) { ok = true; out.push(L); } else if (h.replace(/<[^>]*>/g, '').trim()) out.push({ k: 't', h: h }); });
+      if (!ok) return; found++;
+      var frag = document.createDocumentFragment();
+      out.forEach(function (L) {
+        var d = document.createElement('div');
+        if (L.k === 'n') { d.className = 'lg-n'; d.innerHTML = '<span>' + L.h + '</span>'; }
+        else if (L.k === 't') { d.className = 'lg-t'; d.innerHTML = L.h; }
+        else {
+          var key = L.n.toLowerCase(), src = pf[key], av;
+          if (src) av = '<i class="lg-av lg-own"><img alt="" src="' + lgEsc(src) + '"></i>';
+          /* 프사는 글에 사진을 올리고 사진 설명에 '프사: 이름'을 단 사람만 나와요. 안 달면 프사 없이 이름만 */
+          else av = Object.keys(pf).length ? '<i class="lg-av lg-none" aria-hidden="true"></i>' : '';
+          d.className = 'lg-d lg-' + (L.idx % 2 ? 'r' : 'l') + ' lg-c' + (L.idx % 4) + (/바이퍼|viper/i.test(L.n) ? ' lg-vp' : /미나진|minajin/i.test(L.n) ? ' lg-mj' : '');
+          d.innerHTML = av + '<div class="lg-b"><b class="lg-nm">' + lgEsc(L.n) + '</b><div class="lg-tx">' + (L.h || '…') + '</div></div>';
+        }
+        frag.appendChild(d);
+      });
+      p.replaceWith(frag);
+    });
+    if (found) { ac.classList.add('lg'); if (Object.keys(pf).length) ac.classList.add('lg-hasav'); chPhotos(ac); }
+  }
+  /* ========== 글 종이 6~10: 약봉투 / 영수증 / 처방전 / 심박 모니터 / 수액팩 ==========
+     ↓ 종이에 찍히는 글자들. 여기 글자만 바꾸면 블로그 글 전체에 바뀌어요 */
+  var PZ = { ivH: '絶対常数 病院 · 약제부', ivN: 'LOVE 0413 주', ivV: '500 mL', iv1l: '환자', iv1v: 'VIPER (0413호)', iv2l: '속도', iv2v: '한 방울씩, 천천히 ♡', ivF: '처방: RN MINAJIN · 차갑게 두지 말 것',
+    rxT: '処方箋', rxE: 'PRESCRIPTION · LOVE WARD', rxNo: 'No. 0413', rx1l: '환자', rx1v: 'VIPER', rx2l: '병동', rx2v: '0413호', rx3l: '처방의', rx3v: 'RN MINAJIN', rxHl: '용법', rxHv: '하루 세 번, 식후 30분 · 입맞춤과 함께', rxSl: '처방의 서명', rxSv: 'Minajin',
+    mnBed: 'BED 0413 · VIPER', mnHr: '128', mnSp: '99', mnBp: '130/85', mnAl: 'LOVE SICK',
+    bagT: '약 봉 투', bagS: 'LOVE WARD PHARMACY · 0413', bw1l: '환자', bw1v: 'VIPER 님', bw2l: '조제', bw2v: 'RN MINAJIN ♡', bw3l: '날짜', d1: '아침', d2: '점심', d3: '저녁', d4: '자기 전 ♡', memoH: '복약 안내',
+    warn: '※ 이 약은 단 한 사람에게만 효과가 있습니다. 복용 후 심박수가 오를 수 있음.', band: '絶対常数 病院 약제부',
+    rcN: '絶対常数 病院', rcS: 'LOVE WARD 0413 · 원무과', rcS2: 'TEL 0413-0413', rc1l: 'BED', rc1v: '0413', rc2l: 'CASHIER', rc2v: 'RN MINAJIN', rcTl: 'TOTAL', rcTv: '♡ ∞', rc3l: '결제', rc3v: '입맞춤 1회 (일시불)', rcThx: '— 감사합니다 · 또 입원하세요 —', rcNo: 'No. 0413-2026-♡' };
+  function paper2(ac, n, title) {
+    var E = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var z = function (k) { return E(PZ[k] || ''); }, T = E(title || ' ');
+    var art = ac.closest('article'), dt = ((art && art.querySelector('.rec dd:not(.t)')) || {}).textContent || '';
+    var d = new Date(), p2 = function (x) { return ('0' + x).slice(-2); };
+    var m = dt.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/), dd = m ? m[1] + '.' + p2(m[2]) + '.' + p2(m[3]) : d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate());
+    var tm = p2(d.getHours()) + ':' + p2(d.getMinutes());
+    var mk = function (tag, cls, html) { var e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
+    if (n === 6) {
+      ac.insertBefore(mk('div', 'bag-hd', '<span class="bag-cross"></span><div class="bag-t">' + z('bagT') + '</div><div class="bag-s">' + z('bagS') + '</div>' +
+        '<dl class="bag-who"><dt>' + z('bw1l') + '</dt><dd>' + z('bw1v') + '</dd><dt>' + z('bw2l') + '</dt><dd>' + z('bw2v') + '</dd><dt>' + z('bw3l') + '</dt><dd>' + dd + '</dd></dl>' +
+        '<div class="bag-dose"><span>' + z('d1') + '</span><span>' + z('d2') + '</span><span>' + z('d3') + '</span><span>' + z('d4') + '</span></div>' +
+        '<div class="bag-memo"><b>' + z('memoH') + '</b><span>' + T + '</span></div>'), ac.firstChild);
+      ac.appendChild(mk('div', 'bag-ft', '<p class="bag-warn">' + z('warn') + '</p><div class="bag-band"><span>' + z('band') + '</span></div>'));
+    }
+    if (n === 7) {
+      ac.insertBefore(mk('div', 'rc-hd', '<div class="rc-logo">✚</div><div class="rc-name">' + z('rcN') + '</div><div class="rc-sub">' + z('rcS') + '</div><div class="rc-sub">' + z('rcS2') + '</div>' +
+        '<div class="rc-hr"></div><div class="rc-row"><span>DATE</span><span>' + dd + ' ' + tm + '</span></div><div class="rc-row"><span>' + z('rc1l') + '</span><span>' + z('rc1v') + '</span></div><div class="rc-row"><span>' + z('rc2l') + '</span><span>' + z('rc2v') + '</span></div>' +
+        '<div class="rc-hr"></div><div class="rc-item">' + T + '</div>'), ac.firstChild);
+      ac.appendChild(mk('div', 'rc-ft', '<div class="rc-hr"></div><div class="rc-tot"><span>' + z('rcTl') + '</span><span>' + z('rcTv') + '</span></div><div class="rc-row"><span>' + z('rc3l') + '</span><span>' + z('rc3v') + '</span></div><div class="rc-hr"></div><p class="rc-thx">' + z('rcThx') + '</p><div class="rc-bar"></div><div class="rc-no">' + z('rcNo') + '</div>'));
+      ac.style.fontFamily = '"Nanum Gothic Coding","DotGothic16",monospace';
+    }
+    if (n === 8) {
+      ac.insertBefore(mk('div', 'rx2-hd', '<div class="rx2-top"><div><b class="rx2-t">' + z('rxT') + '</b><small>' + z('rxE') + '</small></div><span class="rx2-no">' + z('rxNo') + '</span></div>' +
+        '<dl class="rx2-info"><dt>' + z('rx1l') + '</dt><dd>' + z('rx1v') + '</dd><dt>' + z('rx2l') + '</dt><dd>' + z('rx2v') + '</dd><dt>' + z('rx3l') + '</dt><dd>' + z('rx3v') + '</dd><dt>날짜</dt><dd>' + dd + '</dd></dl>' +
+        '<div class="rx2-rx"><i>℞</i><span>' + T + '</span></div>'), ac.firstChild);
+      ac.appendChild(mk('div', 'rx2-ft', '<div class="rx2-how"><b>' + z('rxHl') + '</b><span>' + z('rxHv') + '</span></div><div class="rx2-sign"><span>' + z('rxSl') + '</span><i>' + z('rxSv') + '</i></div><div class="rx2-stamp"><small>絶対</small><b>常数</b><small>病院</small></div>'));
+    }
+    if (n === 9) {
+      ac.insertBefore(mk('div', 'mon2-hd', '<div class="mon2-bar"><span>' + z('mnBed') + '</span><span class="mon2-bat"></span><span>' + tm + '</span></div>' +
+        '<svg class="mon2-ecg" viewBox="0 0 300 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30h40l6-14 6 26 6-34 6 22h40l6-10 6 20 6-28 6 18h40l6-14 6 26 6-34 6 22h40l6-10 6 20 6-28 6 18h28" fill="none" stroke="#7ff0a6" stroke-width="1.8" stroke-linejoin="round"/></svg>' +
+        '<div class="mon2-v"><div class="hr"><b>HR ♥</b><em>' + z('mnHr') + '</em></div><div class="sp"><b>SpO₂</b><em>' + z('mnSp') + '</em></div><div class="bp"><b>NIBP</b><em>' + z('mnBp') + '</em></div></div>' +
+        '<div class="mon2-ti"><span class="mon2-al">' + z('mnAl') + '</span><span>' + T + '</span></div>'), ac.firstChild);
+    }
+    if (n === 10) {
+      ac.insertBefore(mk('div', 'iv-lb', '<div class="iv-band">✚ <span>' + z('ivH') + '</span></div><div class="iv-nm"><b>' + z('ivN') + '</b><em>' + z('ivV') + '</em></div>' +
+        '<dl class="iv-info"><dt>' + z('iv1l') + '</dt><dd>' + z('iv1v') + '</dd><dt>' + z('iv2l') + '</dt><dd>' + z('iv2v') + '</dd><dt>시작</dt><dd>' + dd + ' ' + tm + '</dd></dl><div class="iv-ti">' + T + '</div>'), ac.firstChild);
+      ac.appendChild(mk('div', 'iv-scale', '<span>100</span><span>200</span><span>300</span><span>400</span><span>500</span>'));
+      ac.appendChild(mk('div', 'iv-ft', '<span>' + z('ivF') + '</span>'));
+    }
+  }
+
+  /* 티스토리 글쓰기는 본문을 <div class="tt_article_useless_p_margin contents_style"> 상자로 한 번 더 감싸요.
+     그 상자를 풀어서 문단들이 .article-content 바로 아래에 오게 해야 로그·종이 꾸밈이 모두 먹어요. (상자의 class는 그대로 옮겨 붙여요) */
+  function unwrapBody(ac) {
+    /* 티스토리 본문 상자를 찾아서 풀기: 뒤에 공감 버튼·광고·관련 글 칸이 같이 붙어 있어도 상자만 골라서 풀어요 */
+    for (var k = 0; k < 3; k++) {
+      var w = null;
+      [].some.call(ac.children, function (c) { if (c.tagName === 'DIV' && (c.classList.contains('tt_article_useless_p_margin') || c.classList.contains('contents_style'))) { w = c; return true; } });
+      if (!w) {
+        var hasP = [].some.call(ac.children, function (c) { return /^(P|FIGURE|H2|H3|H4|BLOCKQUOTE)$/.test(c.tagName); });
+        if (hasP) return;
+        [].some.call(ac.children, function (c) { if (c.tagName === 'DIV' && !c.matches('.container_postbtn,.another_category,.revenue_unit_wrap,.bedcard,figure,.imageblock') && c.querySelector(':scope > p')) { w = c; return true; } });
+      }
+      if (!w) return;
+      [].forEach.call(w.classList, function (c) { ac.classList.add(c); });
+      while (w.firstChild) ac.insertBefore(w.firstChild, w);
+      w.remove();
+    }
+  }
+  function postTheme() {
+    if (window.SubLock && SubLock.isPrompt && SubLock.isPrompt()) return;
+    [].forEach.call(document.querySelectorAll('article.chart:not(.notice):not(.protected) .article-content'), function (ac) {
+      if (ac.dataset.th) return;
+      unwrapBody(ac);
+      var art = ac.closest('article'), cat = ((art.querySelector('.rec dd a') || {}).textContent || '').trim();
+      if (/프롬프트|prompt|공지/i.test(cat)) return;
+      var paper = { '차트지': 1, '차트': 1, '팔찌': 4, '병상카드': 4, '일지': 5, '간호일지': 5, '다이어리': 5, '약봉투': 6, '영수증': 7, '처방전': 8, '모니터': 9, '심박모니터': 9, '심박 모니터': 9, '수액팩': 10, '수액': 10, '링거': 10 }, logs = { '대본': 2, '기록지': 3, '대화기록지': 3, '소설': 5, '편지지': 5 }, n = 0, lg = 2, lgTag = false;
+      [].forEach.call(art.querySelectorAll('.tags a'), function (a) {
+        var t = (a.textContent || '').replace(/^#+/, '').trim(), hit = false;
+        if (paper[t]) { n = paper[t]; hit = true; } if (logs[t]) { lg = logs[t]; hit = true; lgTag = true; }
+        if (hit) { var nx = a.nextSibling, pv = a.previousSibling;
+          if (nx && nx.nodeType === 3 && /^[\s,]*$/.test(nx.nodeValue)) nx.remove(); else if (pv && pv.nodeType === 3 && /^[\s,]*$/.test(pv.nodeValue)) pv.remove();
+          a.remove(); }
+      });
+      if (!n && !lgTag) lg = 3; /* 태그 없는 글은 관찰 기록지(진료 대화 기록지), 종이 태그 글은 원래대로 */
+      var tg = art.querySelector('.tags'); if (tg && !tg.querySelector('a')) tg.style.display = 'none';
+      ac.dataset.th = n || 'log';
+      if (n) ac.classList.add('th' + n);
+      if (n === 4) {
+        var title = ((art.querySelector('.rec dd.t') || {}).textContent || '').trim();
+        var bc = document.createElement('dl'); bc.className = 'bedcard';
+        bc.innerHTML = '<dt>환자</dt><dd>VIPER · 0413호</dd><dt>기록</dt><dd></dd><dt>담당</dt><dd>RN MINAJIN ♡</dd><dt>상태</dt><dd style="color:#e2364a">절대 안정 · 면회사절</dd>';
+        bc.querySelectorAll('dd')[1].textContent = title; ac.insertBefore(bc, ac.firstChild);
+      }
+      if (n >= 6) paper2(ac, n, ((art.querySelector('.rec dd.t') || {}).textContent || '').trim());
+      ac.classList.add('lg' + lg); if (!n) ac.classList.add('lg-box');
+      if (lgTag || !n) ac.classList.add('lg'); /* 태그를 직접 달았으면 대사가 없는 글(줄글)도 그 모양 상자로 */
+      lgParse(ac, lgProfiles(ac));
+      /* 태그 없는 줄글: 표시(*, 이름:) 없이 써도 관찰 기록지로. 따옴표로 시작하는 문단은 대사, 나머지는 ※ 관찰 */
+      if (!n && !ac.querySelector('.lg-n,.lg-d')) {
+        [].slice.call(ac.children).forEach(function (p) {
+          if (p.tagName !== 'P' || p.querySelector('img,iframe,video')) return;
+          var tx = (p.textContent || '').replace(/[\u00a0\u200b]/g, ' ').trim(); if (!tx) { p.remove(); return; }
+          var d = document.createElement('div'), q = tx.match(/^["“”'‘]([\s\S]*?)["”“'’]?$/), nm = tx.match(/^([^:：*\n"“]{1,12})\s*[:：]\s*([\s\S]+)$/), who = null, say = '';
+          if (nm && !/^https?$/i.test(nm[1].trim())) { who = nm[1].trim(); say = nm[2].replace(/^["“]|["”]$/g, ''); }
+          else if (q && /^["“]/.test(tx)) { who = '바이퍼'; say = q[1]; }
+          if (who) { d.className = 'lg-d lg-l lg-c0' + (/바이퍼|viper/i.test(who) ? ' lg-vp' : /미나진|minajin/i.test(who) ? ' lg-mj' : ''); d.innerHTML = '<div class="lg-b"><b class="lg-nm"></b><div class="lg-tx"></div></div>'; d.querySelector('.lg-nm').textContent = who; d.querySelector('.lg-tx').textContent = say.trim() || '…'; }
+          else { d.className = 'lg-n'; d.innerHTML = '<span>' + p.innerHTML + '</span>'; }
+          p.replaceWith(d);
+        });
+        ac.classList.add('lg');
+      }
+      /* 로그 글: 티스토리가 넣는 빈 줄(&nbsp; 문단)은 지워서 대사 사이가 너무 벌어지지 않게 */
+      if (ac.classList.contains('lg')) [].slice.call(ac.children).forEach(function (p) { if (p.tagName === 'P' && !p.querySelector('img,iframe,video') && !p.textContent.replace(/[\s\u00a0\u200b]/g, '')) p.remove(); });
+    });
+  }
+window.postTheme=postTheme;})();
