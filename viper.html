@@ -4460,6 +4460,8 @@ try{HEADIMG.src=localStorage.getItem('excerpt-head')||'';if(HEADIMG.src&&S.hdEng
 try{PFSRC=JSON.parse(localStorage.getItem('excerpt-pfsrc')||'{}')||{};}catch(e){}
 if(S.cat=='카테고리 없음')S.cat='';
 [0,1].forEach(r=>{let v=null;try{v=localStorage.getItem('excerpt-hx'+r);}catch(e){}HXCODE[r]=v==null?HXSAMPLE[r]:v;});
+/* 도끼 · 묵주가 같이 있던 예전 '총과 십자가' 코드는 총만 · 십자가만 있는 새 코드로 (보관함에 저장해 둔 것도) */
+{const oldGX=c=>/\/\* 총과 십자가 · 카드 폭/.test((c||'').slice(0,300))&&c.includes('.gr{right:0;bottom:0;');[0,1].forEach(r=>{if(oldGX(HXCODE[r])){HXCODE[r]=HXGX;try{localStorage.setItem('excerpt-hx'+r,HXGX);}catch(e){}}});let ch=0;HXLIB.forEach(x=>{if(oldGX(x.c)){x.c=HXGX;ch=1;}});if(ch)storeHxLib();}
 /* 한 번만: 성경 칸 기본 스킨을 Liber Peccatorum 테두리로 (쓰던 코드는 보관함에 자동 보관) */
 if(S.hxv!==2&&S.hxv!==3){const c0=(HXCODE[0]||'').trim();
  if(c0&&c0!==HXOLD0.trim()&&c0!==HXSAMPLE[0].trim()&&!HXLIB.some(x=>(x.c||'').trim()===c0)){const h=S.hx0||{t:104,b:112,s:60,c:0},d=new Date();HXLIB.unshift({n:'예전에 쓰던 코드',c:HXCODE[0],r:0,t:h.t,b:h.b,s:h.s,k:h.c||0,d:`${d.getMonth()+1}/${d.getDate()}`});storeHxLib();}
