@@ -2878,6 +2878,13 @@ if(document.fonts&&document.fonts.addEventListener){let t;document.fonts.addEven
 function fitCard(){if(!FLOWP)colGuard();const w=vfit.clientWidth||400;SC=w/(card.offsetWidth||400);if(window.VXFIT){SC=Math.min(SC,Math.max(200,innerHeight-150)/(card.offsetHeight||1));}SC*=(window.VXZ||1);vfit.style.overflowX=(window.VXZ||1)>1?'auto':'';card.style.marginLeft=(!window.VXZ||VXZ<=1)&&SC*(card.offsetWidth||400)<w-1?((w-SC*card.offsetWidth)/2)+'px':'';card.style.transform=SC===1?'':`scale(${SC})`;vfit.style.height=Math.ceil(card.offsetHeight*SC)+'px';}
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>requestAnimationFrame(fitCard));ro.observe(card);ro.observe(vfit);}
 addEventListener('resize',fitCard);
+/* 비율을 정한 카드(A4 · 1:1 등): 글꼴·사진이 늦게 와서 글이 길어지면 아래가 잘려요 → 넘친 게 보이면 다시 맞추기 */
+let SHK='',SHN=0;const shOver=()=>{const o=card.firstElementChild;return !!(S.rat>0&&!FLOWP&&o&&o.style.height&&o.offsetWidth&&o.scrollHeight-o.clientHeight>2);};
+function shapeFix(){if(!shOver())return false;const o=card.firstElementChild,k=[S.e,S.rat,o.className,o.textContent.length,o.scrollHeight,o.clientHeight].join();if(k==SHK){if(++SHN>2)return false;}else{SHK=k;SHN=0;}render();return true;}
+{let t,ro=null;const go=()=>{clearTimeout(t);t=setTimeout(()=>{if(!document.documentElement.classList.contains('saving'))shapeFix();},180);};
+ if(document.fonts){document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',go);document.fonts.ready.then(go);}
+ card.addEventListener('load',go,true);
+ if(window.ResizeObserver){ro=new ResizeObserver(go);new MutationObserver(()=>{ro.disconnect();const b=card.querySelector('.bp-main,.bs-body,.article-content');if(b){ro.observe(b);[...b.querySelectorAll('.bchat,.bp-body')].forEach(x=>ro.observe(x));}}).observe(card,{childList:true,subtree:false});}}
 
 /* 스킨마다 어울리는 장 번호 */
 function pgMark(k,i,N){const z=n=>String(n).padStart(2,'0'),R=roman,t=el('div','pgno pgv pgv-'+k);let h;
@@ -3841,7 +3848,7 @@ async function snapSure0(node,o){const nap=t=>new Promise(r=>setTimeout(r,t));le
  const g=cv.getContext('2d');
  M.forEach(q=>{if(q.op<.6)return;const w=q.ow,h=q.oh,x=q.ox-w/2,y=q.oy-h/2;g.save();g.setTransform(k,0,0,k,q.cx*k,q.cy*k);g.transform(q.mt.a,q.mt.b,q.mt.c,q.mt.d,0,0);g.globalAlpha=q.op;try{if(q.cs.filter!='none')g.filter=q.cs.filter;if(q.cs.mixBlendMode!='normal')g.globalCompositeOperation=q.cs.mixBlendMode;}catch(e){}const rd=parseFloat(q.cs.borderTopLeftRadius)||0;if(rd&&g.roundRect){g.beginPath();g.roundRect(x,y,w,h,/%/.test(q.cs.borderTopLeftRadius)?Math.min(w,h)*rd/100:rd);g.clip();}phPaint(g,q.im,x,y,w,h,q.cs);g.restore();});return cv;}
 /* 지금 카드 한 장을 그림으로 */
-async function snapCard(){await document.fonts.ready;colGuard();const node=card.firstChild;let css='';try{css=await fontCSS(node);}catch(e){}
+async function snapCard(){await document.fonts.ready;shapeFix();colGuard();const node=card.firstChild;let css='';try{css=await fontCSS(node);}catch(e){}
  let pr=(isA4()?Math.max(1,RATS[S.rat][1]>1?2480:3508):Math.max(1080,node.offsetWidth*3))/node.offsetWidth;const area=node.offsetWidth*node.offsetHeight*pr*pr;if(area>15e6)pr*=Math.sqrt(15e6/area);
  const o={pixelRatio:pr,fontEmbedCSS:css,cacheBust:false};await snapCv(node,o,1);const cv=await snapCv(node,o);return cv.toDataURL('image/png');}
 /* 반반 두 장: 짧은 쪽 본문 밑을 늘려서 두 쪽 높이 맞추기 */
@@ -3876,7 +3883,7 @@ $('saveB').onclick=async()=>{
  closePop();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();getSelection().removeAllRanges();STKSEL=-1;render();
  resLock(true);res.innerHTML='<div class="wait">책장을 찍는 중… (처음엔 글꼴을 담느라 조금 걸려요)</div>';$('resOv').classList.add('on');
  if((S['pm'+S.e]||0)==3&&PAGES&&PAGES.length>1)return saveAll();
- try{await showCard();await document.fonts.ready;const node=card.firstChild;if(!node||!node.offsetWidth)throw 0;let css='';try{css=await fontCSS(node);}catch(e){}
+ try{await showCard();await document.fonts.ready;shapeFix();const node=card.firstChild;if(!node||!node.offsetWidth)throw 0;let css='';try{css=await fontCSS(node);}catch(e){}
   let pr=(isA4()?Math.max(1,RATS[S.rat][1]>1?2480:3508):Math.max(1080,node.offsetWidth*3))/node.offsetWidth;const area=node.offsetWidth*node.offsetHeight*pr*pr;if(area>15e6)pr*=Math.sqrt(15e6/area);
   const o={pixelRatio:pr,fontEmbedCSS:css,cacheBust:false};
   const N=PAGES?PAGES.length:1;
