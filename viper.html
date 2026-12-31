@@ -1629,6 +1629,10 @@ html[data-room="0"] #bsCh .bs-tl button[data-bs]{color:#b9b1a6!important}html[da
 /* ===== 그림글 스킨 8 ===== */
 @font-face{font-family:"D57";src:url(fonts/dot57.ttf) format("truetype"),local("Dot57");font-display:swap}
 @font-face{font-family:"D57C";src:url(fonts/dot57c.ttf) format("truetype"),local("Dot57 Condensed");font-display:swap}
+/* Ark Pixel (TakWolf, OFL) — 한글 글자는 없어서 갈무리와 짝지어 써요 */
+@font-face{font-family:"Ark Pixel 12px";src:url(fonts/ark12.woff2) format("woff2");font-display:swap;unicode-range:U+0-2E7F,U+3000-33FF,U+A000-ABFF,U+E000-F8FF,U+FB00-1FFFF}
+@font-face{font-family:"Ark Pixel 12px";src:url(fonts/ark12-han.woff2) format("woff2");font-display:swap;unicode-range:U+3400-9FFF,U+F900-FAFF,U+20000-3FFFF}
+@font-face{font-family:"Ark Pixel 10px";src:url(fonts/ark10.woff2) format("woff2");font-display:swap;unicode-range:U+0-ABFF,U+E000-1FFFF}
 @font-face{font-family:"G11";src:url(fonts/Galmuri11.woff2) format("woff2"),local("Galmuri11");font-display:swap}@font-face{font-family:"G11C";src:url(fonts/Galmuri11-Condensed.woff2) format("woff2"),local("Galmuri11 Condensed");font-display:swap}
 .ar .rn.tp>.sk{flex:none;min-width:0;background:var(--sk) 100% 50%/.222em .93em repeat-x}.ar svg{overflow:visible}.ar .rn.tp{-webkit-text-stroke:.02em currentColor}.ar .rn.tp>.sb{flex:none;min-width:0;background:var(--sb) 0 50%/.17em .95em repeat-x}.ar .rn.tp>*{letter-spacing:.02em}.ar .inv.tp{background:var(--sb) 0 50%/.17em .95em repeat-x;min-width:1.18em;line-height:inherit;padding:0}.ar .rn.tp .cir::before{border-width:max(.6px,.018em)}.ar .rn.tp{overflow:visible}
 .bs-art{padding:0!important;overflow:hidden;font-family:var(--af,"Nanum Myeongjo","Noto Serif KR",serif)}.bs-art .bs-body,.bs-art .ar{position:relative}.bs-art .ar{overflow:hidden}.bs-art .ar>*{position:absolute;margin:0}
@@ -2130,6 +2134,7 @@ const zstack=f=>f+',"Pretendard","Noto Sans KR",sans-serif';
 const CUTE=[['기본 (프리텐다드)','"Pretendard"'],['로고 작은 글자 (주아)','"Jua"'],['개구','"Gaegu"'],['하이멜로디','"Hi Melody"'],['감자꽃','"Gamja Flower"'],['푸어스토리','"Poor Story"'],['연성','"Yeon Sung"'],['동글','"Dongle"'],['큐트폰트','"Cute Font"'],['싱글데이','"Single Day"'],['고운돋움','"Gowun Dodum"'],['나눔손글씨 펜','"Nanum Pen Script"'],['도트 (DotGothic16)','"DotGothic16"']];
 CUTE.push(...JP,...BK,...GR,...EXT);CUTE.push(['노토 세리프','"Noto Serif KR"']);
 EXT.push(['로고 작은 글자 (주아)','"Jua"']);/* 맨 뒤에 붙여야 저장해 둔 글꼴 번호가 안 밀려요 */
+const PXF=[['픽셀 12 (Ark Pixel)','"Ark Pixel 12px","G11"'],['픽셀 10 (Ark Pixel)','"Ark Pixel 10px","Ark Pixel 12px","G11"']];EXT.push(...PXF);CUTE.push(...PXF);
 const SIZES=[11,12,13,14,15,16,18,20,24,28,34];
 const COLORS=['#1e1812','#4a3c2c','#8d887d','#f2f2f2','#8a1c1c','#7c1414','#b3141e','#6b1f4a','#2c3e6b','#1f5b5e','#3d5a2a','#b08d3c','#d22f3c','#e8768a','#2f5fa8','#5f3dc4','#2f9e44','#e8590c'];
 const HLS=['#f3d27a','#fff176','#ffd8a8','#f5b7b1','#fcc2d7','#fde3ea','#d0bfff','#a5d8ff','#b2f2bb','#e6dcc4','#c9a86866','none'];
@@ -2231,7 +2236,7 @@ function openPop(k,b){
  if(pop.classList.contains('on')&&pop.dataset.k==k)return closePop();
  let h='';
  const fl=(arr)=>arr.map(f=>`<button type="button" data-ff='${f[1]}' style='font-family:${stack(f[1])}'>${f[0]}</button>`).join('');
- if(k=='font')h=S.e==1?`<div class="ls"><div class="gh">귀여운 글꼴</div>${CUTE.map(f=>`<button type="button" data-ff='${f[1]}' style='font-family:${zstack(f[1])}'>${f[0]}</button>`).join('')}</div>`:`<div class="ls"><div class="gh">한글 성경체</div>${fl(KO)}<div class="gh">중세 서체 (로마자)</div>${fl(MED)}</div>`;
+ if(k=='font')h=S.e==1?`<div class="ls"><div class="gh">귀여운 글꼴</div>${CUTE.map(f=>`<button type="button" data-ff='${f[1]}' style='font-family:${zstack(f[1])}'>${f[0]}</button>`).join('')}</div>`:`<div class="ls"><div class="gh">한글 성경체</div>${fl(KO)}<div class="gh">중세 서체 (로마자)</div>${fl(MED)}<div class="gh">픽셀</div>${fl(PXF)}</div>`;
  if(k=='size'){lastSpans=null;const cur=selPct();
   h=`<div class="szbox"><div class="gh">고른 글자만 크기 바꾸기 (줄 글자 = 100%)</div><div class="szrow"><button type="button" data-sd="-1" aria-label="작게">−</button><input type="range" id="szR" min="${SZMIN}" max="${SZMAX}" step="5" value="${cur}" aria-label="고른 글자 크기"><b id="szO">${cur}%</b><button type="button" data-sd="1" aria-label="크게">＋</button></div>
   <div class="szq">${[60,80,100,120,150,200,250,300].map(s=>`<button type="button" data-s="${s}">${s}%</button>`).join('')}</div>
@@ -5821,7 +5826,7 @@ B.addEventListener('click',async()=>{if(!on()){toast('혈액팩(MEDEVAC) 스킨�
  ['✚ 로고 글꼴',['Dela Gothic One','Jua']],
  ['손글씨 · 개성',['Nanum Pen Script','Nanum Brush Script','Gaegu','Hi Melody','Gamja Flower','Poor Story','Yeon Sung','Dongle','Cute Font','Single Day','Do Hyeon','Black Han Sans']],
  ['중세 · 장식',['UnifrakturMaguntia','Texturina','Grenze Gotisch','Uncial Antiqua','Pirata One','MedievalSharp','Cormorant Garamond','DotGothic16']],
- ['🇯🇵 일본어',(window.JP_||[]).map(a=>a[1].replace(/"/g,''))],['🇬🇷 그리스어',(window.GR_||[]).map(a=>a[1].replace(/"/g,''))],['✦ 추가한 글꼴',(window.EXT_||[]).map(a=>a[1].replace(/"/g,''))]];
+ ['🇯🇵 일본어',(window.JP_||[]).map(a=>a[1].replace(/"/g,''))],['🇬🇷 그리스어',(window.GR_||[]).map(a=>a[1].replace(/"/g,''))],['▦ 픽셀 (Ark Pixel)',['Ark Pixel 12px','Ark Pixel 10px']],['✦ 추가한 글꼴',(window.EXT_||[]).map(a=>a[1].replace(/"/g,''))]];
 const famOf=b=>{const sp=b.querySelector('span[style]');const m=sp&&sp.getAttribute('style').match(/font-family:\s*['"]?([^,'"]+)/);return m?m[1].trim():'';};
 let busy=0;function group(box){if(busy||box.querySelector('.fcat'))return;const bs=[...box.querySelectorAll(':scope>button')];if(bs.length<8)return;busy=1;
  const buckets=G.map(()=>[]),rest=[];bs.forEach(b=>{const f=famOf(b);const gi=G.findIndex(g=>g[1].includes(f));(gi<0?rest:buckets[gi]).push(b);});
