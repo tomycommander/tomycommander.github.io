@@ -1355,6 +1355,7 @@ html[data-noav="1"] .bs-rec .bs-ini{display:none}html[data-noav="1"] .bs-rec .bs
 .bs-term .bs-ft{font:12px inherit;font-family:inherit;font-style:normal;border-top-style:dashed}.bs-term .bs-ft span:first-child::before{content:"-- "}.bs-term .bs-ft span:last-child{font-family:inherit}
 
 .ed span.ecgm{display:inline-block;padding:6px 12px;border:1.5px dashed #d32f3c;border-radius:12px;color:#d32f3c;font:700 13px sans-serif;background:#fff5f7;cursor:pointer}
+/* 삐삐 그림: 사진 틀 없이, 뜻은 그림 밑 가운데 */#card figure.pgr-f{display:flex!important;flex-direction:column;border:0!important;padding:0!important;background:none!important;box-shadow:none!important}#card figure.pgr-f img{border:0!important;padding:0!important;background:none!important;box-shadow:none!important;outline:0!important;filter:none!important;mix-blend-mode:normal!important;border-radius:0!important}#card figure.pgr-f::before,#card figure.pgr-f::after{display:none!important}#card figure.pgr-f figcaption{order:2;margin:.75em -30% 0!important;padding:0!important;font:inherit!important;font-size:.84em!important;line-height:1.6!important;color:inherit!important;opacity:.68;text-align:center!important;text-indent:0!important;letter-spacing:0!important}#card figure.pgr-f figcaption::before{content:none!important}
 .ecg-block{margin:12px 0;text-align:center}.ecg-block canvas{width:100%;max-width:420px;height:auto;display:inline-block;border-radius:6px}
 .ecgp label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;margin:4px 0}.ecgp input{width:60%;border:1.5px solid #f2bcc5;border-radius:8px;padding:5px 8px;color:#2b1d20;background:#fff}.ecgp canvas{width:100%;border-radius:8px;margin:8px 0 0}
 
@@ -1843,6 +1844,7 @@ html[data-room="1"] .fmr{border-color:#f6d3db}html[data-room="1"] .fmr>b,html[da
  <button type="button" class="tb tx only-z" data-c="act" title="고른 글자를 *지문* 으로">*지문*</button>
  <span class="sep"></span>
  <button type="button" class="tb" data-pop="align" title="정렬"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h10"/></svg></button>
+ <button type="button" class="tb tx" id="pgrB" title="삐삐 그림 넣기">삐삐</button>
  <label class="tb" title="사진 넣기" id="picB"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" id="picF" accept="image/*" hidden></label>
  <button type="button" class="tb" data-c="quote" title="인용"><svg viewBox="0 0 24 24"><path d="M7 7h4v4c0 3-1 5-4 6M14 7h4v4c0 3-1 5-4 6"/></svg></button>
  <button type="button" class="tb" data-c="removeFormat" title="서식 지우기"><svg viewBox="0 0 24 24"><path d="M6 5h12M12 5l-3 14M4 20L20 4"/></svg></button>
@@ -2753,7 +2755,7 @@ const CRR={'1':'1/1','45':'4/5','32':'3/2','tall':'9/16'};
 /* 사진 자리: l·c·r + 글 감싸기(wr) · 예전 '글 감싸기'(wrap)는 오른쪽+켬 */
 function picAl(d){const o=d.al=='wrap',al=o?'r':/^[lr]$/.test(d.al||'')?d.al:'c';return{al,wr:al!='c'&&(o||d.wr=='1')};}
 function picCls(f,d){const a=picAl(d);f.classList.add('al-'+a.al);if(a.wr&&!d.where){f.classList.add('al-wr');const y=+d.dy||0;if(y>0){f.style.setProperty('margin-top','calc(5px + '+y+'em)','important');f.style.shapeOutside='inset('+y+'em 0 0 0)';}}}
-function picLook(f,blk,c){const w=+(blk.dataset.w||100);f.style.width=Math.min(100,w)+'%';picCls(f,blk.dataset);
+function picLook(f,blk,c){if(blk.dataset.pgr!=null){f.classList.add('pgr-f');if(blk.dataset.pgr){const q=document.createElement('figcaption');q.textContent=blk.dataset.pgr;f.appendChild(q);}}const w=+(blk.dataset.w||100);f.style.width=Math.min(100,w)+'%';picCls(f,blk.dataset);
  {const m=blk.querySelector&&blk.querySelector('img');if(!c.complete&&m&&m.naturalWidth)c.style.aspectRatio=m.naturalWidth+'/'+m.naturalHeight;/* 사진이 늦게 떠도 자리 크기는 미리 */else if(!c.complete)c.addEventListener('load',()=>{if(c.isConnected&&card.contains(c)&&!FLOWP&&!document.documentElement.classList.contains('saving'))later();},{once:true});}
  if(blk.dataset.cr&&CRR[blk.dataset.cr]){const st=(k,v)=>c.style.setProperty(k,v,'important');st('aspect-ratio',CRR[blk.dataset.cr]);st('object-fit','cover');st('object-position',(blk.dataset.cx||50)+'% '+(blk.dataset.cy||30)+'%');st('height','auto');st('width','100%');}}
 function zcap(k,cls){const d=el('div',cls);d.dataset.z=k;d.textContent=zv(k);d.contentEditable='true';d.spellcheck=false;return d;}
@@ -4165,6 +4167,12 @@ const run=async fn=>{if(!K.t.trim())return toast('먼저 코드를 넣어 주세
 $('kdGo').onclick=()=>run(async c=>{resFree();const F=await asFile(c.toDataURL('image/png'),'code.png');RESURLS.push(F.src);res.innerHTML=`<h3>코드 이미지 <button type="button" data-close aria-label="닫기">✕</button></h3><img src="${F.src}" alt="코드 이미지"><div class="acts"><button type="button" class="main" id="shB">📥 사진 앱에 저장</button></div><p>버튼 → 아래에서 ‘이미지 저장’을 누르세요. 사진을 꾹 눌러 저장해도 돼요.</p><div class="acts"><a href="${F.src}" download="code.png">파일로 받기</a></div>`;$('shB').onclick=()=>shareNow([F.file]);});
 $('kdIn').onclick=()=>run(async c=>{const k=Math.min(1,1400/c.width),q=document.createElement('canvas');q.width=Math.round(c.width*k);q.height=Math.round(c.height*k);q.getContext('2d').drawImage(c,0,0,q.width,q.height);const s=q.toDataURL('image/jpeg',.9);clPic(s);$('resOv').classList.remove('on');shut();toast('글 끝에 사진으로 넣었어요');});
 window.kdMd=md;})();
+/* 삐삐 넣기: 창과 그림은 pager-img.js */
+$('pgrB').addEventListener('pointerdown',e=>e.preventDefault());
+$('pgrB').addEventListener('click',()=>{const sl=getSelection();let at=sl.anchorNode&&ed.contains(sl.anchorNode)?sl.anchorNode:null;while(at&&at!==ed&&at.parentNode!==ed)at=at.parentNode;if(at===ed)at=null;
+ const go=()=>PGIMG.open(ed,(src,cap,z)=>{const d=document.createElement('div');d.className='pic';d.contentEditable='false';d.dataset.w=z?'100':'65';d.dataset.pgr=cap||'';const im=document.createElement('img');im.src=src;im.alt='삐삐';d.appendChild(im);if(at&&at.isConnected)at.after(d);else ed.appendChild(d);
+  if(!d.nextElementSibling){const n=document.createElement('div');n.innerHTML='<br>';d.after(n);}after();render();toast('삐삐를 넣었어요 · 사진처럼 눌러서 크기를 바꿔요');});
+ if(window.PGIMG)return go();const s=document.createElement('script');s.src='pager-img.js?v=1';s.onload=go;s.onerror=()=>toast('삐삐를 불러오지 못했어요. 새로고침해 주세요');document.head.appendChild(s);});
 function clPic(src){const d=document.createElement('div');d.className='pic';d.contentEditable='false';d.dataset.w='100';const im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);const nx=document.createElement('div');nx.innerHTML='<br>';ed.appendChild(d);d.after(nx);after();}
 function clStk(src){STKLIB.unshift(src);if(!storeLib())STKLIB.shift();setMode('v');setTimeout(()=>{try{stkAdd('i',src);}catch(e){}},500);}
 function clShow(){let b=document.getElementById('clIn');if(!CLQ.length){if(b)b.remove();return;}if(!b){b=document.createElement('div');b.id='clIn';document.body.appendChild(b);}
@@ -4517,7 +4525,7 @@ if(!S.v11){S.fs0=11;S.v11=1;}
 loadRoom(S.e===1?1:0,true);
 
 /* ---------- 윗줄 · 도구줄 묶음 ---------- */
-const TGOF=b=>b.dataset.tg;{window.PG_=()=>({PAGES,PGI});Object.assign(window,{SUBS,subVis,goShape,TAB_:()=>TAB,snapCv,fontCSS,setMode,setTab,render,after,toast,ed,stkAdd,S_:()=>S});const G={e:['tfB2','cz','disB','shpB'],i:['picB','verse','cutB','kaoB','covB','ecgB','fnB'],t:['bold','color','tfB','fontB','sizeB','data-sz','wt','italic','underline','strikeThrough','hl','removeFormat'],p:['align','quote','tr','nn','act','repB']};
+const TGOF=b=>b.dataset.tg;{window.PG_=()=>({PAGES,PGI});Object.assign(window,{SUBS,subVis,goShape,TAB_:()=>TAB,snapCv,fontCSS,setMode,setTab,render,after,toast,ed,stkAdd,S_:()=>S});const G={e:['tfB2','cz','disB','shpB'],i:['picB','pgrB','verse','cutB','kaoB','covB','ecgB','fnB'],t:['bold','color','tfB','fontB','sizeB','data-sz','wt','italic','underline','strikeThrough','hl','removeFormat'],p:['align','quote','tr','nn','act','repB']};
  const keyOf=b=>b.id||b.dataset.c||b.dataset.pop||(b.dataset.sz!=null?'data-sz':'');
  [...$('tools').children].forEach(b=>{if(b.classList.contains('sep'))return;const k=keyOf(b);for(const g in G)if(G[g].includes(k))b.dataset.tg=g;});
  const showG=g=>{document.documentElement.dataset.tg=g;document.querySelectorAll('#tgrp button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tg===g));};
@@ -6057,7 +6065,7 @@ document.getElementById('dtabs2').addEventListener('click',e=>{const b=e.target.
  q('.dkh',fd).after(fb);fb.onclick=e=>{const b=e.target.closest('button');if(b){fk=b.dataset.f;fdraw();}};
  qa('.chips',fd).forEach(c=>new MutationObserver(fdraw).observe(c,{childList:true}));fdraw();
  /* 글자 바꾸기 도구줄: 넣기 묶음에 이름표 */
- const T=q('#tools'),L=[['글에',['picB','kaoB','verse','fnB','vxCm','ecgB','kdB']],['나누기',['cutB','covB','vxHr','vxHr2']],['채팅',['vxDt','vxSy','vxTm']]],all=()=>qa(':scope>.tb',T);
+ const T=q('#tools'),L=[['글에',['picB','pgrB','kaoB','verse','fnB','vxCm','ecgB','kdB']],['나누기',['cutB','covB','vxHr','vxHr2']],['채팅',['vxDt','vxSy','vxTm']]],all=()=>qa(':scope>.tb',T);
  L.forEach(([n,ids],i)=>{if(i){const r=document.createElement('span');r.className='tbr';r.dataset.tg='i';T.append(r);}const l=document.createElement('span');l.className='tlab';l.dataset.tg='i';l.textContent=n;T.append(l);ids.forEach(i=>{const b=document.getElementById(i)||all().find(b=>b.dataset.pop==i);if(b){b.dataset.tg='i';T.append(b);}});});
  ['undo','redo'].forEach(c=>{const b=q('[data-c='+c+']',T);if(b)b.classList.add('tfix');});
  /* 기능 지도: 누르면 그 칸이 열려요 */
