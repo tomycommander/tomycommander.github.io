@@ -3,7 +3,7 @@
 function rpc(f,a){return fetch(SB+f,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(a)}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return t?JSON.parse(t):null})}
 function get(k){try{return sessionStorage.getItem(k)}catch(e){return null}}function dec(x){try{return decodeURIComponent(x)}catch(e){return x}}
 /* old addresses keep working */
-var P=dec(location.pathname),Q=new URLSearchParams(location.search),S={merrychristmas:45,'밮돌푸':45},n=Q.get('note'),h='',m;
+var P=dec(location.pathname),Q=new URLSearchParams(location.search),S={merrychristmas:45,'밮돌푸':45,'2000년1월1일이상징후없음':68},n=Q.get('note'),h='',m;
 function th(u){var m=u.match(/^\/(\d+)$/);if(m)return't'+m[1];var h=5381;Array.from(u).forEach(function(c){h=(h*33^c.codePointAt(0))>>>0});return'tx'+h}
 var s=S[dec(location.search.slice(1).split(/[&=]/)[0]).normalize('NFC').toLowerCase()]||S[P.slice(1).normalize('NFC').toLowerCase()];
 if(/^\d+$/.test(n||''))h='post-'+n;else if(s)h='post-'+s;else if(/^\/notice/.test(P))h='notice';else if(/^\/guestbook/.test(P))h='visit';else if(/^\/entry\/prompt$/i.test(P))h='prompt';else if(/^\/search/.test(P))h='search';else if(/^\/category/.test(P))h='list-'+(/어렵다/.test(P)?'unknown':/알려줘/.test(P)?'learning':/\/MY/i.test(P)?'love':/지휘관/.test(P)?'yours':'all');else if(/^\/(\d+|entry\/.+)$/.test(P))h='post-'+th(P);
