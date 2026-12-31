@@ -4179,8 +4179,8 @@ $('kdIn').onclick=()=>run(async c=>{const k=Math.min(1,1400/c.width),q=document.
 window.kdMd=md;})();
 /* 삐삐 넣기: 창과 그림은 pager-img.js */
 $('pgrB').addEventListener('pointerdown',e=>e.preventDefault());
-const pgLoad=go=>{if(window.PGIMG)return go();const s=document.createElement('script');s.src='pager-img.js?v=3';s.onload=go;s.onerror=()=>toast('삐삐를 불러오지 못했어요. 새로고침해 주세요');document.head.appendChild(s);};
-function pgPut(d,o){d.dataset.w=o.z==2?'100':String(o.size);d.dataset.fix='1';d.dataset.pgr=o.z==2?'':o.cap;d.dataset.pgm=JSON.stringify({m:o.m,z:o.z,s:o.size});if(o.z==2){d.dataset.pgs=JSON.stringify(o.m.map(m=>({n:m.n,k:m.k})));d.dataset.pgz=o.size;}else{delete d.dataset.pgs;delete d.dataset.pgz;}
+const pgLoad=go=>{if(window.PGIMG)return go();const s=document.createElement('script');s.src='pager-img.js?v=4';s.onload=go;s.onerror=()=>toast('삐삐를 불러오지 못했어요. 새로고침해 주세요');document.head.appendChild(s);};
+function pgPut(d,o){d.dataset.w=o.z==2?'100':String(o.size);d.dataset.fix='1';d.dataset.pgr=o.z==2?'':o.cap;d.dataset.pgm=JSON.stringify({m:o.m,z:o.z,s:o.size,w:o.w});if(o.z==2){d.dataset.pgs=JSON.stringify(o.m.map(m=>({n:m.n,k:m.k})));d.dataset.pgz=o.size;}else{delete d.dataset.pgs;delete d.dataset.pgz;}
  let im=d.querySelector('img');if(!im){im=document.createElement('img');im.alt='삐삐';d.appendChild(im);}im.src=o.src;picShow(d);}
 function pgEdit(d){closePop();let v=null;try{v=JSON.parse(d.dataset.pgm||'null');}catch(e){}if(!v){try{v=JSON.parse(localStorage.getItem('excerpt-pager')||'null');}catch(e){}v=v||{m:[],z:0};v.z=d.dataset.pgs?2:v.z==2?0:v.z;v.s=d.dataset.pgs?100:+(d.dataset.w||65);}
  pgLoad(()=>PGIMG.open(ed,o=>{if(o.act=='del'){d.remove();after();render();return;}
