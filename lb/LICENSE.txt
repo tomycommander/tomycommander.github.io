@@ -1,0 +1,15 @@
+== coveredbyyourgrace
+Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)
+== nanumpenscript
+Copyright (c) 2010, NHN Corporation (http://www.nhncorp.com),
+== herrvonmuellerhoff
+Copyright (c) 2011 Alejandro Paul (sudtipos@sudtipos.com), 
+== pinyonscript
+Copyright 2024 The Pinyon Project Authors (https://github.com/SorkinType/Pinyon)
+== reeniebeanie
+Copyright (c) 2010, James Grieshaber (james@typeco.com)
+== archivo
+Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+== manrope
+Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+All fonts: SIL Open Font License 1.1 (https://openfontlicense.org)
